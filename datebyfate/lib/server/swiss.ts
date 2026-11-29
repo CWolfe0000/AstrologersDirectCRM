@@ -1,7 +1,7 @@
 import "server-only";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import type { BodyId } from "@/lib/astro/types";
+import type { BodyId, ExtraPoints } from "@/lib/astro/types";
 import { BODIES } from "@/lib/astro/types";
 
 /**
@@ -56,6 +56,24 @@ export function bodiesAt(ms: number, ids: BodyId[] = BODIES) {
     out[id] = { lon: r.data[0], speed: r.data[3] };
   }
   return out;
+}
+
+/** Chiron and Juno at an instant. Both are in the asteroid file (seas_18.se1), which `init` requires. */
+export function extraBodiesAt(ms: number): Pick<ExtraPoints, "chiron" | "juno"> {
+  const jd = julianDay(ms);
+  const one = (code: number, name: string) => {
+    const r = sw.calc_ut(jd, code, C.SEFLG_SWIEPH | C.SEFLG_SPEED);
+    if (r.flag < 0 || !(r.flag & C.SEFLG_SWIEPH)) throw new Error(`Swiss file-backed calculation unavailable for ${name}: ${r.error || r.flag}`);
+    return { lon: r.data[0], speed: r.data[3] };
+  };
+  return { chiron: one(C.SE_CHIRON, "chiron"), juno: one(C.SE_JUNO, "juno") };
+}
+
+/** The Vertex for a moment and place: the fourth of the points the houses call returns. It does not depend on the house system. */
+export function vertexAt(ms: number, lat: number, lon: number) {
+  const r = sw.houses_ex2(julianDay(ms), 0, lat, lon, Math.abs(lat) > 66.5 ? "W" : "P");
+  if (r.flag < 0) throw new RangeError(`Houses are undefined here: ${r.error}`);
+  return r.data.points[C.SE_VERTEX]!;
 }
 
 /**

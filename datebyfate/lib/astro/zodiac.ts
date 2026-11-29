@@ -1,4 +1,4 @@
-import type { AspectClass, BodyId, PointId } from "./types";
+import type { AspectClass, BodyId, ExtraId, PointId } from "./types";
 import { separation } from "./spherical";
 
 export type Element = "fire" | "earth" | "air" | "water";
@@ -22,6 +22,8 @@ export const POINT_NAMES: Record<PointId, string> = {
   sun: "Sun", moon: "Moon", mercury: "Mercury", venus: "Venus", mars: "Mars", jupiter: "Jupiter", saturn: "Saturn",
   uranus: "Uranus", neptune: "Neptune", pluto: "Pluto", node: "North Node", asc: "Ascendant", dsc: "Descendant", mc: "Midheaven",
 };
+
+export const EXTRA_NAMES: Record<ExtraId, string> = { chiron: "Chiron", juno: "Juno", vertex: "Vertex" };
 
 export const norm360 = (x: number) => ((x % 360) + 360) % 360;
 export const signIndex = (lon: number) => Math.floor(norm360(lon) / 30);
@@ -73,3 +75,34 @@ export function aspectBetween(a: number, b: number, orbs: Orbs): { name: AspectN
   }
   return null;
 }
+
+/**
+ * The minor aspects the charts list: the quincunx (150°), and the semi-square (45°) and
+ * sesquiquadrate (135°), the two made by dividing the circle by eight. They are listed in the
+ * tables and drawn on the wheel as dotted lines, and that is all: they are a separate type from
+ * `AspectName` on purpose, so they never reach the hard/flowing weighing in reading/context.ts,
+ * the named dynamics, the couple report or the compatibility scores.
+ */
+export type MinorAspectName = "quincunx" | "semisquare" | "sesquiquadrate";
+export const MINOR_ASPECTS: { name: MinorAspectName; angle: number; orb: number }[] = [
+  { name: "quincunx", angle: 150, orb: 3 },
+  { name: "sesquiquadrate", angle: 135, orb: 2 },
+  { name: "semisquare", angle: 45, orb: 2 },
+];
+export const MINOR_ASPECT_NAMES: Record<MinorAspectName, string> = { quincunx: "Quincunx", semisquare: "Semi-Square", sesquiquadrate: "Sesquiquadrate" };
+export type AnyAspectName = AspectName | MinorAspectName;
+
+/** The minor aspect between two longitudes, if one is within its orb. */
+export function minorAspectBetween(a: number, b: number): { name: MinorAspectName; orb: number } | null {
+  const sep = separation(a, b);
+  for (const asp of MINOR_ASPECTS) {
+    const orb = Math.abs(sep - asp.angle);
+    if (orb <= asp.orb) return { name: asp.name, orb };
+  }
+  return null;
+}
+
+/** Chiron and Juno are read only by close aspect: 3° for every kind. */
+export const EXTRA_ORBS: Orbs = { conjunction: 3, opposition: 3, square: 3, trine: 3, sextile: 3 };
+/** The Vertex counts by conjunction and opposition only, within 2°. */
+export const VERTEX_ORB = 2;

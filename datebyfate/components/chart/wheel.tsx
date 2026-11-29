@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { BODIES, type AspectClass, type BodyId, type Chart } from "@/lib/astro/types";
-import { POINT_NAMES, SIGNS, houseOf, norm360, ordinal } from "@/lib/astro/zodiac";
-import { GLYPH_FONT, PLANET_GLYPHS, RETROGRADE_GLYPH, SIGN_GLYPHS, aspectsBetween, aspectsWithin, degInSign, formatLon, spreadLabels, type WheelAspect } from "@/lib/astro/wheel";
+import { BODIES, type AspectClass, type BodyId, type Chart, type ExtraId } from "@/lib/astro/types";
+import { EXTRA_NAMES, MINOR_ASPECT_NAMES, POINT_NAMES, SIGNS, houseOf, norm360, ordinal } from "@/lib/astro/zodiac";
+import { EXTRA_GLYPHS, GLYPH_FONT, PLANET_GLYPHS, RETROGRADE_GLYPH, SIGN_GLYPHS, aspectsBetween, aspectsWithin, degInSign, extraLons, formatLon, minorAspectsBetween, minorAspectsWithin, spreadLabels, type WheelAspect } from "@/lib/astro/wheel";
 import type { Pattern } from "@/lib/astro/patterns";
 import { ELEMENT_COLORS } from "./palette";
 
@@ -25,6 +25,9 @@ interface Theme {
   cusp: string;
   houseNumber: string;
   aspects: Record<AspectClass, string>;
+  /** The dotted lines of the minor aspects, and the glyphs of Chiron, Juno and the Vertex. */
+  minor: string;
+  extra: string;
   /** The sign band: fill (with its opacity) and glyph colour per element. */
   sign: (element: keyof typeof ELEMENT_COLORS) => { fill: string; fillOpacity: number; glyph: string };
   focus: string;
@@ -47,6 +50,8 @@ const LIGHT: Theme = {
   cusp: "#CFC7BD",
   houseNumber: "#8F8982",
   aspects: { hard: "#824B59", flowing: "#5E7266", conjunction: "#68645F" },
+  minor: "#8F6420",
+  extra: "#6B5A7A",
   sign: (e) => ({ fill: ELEMENT_COLORS[e][100], fillOpacity: 1, glyph: ELEMENT_COLORS[e].dark }),
   focus: "#824B59",
   tip: { fill: "#29272B", text: "#FFFFFF", sub: "#D6CFC6" },
@@ -67,6 +72,8 @@ const DARK: Theme = {
   cusp: "#5A555E",
   houseNumber: "#A19A93",
   aspects: { hard: "#DC93A5", flowing: "#A3C2B1", conjunction: "#C9C3BB" },
+  minor: "#E2C27A",
+  extra: "#CDBFE0",
   sign: (e) => ({ fill: ELEMENT_COLORS[e].DEFAULT, fillOpacity: 0.42, glyph: ELEMENT_COLORS[e].light }),
   focus: "#F7F5F1",
   tip: { fill: "#F7F5F1", text: "#29272B", sub: "#4A464E" },
@@ -101,6 +108,12 @@ export interface ChartWheelProps {
   patterns?: Pattern[];
   /** False draws a still picture: nothing focusable, no tooltips. For print. Default true. */
   interactive?: boolean;
+  /**
+   * Chiron, Juno and (with a birth time) the Vertex, drawn smaller than the planets on each chart
+   * that has them, and the minor aspects (quincunx, semi-square, sesquiquadrate) as thin dotted
+   * lines. Default true.
+   */
+  extras?: boolean;
 }
 
 /**
@@ -108,7 +121,7 @@ export interface ChartWheelProps {
  * brightens its aspect lines, dims the rest and shows a small tooltip, all through the `.wheel`
  * rules in app/globals.css (which need `:has()`; without it the wheel is simply still).
  */
-export function ChartWheel({ chart, outer, label = "Birth chart", outerLabel = "Second chart", className, tone = "light", hrefFor, lineHrefFor, patterns, interactive = true }: ChartWheelProps) {
+export function ChartWheel({ chart, outer, label = "Birth chart", outerLabel = "Second chart", className, tone = "light", hrefFor, lineHrefFor, patterns, interactive = true, extras = true }: ChartWheelProps) {
   const T = tone === "dark" ? DARK : LIGHT;
   const INK = T.ink;
   const ACCENT = T.outer;
@@ -129,9 +142,15 @@ export function ChartWheel({ chart, outer, label = "Birth chart", outerLabel = "
   const inR = bi ? { glyph: 168, deg: 148, edge: R_SPLIT, font: 18, degFont: 9.5 } : { glyph: 207, deg: 181, edge: R_ZOD, font: 22, degFont: 11.5 };
   const outR = { glyph: 218, deg: 198, edge: R_ZOD, font: 18, degFont: 9.5 };
 
-  const innerPos = spreadLabels(BODIES.map((id) => ({ key: id, lon: chart.bodies[id].lon })), bi ? 9.5 : 9);
-  const outerPos = outer ? spreadLabels(BODIES.map((id) => ({ key: id, lon: outer.bodies[id].lon })), 7.5) : null;
+  // Chiron, Juno and the Vertex take their place among the planets' labels, so nothing overlaps.
+  const innerExtras = extras ? extraLons(chart) : [];
+  const outerExtras = extras && outer ? extraLons(outer) : [];
+  const slots = (c: Chart, ex: [ExtraId, number][]) => [...BODIES.map((id) => ({ key: id as BodyId | ExtraId, lon: c.bodies[id].lon })), ...ex.map(([id, lon]) => ({ key: id as BodyId | ExtraId, lon }))];
+  const innerPos = spreadLabels(slots(chart, innerExtras), bi ? 9.5 : 9);
+  const outerPos = outer ? spreadLabels(slots(outer, outerExtras), 7.5) : null;
   const aspects = outer ? aspectsBetween(chart, outer) : aspectsWithin(chart);
+  // Listed and drawn only: the minor aspects take no part in any weighing or score.
+  const minors = !extras ? [] : outer ? minorAspectsBetween(chart, outer) : minorAspectsWithin(chart);
 
   const name = outer ? `${label} (inner wheel) with ${outerLabel} (outer wheel)` : label;
   const title = `Chart wheel: ${name}`;
@@ -144,12 +163,16 @@ export function ChartWheel({ chart, outer, label = "Birth chart", outerLabel = "
     links.set(keyA(asp.a), [...(links.get(keyA(asp.a)) ?? []), keyB(asp.b)]);
     links.set(keyB(asp.b), [...(links.get(keyB(asp.b)) ?? []), keyA(asp.a)]);
   }
+  for (const m of minors) {
+    links.set(keyA(m.a), [...(links.get(keyA(m.a)) ?? []), keyB(m.b)]);
+    links.set(keyB(m.b), [...(links.get(keyB(m.b)) ?? []), keyA(m.a)]);
+  }
   const aspectWord = (asp: WheelAspect) => `${POINT_NAMES[asp.a]} ${asp.name} ${outer ? `${outerLabel}: ` : ""}${POINT_NAMES[asp.b]}, ${asp.orb.toFixed(1)}° from exact`;
   const tips: ReactNode[] = [];
 
   /** The tick at a body's true position and the hairline leading to its (possibly moved) label. */
-  const renderLeader = (id: BodyId, c: Chart, display: number, r: typeof inR, color: string, who: string) => {
-    const trueA = ang(c.bodies[id].lon);
+  const renderLeader = (id: string, lon: number, display: number, r: typeof inR, color: string, who: string) => {
+    const trueA = ang(lon);
     const [t1x, t1y] = pt(r.edge, trueA);
     const [t2x, t2y] = pt(r.edge - 5, trueA);
     const [lx, ly] = pt(r.glyph + r.font * 0.5, ang(display));
@@ -223,6 +246,35 @@ export function ChartWheel({ chart, outer, label = "Birth chart", outerLabel = "
     ) : (
       <g key={key} tabIndex={0} {...shared}>
         {marks}
+      </g>
+    );
+  };
+
+  /** Chiron, Juno or the Vertex: a smaller glyph with its degree, described by a title (not focusable). */
+  const renderExtra = (id: ExtraId, c: Chart, display: number, r: typeof inR, who: string | null, ring: "inner" | "outer") => {
+    const p = c.extra![id]!;
+    const a = ang(display);
+    const [gx, gy] = pt(r.glyph, a);
+    const [dx, dy] = pt(r.deg, a);
+    const retro = "speed" in p && p.speed < 0;
+    // Houses are the inner chart's, as for the planets.
+    const house = houses ? houseOf(p.lon, houses.cusps) : null;
+    const said = `${who ? `${who}: ` : ""}${EXTRA_NAMES[id]} ${formatLon(p.lon)}${retro ? " retrograde" : ""}${house ? `, ${ordinal(house)} house` : ""}`;
+    const word = id === "vertex";
+    return (
+      <g key={`${ring}-${id}`} className="wheel-extra">
+        <title>{said}</title>
+        <text x={gx} y={gy} textAnchor="middle" dominantBaseline="central" fontSize={word ? r.font * 0.52 : r.font * 0.82} fontWeight={word ? 600 : undefined} fill={T.extra} fontFamily={word ? TEXT_FONT : undefined} style={word ? undefined : glyphStyle} {...halo}>
+          {EXTRA_GLYPHS[id]}
+        </text>
+        <text x={dx} y={dy} textAnchor="middle" dominantBaseline="central" fontSize={r.degFont - 1} fill={MUTED} fontFamily={TEXT_FONT} {...halo}>
+          {Math.floor(degInSign(p.lon))}°
+          {retro && (
+            <tspan fontSize={r.degFont - 2} style={glyphStyle}>
+              {RETROGRADE_GLYPH}
+            </tspan>
+          )}
+        </text>
       </g>
     );
   };
@@ -361,6 +413,18 @@ export function ChartWheel({ chart, outer, label = "Birth chart", outerLabel = "
           </g>
         );
       })}
+      {/* minor aspects: thin dotted lines, drawn and listed only */}
+      {minors.map((m) => {
+        const [x1, y1] = pt(R_ASP - 3, ang(chart.bodies[m.a].lon));
+        const [x2, y2] = pt(R_ASP - 3, ang((outer ?? chart).bodies[m.b].lon));
+        return (
+          <g key={`minor-${m.a}-${m.b}`} className="wheel-line" data-a={keyA(m.a)} data-b={keyB(m.b)} opacity={tone === "dark" ? 0.75 : 0.65}>
+            <title>{`${POINT_NAMES[m.a]} ${MINOR_ASPECT_NAMES[m.name].toLowerCase()} ${outer ? `${outerLabel}: ` : ""}${POINT_NAMES[m.b]}, ${m.orb.toFixed(1)}° from exact`}</title>
+            {interactive && <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="transparent" strokeWidth={9} />}
+            <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={T.minor} strokeWidth={0.9} strokeDasharray="0.1 3.6" strokeLinecap="round" />
+          </g>
+        );
+      })}
       {/* where each body meets the aspect circle */}
       {BODIES.map((id) => {
         const [x, y] = pt(R_ASP - 3, ang(chart.bodies[id].lon));
@@ -373,10 +437,14 @@ export function ChartWheel({ chart, outer, label = "Birth chart", outerLabel = "
         })}
 
       {/* bodies: every tick and leader first, so no leader crosses a glyph */}
-      {BODIES.map((id) => renderLeader(id, chart, innerPos[id], inR, INK, "inner"))}
-      {outer && outerPos && BODIES.map((id) => renderLeader(id, outer, outerPos[id], outR, ACCENT, "outer"))}
+      {BODIES.map((id) => renderLeader(id, chart.bodies[id].lon, innerPos[id], inR, INK, "inner"))}
+      {outer && outerPos && BODIES.map((id) => renderLeader(id, outer.bodies[id].lon, outerPos[id], outR, ACCENT, "outer"))}
+      {innerExtras.map(([id, lon]) => renderLeader(id, lon, innerPos[id], inR, T.extra, "inner"))}
+      {outer && outerPos && outerExtras.map(([id, lon]) => renderLeader(id, lon, outerPos[id], outR, T.extra, "outer"))}
       {BODIES.map((id) => renderBody(id, chart, innerPos[id], inR, INK, outer ? label : null, "inner"))}
       {outer && outerPos && BODIES.map((id) => renderBody(id, outer, outerPos[id], outR, ACCENT, outerLabel, "outer"))}
+      {innerExtras.map(([id]) => renderExtra(id, chart, innerPos[id], inR, outer ? label : null, "inner"))}
+      {outer && outerPos && outerExtras.map(([id]) => renderExtra(id, outer, outerPos[id], outR, outerLabel, "outer"))}
 
       {/* which ring is whose */}
       {outer && (
