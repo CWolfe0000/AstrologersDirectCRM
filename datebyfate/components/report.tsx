@@ -1,4 +1,6 @@
 import type { Birth, Chart } from "@/lib/astro/types";
+import { SynthesisCard } from "@/components/synthesis";
+import { coupleSynthesis } from "@/lib/reading/synthesis";
 import { ChartWheel } from "@/components/chart/wheel";
 import { GiftList, InsightCard, NoteList, ScoreSummary, Section, TriggerList } from "@/components/reading";
 import { formatDate } from "@/lib/format";
@@ -158,17 +160,14 @@ export function Report({ you, them, houses, audience = "member", actions }: Repo
         <BirthCard who={name} birth={them.birth} />
       </div>
 
-      {/* TODO(lead): when lib/reading/synthesis.ts lands, render it here, above everything else:
-            const synthesis = coupleSynthesis(you.chart, them.chart, name); // { headline, paragraphs, factors }
-          as a card with the headline as an h2, the paragraphs, and the factors as an open list.
-          The file did not exist when this component was written, so nothing is imported. */}
+      <div className="mt-6"><SynthesisCard synthesis={coupleSynthesis(you.chart, them.chart, name)} eyebrow="The Short Version" /></div>
 
       <NoteList notes={[...report.notes, ...scores.notes]} />
 
       <Section title="Your Two Charts" intro={`Your chart inside, ${name}’s planets outside. Lines are aspects between the two.`}>
         <div className="card report-keep">
           <div className="report-wheel mx-auto max-w-[560px]">
-            <ChartWheel chart={you.chart} outer={them.chart} label="Your Birth Chart" outerLabel={`${name}’s planets`} />
+            <ChartWheel chart={you.chart} outer={them.chart} label="Your Birth Chart" outerLabel={`${name}’s Planets`} />
           </div>
         </div>
       </Section>

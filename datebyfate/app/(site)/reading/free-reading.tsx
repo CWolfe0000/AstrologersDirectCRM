@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SynthesisCard } from "@/components/synthesis";
 import { useState, useTransition } from "react";
 import { freeReading, type FreeReading } from "@/app/actions";
 import { BirthFields } from "@/components/birth-fields";
@@ -21,6 +22,7 @@ export function FreeReadingTool({ signedIn }: { signedIn: boolean }) {
           <div className="card"><ChartWheel chart={result.chart} label="Your Birth Chart" /></div>
           <PatternHeadline pattern={result.pattern} placements={result.placements} />
         </div>
+        <div className="mt-6"><SynthesisCard synthesis={result.synthesis} eyebrow="The Short Version" /></div>
         <PatternBody pattern={result.pattern} elements={result.elements} part="all" />
           <section className="mt-12 grid gap-4 lg:grid-cols-2">
             <div className="card">

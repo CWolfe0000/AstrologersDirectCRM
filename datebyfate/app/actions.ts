@@ -1,6 +1,7 @@
 "use server";
 
 import { eq } from "drizzle-orm";
+import { chartSynthesis, type Synthesis } from "@/lib/reading/synthesis";
 import { ensureOverrides } from "@/lib/server/overrides";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -114,7 +115,7 @@ export async function deleteAccount(_: FormState, form: FormData): Promise<FormS
 
 /* ---------- The free reading (no account) ---------- */
 
-export type FreeReading = { error: string } | { pattern: OwnPattern; placements: Placement[]; elements: ReturnType<typeof elementReading>; chart: Chart };
+export type FreeReading = { error: string } | { pattern: OwnPattern; placements: Placement[]; elements: ReturnType<typeof elementReading>; chart: Chart; synthesis: Synthesis };
 
 export async function freeReading(input: unknown): Promise<FreeReading> {
   if (!(await rateLimit("free-reading", 30, 3_600_000))) return { error: BUSY };
@@ -122,7 +123,7 @@ export async function freeReading(input: unknown): Promise<FreeReading> {
   if (!birth.success) return { error: birth.error.issues[0]?.message ?? "Check the birth details." };
   await ensureOverrides(); // the owner's edits to the reading library
   const chart = chartFor(birth.data);
-  return { pattern: ownPattern(chart), placements: placementsOf(chart), elements: elementReading(chart), chart };
+  return { pattern: ownPattern(chart), placements: placementsOf(chart), elements: elementReading(chart), chart, synthesis: chartSynthesis(chart) };
 }
 
 /* ---------- People ---------- */

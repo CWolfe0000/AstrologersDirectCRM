@@ -564,7 +564,8 @@ describe("placements are weighed by their aspects", () => {
     const pluto = card("Pluto In Your 7th House");
     expect(pluto.basis).toMatch(/supported by trine Sun, trine Moon, trine Venus/);
     expect(pluto.basis).not.toMatch(/under pressure/);
-    expect(pluto.lean).toMatch(/^In your chart this is supported \(trine Sun, trine Moon, trine Venus\), which favours the first expressions\.$/);
+    expect(pluto.lean).toMatch(/^In your chart this is well supported by Venus \(trine/);
+    expect(pluto.lean).toMatch(/The first expressions listed are the likelier ones\.$/);
     expect(pluto.expressions!.length).toBeGreaterThanOrEqual(3);
     expect(aspectsTo(chart, "pluto")).toEqual({ hard: [], flowing: ["trine Sun", "trine Moon", "trine Venus"] });
   });
@@ -573,7 +574,7 @@ describe("placements are weighed by their aspects", () => {
     const squared = { ...chart, bodies: { ...chart.bodies, mars: body(lon(4, 5)) } }; // Mars in Leo, square Pluto
     const pluto = ownPattern(squared).arc.flatMap((a) => a.items).find((i) => i.title === "Pluto In Your 7th House")!;
     expect(pluto.basis).toMatch(/under pressure from square Mars/);
-    expect(pluto.lean).toMatch(/both pressed \(square Mars\) and supported/);
+    expect(pluto.lean).toMatch(/Mars \(square, [\d.]+° from exact; ruler of the chart\) is close enough that the later ones show under strain/);
     expect(pluto.expressions).toEqual(HOUSE_LOVE[7].planets.pluto.expressions); // every expression is shown either way
   });
 

@@ -3,7 +3,7 @@ import { midpoint } from "@/lib/astro/spherical";
 import { COUPLE_ORBS, POINT_NAMES, SIGNS, aspectBetween, elementOf, houseOf, ordinal, signIndex, signName, type Element } from "@/lib/astro/zodiac";
 import { titleCase } from "@/lib/format";
 import { C_MOON_SIGN, C_SUN_SIGN } from "./composite-love";
-import { PRESSES, SIGN_MANNER, SUPPORTS, angleOf, aspectsTo, rulersOf, the, tiltOf, type AngleId, type AspectContext } from "./context";
+import { HEAVY, PRESSES, SIGN_MANNER, SUPPORTS, angleOf, aspectsTo, rulersOf, the, tiltOf, type AngleId, type AspectContext } from "./context";
 import { coupleReport } from "./couple";
 import { attunement, elementBalance, relationOf } from "./elements";
 import { aspectsOf, ownTitle } from "./own";
@@ -143,20 +143,22 @@ const ANGLE_PLACE: Record<AngleId, (v: Voice) => string> = {
 
 const toneOf = (ctx: AspectContext): Tone => {
   const tilt = tiltOf(ctx);
-  return tilt === "heavy-pressure" ? "hard" : tilt === "support" ? "easy" : "mixed";
+  // Light support, like light pressure, does not settle which way a planet goes.
+  return tilt === "heavy-pressure" ? "hard" : tilt === "support" && (ctx.support ?? 0) >= HEAVY ? "easy" : "mixed";
 };
 
 /** How the leading factors connect: the second factor seen against the first. */
-function link(a: Candidate, b: Candidate, v: Voice): string {
+function link(a: Candidate, b: Candidate, v: Voice, said?: BodyId, third = false): string {
   const shared = b.planets.find((p) => a.planets.includes(p));
-  if (shared && THEME[shared]) return `${cap(b.gist)} turns on ${the(shared)} as well, so these are one theme met twice, not two: ${THEME[shared]} is at the centre of how ${v.subj} ${v.s("love")}.`;
+  if (shared && shared === said) return `${cap(b.gist)} brings in ${the(shared)} a third time, so that is where the weight of the chart lies.`;
+  if (shared && THEME[shared]) return `${cap(b.gist)} turns on ${the(shared)} as well, so these are one theme met twice, not two: how ${v.subj} ${v.s("love")} runs through ${THEME[shared]}.`;
   if (a.tone === "hard" && b.tone === "hard") return `${cap(b.gist)} presses the same way. Both are tensions, so they compound: under strain a partner gets both at once.`;
   if (a.tone === "easy" && b.tone === "easy") return `${cap(b.gist)} backs it up. Both come without effort, so this side of ${v.them} is dependable and easy to take for granted.`;
   if ((a.tone === "hard" && b.tone === "easy") || (a.tone === "easy" && b.tone === "hard")) {
     const [hard, easy] = a.tone === "hard" ? [a, b] : [b, a];
     return `${cap(easy.gist)} pulls the other way from ${hard.gist}: one comes easily and the other takes effort, and a partner gets both.`;
   }
-  return `${cap(b.gist)} works on it from another side. ${sentences(b.body, 1)}`;
+  return `${cap(b.gist)} ${said === undefined && third ? "is the third strand" : "works on it from another side"}. ${sentences(b.body, 1)}`;
 }
 
 /** Strongest first; the first three always, then up to six while they still carry weight. */
@@ -170,9 +172,9 @@ const publish = (cs: Candidate[]): SynthesisFactor[] => cs.map((c, i) => ({ rank
  * What runs one chart in love.
  *
  * Scores (higher ranks first):
- * - chart ruler: 6, + up to 2 for the closeness of its strongest aspect, + 1.5 if it is on an angle;
- * - a planet within 8° of an angle: 5, + up to 3 for closeness to the angle, + 1 on the Ascendant or Descendant, + 1 for the Sun, Moon, Venus or Mars (two at most);
- * - a natal aspect that makes a relationship dynamic: 3, + up to 4 for closeness, + 1 if central (tight), + 1 if the Sun or Moon is in it, + 1 if the chart ruler is, + 0.5 if the ruler of the Sun sign is, + 1 if either planet is angular, + 0.5 if it is the difficult form (three at most);
+ * - chart ruler: 7.5, + up to 1.5 for the closeness of its strongest aspect, + 1.5 if it is on an angle;
+ * - a planet within 8° of an angle: 4.5, + up to 3 for closeness to the angle, + 0.75 on the Ascendant or Descendant, + 0.75 for the Sun, Moon, Venus or Mars (two at most);
+ * - a natal aspect that makes a relationship dynamic: 2.5, + up to 3 for closeness, + 0.5 if central (tight), + 0.5 if the Sun or Moon is in it, + 1 if the chart ruler is, + 0.5 if the ruler of the Sun sign is, + 0.5 if either planet is angular, + 0.5 if it is the difficult form (three at most);
  * - a stellium: 5, + 1.5 for each planet past three, + 1 in the 5th or 7th house;
  * - an element with half the chart or more: 5 and up; an element nearly absent: 4.5; otherwise the leading elements, 2.5;
  * - the ruler of the 7th house: 3.5, + 1.5 if angular, + up to 1.5 for its strongest aspect;
@@ -213,13 +215,13 @@ export function chartSynthesis(chart: Chart, opts: { person?: string | null } = 
     const house = houseOf(b[ruler].lon, h.cusps);
     candidates.push({
       kind: "ruler",
-      score: 6 + (top ? closeness(top.orb) * 2 : 0) + (angle ? 1.5 : 0),
+      score: 7.5 + (top ? closeness(top.orb) * 1.5 : 0) + (angle ? 1.5 : 0),
       title: `${The(ruler)} Rules ${v.Poss} Chart From ${sign(ruler)}`,
       why: `${The(ruler)} rules the ${signName(h.asc)} Ascendant, which makes it the ruler of the whole chart; it is in ${sign(ruler)} in the ${ordinal(house)} house${angle ? `, ${deg(angle.distance)} from the ${ANGLE_NAME[angle.angle]}` : ""}${top ? `, and its strongest aspect is the ${top.aspect} with ${the(top.other)}, ${deg(top.orb)} from exact` : ""}.`,
       body: `${v.Poss} whole chart answers to ${the(ruler)}: ${RULER_DRIVE[ruler]}. In ${sign(ruler)} that comes out ${manner(ruler)}, and from the ${ordinal(house)} house it is spent on ${HOUSE_AREA[house - 1]}. ${aspectLine(ruler)}`,
       tone: toneOf(ctx),
       planets: [ruler],
-      gist: `${the(ruler)} in ${sign(ruler)}, ruler of the chart`,
+      gist: `${the(ruler)} in ${sign(ruler)} as chart ruler`,
       headline: `${The(ruler)} In ${sign(ruler)} Runs This Chart`,
     });
 
@@ -231,7 +233,7 @@ export function chartSynthesis(chart: Chart, opts: { person?: string | null } = 
       const angleName = ANGLE_NAME[at.angle];
       angular.push({
         kind: "angle",
-        score: 5 + (1 - at.distance / 8) * 3 + (at.angle === "asc" || at.angle === "dsc" ? 1 : 0) + (PERSONAL.has(id) ? 1 : 0),
+        score: 4.5 + (1 - at.distance / 8) * 3 + (at.angle === "asc" || at.angle === "dsc" ? 0.75 : 0) + (PERSONAL.has(id) ? 0.75 : 0),
         title: `${The(id)} On ${v.Poss} ${angleName}`,
         why: `${The(id)} is ${deg(at.distance)} from ${v.poss} ${angleName}; a planet within 8° of an angle is among the strongest in a chart.`,
         body: `${The(id)} brings ${BRINGS[id]}. On the ${angleName} ${ANGLE_PLACE[at.angle](v)}. ${aspectLine(id)}`,
@@ -257,7 +259,7 @@ export function chartSynthesis(chart: Chart, opts: { person?: string | null } = 
       body: `${v.third ? `Partnership for ${v.subj} runs through ${the(partner)}, and from the ${ordinal(phouse)} house that ties it to ${HOUSE_AREA[phouse - 1]}.` : RULER_HOUSE[phouse - 1]!} ${aspectLine(partner)}`,
       tone: toneOf(pctx),
       planets: [partner],
-      gist: `${the(partner)}, ruler of the 7th house, in the ${ordinal(phouse)}`,
+      gist: `${the(partner)} as ruler of the 7th house`,
       headline: `${The(partner)} Carries Partnership In This Chart`,
     });
   } else {
@@ -278,7 +280,7 @@ export function chartSynthesis(chart: Chart, opts: { person?: string | null } = 
     const word = a.label.split(" ")[1]!;
     return {
       kind: a.key === "sun-moon" ? "luminary" : "aspect",
-      score: 3 + closeness(a.orb) * 4 + (a.tight ? 1 : 0) + (pair.some((p) => p === "sun" || p === "moon") ? 1 : 0) + (rulesChart ? 1 : 0) + (rulesSun ? 0.5 : 0) + (angular ? 1 : 0) + (a.hard ? 0.5 : 0),
+      score: 2.5 + closeness(a.orb) * 3 + (a.tight ? 0.5 : 0) + (pair.some((p) => p === "sun" || p === "moon") ? 0.5 : 0) + (rulesChart ? 1 : 0) + (rulesSun ? 0.5 : 0) + (angular ? 0.5 : 0) + (a.hard ? 0.5 : 0),
       title: `${v.third ? a.name : ownTitle(a.name)}: ${a.label}`,
       why: `${cap(the(a.x))} ${word} ${the(a.y)} is ${deg(a.orb)} from exact, ${a.tight ? "close enough to be central to the chart" : "a wide aspect"}${extras.length ? `, and ${list(extras)}` : ""}.`,
       body: sentences(v.third ? a.them : a.you, 2),
@@ -372,11 +374,11 @@ export function chartSynthesis(chart: Chart, opts: { person?: string | null } = 
   const top = pick(candidates, 4.5);
   const [f1, f2, f3] = top as [Candidate, Candidate, Candidate];
   const paragraphs: string[] = [];
-  paragraphs.push(`What runs ${v.poss} chart in love, more than anything else in it, is ${f1.gist}. ${sentences(f1.body, f1.kind === "ruler" ? 2 : 1)} ${link(f1, f2, v)}`);
+  paragraphs.push(`What runs ${v.poss} chart in love, more than anything else in it, is ${f1.gist}. ${sentences(f1.body, f1.kind === "ruler" || f1.kind === "angle" ? 2 : 1)} ${link(f1, f2, v)}`);
   // The third factor is set against whichever of the first two it shares a planet with.
   const anchor = f3.planets.some((p) => f2.planets.includes(p)) && !f3.planets.some((p) => f1.planets.includes(p)) ? f2 : f1;
   const rest = top.slice(3);
-  paragraphs.push(`${link(anchor, f3, v)}${rest.length ? ` Behind these three stand ${list(rest.map((c) => c.gist))}.` : ""}`);
+  paragraphs.push(`${link(anchor, f3, v, f2.planets.find((p) => f1.planets.includes(p)), true)}${rest.length ? ` Behind these three stand ${list(rest.map((c) => c.gist))}.` : ""}`);
   const hard = top.find((c) => c.tone === "hard"), easy = top.find((c) => c.tone === "easy");
   paragraphs.push(
     hard && easy
@@ -413,7 +415,7 @@ const AREA_PRACTICE: Record<AreaId, { high: [string, string]; low: [string, stri
     low: ["What settles one of you does not settle the other.", "Say what you need in plain words when you are upset; the other cannot guess it."],
   },
   love: {
-    high: ["Affection lands as it is meant: what one of you does to show love is what the other counts as love.", "Keep doing it out loud, because this is what makes the harder contacts bearable."],
+    high: ["Affection lands as it is meant: what one of you does to show love is what the other counts as love.", "Keep showing it out loud, because this is what makes the harder contacts bearable."],
     low: ["Each of you shows love in a form the other does not count as love.", "Ask what the other does count, and give it in that form."],
   },
   intellectual: {
@@ -421,7 +423,7 @@ const AREA_PRACTICE: Record<AreaId, { high: [string, string]; low: [string, stri
     low: ["You think and talk at different speeds and in different styles, so things get lost between you.", "Check what was heard before you answer it."],
   },
   physical: {
-    high: ["Desire and physical ease are strong and need little tending.", "They carry you through rough patches, and they can cover for things that still need saying."],
+    high: ["Desire and physical ease are strong and need little tending.", "It carries you through rough patches, and it can cover for things that still need saying."],
     low: ["Physical ease does not arrive unaided between you.", "It takes time, attention and saying what each of you wants."],
   },
   lasting: {
@@ -432,6 +434,8 @@ const AREA_PRACTICE: Record<AreaId, { high: [string, string]; low: [string, stri
 
 const ASPECT_WORDS = /\b(Conjunct|Opposite|Square|Trine|Sextile|On|Your)\b/g;
 /** "Sam’s Mars Square Your Venus" → "Sam’s Mars square your Venus" */
+/** The two points of a contact, whichever way round its title puts them. */
+const pairKey = (title: string) => (title.match(/(Your|\S+’s) (North Node|[A-Z][a-z]+)/g) ?? []).sort().join("|");
 const inSentence = (title: string) => title.replace(ASPECT_WORDS, (w) => w.toLowerCase());
 
 /**
@@ -497,7 +501,13 @@ export function coupleSynthesis(you: Chart, them: Chart, name: string): Synthesi
       });
     });
   contacts.sort((p, q) => q.score - p.score);
-  candidates.push(...contacts.slice(0, 3));
+  // The three tightest, but never all of one kind when the other kind exists: the closest hard contact and the closest easy one are both kept.
+  const chosen = contacts.slice(0, 3);
+  for (const wanted of [(c: Candidate) => c.tone === "hard", (c: Candidate) => c.tone !== "hard"]) {
+    const missing = contacts.find(wanted);
+    if (missing && chosen.length === 3 && !chosen.some(wanted)) chosen[2] = missing;
+  }
+  candidates.push(...chosen);
 
   // The most pressed aspect in either person's own chart that the other sets off.
   const pressed = [
@@ -586,14 +596,14 @@ export function coupleSynthesis(you: Chart, them: Chart, name: string): Synthesi
   // Where the work is.
   const work = [
     hardContact ? `The work is in ${hardContact.gist}${lo.id !== hi.id ? `, and in ${AREA_PROSE[lo.id]}, the lowest of your areas at ${lo.score}` : ""}. ${sentences(hardContact.body, 1)}` : `No hard contact stands out between the charts${lo.id !== hi.id ? `; the work is in ${AREA_PROSE[lo.id]}, the lowest of your areas at ${lo.score}` : ""}.`,
-    pressed ? `Part of the strain is older than the two of you: ${pressed.gist_ ?? inSentence(pressed.t.title)} sets off ${pressed.mine ? "your" : `${name}’s`} own ${natalLabel}, which ${pressed.mine ? "you carry" : `${name} carries`} into any relationship.` : "",
+    pressed ? `Part of the strain is older than the two of you: ${hardContact && pairKey(hardContact.title) === pairKey(pressed.t.title) ? "that same contact" : inSentence(pressed.t.title)} sets off ${pressed.mine ? "your" : `${name}’s`} own ${natalLabel}, which ${pressed.mine ? "you carry" : `${name} carries`} into any relationship.` : "",
     inTune * 2 < n ? `By element, ${inTune === 0 ? "none" : `only ${inTune}`} of the ${n} pairings of your Sun and Moon with ${name}’s ${inTune === 1 ? "is" : "are"} in harmony, so the pair rests on its particular contacts more than on likeness.` : "",
   ];
   // What to do about it.
   const todo = [
-    lo.id !== hi.id && isLow ? AREA_PRACTICE[lo.id].low[1] : "",
+    lo.id !== hi.id && isLow ? `For ${AREA_PROSE[lo.id]}: ${AREA_PRACTICE[lo.id].low[1].replace(/^./, (c) => c.toLowerCase())}` : "",
     pressed ? `When ${inSentence(pressed.t.title)} sets things off, treat it as ${pressed.mine ? "your" : `${name}’s`} own pattern being pressed, not as something the other is doing on purpose.` : "",
-    isHigh ? AREA_PRACTICE[hi.id].high[1] : "",
+    isHigh ? `Lean on ${AREA_PROSE[hi.id]}. ${AREA_PRACTICE[hi.id].high[1]}` : "",
     `As a pair, the composite Sun in ${SIGNS[cSun]!.name} says what keeps this going. ${compositeLine}`,
   ];
   const paragraphs = [carries, work, todo].map((p) => p.filter(Boolean).join(" ")).filter(Boolean);

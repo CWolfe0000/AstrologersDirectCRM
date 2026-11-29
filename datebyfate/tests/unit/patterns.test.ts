@@ -41,7 +41,7 @@ describe("aspect patterns", () => {
     expect(ts[0]!.apex).toBe("mars");
     expect(ts[0]!.bodies).toEqual(["sun", "mars", "moon"]);
     expect(ts[0]!.title).toBe("T-Square With Mars At The Apex");
-    expect(ts[0]!.body).toContain("Sun and Moon pull against each other");
+    expect(ts[0]!.body).toContain("The Sun and the Moon pull against each other across your chart, and both press on Mars.");
     expect(of(ps, "grand-cross")).toHaveLength(0);
   });
 
@@ -80,7 +80,7 @@ describe("aspect patterns", () => {
     expect(ss[0]!.element).toBe("water");
     expect(ss[0]!.bodies).toEqual(["sun", "mercury", "venus"]);
     expect(ss[0]!.title).toBe("Stellium In Pisces");
-    expect(ss[0]!.body).toContain("Three planets stand together in Pisces: Sun, Mercury and Venus.");
+    expect(ss[0]!.body).toContain("Three planets stand together in Pisces: the Sun, Mercury and Venus.");
   });
 
   it("counts a cluster of slow planets only when asked", () => {

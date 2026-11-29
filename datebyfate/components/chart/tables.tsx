@@ -6,8 +6,8 @@ import { ASPECT_COLORS, ASPECT_GLYPHS, GLYPH_FONT, PLANET_GLYPHS, SIGN_GLYPHS, a
 import { elementClass } from "./palette";
 
 const glyph: CSSProperties = { fontFamily: GLYPH_FONT, fontVariantEmoji: "text" };
-const TH = "px-2 py-1.5 text-left text-xs font-semibold text-muted";
-const TD = "px-2 py-1.5 align-middle";
+const TH = "px-1 py-1.5 text-left text-xs font-semibold text-muted sm:px-2";
+const TD = "px-1 py-1.5 align-middle sm:px-2";
 
 function Dot({ aspect }: { aspect: WheelAspect }) {
   return <span aria-hidden="true" className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: ASPECT_COLORS[aspect.cls] }} />;
@@ -18,8 +18,8 @@ function Position({ lon }: { lon: number }) {
   const { sign, deg, min } = splitLon(lon);
   return (
     <>
-      <span className="inline-block w-[3.1rem]">{deg}°{String(min).padStart(2, "0")}′</span>
-      <span aria-hidden="true" className={`mr-1.5 inline-block w-5 text-center ${elementClass(sign, "text")}`} style={{ ...glyph, fontSize: "1.05rem", lineHeight: 1 }}>
+      {deg}°{String(min).padStart(2, "0")}′
+      <span aria-hidden="true" className={`mx-1 inline-block w-4 text-center ${elementClass(sign, "text")}`} style={{ ...glyph, fontSize: "1rem", lineHeight: 1 }}>
         {SIGN_GLYPHS[sign]}
       </span>
       {SIGNS[sign]!.name}
@@ -43,7 +43,9 @@ export function PlacementsTable({ chart }: { chart: Chart }) {
     rows.push({ key: "mc", glyph: null, short: "MC", name: POINT_NAMES.mc, lon: houses.mc, house: null, retro: false });
   }
   return (
-    <table className="w-full border-collapse text-sm text-ink">
+    // Scrolls inside its own box on the narrowest phones rather than pushing the card wider.
+    <div className="relative max-w-full overflow-x-auto">
+    <table className="w-full border-collapse text-[13px] text-ink sm:text-sm">
       <thead>
         <tr className="border-b border-line">
           <th scope="col" className={TH}>
@@ -68,7 +70,7 @@ export function PlacementsTable({ chart }: { chart: Chart }) {
         {rows.map((r) => (
           <tr key={r.key} className="border-b border-line last:border-b-0">
             <th scope="row" className={`${TD} whitespace-nowrap text-left font-medium`}>
-              <span aria-hidden="true" className="mr-2 inline-block w-6 text-center text-muted" style={r.glyph ? { ...glyph, fontSize: "1.05rem", lineHeight: 1 } : { fontSize: "0.625rem", fontWeight: 600, letterSpacing: "0.02em" }}>
+              <span aria-hidden="true" className="mr-1 inline-block w-5 text-center text-muted sm:mr-2 sm:w-6" style={r.glyph ? { ...glyph, fontSize: "1.05rem", lineHeight: 1 } : { fontSize: "0.625rem", fontWeight: 600, letterSpacing: "0.02em" }}>
                 {r.glyph ?? r.short}
               </span>
               {r.name}
@@ -80,6 +82,7 @@ export function PlacementsTable({ chart }: { chart: Chart }) {
         ))}
       </tbody>
     </table>
+    </div>
   );
 }
 
@@ -125,7 +128,7 @@ export function AspectTable({ chart }: { chart: Chart }) {
 export function AspectGrid({ inner, outer, innerLabel = "Inner chart", outerLabel = "Outer chart" }: { inner: Chart; outer: Chart; innerLabel?: string; outerLabel?: string }) {
   const found = new Map(aspectsBetween(inner, outer).map((a) => [`${a.a}-${a.b}`, a]));
   return (
-    <div className="w-full max-w-full overflow-x-auto">
+    <div className="relative w-full max-w-full overflow-x-auto">
       <table className="border-collapse text-sm text-ink">
         <caption className="mb-2 whitespace-nowrap text-left text-xs text-muted">
           Rows: {innerLabel} · Columns: {outerLabel}

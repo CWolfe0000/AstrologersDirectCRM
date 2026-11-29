@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Avatar } from "@/components/avatar";
 import Link from "next/link";
 import { PageHeader } from "@/components/app-shell";
 import { signName } from "@/lib/astro/zodiac";
@@ -35,7 +36,7 @@ export default async function People() {
             <tbody className="divide-y divide-line">
               {people.map((p) => (
                 <tr key={p.id} className="hover:bg-canvas">
-                  <th scope="row" className="px-4 py-3 font-medium"><Link href={`/app/people/${p.id}`} className="link !text-ink">{p.name}</Link></th>
+                  <th scope="row" className="px-4 py-3 font-medium"><Link href={`/app/people/${p.id}`} className="link !text-ink inline-flex items-center gap-2.5"><Avatar name={p.name} sunSign={signName(p.chart.bodies.sun.lon)} size={28} />{p.name}</Link></th>
                   <td className="px-4 py-3"><span className={`chip ${statusOf(p) === "past" ? "bg-canvas-2 text-ink-2" : statusOf(p) === "current" ? "bg-accent-50 text-accent" : "bg-sage-50 text-sage-dark"}`}>{STATUS_LABEL[statusOf(p)]}</span></td>
                   <td className="px-4 py-3">{signName(p.chart.bodies.sun.lon)}</td>
                   <td className="px-4 py-3">{p.chart.moonSignCertain ? signName(p.chart.bodies.moon.lon) : "Uncertain"}</td>

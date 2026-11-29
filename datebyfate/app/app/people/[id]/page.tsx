@@ -1,4 +1,8 @@
 import type { Metadata } from "next";
+import { ScoreRadar } from "@/components/chart/radar";
+import { detectPatterns } from "@/lib/astro/patterns";
+import { SynthesisCard } from "@/components/synthesis";
+import { chartSynthesis, coupleSynthesis } from "@/lib/reading/synthesis";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { removePerson } from "@/app/actions";
@@ -91,8 +95,9 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
     const judged = check ? check.carried.length + check.absent.length : 0;
     return (
       <>
+        {user.premium && <div className="mb-5"><SynthesisCard synthesis={chartSynthesis(person.chart, { person: person.name })} eyebrow={`${person.name}: The Short Version`} /></div>}
         <div className="grid gap-5 xl:grid-cols-[minmax(0,520px)_1fr]">
-          <div className="card self-start"><ChartWheel chart={person.chart} label={`${person.name}’s birth chart`} /></div>
+          <div className="card-dark self-start"><ChartWheel chart={person.chart} tone="dark" patterns={detectPatterns(person.chart).filter((f) => f.kind !== "stellium")} label={`${person.name}’s Birth Chart`} /></div>
           <div className="space-y-5">
             <div className="card">
               <h3 className="mb-3 text-[18px]">The Relationship</h3>
@@ -144,19 +149,23 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
       return (
         <>
           <ScoreSummary scores={scores} name={person.name} />
-          <div className="card mx-auto mt-5 max-w-[560px]"><ChartWheel chart={self.chart} outer={person.chart} label="Your Birth Chart" outerLabel={`${person.name}’s planets`} /></div>
+          <div className="card mx-auto mt-5 max-w-[560px]"><ChartWheel chart={self.chart} outer={person.chart} label="Your Birth Chart" outerLabel={`${person.name}’s Planets`} /></div>
           <div className="mt-6">{locked(`${plural(report.fusions.length + report.flowing.length, "Flowing Contact")} And ${plural(report.challenging.length, "Challenging Contact")} Between Your Charts`, "Subscribe to see your scores for love language, emotional, intellectual and physical compatibility and staying power, and to read each contact, your elements together, where you land in each other’s lives, and the full aspect grid.")}</div>
         </>
       );
     return (
       <>
         <NoteList notes={[...report.notes, ...scores.notes]} />
-        <ScoreSummary scores={scores} name={person.name} />
+        <div className="mb-5"><SynthesisCard synthesis={coupleSynthesis(self.chart, person.chart, person.name)} eyebrow="The Two Of You: The Short Version" /></div>
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:items-center">
+          <ScoreSummary scores={scores} name={person.name} />
+          <div className="card"><ScoreRadar scores={scores} label={`You And ${person.name}`} /></div>
+        </div>
         <div className="mt-5"><ScoreCards scores={scores} /></div>
         <p className="mt-3 max-w-3xl text-[12.5px] text-muted">The scores compare your charts planet by planet through the elements, after Stephen Arroyo, and add the aspects your planets actually make to each other. Arroyo describes levels of harmony and gives no numbers: the numbers and weights are Datebyfate’s own. A low score names where the work is. It is not a verdict.</p>
         <div className="mt-8 grid gap-5 xl:grid-cols-[minmax(0,560px)_1fr]">
           <div className="card self-start">
-            <ChartWheel chart={self.chart} outer={person.chart} label="Your Birth Chart" outerLabel={`${person.name}’s planets`} />
+            <ChartWheel chart={self.chart} outer={person.chart} label="Your Birth Chart" outerLabel={`${person.name}’s Planets`} />
             <p className="mt-2 text-center text-[12.5px] text-muted">Your chart inside, {person.name}’s planets outside. Lines are aspects between the two.</p>
           </div>
           <div className="card min-w-0">

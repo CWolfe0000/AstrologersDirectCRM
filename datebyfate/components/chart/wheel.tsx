@@ -199,7 +199,9 @@ export function ChartWheel({ chart, outer, label = "Birth chart", outerLabel = "
     const lines = [POINT_NAMES[id], `${formatLon(b.lon)}${retro ? " · Retrograde" : ""}`, ...(house ? [`${ordinal(house)} House`] : [])];
     const w = Math.max(...lines.map((l) => l.length)) * 6.3 + 22;
     const h = lines.length * 16 + 12;
-    const [cx, cy] = pt(r.glyph - r.font * 0.8 - h / 2 - 6, a);
+    // Far enough toward the centre that the box clears the glyph, whichever side of the wheel it is on.
+    const rad = (a * Math.PI) / 180;
+    const [cx, cy] = pt(r.glyph - r.font * 0.8 - 6 - (Math.abs(Math.cos(rad)) * w) / 2 - (Math.abs(Math.sin(rad)) * h) / 2, a);
     const x = Math.round(Math.min(596 - w, Math.max(4, cx - w / 2)));
     const y = Math.round(Math.min(596 - h, Math.max(4, cy - h / 2)));
     tips.push(

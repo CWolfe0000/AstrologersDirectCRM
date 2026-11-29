@@ -179,8 +179,8 @@ function totals(ctx: AspectContext): { detail: AspectDetail[]; pressure: number;
 /** "the Sun", "the Moon", "Saturn". */
 export const the = (id: BodyId) => (id === "sun" || id === "moon" ? `the ${POINT_NAMES[id]}` : POINT_NAMES[id]);
 const degrees = (orb: number) => (Number.isNaN(orb) ? "" : `, ${orb.toFixed(1)}° from exact`);
-/** "Saturn, ruler of the chart (square, 1.2° from exact)" */
-export const aspectPhrase = (d: AspectDetail) => `${the(d.other)}${d.roles.length ? `, ${d.roles.join(" and ")}` : ""} (${d.aspect}${degrees(d.orb)})`;
+/** "Saturn (square, 1.2° from exact; ruler of the chart)" */
+export const aspectPhrase = (d: AspectDetail) => `${the(d.other)} (${d.aspect}${degrees(d.orb)}${d.roles.length ? `; ${d.roles.join(" and ")}` : ""})`;
 
 export interface Weighed { body: string; expressions: string[]; lean: string; basis: string }
 

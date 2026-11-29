@@ -73,8 +73,11 @@ const STELLIUM_MANNER: Record<Element, string> = {
 
 const MODES = ["Cardinal", "Fixed", "Mutable"] as const;
 const COUNT = ["", "", "", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
-const nm = (id: BodyId) => POINT_NAMES[id];
-const list = (ids: BodyId[]) => ids.map(nm).join(", ").replace(/, ([^,]*)$/, " and $1");
+/** The name as it reads in a sentence: "the Sun", "the Moon", "Venus". */
+const nm = (id: BodyId) => (isLuminary(id) ? `the ${POINT_NAMES[id]}` : POINT_NAMES[id]);
+const cap = (text: string) => text[0]!.toUpperCase() + text.slice(1);
+/** "the Sun, Mercury and Venus", in the usual order of the planets whatever order the figure is drawn in. */
+const list = (ids: BodyId[]) => [...ids].sort((a, b) => PLANETS.indexOf(a) - PLANETS.indexOf(b)).map(nm).join(", ").replace(/, ([^,]*)$/, " and $1");
 
 export interface PatternOptions {
   /**
@@ -136,7 +139,7 @@ export function detectPatterns(chart: Chart, options: PatternOptions = {}): Patt
         kind: "grand-cross",
         bodies,
         title: modes.size === 1 ? `Grand Cross In ${MODES[[...modes][0]!]} Signs` : "Grand Cross",
-        body: `${list(bodies)} hold one another in two oppositions and four squares. You carry a great deal of drive and a great deal of strain at once, and in love you tend to answer every demand at the same moment: a relationship goes best for you when it has a steady rhythm and one thing is dealt with at a time.`,
+        body: `${cap(list(bodies))} hold one another in two oppositions and four squares. You carry a great deal of drive and a great deal of strain at once, and in love you tend to answer every demand at the same moment: a relationship goes best for you when it has a steady rhythm and one thing is dealt with at a time.`,
         orb: o1 + o2 + squares.reduce<number>((t, s) => t + s!, 0),
       });
     }
@@ -154,8 +157,8 @@ export function detectPatterns(chart: Chart, options: PatternOptions = {}): Patt
         kind: "t-square",
         bodies: [a, apex, b],
         apex,
-        title: `T-Square With ${nm(apex)} At The Apex`,
-        body: `${nm(a)} and ${nm(b)} pull against each other across your chart, and both press on ${nm(apex)}. In love the strain comes out through ${FOCUS[apex as keyof typeof FOCUS]}, and that is where you do your growing: a partner meets this side of you early and often.`,
+        title: `T-Square With ${POINT_NAMES[apex]} At The Apex`,
+        body: `${cap(nm(a))} and ${nm(b)} pull against each other across your chart, and both press on ${nm(apex)}. In love the strain comes out through ${FOCUS[apex as keyof typeof FOCUS]}, and that is where you do your growing: a partner meets this side of you early and often.`,
         orb: o + s1 + s2,
       });
     }
@@ -177,7 +180,7 @@ export function detectPatterns(chart: Chart, options: PatternOptions = {}): Patt
           bodies,
           element,
           title: element ? `Grand Trine In ${element[0]!.toUpperCase()}${element.slice(1)}` : "Grand Trine",
-          body: `${list(bodies)} stand a third of the sky apart and feed one another, so ${element ? TRINE_TEXT[element][0] : "what these three planets stand for"} ${element ? "come" : "comes"} easily to you in love. ${element ? TRINE_TEXT[element][1] : TRINE_TEXT.fire[1]}`,
+          body: `${cap(list(bodies))} stand a third of the sky apart and feed one another, so ${element ? TRINE_TEXT[element][0] : "what these three planets stand for"} ${element ? "come" : "comes"} easily to you in love. ${element ? TRINE_TEXT[element][1] : TRINE_TEXT.fire[1]}`,
           orb: t.reduce<number>((s, x) => s + x!, 0),
         });
       }
@@ -198,8 +201,8 @@ export function detectPatterns(chart: Chart, options: PatternOptions = {}): Patt
           kind: "yod",
           bodies: [a, apex, b],
           apex,
-          title: `Yod Pointing To ${nm(apex)}`,
-          body: `${nm(a)} and ${nm(b)} work together easily, and both stand at an awkward angle to ${nm(apex)}. In love ${FOCUS[apex as keyof typeof FOCUS]} is the part that keeps needing adjustment, and the adjusting is what gives your relationships their direction.`,
+          title: `Yod Pointing To ${POINT_NAMES[apex]}`,
+          body: `${cap(nm(a))} and ${nm(b)} work together easily, and both stand at an awkward angle to ${nm(apex)}. In love ${FOCUS[apex as keyof typeof FOCUS]} is the part that keeps needing adjustment, and the adjusting is what gives your relationships their direction.`,
           orb: s + q1 + q2,
         });
       }
@@ -225,7 +228,7 @@ export function detectPatterns(chart: Chart, options: PatternOptions = {}): Patt
       sign,
       element,
       title: `Stellium In ${name}`,
-      body: `${COUNT[members.length]} planets stand together in ${name}: ${list(byLon(members))}. So much of you is in one sign that in love you are ${STELLIUM_MANNER[element]}, and you tend to feel most at home with someone who has a planet in ${name} too.`,
+      body: `${COUNT[members.length]} planets stand together in ${name}: ${list(members)}. So much of you is in one sign that in love you are ${STELLIUM_MANNER[element]}, and you tend to feel most at home with someone who has a planet in ${name} too.`,
       orb: 0,
     });
   }

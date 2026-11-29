@@ -30,7 +30,7 @@ export default async function Timing() {
       </PageHeader>
       <div className="grid gap-5 xl:grid-cols-[minmax(0,520px)_1fr]">
         <div className="card self-start">
-          <ChartWheel chart={self.chart} outer={{ bodies: bodiesAt(Date.now()), houses: null, moonSignCertain: true, utc: new Date().toISOString() }} label="Your Birth Chart" outerLabel="The sky today" />
+          <ChartWheel chart={self.chart} outer={{ bodies: bodiesAt(Date.now()), houses: null, moonSignCertain: true, utc: new Date().toISOString() }} label="Your Birth Chart" outerLabel="The Sky Today" />
           <p className="mt-2 text-center text-[12.5px] text-muted">Your chart inside, today’s sky outside.</p>
         </div>
         <div className="space-y-5">

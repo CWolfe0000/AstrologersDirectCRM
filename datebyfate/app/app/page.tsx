@@ -1,4 +1,9 @@
 import type { Metadata } from "next";
+import { PatternCards } from "@/components/chart/pattern-cards";
+import { SkyBand } from "@/components/chart/sky-band";
+import { detectPatterns } from "@/lib/astro/patterns";
+import { SynthesisCard } from "@/components/synthesis";
+import { chartSynthesis } from "@/lib/reading/synthesis";
 import Link from "next/link";
 import { saveSelf } from "@/app/actions";
 import { PageHeader } from "@/components/app-shell";
@@ -40,25 +45,34 @@ export default async function You({ searchParams }: { searchParams: Promise<{ ta
   const self = ctx.self;
   const pattern = ownPattern(self.chart);
   const windows = tab === "pattern" ? ownTiming(self.chart) : [];
+  // T-squares, grand trines and the like are drawn on the wheel; a stellium already has its own card.
+  const figures = detectPatterns(self.chart).filter((f) => f.kind !== "stellium");
   return (
     <div>
       <PageHeader title="You" subtitle={`Born ${formatDate(self.birth.date)}${self.birth.time ? ` at ${self.birth.time}` : ", time unknown"}, ${self.birth.place}`}>
         <Link href="/app/you" className="btn-ghost">Change Birth Details</Link>
       </PageHeader>
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,560px)_1fr]">
-        <div className="card self-start"><ChartWheel chart={self.chart} label={`${user.name}’s birth chart`} /></div>
-        <div className="space-y-5">
-          <PatternHeadline pattern={pattern} placements={placementsOf(self.chart)} />
-          <div className="card">
-            <h3 className="mb-3 text-[18px]">Placements</h3>
-            <PlacementsTable chart={self.chart} />
-          </div>
-        </div>
-      </div>
+      <SkyBand wheel={<ChartWheel chart={self.chart} tone="dark" patterns={figures} label={`${user.name}’s Birth Chart`} />}>
+        <PatternHeadline pattern={pattern} placements={placementsOf(self.chart)} tone="dark" bare />
+      </SkyBand>
+
+      {tab === "pattern" && <div className="mt-6"><SynthesisCard synthesis={chartSynthesis(self.chart)} eyebrow="The Short Version" /></div>}
 
       <div className="mt-8"><Tabs base="/app" tabs={TABS} current={tab} /></div>
 
+      {tab === "aspects" && (
+        <div className="card mt-6">
+          <h2 className="mb-3 text-[22px]">Placements</h2>
+          <PlacementsTable chart={self.chart} />
+        </div>
+      )}
+      {tab === "aspects" && figures.length > 0 && (
+        <div className="mt-6">
+          <h2 className="mb-3 text-[22px]">Aspect Patterns</h2>
+          <PatternCards patterns={figures} />
+        </div>
+      )}
       {tab === "aspects" ? (
         <div className="card">
           <h2 className="mb-3 text-[22px]">Aspects In Your Chart</h2>

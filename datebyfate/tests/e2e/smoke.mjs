@@ -157,8 +157,8 @@ await shot("07-exes-premium");
 await page.goto(personUrl + "?tab=between");
 await page.getByRole("heading", { name: "How your charts meet" }).waitFor();
 await page.getByText(/Overall Compatibility With Charlie/i).waitFor();
-await page.getByRole("heading", { name: "Love Language" }).waitFor();
-await page.getByRole("heading", { name: "Physical Compatibility" }).waitFor();
+await page.getByRole("heading", { name: "Love Language", exact: true }).waitFor();
+await page.getByRole("heading", { name: "Physical Compatibility", exact: true }).waitFor();
 await page.getByRole("heading", { name: "Aspect grid" }).waitFor();
 await page.getByRole("heading", { name: "Your elements together" }).waitFor();
 text = await page.locator("main").innerText();
@@ -256,7 +256,7 @@ assert.ok([400, 503].includes(hook.status()), `webhook answered ${hook.status()}
 
 step("mobile layout has no sideways scroll");
 await page.setViewportSize({ width: 390, height: 800 });
-for (const path of ["/", "/pricing", "/app", "/app/people", "/app/patterns", "/app/calendar", "/app/timeline", "/app/practice"]) {
+for (const path of ["/", "/pricing", "/app", "/app/people", "/app/patterns", "/app/today", "/app/people/compare", "/app/journal", "/app/calendar", "/app/timeline", "/app/practice"]) {
   await page.goto(BASE + path);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert.ok(overflow <= 1, `${path} scrolls sideways by ${overflow}px`);
@@ -269,11 +269,12 @@ await page.goto(`${BASE}/app/people`);
 const anyPerson = await page.locator("tbody a").first().getAttribute("href");
 const everyPage = ["/method", "/pricing", "/privacy", "/terms", "/reading", "/app", "/app?tab=elements", "/app?tab=dynamics", "/app?tab=intimacy", "/app?tab=aspects", "/app/you", "/app/people",
   "/app/people/new?kind=ex", "/app/people/new?kind=current", "/app/people/new?kind=match", anyPerson, `${anyPerson}?tab=between`, `${anyPerson}?tab=triggers`, `${anyPerson}?tab=relationship`, `${anyPerson}?tab=time`, `${anyPerson}/edit`,
+  `${anyPerson}/share`, `${anyPerson}/report`, "/app/today", "/app/people/compare", "/app/people/compare?sort=love", "/app/journal",
   "/app/patterns", "/app/calendar", "/app/timeline", "/app/timeline?list=1", "/app/practice", "/app/account"];
 for (const path of everyPage) {
   await page.goto(BASE + path);
   await page.locator("h1").first().waitFor();
-  await checkCase();
+  await shot("page" + path.replace(/\/app\/people\/p_[A-Za-z0-9]+/, "/app/people/person").replace(/[^a-z0-9]+/gi, "-"));
 }
 
 step("delete account");

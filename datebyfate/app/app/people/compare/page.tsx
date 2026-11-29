@@ -82,7 +82,7 @@ export default async function Compare({ searchParams }: { searchParams: Promise<
         <p className="card text-ink-2">Nobody here yet. Add the people you have been with, are with, or have just met, and their scores with you appear here in one table.</p>
       ) : (
         <>
-          <div className="card overflow-x-auto !p-0" role="region" aria-label="Scores For Everyone You Have Added" tabIndex={0}>
+          <div className="card relative max-w-full overflow-x-auto !p-0" role="region" aria-label="Scores For Everyone You Have Added" tabIndex={0}>
             <table className={`w-full text-left text-[13.5px] ${user.premium ? "min-w-[900px]" : "min-w-[420px]"}`}>
               <caption className="sr-only">Compatibility scores out of 100 for each person, sorted by {columns.find((c) => c.key === sort)!.label}, {ascending ? "ascending" : "descending"}.</caption>
               <thead className="border-b border-line text-[11.5px] uppercase tracking-wider text-muted">

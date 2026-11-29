@@ -1,5 +1,5 @@
 import type { Pattern, PatternKind } from "@/lib/astro/patterns";
-import { POINT_NAMES } from "@/lib/astro/zodiac";
+import { POINT_NAMES, SIGNS } from "@/lib/astro/zodiac";
 import { PLANET_GLYPHS, SIGN_GLYPHS } from "@/lib/astro/wheel";
 import { elementClass } from "./palette";
 
@@ -45,6 +45,7 @@ export function PatternCards({ patterns, className = "" }: { patterns: Pattern[]
             {p.sign !== undefined && (
               <span className={`whitespace-nowrap font-medium ${elementClass(p.sign, "text")}`}>
                 <span aria-hidden="true" className="glyph mr-1 text-[15px] leading-none">{SIGN_GLYPHS[p.sign]}</span>
+                {SIGNS[p.sign]!.name}
               </span>
             )}
             {p.bodies.map((id) => (
