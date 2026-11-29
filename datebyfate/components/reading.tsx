@@ -235,8 +235,8 @@ export function TriggerList({ aspects, quiet }: { aspects: DifficultAspect[]; qu
         const tag = a.triggers.length && a.eased.length ? "Set Off And Eased" : a.triggers.length ? "Set Off" : a.eased.length ? "Eased" : "Left Alone";
         return (
           <AspectCard key={a.key} name={a.name} body={a.body} basis={a.basis} tag={tag} active={tag !== "Left Alone"} quiet={quiet}>
-            <Touches label="Set off by" items={a.triggers} />
-            <Touches label="Eased by" items={a.eased} />
+            <Touches label="Set Off By" items={a.triggers} />
+            <Touches label="Eased By" items={a.eased} />
           </AspectCard>
         );
       })}
@@ -250,7 +250,7 @@ export function GiftList({ gifts, quiet }: { gifts: Gift[]; quiet: string }) {
     <div className="grid gap-4">
       {gifts.map((g) => (
         <AspectCard key={g.key} name={g.name} body={g.body} basis={g.basis} tag={g.broughtOut.length ? "Brought Out" : "Not Touched"} active={g.broughtOut.length > 0} quiet={quiet}>
-          <Touches label="Brought out by" items={g.broughtOut} />
+          <Touches label="Brought Out By" items={g.broughtOut} />
         </AspectCard>
       ))}
     </div>

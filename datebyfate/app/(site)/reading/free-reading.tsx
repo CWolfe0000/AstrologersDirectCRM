@@ -18,7 +18,7 @@ export function FreeReadingTool({ signedIn }: { signedIn: boolean }) {
     return (
       <div>
         <div className="grid gap-5 lg:grid-cols-[minmax(0,520px)_1fr]">
-          <div className="card"><ChartWheel chart={result.chart} label="Your birth chart" /></div>
+          <div className="card"><ChartWheel chart={result.chart} label="Your Birth Chart" /></div>
           <PatternHeadline pattern={result.pattern} placements={result.placements} />
         </div>
         <PatternBody pattern={result.pattern} elements={result.elements} part="all" />

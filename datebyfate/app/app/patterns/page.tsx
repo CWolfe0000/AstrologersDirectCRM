@@ -10,7 +10,7 @@ import { seeded } from "@/lib/server/reference";
 
 export const metadata: Metadata = { title: "Patterns" };
 
-const STRENGTH = { strong: "Strong repeat", clear: "Clear repeat", faint: "Faint repeat" } as const;
+const STRENGTH = { strong: "Strong Repeat", clear: "Clear Repeat", faint: "Faint Repeat" } as const;
 
 export default async function Exes() {
   const user = await requireUser();
@@ -92,7 +92,7 @@ export default async function Exes() {
                     <InsightCard
                       key={r.key}
                       insight={{ title: r.title, body: r.body, basis: `${r.names.join(", ")} · usual rate ${oneIn(r.baseRate)}` }}
-                      tag={<span className={`chip ${r.strength === "faint" ? "bg-canvas-2 text-ink-2" : "bg-accent-50 text-accent"}`}>{r.count} of {r.of} · {STRENGTH[r.strength]}</span>}
+                      tag={<span className={`chip ${r.strength === "faint" ? "bg-canvas-2 text-ink-2" : "bg-accent-50 text-accent"}`}>{r.count} Of {r.of} · {STRENGTH[r.strength]}</span>}
                     />
                   ))}
                 </div>

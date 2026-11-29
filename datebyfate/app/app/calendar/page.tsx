@@ -28,7 +28,7 @@ export default async function Timing() {
       <PageHeader title="Calendar" subtitle="What is working on the relationship side of your chart over the next 12 months. Each period is a question put to you, with a task and a trap. None of it says what will happen." />
       <div className="grid gap-5 xl:grid-cols-[minmax(0,520px)_1fr]">
         <div className="card self-start">
-          <ChartWheel chart={self.chart} outer={{ bodies: bodiesAt(Date.now()), houses: null, moonSignCertain: true, utc: new Date().toISOString() }} label="Your birth chart" outerLabel="The sky today" />
+          <ChartWheel chart={self.chart} outer={{ bodies: bodiesAt(Date.now()), houses: null, moonSignCertain: true, utc: new Date().toISOString() }} label="Your Birth Chart" outerLabel="The sky today" />
           <p className="mt-2 text-center text-[12.5px] text-muted">Your chart inside, today’s sky outside.</p>
         </div>
         <div className="space-y-5">

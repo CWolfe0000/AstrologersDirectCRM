@@ -22,15 +22,15 @@ export function BirthFields({ initial, who, onChange }: { initial?: Birth | null
     <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="label" htmlFor="birth-date">Date of birth</label>
+          <label className="label" htmlFor="birth-date">Date Of Birth</label>
           <input id="birth-date" name="date" type="date" required min="1900-01-01" max={new Date().toISOString().slice(0, 10)} className="input" value={date} onChange={(e) => setDate(e.target.value)} />
         </div>
         <div>
-          <label className="label" htmlFor="birth-time">Time of birth</label>
+          <label className="label" htmlFor="birth-time">Time Of Birth</label>
           <input id="birth-time" name="time" type="time" className="input disabled:bg-cream-2 disabled:text-muted" required={!unknown} disabled={unknown} value={unknown ? "" : time} onChange={(e) => setTime(e.target.value)} />
           <label className="mt-2 flex items-center gap-2 text-sm text-ink-2">
             <input type="checkbox" name="timeUnknown" className="h-4 w-4 accent-rose" checked={unknown} onChange={(e) => setUnknown(e.target.checked)} />
-            {who === "you" ? "I don’t know my birth time" : "I don’t know their birth time"}
+            {who === "you" ? "I Don’t Know My Birth Time" : "I Don’t Know Their Birth Time"}
           </label>
         </div>
       </div>

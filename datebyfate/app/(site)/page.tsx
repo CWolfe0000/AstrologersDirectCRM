@@ -33,7 +33,7 @@ export default function Home() {
               <span className="text-sm text-cream/60">Two minutes. No account needed.</span>
             </div>
           </div>
-          <div className="rounded-3xl border border-cream/15 bg-night-2 p-6 sm:p-8" aria-label="Example of a pattern across past partners">
+          <div className="rounded-3xl border border-cream/15 bg-night-2 p-6 sm:p-8" aria-label="Example Of A Pattern Across Past Partners">
             <p className="text-sm text-cream/60">Example · across 4 past partners</p>
             <ul className="mt-4 space-y-3">
               {[

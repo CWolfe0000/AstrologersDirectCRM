@@ -45,12 +45,12 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
     person.metDate && `Met ${formatDate(person.metDate)}`,
     person.startDate && `Began ${formatDate(person.startDate)}`,
     person.endDate && `Ended ${formatDate(person.endDate)}`,
-    person.ending && `Ended by ${person.ending === "me" ? "you" : person.ending === "them" ? "them" : "both of you"}`,
-    person.livedTogether && "Lived together",
+    person.ending && `Ended By ${person.ending === "me" ? "You" : person.ending === "them" ? "Them" : "Both Of You"}`,
+    person.livedTogether && "Lived Together",
     person.married && "Married",
-    person.children && "Children together",
-    person.stayedFriends === true ? "Stayed friends" : person.stayedFriends === false ? "Not in touch as friends" : null,
-    person.met && `First met in ${person.met.place}`,
+    person.children && "Children Together",
+    person.stayedFriends === true ? "Stayed Friends" : person.stayedFriends === false ? "Not In Touch As Friends" : null,
+    person.met && `First Met In ${person.met.place}`,
   ].filter((x): x is string => !!x);
 
   const header = (
@@ -142,7 +142,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
       return (
         <>
           <ScoreSummary scores={scores} name={person.name} />
-          <div className="card mx-auto mt-5 max-w-[560px]"><ChartWheel chart={self.chart} outer={person.chart} label="Your birth chart" outerLabel={`${person.name}’s planets`} /></div>
+          <div className="card mx-auto mt-5 max-w-[560px]"><ChartWheel chart={self.chart} outer={person.chart} label="Your Birth Chart" outerLabel={`${person.name}’s planets`} /></div>
           <div className="mt-6">{locked(`${plural(report.fusions.length + report.flowing.length, "Flowing Contact")} And ${plural(report.challenging.length, "Challenging Contact")} Between Your Charts`, "Subscribe to see your scores for love language, emotional, intellectual and physical compatibility and staying power, and to read each contact, your elements together, where you land in each other’s lives, and the full aspect grid.")}</div>
         </>
       );
@@ -154,7 +154,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
         <p className="mt-3 max-w-3xl text-[12.5px] text-muted">The scores compare your charts planet by planet through the elements, after Stephen Arroyo, and add the aspects your planets actually make to each other. Arroyo describes levels of harmony and gives no numbers: the numbers and weights are Datebyfate’s own. A low score names where the work is. It is not a verdict.</p>
         <div className="mt-8 grid gap-5 xl:grid-cols-[minmax(0,560px)_1fr]">
           <div className="card self-start">
-            <ChartWheel chart={self.chart} outer={person.chart} label="Your birth chart" outerLabel={`${person.name}’s planets`} />
+            <ChartWheel chart={self.chart} outer={person.chart} label="Your Birth Chart" outerLabel={`${person.name}’s planets`} />
             <p className="mt-2 text-center text-[12.5px] text-muted">Your chart inside, {person.name}’s planets outside. Lines are aspects between the two.</p>
           </div>
           <div className="card min-w-0">

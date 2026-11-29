@@ -10,7 +10,7 @@ export function HomeForm({ initial }: { initial: Place | null }) {
   const [place, setPlace] = useState<Place | null>(initial);
   return (
     <form action={action} className="space-y-3">
-      <PlacePicker value={place} onChange={setPlace} label="Where you live now" />
+      <PlacePicker value={place} onChange={setPlace} label="Where You Live Now" />
       <input type="hidden" name="place" value={place?.place ?? ""} />
       <input type="hidden" name="lat" value={place?.lat ?? ""} />
       <input type="hidden" name="lon" value={place?.lon ?? ""} />

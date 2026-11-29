@@ -95,27 +95,27 @@ export function PersonForm({ action, status: firstStatus, initial, submit }: { a
   const set = (k: keyof typeof extra) => (e: React.ChangeEvent<HTMLSelectElement | HTMLInputElement>) => setExtra((x) => ({ ...x, [k]: e.target.value }));
   const today = new Date().toISOString().slice(0, 10);
   const past = status === "past";
-  const dates: [("metDate" | "startDate" | "endDate"), string][] = [["metDate", "Day you met"], ...(status === "new" ? [] : [["startDate", "Day it began"] as ["startDate", string]]), ...(past ? [["endDate", "Day it ended (if it has)"] as ["endDate", string]] : [])];
-  const details: [("stayedFriends" | "livedTogether" | "married" | "children"), string][] = status === "new" ? [] : [...(past ? [["stayedFriends", "Did you stay friends"] as ["stayedFriends", string]] : []), ["livedTogether", past ? "Did you live together" : "Do you live together"], ["married", past ? "Were you married" : "Are you married"], ["children", "Children together"]];
+  const dates: [("metDate" | "startDate" | "endDate"), string][] = [["metDate", "Day You Met"], ...(status === "new" ? [] : [["startDate", "Day It Began"] as ["startDate", string]]), ...(past ? [["endDate", "Day It Ended (If It Has)"] as ["endDate", string]] : [])];
+  const details: [("stayedFriends" | "livedTogether" | "married" | "children"), string][] = status === "new" ? [] : [...(past ? [["stayedFriends", "Did You Stay Friends"] as ["stayedFriends", string]] : []), ["livedTogether", past ? "Did You Live Together" : "Do You Live Together"], ["married", past ? "Were You Married" : "Are You Married"], ["children", "Children Together"]];
   return (
     <form action={formAction} className="space-y-5">
       {initial && <input type="hidden" name="id" value={initial.id} />}
       <div>
-        <label className="label" htmlFor="status">Who they are to you</label>
+        <label className="label" htmlFor="status">Who They Are To You</label>
         <select id="status" name="status" className="input" value={status} onChange={(e) => setStatus(e.target.value as Status)}>
-          <option value="current">Current partner</option>
-          <option value="past">Past partner</option>
-          <option value="new">Someone new</option>
+          <option value="current">Current Partner</option>
+          <option value="past">Past Partner</option>
+          <option value="new">Someone New</option>
         </select>
       </div>
       <div>
-        <label className="label" htmlFor="person-name">Name or nickname</label>
+        <label className="label" htmlFor="person-name">Name Or Nickname</label>
         <input id="person-name" name="name" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} className="input" autoComplete="off" aria-describedby="person-name-hint" />
         <p id="person-name-hint" className="mt-1.5 text-sm text-muted">Only you see this. A nickname or initial is enough.</p>
       </div>
       <BirthFields who="them" initial={initial?.birth} />
       <div className="border-t border-line pt-5">
-        <PlacePicker value={met} onChange={setMet} label="Where you first met in person (optional)" />
+        <PlacePicker value={met} onChange={setMet} label="Where You First Met In Person (Optional)" />
         <p className="-mt-1 text-sm text-muted">The chart of the relationship itself is cast for this place. Leave it empty if you are not sure.</p>
         <input type="hidden" name="metPlace" value={met?.place ?? ""} />
         <input type="hidden" name="metLat" value={met?.lat ?? ""} />
@@ -136,12 +136,12 @@ export function PersonForm({ action, status: firstStatus, initial, submit }: { a
         <div className="grid gap-4 sm:grid-cols-2">
           {past && (
             <div>
-              <label className="label" htmlFor="ending">Who ended it</label>
+              <label className="label" htmlFor="ending">Who Ended It</label>
               <select id="ending" name="ending" className="input" value={extra.ending} onChange={set("ending")}>
                 <option value="">Choose</option>
-                <option value="me">I did</option>
-                <option value="them">They did</option>
-                <option value="mutual">Both of us</option>
+                <option value="me">I Did</option>
+                <option value="them">They Did</option>
+                <option value="mutual">Both Of Us</option>
               </select>
             </div>
           )}

@@ -17,7 +17,7 @@ export default async function Signup() {
         action={signup}
         submit="Create Account"
         fields={[
-          { name: "name", label: "First name", type: "text", autoComplete: "given-name" },
+          { name: "name", label: "First Name", type: "text", autoComplete: "given-name" },
           { name: "email", label: "Email", type: "email", autoComplete: "email" },
           { name: "password", label: "Password", type: "password", autoComplete: "new-password", hint: "At least 10 characters." },
         ]}

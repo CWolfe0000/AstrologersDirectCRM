@@ -80,7 +80,7 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
       </PageHeader>
 
       {others.length > 0 && (
-        <nav aria-label="Whose timeline" className="mb-5 flex flex-wrap gap-2">
+        <nav aria-label="Whose Timeline" className="mb-5 flex flex-wrap gap-2">
           {[self, ...others].map((p) => (
             <Link key={p.id} href={href(p.id, year)} aria-current={p === person ? "page" : undefined} className={`chip h-8 border px-3.5 text-[13px] ${p === person ? "border-accent bg-accent text-white" : "border-line-strong bg-white text-ink hover:bg-canvas"}`}>
               {p === self ? "You" : p.name}
@@ -123,9 +123,9 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
         </div>
       </TimelineScroll>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12.5px] text-muted">
-        <Key className="bg-accent-200" text="Good window" />
-        <Key className="bg-accent" text="Ideal window" />
-        {user.premium && <><Key className="border border-accent bg-accent" text="Strongly supports romance" /><Key className="border border-accent-200 bg-accent-100" text="Supports romance" /><Key className="border border-line-strong bg-canvas-2" text="Other contacts" /></>}
+        <Key className="bg-accent-200" text="Good Window" />
+        <Key className="bg-accent" text="Ideal Window" />
+        {user.premium && <><Key className="border border-accent bg-accent" text="Strongly Supports Romance" /><Key className="border border-accent-200 bg-accent-100" text="Supports Romance" /><Key className="border border-line-strong bg-canvas-2" text="Other Contacts" /></>}
       </div>
 
       {own && (
@@ -231,7 +231,7 @@ function Key({ className, text }: { className: string; text: string }) {
 
 function RomanceChip({ romance }: { romance: 0 | 1 | 2 }) {
   if (!romance) return null;
-  return <span className={`chip ${romance === 2 ? "bg-accent text-white" : "bg-accent-50 text-accent"}`}>{romance === 2 ? "Strongly supports romance" : "Supports romance"}</span>;
+  return <span className={`chip ${romance === 2 ? "bg-accent text-white" : "bg-accent-50 text-accent"}`}>{romance === 2 ? "Strongly Supports Romance" : "Supports Romance"}</span>;
 }
 
 /** The months as runs: "Mar 2027 – Jul 2027", "Jan 2028". */
