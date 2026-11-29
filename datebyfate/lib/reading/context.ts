@@ -176,9 +176,11 @@ function totals(ctx: AspectContext): { detail: AspectDetail[]; pressure: number;
   return { detail, pressure: ctx.hard.length * 0.7, support: ctx.flowing.length * 0.7 };
 }
 
+/** "the Sun", "the Moon", "Saturn". */
+export const the = (id: BodyId) => (id === "sun" || id === "moon" ? `the ${POINT_NAMES[id]}` : POINT_NAMES[id]);
 const degrees = (orb: number) => (Number.isNaN(orb) ? "" : `, ${orb.toFixed(1)}° from exact`);
 /** "Saturn, ruler of the chart (square, 1.2° from exact)" */
-export const aspectPhrase = (d: AspectDetail) => `${POINT_NAMES[d.other]}${d.roles.length ? `, ${d.roles.join(" and ")}` : ""} (${d.aspect}${degrees(d.orb)})`;
+export const aspectPhrase = (d: AspectDetail) => `${the(d.other)}${d.roles.length ? `, ${d.roles.join(" and ")}` : ""} (${d.aspect}${degrees(d.orb)})`;
 
 export interface Weighed { body: string; expressions: string[]; lean: string; basis: string }
 
@@ -190,23 +192,23 @@ export interface Weighed { body: string; expressions: string[]; lean: string; ba
 export function weigh(reading: Reading, ctx: AspectContext, where = "your chart"): Weighed {
   const { hard, flowing } = ctx;
   const base = { body: reading.core, expressions: reading.expressions };
-  const { detail } = totals(ctx);
+  const { detail, support } = totals(ctx);
   const press = detail.filter((d) => d.hard), help = detail.filter((d) => !d.hard);
   const p = press[0], s = help[0];
-  const also = (rest: AspectDetail[], verb: string) => (rest.length ? `, with ${rest.slice(0, 2).map((d) => `${POINT_NAMES[d.other]} (${d.aspect})`).join(" and ")} ${verb}` : "");
+  const also = (rest: AspectDetail[], verb: string) => (rest.length ? `, with ${rest.slice(0, 2).map((d) => `${the(d.other)} (${d.aspect})`).join(" and ")} ${verb}` : "");
   const basis = [hard.length ? `under pressure from ${hard.join(", ")}` : "", flowing.length ? `supported by ${flowing.join(", ")}` : ""].filter(Boolean).join("; ");
   const tilt = tiltOf(ctx);
   let lean: string;
   if (tilt === "none" || (!p && !s)) return { ...base, lean: `Nothing in ${where} aspects this closely, so no expression is favoured.`, basis: "no close aspects from the other planets" };
   if (tilt === "heavy-pressure" && p)
-    lean = `In ${where} this is pressed hard by ${aspectPhrase(p)}, which ${PRESSES[p.other]}${also(press.slice(1), "adding to it")}. The last expressions listed are the likelier ones until that pressure is worked with${s ? `, and the ${s.aspect} from ${POINT_NAMES[s.other]} is the help at hand` : ""}.`;
+    lean = `In ${where} this is pressed hard by ${aspectPhrase(p)}, which ${PRESSES[p.other]}${also(press.slice(1), "adding to it")}. The last expressions listed are the likelier ones until that pressure is worked with${s ? `, and the ${s.aspect} from ${the(s.other)} is the help at hand` : ""}.`;
   else if (tilt === "light-pressure" && p)
     lean = `In ${where} this is under light pressure from ${aspectPhrase(p)}, which ${PRESSES[p.other]}${also(press.slice(1), "adding a little")}. That tips it only slightly toward the later expressions listed, and mostly under strain.`;
   else if (tilt === "balanced" && p && s)
-    lean = `In ${where} this is pressed by ${aspectPhrase(p)}, which ${PRESSES[p.other]}, and supported about as strongly by ${aspectPhrase(s)}, which ${SUPPORTS[s.other]}. Expect the whole range of expressions, with ${POINT_NAMES[s.other]} as the way through the harder ones.`;
+    lean = `In ${where} this is pressed by ${aspectPhrase(p)}, which ${PRESSES[p.other]}, and supported about as strongly by ${aspectPhrase(s)}, which ${SUPPORTS[s.other]}. Expect the whole range of expressions, with ${the(s.other)} as the way through the harder ones.`;
   else {
-    const strong = (ctx.support ?? help.length * 0.7) >= HEAVY;
-    const snag = !p ? "" : p.weight >= HEAVY ? `, though ${aspectPhrase(p)} is close enough that the later ones show under strain` : `; the ${p.aspect} from ${POINT_NAMES[p.other]} counts for little beside that`;
+    const strong = support >= HEAVY;
+    const snag = !p ? "" : p.weight >= HEAVY ? `, though ${aspectPhrase(p)} is close enough that the later ones show under strain` : `; the ${p.aspect} from ${the(p.other)} counts for little beside that`;
     lean = `In ${where} this is ${strong ? "well" : "lightly"} supported by ${aspectPhrase(s!)}, which ${SUPPORTS[s!.other]}${also(help.slice(1), "helping too")}. ${strong ? "The first expressions listed are the likelier ones" : "That favours the first expressions listed, without much force"}${snag}.`;
   }
   return { ...base, lean, basis };

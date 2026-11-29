@@ -1,8 +1,9 @@
 import type { CSSProperties } from "react";
 import { BODIES, type Chart } from "@/lib/astro/types";
 import { titleCase } from "@/lib/format";
-import { POINT_NAMES, houseOf } from "@/lib/astro/zodiac";
-import { ASPECT_COLORS, ASPECT_GLYPHS, GLYPH_FONT, PLANET_GLYPHS, aspectsBetween, aspectsWithin, formatLon, type WheelAspect } from "@/lib/astro/wheel";
+import { POINT_NAMES, SIGNS, houseOf } from "@/lib/astro/zodiac";
+import { ASPECT_COLORS, ASPECT_GLYPHS, GLYPH_FONT, PLANET_GLYPHS, SIGN_GLYPHS, aspectsBetween, aspectsWithin, splitLon, type WheelAspect } from "@/lib/astro/wheel";
+import { elementClass } from "./palette";
 
 const glyph: CSSProperties = { fontFamily: GLYPH_FONT, fontVariantEmoji: "text" };
 const TH = "px-2 py-1.5 text-left text-xs font-semibold text-muted";
@@ -10,6 +11,20 @@ const TD = "px-2 py-1.5 align-middle";
 
 function Dot({ aspect }: { aspect: WheelAspect }) {
   return <span aria-hidden="true" className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: ASPECT_COLORS[aspect.cls] }} />;
+}
+
+/** "17°42′ ♓ Pisces", the sign glyph in the colour of its element. */
+function Position({ lon }: { lon: number }) {
+  const { sign, deg, min } = splitLon(lon);
+  return (
+    <>
+      <span className="inline-block w-[3.1rem]">{deg}°{String(min).padStart(2, "0")}′</span>
+      <span aria-hidden="true" className={`mr-1.5 inline-block w-5 text-center ${elementClass(sign, "text")}`} style={{ ...glyph, fontSize: "1.05rem", lineHeight: 1 }}>
+        {SIGN_GLYPHS[sign]}
+      </span>
+      {SIGNS[sign]!.name}
+    </>
+  );
 }
 
 /** Sun … Pluto, the North Node and, with a birth time, the Ascendant and Midheaven. */
@@ -58,7 +73,7 @@ export function PlacementsTable({ chart }: { chart: Chart }) {
               </span>
               {r.name}
             </th>
-            <td className={`${TD} whitespace-nowrap tabular-nums`}>{formatLon(r.lon)}</td>
+            <td className={`${TD} whitespace-nowrap tabular-nums`}><Position lon={r.lon} /></td>
             {houses && <td className={`${TD} text-right tabular-nums`}>{r.house ?? ""}</td>}
             <td className={`${TD} text-center`}>{r.retro ? <abbr title="Retrograde" className="no-underline">R</abbr> : null}</td>
           </tr>

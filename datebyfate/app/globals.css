@@ -56,7 +56,7 @@ h1, h2, h3, h4, [class~="font-display"] { font-weight: 400 !important; }
 .grid > * { min-width: 0; }
 
 /* Long words and wide tables stay inside their card on a phone. */
-.card, .card-quiet, .card-raised, .card-dark { min-width: 0; overflow-wrap: anywhere; }
+.card, .card-quiet, .card-raised, .card-dark { min-width: 0; overflow-wrap: break-word; }
 
 /* When someone prints, every collapsed part of a reading is laid open. */
 @media print {

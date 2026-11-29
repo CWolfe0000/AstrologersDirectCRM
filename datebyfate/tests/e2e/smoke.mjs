@@ -248,7 +248,7 @@ await page.getByRole("button", { name: "Sign in" }).click();
 await page.getByRole("alert").filter({ hasText: "don’t match" }).waitFor();
 await page.fill("#password", password);
 await page.getByRole("button", { name: "Sign in" }).click();
-await page.waitForURL("**/app");
+await page.waitForURL("**/app/today");
 
 step("webhook rejects unsigned calls");
 const hook = await page.request.post(`${BASE}/api/stripe/webhook`, { data: { type: "customer.subscription.updated" } });

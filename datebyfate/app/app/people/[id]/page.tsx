@@ -61,6 +61,8 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
           title={person.name}
           subtitle={`${STATUS_LABEL[statusOf(person)]} · Born ${formatDate(person.birth.date)}${person.birth.time ? ` at ${person.birth.time}` : ", time unknown"}, ${person.birth.place}`}
         >
+          <Link href={`${base}/share`} className="btn-ghost">Invite Your Partner</Link>
+          <Link href={`${base}/report`} className="btn-ghost">Report To Keep</Link>
           <Link href={`${base}/edit`} className="btn-ghost">Edit Details</Link>
           <form action={removePerson}>
             <input type="hidden" name="id" value={person.id} />

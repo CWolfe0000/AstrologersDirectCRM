@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { CalendarDays, ChartGantt, CircleUserRound, House, Menu, Repeat2, Sparkles, SunMoon, Users, X } from "lucide-react";
+import { BookOpenText, CalendarDays, ChartGantt, CircleUserRound, House, Menu, NotebookPen, Repeat2, Sparkles, SunMoon, Users, X } from "lucide-react";
 import { Mark } from "./logo";
 
 const NAV = [
@@ -13,10 +13,11 @@ const NAV = [
   { href: "/app/patterns", label: "Patterns", icon: Repeat2 },
   { href: "/app/calendar", label: "Calendar", icon: CalendarDays },
   { href: "/app/timeline", label: "Timeline", icon: ChartGantt },
+  { href: "/app/journal", label: "Journal", icon: NotebookPen },
   { href: "/app/practice", label: "Practice", icon: Sparkles },
 ];
 
-function Sidebar({ name, email, premium, onNavigate }: { name: string; email: string; premium: boolean; onNavigate?: () => void }) {
+function Sidebar({ name, email, premium, admin, onNavigate }: { name: string; email: string; premium: boolean; admin?: boolean; onNavigate?: () => void }) {
   const path = usePathname();
   const active = (href: string, exact?: boolean) => (exact ? path === href || path === "/app/you" : path === href || path.startsWith(href + "/"));
   return (
@@ -52,6 +53,14 @@ function Sidebar({ name, email, premium, onNavigate }: { name: string; email: st
               Account
             </Link>
           </li>
+          {admin && (
+            <li>
+              <Link href="/app/library" onClick={onNavigate} className={`group flex h-9 items-center gap-3 rounded-lg px-2.5 text-[13.5px] transition-colors ${active("/app/library") ? "bg-white/[0.09] text-white" : "hover:bg-white/[0.05] hover:text-white"}`}>
+                <BookOpenText className="size-[17px] text-[#9C969E] group-hover:text-[#CFCAD0]" />
+                Reading Library
+              </Link>
+            </li>
+          )}
         </ul>
         {!premium && (
           <div className="mx-2 mt-6 rounded-lg border border-white/[0.08] bg-white/[0.03] p-3">
@@ -73,7 +82,7 @@ function Sidebar({ name, email, premium, onNavigate }: { name: string; email: st
 }
 
 /** The signed-in frame: a fixed sidebar on large screens, a drawer on small ones. */
-export function AppShell({ name, email, premium, children }: { name: string; email: string; premium: boolean; children: React.ReactNode }) {
+export function AppShell({ name, email, premium, admin, children }: { name: string; email: string; premium: boolean; admin?: boolean; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const path = usePathname();
   useEffect(() => setOpen(false), [path]);
@@ -81,13 +90,13 @@ export function AppShell({ name, email, premium, children }: { name: string; ema
     <div className="min-h-screen bg-canvas">
       <a href="#main" className="sr-only z-[100] rounded-lg bg-ink px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
       <aside aria-label="Sidebar" className="fixed inset-y-0 left-0 z-40 hidden w-[248px] lg:block">
-        <Sidebar name={name} email={email} premium={premium} />
+        <Sidebar name={name} email={email} premium={premium} admin={admin} />
       </aside>
       {open && (
         <div className="lg:hidden">
           <button aria-label="Close Menu" className="fixed inset-0 z-50 bg-ink/40" onClick={() => setOpen(false)} />
           <div className="fixed inset-y-0 left-0 z-50 w-[272px]">
-            <Sidebar name={name} email={email} premium={premium} onNavigate={() => setOpen(false)} />
+            <Sidebar name={name} email={email} premium={premium} admin={admin} onNavigate={() => setOpen(false)} />
             <button aria-label="Close Menu" onClick={() => setOpen(false)} className="absolute right-3 top-4 rounded-lg p-1.5 text-white hover:bg-white/10"><X className="size-5" /></button>
           </div>
         </div>
@@ -95,7 +104,7 @@ export function AppShell({ name, email, premium, children }: { name: string; ema
       <div className="lg:pl-[248px]">
         <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-canvas/95 px-4 backdrop-blur lg:hidden">
           <button aria-label="Open Menu" aria-expanded={open} onClick={() => setOpen(true)} className="rounded-lg p-1.5 hover:bg-canvas-2"><Menu className="size-5" /></button>
-          <Link href="/app" className="inline-flex items-center gap-2 font-display text-[18px]"><Mark className="h-5 w-5" /> Datebyfate</Link>
+          <Link href="/app/today" className="inline-flex items-center gap-2 font-display text-[18px]"><Mark className="h-5 w-5" /> Datebyfate</Link>
         </header>
         <main id="main" className="mx-auto w-full max-w-[1320px] px-4 py-6 md:px-6 md:py-8 lg:px-8">{children}</main>
       </div>

@@ -1,4 +1,7 @@
+import type { BodyId } from "@/lib/astro/types";
 import { POINT_NAMES } from "@/lib/astro/zodiac";
+import { PLANET_GLYPHS } from "@/lib/astro/wheel";
+import { GlyphMark } from "@/components/chart/glyphs";
 import { formatDate } from "@/lib/format";
 import type { Window } from "@/lib/server/timing";
 
@@ -17,8 +20,11 @@ export function TransitGroups({ windows }: { windows: Window[] }) {
         const first = mine[0]!;
         return (
           <article key={planet} className="card">
-            <h3 className="text-[18px]">{POINT_NAMES[planet as keyof typeof POINT_NAMES]}: {first.title}</h3>
-            <p className="mt-2 text-ink-2">{first.theme}</p>
+            <div className="flex items-center gap-3">
+              {planet in PLANET_GLYPHS && <GlyphMark glyph={{ planet: planet as BodyId }} />}
+              <h3 className="min-w-0 text-[18px] leading-snug">{POINT_NAMES[planet as keyof typeof POINT_NAMES]}: {first.title}</h3>
+            </div>
+            <p className="mt-2.5 text-ink-2">{first.theme}</p>
             <p className="mt-2 text-ink-2"><span className="font-semibold">The trap.</span> {first.trap}</p>
             <ul className="mt-4 divide-y divide-line border-t border-line">
               {mine.map((w) => (

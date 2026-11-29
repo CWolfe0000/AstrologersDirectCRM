@@ -81,6 +81,7 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
         <Link href={href(person.id, startYear - 4)} className="btn-ghost">Earlier</Link>
         {year !== null && <Link href={href(person.id, null)} className="btn-ghost">Today</Link>}
         <Link href={href(person.id, startYear + 4)} className="btn-ghost">Later</Link>
+        {user.premium && <a href={other ? `/api/calendar?who=${person.id}` : "/api/calendar"} className="btn-ghost">Add To My Calendar</a>}
         <Link href="/app/journal#add" className="btn-primary">Add To Journal</Link>
       </PageHeader>
 

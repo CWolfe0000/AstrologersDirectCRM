@@ -1,6 +1,7 @@
 "use server";
 
 import { eq } from "drizzle-orm";
+import { ensureOverrides } from "@/lib/server/overrides";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -58,7 +59,7 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
   }
   await db().update(schema.users).set({ failedLogins: 0, lockedUntil: null }).where(eq(schema.users.id, u.id));
   await createSession(u.id);
-  redirect("/app");
+  redirect("/app/today");
 }
 
 export async function logout() {
@@ -119,6 +120,7 @@ export async function freeReading(input: unknown): Promise<FreeReading> {
   if (!(await rateLimit("free-reading", 30, 3_600_000))) return { error: BUSY };
   const birth = birthSchema.safeParse(input);
   if (!birth.success) return { error: birth.error.issues[0]?.message ?? "Check the birth details." };
+  await ensureOverrides(); // the owner's edits to the reading library
   const chart = chartFor(birth.data);
   return { pattern: ownPattern(chart), placements: placementsOf(chart), elements: elementReading(chart), chart };
 }

@@ -4,23 +4,48 @@ import type { Insight, OwnPattern, Placement } from "@/lib/reading/own";
 import type { ElementBalance } from "@/lib/reading/elements";
 import type { DifficultAspect, Gift, Trigger } from "@/lib/reading/triggers";
 import type { Scores } from "@/lib/reading/scores";
+import { GlyphMark } from "@/components/chart/glyphs";
+import { ELEMENT_LABEL, ELEMENT_NAMES, elementClass } from "@/components/chart/palette";
 
-export function InsightCard({ insight, tag }: { insight: Insight; tag?: React.ReactNode }) {
+export interface InsightCardProps {
+  insight: Insight;
+  tag?: React.ReactNode;
+  /** Lays the "How It Shows Up" list open (it is closed by default). For print and report views. */
+  open?: boolean;
+  /** "quiet" is the receding surface, for supporting cards. Default "card". */
+  variant?: "card" | "quiet";
+  /** An id on the card, so a planet on the wheel can link to it (`hrefFor={(id) => "#" + id}`). */
+  id?: string;
+  className?: string;
+}
+
+/**
+ * One reading. The symbols for it (`insight.glyph`) lead the card, so a page can be scanned without
+ * reading; the several forms it takes are folded away behind a toggle that says how many there are,
+ * with the sentence on which way this chart leans left in view.
+ */
+export function InsightCard({ insight, tag, open = false, variant = "card", id, className = "" }: InsightCardProps) {
+  const forms = insight.expressions?.length ?? 0;
   return (
-    <article className="card">
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
-        <h3 className="text-[18px] leading-snug">{insight.title}</h3>
-        {tag}
-      </div>
-      <p className="mt-2 text-ink-2">{insight.body}</p>
-      {insight.expressions && insight.expressions.length > 0 && (
-        <div className="mt-3">
-          <p className="eyebrow">How It Shows Up</p>
-          <ul className="mt-1.5 list-disc space-y-1.5 pl-5 text-ink-2 marker:text-accent">
-            {insight.expressions.map((e) => <li key={e}>{e}</li>)}
-          </ul>
-          {insight.lean && <p className="mt-2.5 text-[13px] text-muted">{insight.lean}</p>}
+    <article id={id} className={`${variant === "quiet" ? "card-quiet" : "card"} scroll-mt-24 ${className}`}>
+      <div className="flex items-start gap-3">
+        {insight.glyph && <GlyphMark glyph={insight.glyph} />}
+        <div className={`flex min-w-0 flex-1 flex-wrap items-start justify-between gap-x-4 gap-y-1 ${insight.glyph ? "min-h-11 content-center" : ""}`}>
+          <h3 className="min-w-0 text-[18px] leading-snug">{insight.title}</h3>
+          {tag}
         </div>
+      </div>
+      <p className="mt-2.5 text-ink-2">{insight.body}</p>
+      {forms > 0 && insight.lean && <p className="mt-2.5 border-l-2 border-accent-200 pl-3 text-[13px] text-muted">{insight.lean}</p>}
+      {forms > 0 && (
+        <details className="more mt-3" open={open}>
+          <summary>
+            How It Shows Up <span className="font-normal text-muted">· {forms} {forms === 1 ? "Form" : "Forms"}</span>
+          </summary>
+          <ul className="mt-2 list-disc space-y-1.5 pl-5 text-ink-2 marker:text-accent">
+            {insight.expressions!.map((e) => <li key={e}>{e}</li>)}
+          </ul>
+        </details>
       )}
       <p className="mt-3 border-t border-line pt-2.5 text-[11.5px] font-medium uppercase tracking-wider text-muted">{insight.basis}</p>
     </article>
@@ -112,12 +137,13 @@ export function Locked({ title, children, signedIn = true }: { title: string; ch
   );
 }
 
-export function Placements({ placements }: { placements: Placement[] }) {
+/** The headline placements as chips, each in the colour of its sign's element. `tone="dark"` is for a dark band. */
+export function Placements({ placements, tone = "light" }: { placements: Placement[]; tone?: "light" | "dark" }) {
   return (
     <ul className="flex flex-wrap gap-1.5" aria-label="Placements">
       {placements.map((p) => (
-        <li key={p.point} className="chip border border-line bg-white text-ink">
-          <span className="mr-1 text-muted">{p.point}</span> {p.sign}
+        <li key={p.point} className={`chip ${elementClass(p.sign, tone === "dark" ? "chipDark" : "chip")}`}>
+          <span className={`mr-1 font-normal ${tone === "dark" ? "text-cream/70" : "text-muted"}`}>{p.point}</span> {p.sign}
         </li>
       ))}
     </ul>
@@ -127,53 +153,59 @@ export function Placements({ placements }: { placements: Placement[] }) {
 export type PatternPart = "pattern" | "elements" | "dynamics" | "intimacy" | "all";
 
 /** The headline of a pattern: its name, and the one line that goes with it. */
-export function PatternHeadline({ pattern, placements }: { pattern: OwnPattern; placements: Placement[] }) {
+/**
+ * `bare` drops the card, for use inside a dark band (`SkyBand`), where `tone="dark"` also turns the
+ * text and the placement chips pale.
+ */
+export function PatternHeadline({ pattern, placements, tone = "light", bare = false }: { pattern: OwnPattern; placements: Placement[]; tone?: "light" | "dark"; bare?: boolean }) {
+  const dark = tone === "dark";
   return (
-    <div className="card">
-      <p className="eyebrow">Your Pattern</p>
-      <h2 className="mt-1 text-[26px] leading-tight">{pattern.headline.name}</h2>
-      <p className="mt-2 text-ink-2">{pattern.headline.line}</p>
-      <div className="mt-4"><Placements placements={placements} /></div>
+    <div className={bare ? "" : dark ? "card-dark" : "card-raised"}>
+      <p className={`eyebrow ${dark ? "!text-cream/60" : ""}`}>Your Pattern</p>
+      <h2 className={`mt-1 leading-tight ${bare ? "text-[30px] sm:text-[36px]" : "text-[26px]"}`}>{pattern.headline.name}</h2>
+      <p className={`mt-2 ${dark ? "text-cream/85" : "text-ink-2"}`}>{pattern.headline.line}</p>
+      <div className="mt-4"><Placements placements={placements} tone={tone} /></div>
     </div>
   );
 }
 
 /** The readings of your own chart, whole or one part at a time (the tabs on the You page). */
-export function PatternBody({ pattern, elements, part }: { pattern: OwnPattern; elements: { balance: ElementBalance; insights: Insight[] }; part: PatternPart }) {
+export function PatternBody({ pattern, elements, part, open = false }: { pattern: OwnPattern; elements: { balance: ElementBalance; insights: Insight[] }; part: PatternPart; /** Lays every "How It Shows Up" list open, for print and report views. */ open?: boolean }) {
   const show = (p: PatternPart) => part === "all" || part === p;
+
   return (
     <div className="[&>section:first-of-type]:mt-0">
       {show("pattern") && <NoteList notes={pattern.notes} />}
       {show("pattern") && (
         <Section title="How You Are In Love" intro="Your Sun, Moon, rising sign, Venus and Mars. Each comes with the several forms it takes, and the aspects that planet makes in your chart say which way it leans.">
-          <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">{pattern.core.map((i) => <InsightCard key={i.title} insight={i} />)}</div>
+          <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">{pattern.core.map((i) => <InsightCard open={open} key={i.title} insight={i} />)}</div>
         </Section>
       )}
       {show("pattern") && pattern.stellium && (
         <Section title="Where Your Chart Is Concentrated">
-          <InsightCard insight={pattern.stellium} />
+          <InsightCard open={open} insight={pattern.stellium} />
         </Section>
       )}
       {show("pattern") && pattern.nodes.length > 0 && (
         <Section title="Your Nodes" intro="The lunar nodes in your chart: what you fall back on in love, and what love asks you to grow into.">
-          <div className="grid gap-4 lg:grid-cols-2">{pattern.nodes.map((i) => <InsightCard key={i.title} insight={i} />)}</div>
+          <div className="grid gap-4 lg:grid-cols-2">{pattern.nodes.map((i) => <InsightCard open={open} key={i.title} insight={i} />)}</div>
         </Section>
       )}
       {show("pattern") && pattern.drawnTo.length > 0 && (
         <Section title="Who You Are Drawn To" intro="Your Descendant and the ruler of your 7th house.">
-          <div className="grid gap-4 lg:grid-cols-2">{pattern.drawnTo.map((i) => <InsightCard key={i.title} insight={i} />)}</div>
+          <div className="grid gap-4 lg:grid-cols-2">{pattern.drawnTo.map((i) => <InsightCard open={open} key={i.title} insight={i} />)}</div>
         </Section>
       )}
       {show("elements") && (
         <Section title="Your Elements" intro="Fire, earth, air and water are the kinds of energy you run on. What your chart is full of comes naturally. What it lacks you have to cultivate, and it is often what draws you to other people.">
           <ElementBars balance={elements.balance} />
-          <div className="grid gap-4 lg:grid-cols-2">{elements.insights.map((i) => <InsightCard key={i.title} insight={i} />)}</div>
+          <div className="grid gap-4 lg:grid-cols-2">{elements.insights.map((i) => <InsightCard open={open} key={i.title} insight={i} />)}</div>
         </Section>
       )}
       {show("dynamics") && (
         <Section title="Your Recurring Dynamics" intro={pattern.dynamics.length ? "The aspects between your Sun, Moon, Venus and Mars and the other planets: what tends to happen once you are in a relationship, closest aspect first." : undefined}>
           {pattern.dynamics.length ? (
-            <div className="grid gap-4 lg:grid-cols-2">{pattern.dynamics.map((i) => <InsightCard key={i.basis} insight={i} />)}</div>
+            <div className="grid gap-4 lg:grid-cols-2">{pattern.dynamics.map((i) => <InsightCard open={open} key={i.basis} insight={i} />)}</div>
           ) : (
             <p className="card text-ink-2">Your chart has no close aspects between the relationship planets, so no single dynamic dominates.</p>
           )}
@@ -185,7 +217,7 @@ export function PatternBody({ pattern, elements, part }: { pattern: OwnPattern; 
             {pattern.arc.map((a) => (
               <div key={a.house}>
                 <p className="mb-3 text-ink-2">{a.meaning}</p>
-                <div className="grid gap-4 lg:grid-cols-2">{a.items.map((i) => <InsightCard key={i.title} insight={i} />)}</div>
+                <div className="grid gap-4 lg:grid-cols-2">{a.items.map((i) => <InsightCard open={open} key={i.title} insight={i} />)}</div>
               </div>
             ))}
           </Section>
@@ -257,22 +289,26 @@ export function GiftList({ gifts, quiet }: { gifts: Gift[]; quiet: string }) {
   );
 }
 
-const ELEMENT_COLOR = { fire: "bg-rose", earth: "bg-gold", air: "bg-ink-2", water: "bg-[#3F6C8A]" } as const;
-
-/** The share of a chart in each element. */
+/** The share of a chart in each element, each bar in its element's colour. */
 export function ElementBars({ balance }: { balance: ElementBalance }) {
   return (
-    <dl className="card grid gap-3">
-      {(["fire", "earth", "air", "water"] as const).map((e) => (
-        <div key={e} className="grid grid-cols-[4.5rem_1fr] items-center gap-x-3 sm:grid-cols-[4.5rem_1fr_14rem]">
-          <dt className="font-semibold capitalize">{e}</dt>
-          <dd className="flex items-center gap-3">
-            <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-cream-2"><span className={`block h-full rounded-full ${ELEMENT_COLOR[e]}`} style={{ width: `${Math.round(balance.shares[e] * 100)}%` }} /></span>
-            <span className="w-10 text-right text-sm tabular-nums text-muted">{Math.round(balance.shares[e] * 100)}%</span>
-          </dd>
-          <dd className="col-span-2 text-sm text-muted sm:col-span-1">{balance.points[e].join(", ") || "None"}</dd>
-        </div>
-      ))}
+    <dl className="card grid gap-3.5">
+      {ELEMENT_NAMES.map((e) => {
+        const share = Math.round(balance.shares[e] * 100);
+        return (
+          <div key={e} className="grid grid-cols-[5.25rem_1fr] items-center gap-x-3 sm:grid-cols-[5.25rem_1fr_14rem]">
+            <dt className="flex items-center gap-2 font-semibold">
+              <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${elementClass(e, "dot")}`} />
+              {ELEMENT_LABEL[e]}
+            </dt>
+            <dd className="flex items-center gap-3">
+              <span className={`h-2.5 flex-1 overflow-hidden rounded-full ${elementClass(e, "tint")}`}><span className={`block h-full rounded-full ${elementClass(e, "bg")}`} style={{ width: `${share}%` }} /></span>
+              <span className={`w-10 text-right text-sm font-medium tabular-nums ${elementClass(e, "textDark")}`}>{share}%</span>
+            </dd>
+            <dd className="col-span-2 text-sm text-muted sm:col-span-1">{balance.points[e].join(", ") || "None"}</dd>
+          </div>
+        );
+      })}
     </dl>
   );
 }
