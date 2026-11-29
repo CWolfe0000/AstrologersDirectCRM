@@ -6,6 +6,7 @@ import type { Person } from "@/lib/people";
 import { patternAcross, plainFacts, type ExPattern } from "@/lib/reading/exes";
 import { eclipticToRA, midpoint } from "@/lib/astro/spherical";
 import { chartFor } from "./charts";
+import { ensureOverrides } from "./overrides";
 import { housesFromRamc } from "./swiss";
 import { listPeople } from "./people";
 import { referenceSignatures, seeded } from "./reference";
@@ -19,6 +20,8 @@ export interface Context {
 
 /** Everyone a member has saved, with charts. Cached per request. */
 export const loadContext = cache(async (userId: string): Promise<Context> => {
+  // The owner's edits to the reading library, applied before any reading is built. Never throws.
+  await ensureOverrides();
   const people = (await listPeople(userId)).map((p) => ({ ...p, chart: chartFor(p.birth) }));
   return { self: people.find((p) => p.kind === "self") ?? null, exes: people.filter((p) => p.kind === "ex"), matches: people.filter((p) => p.kind === "match") };
 });

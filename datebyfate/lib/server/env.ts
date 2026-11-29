@@ -23,6 +23,14 @@ export const env = {
   get emailFrom() {
     return process.env.EMAIL_FROM || "Datebyfate <no-reply@datebyfate.local>";
   },
+  /** Shared secret for the scheduled jobs under /api/cron: Vercel sends it as a bearer token. */
+  get cronSecret() {
+    return process.env.CRON_SECRET || "";
+  },
+  /** Who may edit the reading library: ADMIN_EMAILS, comma-separated. */
+  get adminEmails() {
+    return (process.env.ADMIN_EMAILS || "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+  },
   get isProduction() {
     return process.env.NODE_ENV === "production";
   },

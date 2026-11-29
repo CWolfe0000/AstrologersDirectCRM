@@ -154,13 +154,13 @@ export function composite(you: Chart, them: Chart, houses: { cusps: number[]; as
     id ? weigh(entry, aspectsTo(chart, id), "the relationship’s chart") : { body: entry.core, expressions: entry.expressions, basis: "" };
   const bySign = (label: string, at: number, texts: Reading[], id: BodyId | null): Insight => {
     const r = read(texts[signIndex(at)]!, id);
-    return { title: `${label} In ${SIGNS[signIndex(at)]!.name}`, body: r.body, expressions: r.expressions, lean: r.lean, basis: `Composite ${label} by sign${r.basis ? `; ${r.basis}` : ""}` };
+    return { title: `${label} In ${SIGNS[signIndex(at)]!.name}`, body: r.body, expressions: r.expressions, lean: r.lean, basis: `Composite ${label} by sign${r.basis ? `; ${r.basis}` : ""}`, glyph: { ...(id ? { planet: id } : {}), sign: signIndex(at) } };
   };
   const byHouse = (label: string, at: number, texts: Reading[], id: BodyId | null): Insight[] => {
     const h = house(at);
     if (!h) return [];
     const r = read(texts[h - 1]!, id);
-    return [{ title: `${label} In The ${ordinal(h)} House`, body: r.body, expressions: r.expressions, lean: r.lean, basis: `Composite ${label} by house${r.basis ? `; ${r.basis}` : ""}` }];
+    return [{ title: `${label} In The ${ordinal(h)} House`, body: r.body, expressions: r.expressions, lean: r.lean, basis: `Composite ${label} by house${r.basis ? `; ${r.basis}` : ""}`, glyph: { ...(id ? { planet: id } : {}), sign: signIndex(at) } }];
   };
 
   const sections: Composite["sections"] = [];
@@ -168,11 +168,11 @@ export function composite(you: Chart, them: Chart, houses: { cusps: number[]; as
   sections.push({
     title: "The Story Between You",
     intro: "The lunar nodes of the relationship’s chart: the familiar pattern the two of you fall into, and what you are growing toward together.",
-    items: [{ title: `South Node In ${SIGNS[signIndex(south)]!.name}`, body: C_NODES_SIGN[signIndex(south)]!.core, expressions: C_NODES_SIGN[signIndex(south)]!.expressions, basis: "Composite nodes by sign" }, ...byHouse("South Node", south, C_NODES_HOUSE, null)],
+    items: [{ title: `South Node In ${SIGNS[signIndex(south)]!.name}`, body: C_NODES_SIGN[signIndex(south)]!.core, expressions: C_NODES_SIGN[signIndex(south)]!.expressions, basis: "Composite nodes by sign", glyph: { sign: signIndex(south) } }, ...byHouse("South Node", south, C_NODES_HOUSE, null)],
   });
   sections.push({ title: "What Keeps You Alive", intro: "The composite Sun: what the relationship runs on.", items: [bySign("Sun", lon.sun, C_SUN_SIGN, "sun"), ...byHouse("Sun", lon.sun, C_SUN_HOUSE, "sun")] });
   if (moonOk) sections.push({ title: "What Your Hearts Need", intro: "The composite Moon: what the two of you need in order to feel at home together.", items: [bySign("Moon", lon.moon, C_MOON_SIGN, "moon"), ...byHouse("Moon", lon.moon, C_MOON_HOUSE, "moon")] });
-  if (houses) sections.push({ title: "How You Come Across", intro: "The composite rising sign: how the two of you meet the world as a pair.", items: [{ title: `${SIGNS[signIndex(houses.asc)]!.name} Rising`, body: C_RISING_SIGN[signIndex(houses.asc)]!.core, expressions: C_RISING_SIGN[signIndex(houses.asc)]!.expressions, basis: "Composite Ascendant by sign" }] });
+  if (houses) sections.push({ title: "How You Come Across", intro: "The composite rising sign: how the two of you meet the world as a pair.", items: [{ title: `${SIGNS[signIndex(houses.asc)]!.name} Rising`, body: C_RISING_SIGN[signIndex(houses.asc)]!.core, expressions: C_RISING_SIGN[signIndex(houses.asc)]!.expressions, basis: "Composite Ascendant by sign", glyph: { planet: "asc", sign: signIndex(houses.asc) } }] });
   sections.push({
     title: "Affection And Desire",
     intro: "Composite Venus and Mars: how affection is kept alive, and how desire and tension are handled.",
@@ -202,10 +202,10 @@ export function composite(you: Chart, them: Chart, houses: { cusps: number[]; as
     if (hit[0] === "opposition" && (key === "sun-venus" || key === "sun-mercury")) hit = ["conjunction", 180, hit[2], "conj"];
     const [tone, body] = texts[hit[3]];
     if (!body) continue;
-    found.push({ title: `${POINT_NAMES[a]} ${hit[0]} ${POINT_NAMES[b]}`.replace(/\b\w/g, (c) => c.toUpperCase()), body, basis: `Composite ${POINT_NAMES[a]} ${hit[0]} ${POINT_NAMES[b]}, ${Math.abs(sep - hit[1]).toFixed(1)}° from exact`, tone, orb: Math.abs(sep - hit[1]) });
+    found.push({ title: `${POINT_NAMES[a]} ${hit[0]} ${POINT_NAMES[b]}`.replace(/\b\w/g, (c) => c.toUpperCase()), body, basis: `Composite ${POINT_NAMES[a]} ${hit[0]} ${POINT_NAMES[b]}, ${Math.abs(sep - hit[1]).toFixed(1)}° from exact`, glyph: { planet: a, second: b, aspect: hit[0] }, tone, orb: Math.abs(sep - hit[1]) });
   }
   found.sort((p, q) => p.orb - q.orb);
-  const strip = ({ title, body, basis }: Insight) => ({ title, body, basis });
+  const strip = ({ title, body, basis, glyph }: Insight) => ({ title, body, basis, glyph });
 
   // Which of you the relationship's chart resembles: its Sun, Moon, rising sign, Venus and Mars against your own. A guideline.
   const mine = new Set(five(you)), theirs = new Set(five(them));

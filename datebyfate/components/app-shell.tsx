@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { CalendarDays, ChartGantt, CircleUserRound, Menu, Repeat2, Sparkles, SunMoon, Users, X } from "lucide-react";
+import { CalendarDays, ChartGantt, CircleUserRound, House, Menu, Repeat2, Sparkles, SunMoon, Users, X } from "lucide-react";
 import { Mark } from "./logo";
 
 const NAV = [
+  { href: "/app/today", label: "Today", icon: House },
   { href: "/app", label: "You", icon: SunMoon, exact: true },
   { href: "/app/people", label: "People", icon: Users },
   { href: "/app/patterns", label: "Patterns", icon: Repeat2 },

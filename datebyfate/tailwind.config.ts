@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import { ELEMENT_COLORS } from "./components/chart/palette";
 
 /**
  * The palette, type and surfaces of AstrologersDirect, so the two products read as one family.
@@ -19,6 +20,11 @@ const config: Config = {
         line: { DEFAULT: "#E7E2DC", strong: "#D6CFC6" },
         warn: { DEFAULT: "#8F6420", 50: "#FBF3E6" },
         danger: { DEFAULT: "#A9443F", 50: "#F9ECEB" },
+        // Colour by element (components/chart/palette.ts): text-fire, bg-water-50, border-air-200, text-earth-dark, text-fire-light …
+        fire: ELEMENT_COLORS.fire,
+        earth: ELEMENT_COLORS.earth,
+        air: ELEMENT_COLORS.air,
+        water: ELEMENT_COLORS.water,
         // Aliases used by pages written before the redesign.
         cream: { DEFAULT: "#F7F5F1", 2: "#F0EDE7" },
         paper: "#FFFFFF",
@@ -36,6 +42,7 @@ const config: Config = {
       boxShadow: {
         card: "0 1px 2px rgba(41,39,43,0.04)",
         pop: "0 8px 30px rgba(41,39,43,0.10), 0 1px 3px rgba(41,39,43,0.06)",
+        lift: "0 1px 2px rgba(41,39,43,0.05), 0 6px 16px -8px rgba(41,39,43,0.12)",
       },
     },
   },

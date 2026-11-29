@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { logout, openBillingPortal } from "@/app/actions";
 import { formatDate } from "@/lib/format";
+import { AlertsForm } from "@/components/alerts-form";
+import { alertsEnabled } from "@/lib/server/alerts";
 import { requireUser } from "@/lib/server/auth";
 import { DeleteAccountForm } from "./delete-form";
 
@@ -9,6 +11,7 @@ export const metadata: Metadata = { title: "Account" };
 
 export default async function Account({ searchParams }: { searchParams: Promise<{ checkout?: string; billing?: string }> }) {
   const [{ checkout, billing }, user] = await Promise.all([searchParams, requireUser()]);
+  const alertsOn = user.premium && (await alertsEnabled(user.id));
   const until = user.currentPeriodEnd ? formatDate(user.currentPeriodEnd.toISOString().slice(0, 10)) : null;
   return (
     <div className="mx-auto max-w-2xl space-y-5">
@@ -52,6 +55,23 @@ export default async function Account({ searchParams }: { searchParams: Promise<
               {user.hasStripeCustomer && <form action={openBillingPortal}><button type="submit" className="btn-ghost">Billing History</button></form>}
             </div>
           </>
+        )}
+      </section>
+
+      <section className="card">
+        <h2 className="text-xl font-semibold">Email Alerts</h2>
+        <p className="mt-2 text-ink-2">
+          An email when a romance window is about to open in your chart, or when a major transit is about to be exact: one to your Sun, Moon or Ascendant, or one that counts toward romance. Each email lists what is coming in the next seven days, with its date. We send at most one a week, and only when something is coming.
+        </p>
+        {user.premium ? (
+          <>
+            <p className="mt-2 font-medium">{alertsOn ? `Alerts are on. They go to ${user.email}.` : "Alerts are off."}</p>
+            <AlertsForm on={alertsOn} />
+            <p className="mt-5 text-ink-2">You can also put your romance windows and the exact dates of your romance transits for the next 12 months into your own calendar.</p>
+            <a href="/api/calendar" className="btn-ghost mt-3">Add To My Calendar</a>
+          </>
+        ) : (
+          <p className="mt-2 text-ink-2">Email alerts and the calendar export come with a subscription.</p>
         )}
       </section>
 

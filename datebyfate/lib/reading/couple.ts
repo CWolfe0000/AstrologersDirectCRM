@@ -57,11 +57,13 @@ export function coupleReport(you: Chart, them: Chart, name: string): CoupleRepor
         title: `${name}’s ${POINT_NAMES[tid]} ${up(WORD[asp.name])} Your ${POINT_NAMES[yid]}`,
         body: note ? `${text.body} ${note}` : text.body,
         basis: `${asp.name}, ${asp.orb.toFixed(1)}° from exact`,
+        // In the order of the title: their point, the aspect, your point.
+        glyph: { planet: tid as BodyId | "asc", second: yid as BodyId | "asc", aspect: asp.name },
         // Higher is more important: the planets involved, then the kind of aspect, then closeness.
         rank: weight(yid) + weight(tid) + ASPECT_WEIGHT[asp.name] + (text.sourced ? 1 : 0) - asp.orb * 0.6,
       });
     }
-  const top = (xs: Ranked[]) => xs.sort((a, b) => b.rank - a.rank).slice(0, 6).map(({ title, body, basis }) => ({ title, body, basis }));
+  const top = (xs: Ranked[]) => xs.sort((a, b) => b.rank - a.rank).slice(0, 6).map(({ title, body, basis, glyph }) => ({ title, body, basis, glyph }));
 
   // Sun, Moon and Ascendant by sign as well: a link by sign still counts, more weakly.
   const triad = (c: Chart) => points(c).filter(([id]) => TRIAD.has(id));

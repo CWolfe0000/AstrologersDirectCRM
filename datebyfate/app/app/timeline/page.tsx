@@ -3,8 +3,10 @@ import Link from "next/link";
 import { PageHeader } from "@/components/app-shell";
 import { Locked, Section } from "@/components/reading";
 import { TimelineScroll } from "@/components/timeline-scroll";
-import { plural } from "@/lib/format";
+import { formatDate, plural } from "@/lib/format";
+import { KIND_LABEL, type JournalEntry } from "@/lib/journal";
 import { requireUser } from "@/lib/server/auth";
+import { journalFor } from "@/lib/server/journal";
 import { loadContext } from "@/lib/server/readings";
 import { TECHNIQUE_NAMES, timelineFor, type RomanceWindow, type Technique, type Timeline, type TimelineEvent } from "@/lib/server/timeline";
 
@@ -47,6 +49,8 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
   const timeline = timelineFor(person.chart, Date.parse(person.chart.utc), range);
   const own = other ? timelineFor(self.chart, Date.parse(self.chart.utc), range) : null;
   const shared = own ? timeline.months.filter((m, i) => m.strength && own.months[i]!.strength) : [];
+  // The member's journal: all of it on their own timeline, and on someone else's the entries about that person.
+  const journal = (await journalFor(user.id, others)).filter((e) => (!other || e.personId === person.id) && e.date >= timeline.from.toISOString().slice(0, 10) && e.date < timeline.to.toISOString().slice(0, 10));
 
   /** Pixels from the start of the track to a moment: whole months, then the part of a month. */
   const x = (d: Date) => {
@@ -77,6 +81,7 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
         <Link href={href(person.id, startYear - 4)} className="btn-ghost">Earlier</Link>
         {year !== null && <Link href={href(person.id, null)} className="btn-ghost">Today</Link>}
         <Link href={href(person.id, startYear + 4)} className="btn-ghost">Later</Link>
+        <Link href="/app/journal#add" className="btn-primary">Add To Journal</Link>
       </PageHeader>
 
       {others.length > 0 && (
@@ -114,6 +119,7 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
           </div>
           {own && <WindowRow label="Romance Windows: You" timeline={own} width={width} />}
           <WindowRow label={other ? `Romance Windows: ${person.name}` : "Romance Windows"} timeline={timeline} width={width} />
+          <JournalRow entries={journal} x={x} width={width} last={!user.premium} />
           {user.premium && byTechnique.map(({ technique, events }) => <EventRow key={technique} label={TECHNIQUE_NAMES[technique]} events={events} x={x} width={width} base={href(person.id, year, true)} />)}
           {today !== null && (
             <div aria-hidden className="pointer-events-none absolute inset-y-0 z-10 w-px bg-ink/70" style={{ left: LABEL_W + today }}>
@@ -125,6 +131,7 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12.5px] text-muted">
         <Key className="bg-accent-200" text="Good Window" />
         <Key className="bg-accent" text="Ideal Window" />
+        <span className="inline-flex items-center gap-1.5"><span aria-hidden className="inline-block size-2.5 rotate-45 rounded-[2px] bg-ink" />Journal Entry</span>
         {user.premium && <><Key className="border border-accent bg-accent" text="Strongly Supports Romance" /><Key className="border border-accent-200 bg-accent-100" text="Supports Romance" /><Key className="border border-line-strong bg-canvas-2" text="Other Contacts" /></>}
       </div>
 
@@ -220,6 +227,34 @@ function EventRow({ label, events, x, width, base }: { label: string; events: Ti
           </a>
         ))}
         {bars.length === 0 && <span className="sticky inline-block py-1.5 pl-2 text-[12px] text-muted" style={{ left: LABEL_W }}>Nothing in this range</span>}
+      </div>
+    </div>
+  );
+}
+
+/** The member's journal: a marker on the date of each entry, linked to the entry on the journal page. */
+function JournalRow({ entries, x, width, last }: { entries: JournalEntry[]; x: (d: Date) => number; width: number; last: boolean }) {
+  const SIZE = 16;
+  // Oldest first, and entries that fall on top of each other go on separate lanes.
+  const ends: number[] = [];
+  const marks = [...entries].reverse().map((e) => {
+    const left = Math.min(Math.max(0, x(new Date(e.date + "T12:00:00Z")) - SIZE / 2), width - SIZE);
+    let lane = ends.findIndex((end) => end + 2 <= left);
+    if (lane < 0) lane = ends.length;
+    ends[lane] = left + SIZE;
+    return { e, left, lane };
+  });
+  return (
+    <div className={`flex border-b border-line ${last ? "border-b-0" : ""}`}>
+      <RowLabel>Journal</RowLabel>
+      <div className="relative" style={{ width, height: Math.max(1, ends.length) * (SIZE + 6) + 12, ...monthLines }}>
+        {marks.map(({ e, left, lane }) => (
+          <Link key={e.id} href={`/app/journal#j-${e.id}`} title={`${e.title} (${KIND_LABEL[e.kind]}, ${formatDate(e.date)})`} className="absolute flex items-center justify-center hover:z-10" style={{ left, top: 9 + lane * (SIZE + 6), width: SIZE, height: SIZE }}>
+            <span aria-hidden className="block size-[9px] rotate-45 rounded-[2px] bg-ink ring-1 ring-white hover:bg-accent" />
+            <span className="sr-only">{e.title} ({KIND_LABEL[e.kind]}, {formatDate(e.date)})</span>
+          </Link>
+        ))}
+        {marks.length === 0 && <span className="sticky inline-block py-2 pl-2 text-[12px] text-muted" style={{ left: LABEL_W }}>Nothing in this range</span>}
       </div>
     </div>
   );

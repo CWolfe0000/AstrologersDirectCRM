@@ -1,11 +1,24 @@
 import type { BodyId, Chart } from "@/lib/astro/types";
-import { LUMINARY_ORBS, NATAL_ORBS, TIGHT_ORBS, POINT_NAMES, SIGNS, aspectBetween, houseOf, ordinal, signIndex, signName } from "@/lib/astro/zodiac";
+import { LUMINARY_ORBS, NATAL_ORBS, TIGHT_ORBS, POINT_NAMES, SIGNS, aspectBetween, houseOf, ordinal, signIndex, signName, type AspectName } from "@/lib/astro/zodiac";
 import { delta } from "@/lib/astro/spherical";
 import { SIGN_MANNER, aspectsTo, weigh, type Reading } from "./context";
 import { HOUSE_LOVE, MARS_LOVE, MOON_LOVE, RISING_LOVE, SUN_LOVE, VENUS_LOVE } from "./natal-love";
 import { NODES_HOUSE_LOVE, NODES_SIGN_LOVE } from "./natal-nodes";
-import { ownStellium } from "./stellium";
+import { ownStellium, stelliumOf } from "./stellium";
 import { DESCENDANT, DYNAMICS, KIND_NOTE, type Dynamic, RULER_HOUSE, VENUS_HEADLINES } from "./text";
+
+/**
+ * What to draw at the head of an insight card, so a page can be scanned by symbol: a planet and the
+ * sign it is in, or two planets and the aspect between them. Every field is optional.
+ */
+export interface InsightGlyph {
+  planet?: BodyId | "asc" | "node";
+  /** 0 Aries … 11 Pisces. */
+  sign?: number;
+  /** The other end of a contact or aspect between two bodies. */
+  second?: BodyId | "asc";
+  aspect?: AspectName;
+}
 
 export interface Insight {
   title: string;
@@ -16,6 +29,8 @@ export interface Insight {
   lean?: string;
   /** The chart factor the text is based on. */
   basis: string;
+  /** The symbols that stand for this insight. */
+  glyph?: InsightGlyph;
 }
 
 /** Titles are written about a third person; in a person's own reading they speak to them. */
@@ -44,6 +59,8 @@ export interface NatalAspect {
   dynamic: Dynamic;
   /** "Venus square Saturn" */
   label: string;
+  /** The kind of aspect. */
+  aspect: AspectName;
   orb: number;
   /** Close enough to be central; wider aspects are background. */
   tight: boolean;
@@ -72,7 +89,7 @@ export function aspectsOf(chart: Chart): NatalAspect[] {
     // The kind of aspect is spelled out for the difficult form, where it changes how the pair is lived.
     const add = (text: string, note: string) => (hard || asp.name === "trine" ? `${text} ${note.replace("{S}", slower)}` : text);
     out.push({
-      key, x, y, dynamic: d, orb: asp.orb, hard,
+      key, x, y, dynamic: d, orb: asp.orb, hard, aspect: asp.name,
       label: `${POINT_NAMES[x]} ${asp.name} ${POINT_NAMES[y]}`,
       tight: asp.orb <= TIGHT_ORBS[asp.name],
       name: (conj && d.conjName) || (hard ? d.name : d.easyName),
@@ -98,7 +115,7 @@ export function ownPattern(chart: Chart): OwnPattern {
   // Each placement is weighed by the aspects that planet makes in this chart (context.ts).
   const placed = (title: string, reading: Reading, id: BodyId, note = ""): Insight => {
     const w = weigh(reading, aspectsTo(chart, id));
-    return { title, body: w.body, expressions: w.expressions, lean: w.lean, basis: `${place(id)}${note}; ${w.basis}` };
+    return { title, body: w.body, expressions: w.expressions, lean: w.lean, basis: `${place(id)}${note}; ${w.basis}`, glyph: { planet: id, sign: signIndex(b[id].lon) } };
   };
   const core: Insight[] = [
     placed("Who You Are In Love", SUN_LOVE[signIndex(b.sun.lon)]!, "sun"),
@@ -119,6 +136,7 @@ export function ownPattern(chart: Chart): OwnPattern {
       expressions: rising.expressions,
       lean: weigh(rising, ctx).lean.replace("this is", `your chart ruler, ${POINT_NAMES[ruler]}, is`),
       basis: `${signName(h.asc)} rising; ${place(ruler)}${ctx.hard.length ? `, under pressure from ${ctx.hard.join(", ")}` : ctx.flowing.length ? `, supported by ${ctx.flowing.join(", ")}` : ""}${onAsc.length ? `; ${onAsc.join(", ")} rising` : ""}`,
+      glyph: { planet: "asc", sign: signIndex(h.asc) },
     });
   }
   if (!chart.moonSignCertain) notes.push("The Moon changed sign on the day you were born, so your Moon sign depends on your birth time. The reading above uses noon.");
@@ -126,13 +144,14 @@ export function ownPattern(chart: Chart): OwnPattern {
   const drawnTo: Insight[] = [];
   if (h) {
     const dsc = signIndex(h.asc + 180);
-    drawnTo.push({ title: "Who You Are Drawn To", body: DESCENDANT[dsc]!, basis: `Descendant in ${SIGNS[dsc]!.name}` });
+    drawnTo.push({ title: "Who You Are Drawn To", body: DESCENDANT[dsc]!, basis: `Descendant in ${SIGNS[dsc]!.name}`, glyph: { sign: dsc } });
     const ruler = SIGNS[dsc]!.ruler;
     const rulerHouse = houseOf(b[ruler].lon, h.cusps);
     drawnTo.push({
       title: "Where Partnership Leads",
       body: RULER_HOUSE[rulerHouse - 1]!,
       basis: `${POINT_NAMES[ruler]}, ruler of your 7th house, in your ${ordinal(rulerHouse)} house`,
+      glyph: { planet: ruler, sign: signIndex(b[ruler].lon) },
     });
   } else {
     notes.push("Without a birth time we can’t work out your rising sign or houses, so the section on who you are drawn to is missing. Add your birth time to see it.");
@@ -151,14 +170,14 @@ export function ownPattern(chart: Chart): OwnPattern {
         if (houseOf(lon, h.cusps) !== house) continue;
         const reading = HOUSE_LOVE[house].planets[key];
         const w = weigh(reading, aspectsTo(chart, key));
-        items.push({ title: `${name} In Your ${ordinal(house)} House`, body: w.body, expressions: w.expressions, lean: w.lean, basis: `${name} in ${signName(lon)}, ${ordinal(house)} house${w.basis ? `; ${w.basis}` : ""}` });
+        items.push({ title: `${name} In Your ${ordinal(house)} House`, body: w.body, expressions: w.expressions, lean: w.lean, basis: `${name} in ${signName(lon)}, ${ordinal(house)} house${w.basis ? `; ${w.basis}` : ""}`, glyph: { planet: key, sign: signIndex(lon) } });
       }
       if (items.length) arc.push({ house, meaning: HOUSE_LOVE[house].meaning, items });
     }
 
-  const found: (Insight & { orb: number; hard: boolean })[] = aspectsOf(chart).map((a) => ({ title: ownTitle(a.name), body: a.you, basis: aspectBasis(a), orb: a.orb, hard: a.hard }));
+  const found: (Insight & { orb: number; hard: boolean })[] = aspectsOf(chart).map((a) => ({ title: ownTitle(a.name), body: a.you, basis: aspectBasis(a), glyph: { planet: a.x, second: a.y, aspect: a.aspect }, orb: a.orb, hard: a.hard }));
   found.sort((p, q) => p.orb - q.orb);
-  const dynamics = found.map(({ title, body, basis }) => ({ title, body, basis }));
+  const dynamics = found.map(({ title, body, basis, glyph }) => ({ title, body, basis, glyph }));
 
   const lead = found.find((f) => f.hard) ?? null;
   const headline = lead
@@ -168,14 +187,18 @@ export function ownPattern(chart: Chart): OwnPattern {
   // The nodal axis: what you fall back on in love (South Node) and what love asks you to develop (North Node).
   const south = (b.node.lon + 180) % 360;
   const nodeSign = NODES_SIGN_LOVE[signIndex(south)]!;
-  const nodes: Insight[] = [{ title: `North Node In ${signName(b.node.lon)}, South Node In ${signName(south)}`, body: nodeSign.core, expressions: nodeSign.expressions, basis: "Your nodal axis by sign" }];
+  const nodes: Insight[] = [{ title: `North Node In ${signName(b.node.lon)}, South Node In ${signName(south)}`, body: nodeSign.core, expressions: nodeSign.expressions, basis: "Your nodal axis by sign", glyph: { planet: "node", sign: signIndex(b.node.lon) } }];
   if (h) {
     const sh = houseOf(south, h.cusps), nh = houseOf(b.node.lon, h.cusps);
     const r = NODES_HOUSE_LOVE[sh - 1]!;
-    nodes.push({ title: `North Node In Your ${ordinal(nh)} House, South Node In Your ${ordinal(sh)}`, body: r.core, expressions: r.expressions, basis: "Your nodal axis by house" });
+    nodes.push({ title: `North Node In Your ${ordinal(nh)} House, South Node In Your ${ordinal(sh)}`, body: r.core, expressions: r.expressions, basis: "Your nodal axis by house", glyph: { planet: "node", sign: signIndex(b.node.lon) } });
   }
 
-  return { headline, core, drawnTo, arc, dynamics, nodes, stellium: ownStellium(chart), notes };
+  // The stellium's text is written in stellium.ts; its sign is the symbol for it.
+  const cluster = ownStellium(chart);
+  const stellium = cluster ? { ...cluster, glyph: { sign: stelliumOf(chart)!.sign } } : null;
+
+  return { headline, core, drawnTo, arc, dynamics, nodes, stellium, notes };
 }
 
 export type Placement = { point: string; sign: string };
