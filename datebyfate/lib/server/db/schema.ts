@@ -24,6 +24,10 @@ export const users = pgTable(
     cancelAtPeriodEnd: boolean("cancel_at_period_end").notNull().default(false),
     /** Complimentary access set by `npm run plan` (staff, testers); not touched by Stripe. */
     compPremium: boolean("comp_premium").notNull().default(false),
+    /** Email alerts: when a romance window opens and when a major transit is exact (lib/server/alerts.ts). */
+    alertsEmail: boolean("alerts_email").notNull().default(false),
+    /** The last day an alert run covered for this member, so nothing is sent twice. */
+    alertedThrough: timestamp("alerted_through", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [uniqueIndex("users_email_idx").on(t.email), index("users_stripe_customer_idx").on(t.stripeCustomerId)],
@@ -83,4 +87,53 @@ export const stripeEvents = pgTable("stripe_events", {
   id: text("id").primaryKey(),
   type: text("type").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+/**
+ * The member's journal: what actually happened, by date (met, moved in, a fight, an ending, anything).
+ * Shown on the timeline against the transits, progressions and solar arcs of the day. The date, kind,
+ * note and the person it concerns are in `sealed` (encrypted JSON, lib/journal.ts).
+ */
+export const journal = pgTable(
+  "journal",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    sealed: text("sealed").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("journal_user_idx").on(t.userId)],
+);
+
+/**
+ * A link a member sends to someone in their People list. Whoever opens it can enter that person's own
+ * birth details and read the shared report for the two of them, without an account.
+ */
+export const invites = pgTable(
+  "invites",
+  {
+    /** SHA-256 of the token; the raw token only lives in the link. */
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    personId: text("person_id").notNull().references(() => people.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    /** When the invited person last saved their details through the link. */
+    answeredAt: timestamp("answered_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("invites_user_idx").on(t.userId), index("invites_person_idx").on(t.personId)],
+);
+
+/**
+ * The owner's edits to the reading library. A row replaces the built-in text of one reading
+ * (key, e.g. "natal.venus.sign.11" or "composite.pluto.house.7"); deleting the row restores it.
+ */
+export const readingOverrides = pgTable("reading_overrides", {
+  key: text("key").primaryKey(),
+  core: text("core").notNull(),
+  /** JSON array of strings. */
+  expressions: text("expressions").notNull(),
+  updatedBy: text("updated_by").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
