@@ -20,6 +20,14 @@
   .btn-ghost { @apply btn border border-line-strong bg-white text-ink hover:bg-canvas; }
   .btn-light { @apply btn bg-white text-ink hover:bg-canvas; }
   .card { @apply rounded-xl border border-line bg-white p-5 shadow-card; }
+  /* Card hierarchy: .card is the standard surface; .card-quiet recedes (supporting detail, tables,
+     "nothing here" notes); .card-raised is for the one thing a page leads with; .card-dark is the
+     night surface (use with the dark wheel, or for a closing call to action). */
+  .card-quiet { @apply rounded-xl border border-line bg-canvas-2/60 p-5; }
+  .card-raised { @apply rounded-xl border border-line bg-white p-5 shadow-lift; }
+  .card-dark { @apply rounded-xl border border-ink-3 bg-night p-5 text-cream; }
+  .card-dark .eyebrow { @apply text-cream/60; }
+  .card-dark .link { @apply text-accent-200; }
   .label { @apply mb-1.5 block text-[13px] font-medium text-ink; }
   .input { @apply block h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-[14px] text-ink placeholder:text-muted/70 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20; }
   .eyebrow { @apply text-[11px] font-semibold uppercase tracking-[0.12em] text-muted; }
@@ -27,6 +35,18 @@
   .glyph { font-family: "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols", "Noto Sans Symbols 2", "DejaVu Sans", sans-serif; font-variant-emoji: text; }
   .scrollbar-thin { scrollbar-width: thin; scrollbar-color: #D6CFC6 transparent; }
   .chip { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-[12px] font-medium; }
+
+  /* The collapsed part of an insight card: a labelled toggle with a chevron that turns when open. */
+  .more > summary { @apply flex cursor-pointer list-none items-center gap-1.5 rounded text-[13px] font-medium text-accent; }
+  .more > summary::-webkit-details-marker { display: none; }
+  .more > summary::before { content: ""; width: 0.45rem; height: 0.45rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform 0.15s; margin: 0 0.15rem 0 0.1rem; flex: none; }
+  .more[open] > summary::before { transform: rotate(45deg); }
+  .more > summary:hover { @apply text-accent-hover; }
+
+  /* A dark band that holds a wheel beside a headline (components/chart/sky-band.tsx). */
+  .sky-band { @apply overflow-hidden bg-night text-cream; background-image: radial-gradient(120% 140% at 0% 0%, rgba(130, 75, 89, 0.28), transparent 55%), radial-gradient(90% 120% at 100% 100%, rgba(44, 111, 123, 0.16), transparent 60%); }
+  .sky-band .eyebrow { @apply text-cream/60; }
+  .sky-band :focus-visible { outline-color: #F7F5F1; }
 }
 
 /* DM Serif Display has one weight: stop headings being faux-bolded by weight utilities. */
@@ -34,3 +54,119 @@ h1, h2, h3, h4, [class~="font-display"] { font-weight: 400 !important; }
 
 /* Grid items default to min-width:auto, which lets long content push layouts wider than phones. */
 .grid > * { min-width: 0; }
+
+/* Long words and wide tables stay inside their card on a phone. */
+.card, .card-quiet, .card-raised, .card-dark { min-width: 0; overflow-wrap: anywhere; }
+
+/* When someone prints, every collapsed part of a reading is laid open. */
+@media print {
+  details.more > *:not(summary) { display: block !important; }
+  details.more::details-content { content-visibility: visible; height: auto; }
+}
+
+/*
+ * The chart wheel (components/chart/wheel.tsx) is plain server-rendered SVG. Pointing at, focusing
+ * or tapping a planet brightens its aspect lines, dims everything it is not joined to, and shows its
+ * tooltip. Each planet carries data-k ("i-venus" inner ring, "o-venus" outer ring) and data-links
+ * (the planets it aspects); each line carries data-a and data-b. One rule per planet does the rest.
+ */
+.wheel .wheel-body { outline: none; cursor: default; }
+.wheel a.wheel-body, .wheel a.wheel-line { cursor: pointer; }
+.wheel a.wheel-line { outline: none; }
+.wheel .wheel-ring { opacity: 0; }
+.wheel .wheel-tip { opacity: 0; pointer-events: none; }
+.wheel .wheel-body:hover .wheel-ring { opacity: 0.35; }
+.wheel .wheel-body:focus-visible .wheel-ring { opacity: 1; }
+.wheel .wheel-line:hover, .wheel a.wheel-line:focus-visible { opacity: 1; }
+.wheel a.wheel-line:focus-visible line:last-of-type { stroke-width: 3; }
+@media (prefers-reduced-motion: no-preference) {
+  .wheel .wheel-line, .wheel .wheel-body, .wheel .wheel-tip, .wheel .wheel-ring { transition: opacity 0.15s ease; }
+}
+.wheel:has(.wheel-body[data-k="i-sun"]:is(:hover, :focus)) .wheel-line:not([data-a="i-sun"]):not([data-b="i-sun"]),
+.wheel:has(.wheel-body[data-k="i-moon"]:is(:hover, :focus)) .wheel-line:not([data-a="i-moon"]):not([data-b="i-moon"]),
+.wheel:has(.wheel-body[data-k="i-mercury"]:is(:hover, :focus)) .wheel-line:not([data-a="i-mercury"]):not([data-b="i-mercury"]),
+.wheel:has(.wheel-body[data-k="i-venus"]:is(:hover, :focus)) .wheel-line:not([data-a="i-venus"]):not([data-b="i-venus"]),
+.wheel:has(.wheel-body[data-k="i-mars"]:is(:hover, :focus)) .wheel-line:not([data-a="i-mars"]):not([data-b="i-mars"]),
+.wheel:has(.wheel-body[data-k="i-jupiter"]:is(:hover, :focus)) .wheel-line:not([data-a="i-jupiter"]):not([data-b="i-jupiter"]),
+.wheel:has(.wheel-body[data-k="i-saturn"]:is(:hover, :focus)) .wheel-line:not([data-a="i-saturn"]):not([data-b="i-saturn"]),
+.wheel:has(.wheel-body[data-k="i-uranus"]:is(:hover, :focus)) .wheel-line:not([data-a="i-uranus"]):not([data-b="i-uranus"]),
+.wheel:has(.wheel-body[data-k="i-neptune"]:is(:hover, :focus)) .wheel-line:not([data-a="i-neptune"]):not([data-b="i-neptune"]),
+.wheel:has(.wheel-body[data-k="i-pluto"]:is(:hover, :focus)) .wheel-line:not([data-a="i-pluto"]):not([data-b="i-pluto"]),
+.wheel:has(.wheel-body[data-k="i-node"]:is(:hover, :focus)) .wheel-line:not([data-a="i-node"]):not([data-b="i-node"]),
+.wheel:has(.wheel-body[data-k="o-sun"]:is(:hover, :focus)) .wheel-line:not([data-a="o-sun"]):not([data-b="o-sun"]),
+.wheel:has(.wheel-body[data-k="o-moon"]:is(:hover, :focus)) .wheel-line:not([data-a="o-moon"]):not([data-b="o-moon"]),
+.wheel:has(.wheel-body[data-k="o-mercury"]:is(:hover, :focus)) .wheel-line:not([data-a="o-mercury"]):not([data-b="o-mercury"]),
+.wheel:has(.wheel-body[data-k="o-venus"]:is(:hover, :focus)) .wheel-line:not([data-a="o-venus"]):not([data-b="o-venus"]),
+.wheel:has(.wheel-body[data-k="o-mars"]:is(:hover, :focus)) .wheel-line:not([data-a="o-mars"]):not([data-b="o-mars"]),
+.wheel:has(.wheel-body[data-k="o-jupiter"]:is(:hover, :focus)) .wheel-line:not([data-a="o-jupiter"]):not([data-b="o-jupiter"]),
+.wheel:has(.wheel-body[data-k="o-saturn"]:is(:hover, :focus)) .wheel-line:not([data-a="o-saturn"]):not([data-b="o-saturn"]),
+.wheel:has(.wheel-body[data-k="o-uranus"]:is(:hover, :focus)) .wheel-line:not([data-a="o-uranus"]):not([data-b="o-uranus"]),
+.wheel:has(.wheel-body[data-k="o-neptune"]:is(:hover, :focus)) .wheel-line:not([data-a="o-neptune"]):not([data-b="o-neptune"]),
+.wheel:has(.wheel-body[data-k="o-pluto"]:is(:hover, :focus)) .wheel-line:not([data-a="o-pluto"]):not([data-b="o-pluto"]),
+.wheel:has(.wheel-body[data-k="o-node"]:is(:hover, :focus)) .wheel-line:not([data-a="o-node"]):not([data-b="o-node"]) { opacity: 0.07; }
+.wheel:has(.wheel-body[data-k="i-sun"]:is(:hover, :focus)) .wheel-line:is([data-a="i-sun"], [data-b="i-sun"]),
+.wheel:has(.wheel-body[data-k="i-moon"]:is(:hover, :focus)) .wheel-line:is([data-a="i-moon"], [data-b="i-moon"]),
+.wheel:has(.wheel-body[data-k="i-mercury"]:is(:hover, :focus)) .wheel-line:is([data-a="i-mercury"], [data-b="i-mercury"]),
+.wheel:has(.wheel-body[data-k="i-venus"]:is(:hover, :focus)) .wheel-line:is([data-a="i-venus"], [data-b="i-venus"]),
+.wheel:has(.wheel-body[data-k="i-mars"]:is(:hover, :focus)) .wheel-line:is([data-a="i-mars"], [data-b="i-mars"]),
+.wheel:has(.wheel-body[data-k="i-jupiter"]:is(:hover, :focus)) .wheel-line:is([data-a="i-jupiter"], [data-b="i-jupiter"]),
+.wheel:has(.wheel-body[data-k="i-saturn"]:is(:hover, :focus)) .wheel-line:is([data-a="i-saturn"], [data-b="i-saturn"]),
+.wheel:has(.wheel-body[data-k="i-uranus"]:is(:hover, :focus)) .wheel-line:is([data-a="i-uranus"], [data-b="i-uranus"]),
+.wheel:has(.wheel-body[data-k="i-neptune"]:is(:hover, :focus)) .wheel-line:is([data-a="i-neptune"], [data-b="i-neptune"]),
+.wheel:has(.wheel-body[data-k="i-pluto"]:is(:hover, :focus)) .wheel-line:is([data-a="i-pluto"], [data-b="i-pluto"]),
+.wheel:has(.wheel-body[data-k="i-node"]:is(:hover, :focus)) .wheel-line:is([data-a="i-node"], [data-b="i-node"]),
+.wheel:has(.wheel-body[data-k="o-sun"]:is(:hover, :focus)) .wheel-line:is([data-a="o-sun"], [data-b="o-sun"]),
+.wheel:has(.wheel-body[data-k="o-moon"]:is(:hover, :focus)) .wheel-line:is([data-a="o-moon"], [data-b="o-moon"]),
+.wheel:has(.wheel-body[data-k="o-mercury"]:is(:hover, :focus)) .wheel-line:is([data-a="o-mercury"], [data-b="o-mercury"]),
+.wheel:has(.wheel-body[data-k="o-venus"]:is(:hover, :focus)) .wheel-line:is([data-a="o-venus"], [data-b="o-venus"]),
+.wheel:has(.wheel-body[data-k="o-mars"]:is(:hover, :focus)) .wheel-line:is([data-a="o-mars"], [data-b="o-mars"]),
+.wheel:has(.wheel-body[data-k="o-jupiter"]:is(:hover, :focus)) .wheel-line:is([data-a="o-jupiter"], [data-b="o-jupiter"]),
+.wheel:has(.wheel-body[data-k="o-saturn"]:is(:hover, :focus)) .wheel-line:is([data-a="o-saturn"], [data-b="o-saturn"]),
+.wheel:has(.wheel-body[data-k="o-uranus"]:is(:hover, :focus)) .wheel-line:is([data-a="o-uranus"], [data-b="o-uranus"]),
+.wheel:has(.wheel-body[data-k="o-neptune"]:is(:hover, :focus)) .wheel-line:is([data-a="o-neptune"], [data-b="o-neptune"]),
+.wheel:has(.wheel-body[data-k="o-pluto"]:is(:hover, :focus)) .wheel-line:is([data-a="o-pluto"], [data-b="o-pluto"]),
+.wheel:has(.wheel-body[data-k="o-node"]:is(:hover, :focus)) .wheel-line:is([data-a="o-node"], [data-b="o-node"]) { opacity: 1; }
+.wheel:has(.wheel-body[data-k="i-sun"]:is(:hover, :focus)) .wheel-body:not([data-k="i-sun"]):not([data-links~="i-sun"]),
+.wheel:has(.wheel-body[data-k="i-moon"]:is(:hover, :focus)) .wheel-body:not([data-k="i-moon"]):not([data-links~="i-moon"]),
+.wheel:has(.wheel-body[data-k="i-mercury"]:is(:hover, :focus)) .wheel-body:not([data-k="i-mercury"]):not([data-links~="i-mercury"]),
+.wheel:has(.wheel-body[data-k="i-venus"]:is(:hover, :focus)) .wheel-body:not([data-k="i-venus"]):not([data-links~="i-venus"]),
+.wheel:has(.wheel-body[data-k="i-mars"]:is(:hover, :focus)) .wheel-body:not([data-k="i-mars"]):not([data-links~="i-mars"]),
+.wheel:has(.wheel-body[data-k="i-jupiter"]:is(:hover, :focus)) .wheel-body:not([data-k="i-jupiter"]):not([data-links~="i-jupiter"]),
+.wheel:has(.wheel-body[data-k="i-saturn"]:is(:hover, :focus)) .wheel-body:not([data-k="i-saturn"]):not([data-links~="i-saturn"]),
+.wheel:has(.wheel-body[data-k="i-uranus"]:is(:hover, :focus)) .wheel-body:not([data-k="i-uranus"]):not([data-links~="i-uranus"]),
+.wheel:has(.wheel-body[data-k="i-neptune"]:is(:hover, :focus)) .wheel-body:not([data-k="i-neptune"]):not([data-links~="i-neptune"]),
+.wheel:has(.wheel-body[data-k="i-pluto"]:is(:hover, :focus)) .wheel-body:not([data-k="i-pluto"]):not([data-links~="i-pluto"]),
+.wheel:has(.wheel-body[data-k="i-node"]:is(:hover, :focus)) .wheel-body:not([data-k="i-node"]):not([data-links~="i-node"]),
+.wheel:has(.wheel-body[data-k="o-sun"]:is(:hover, :focus)) .wheel-body:not([data-k="o-sun"]):not([data-links~="o-sun"]),
+.wheel:has(.wheel-body[data-k="o-moon"]:is(:hover, :focus)) .wheel-body:not([data-k="o-moon"]):not([data-links~="o-moon"]),
+.wheel:has(.wheel-body[data-k="o-mercury"]:is(:hover, :focus)) .wheel-body:not([data-k="o-mercury"]):not([data-links~="o-mercury"]),
+.wheel:has(.wheel-body[data-k="o-venus"]:is(:hover, :focus)) .wheel-body:not([data-k="o-venus"]):not([data-links~="o-venus"]),
+.wheel:has(.wheel-body[data-k="o-mars"]:is(:hover, :focus)) .wheel-body:not([data-k="o-mars"]):not([data-links~="o-mars"]),
+.wheel:has(.wheel-body[data-k="o-jupiter"]:is(:hover, :focus)) .wheel-body:not([data-k="o-jupiter"]):not([data-links~="o-jupiter"]),
+.wheel:has(.wheel-body[data-k="o-saturn"]:is(:hover, :focus)) .wheel-body:not([data-k="o-saturn"]):not([data-links~="o-saturn"]),
+.wheel:has(.wheel-body[data-k="o-uranus"]:is(:hover, :focus)) .wheel-body:not([data-k="o-uranus"]):not([data-links~="o-uranus"]),
+.wheel:has(.wheel-body[data-k="o-neptune"]:is(:hover, :focus)) .wheel-body:not([data-k="o-neptune"]):not([data-links~="o-neptune"]),
+.wheel:has(.wheel-body[data-k="o-pluto"]:is(:hover, :focus)) .wheel-body:not([data-k="o-pluto"]):not([data-links~="o-pluto"]),
+.wheel:has(.wheel-body[data-k="o-node"]:is(:hover, :focus)) .wheel-body:not([data-k="o-node"]):not([data-links~="o-node"]) { opacity: 0.3; }
+.wheel:has(.wheel-body[data-k="i-sun"]:is(:hover, :focus)) .wheel-tip[data-k="i-sun"],
+.wheel:has(.wheel-body[data-k="i-moon"]:is(:hover, :focus)) .wheel-tip[data-k="i-moon"],
+.wheel:has(.wheel-body[data-k="i-mercury"]:is(:hover, :focus)) .wheel-tip[data-k="i-mercury"],
+.wheel:has(.wheel-body[data-k="i-venus"]:is(:hover, :focus)) .wheel-tip[data-k="i-venus"],
+.wheel:has(.wheel-body[data-k="i-mars"]:is(:hover, :focus)) .wheel-tip[data-k="i-mars"],
+.wheel:has(.wheel-body[data-k="i-jupiter"]:is(:hover, :focus)) .wheel-tip[data-k="i-jupiter"],
+.wheel:has(.wheel-body[data-k="i-saturn"]:is(:hover, :focus)) .wheel-tip[data-k="i-saturn"],
+.wheel:has(.wheel-body[data-k="i-uranus"]:is(:hover, :focus)) .wheel-tip[data-k="i-uranus"],
+.wheel:has(.wheel-body[data-k="i-neptune"]:is(:hover, :focus)) .wheel-tip[data-k="i-neptune"],
+.wheel:has(.wheel-body[data-k="i-pluto"]:is(:hover, :focus)) .wheel-tip[data-k="i-pluto"],
+.wheel:has(.wheel-body[data-k="i-node"]:is(:hover, :focus)) .wheel-tip[data-k="i-node"],
+.wheel:has(.wheel-body[data-k="o-sun"]:is(:hover, :focus)) .wheel-tip[data-k="o-sun"],
+.wheel:has(.wheel-body[data-k="o-moon"]:is(:hover, :focus)) .wheel-tip[data-k="o-moon"],
+.wheel:has(.wheel-body[data-k="o-mercury"]:is(:hover, :focus)) .wheel-tip[data-k="o-mercury"],
+.wheel:has(.wheel-body[data-k="o-venus"]:is(:hover, :focus)) .wheel-tip[data-k="o-venus"],
+.wheel:has(.wheel-body[data-k="o-mars"]:is(:hover, :focus)) .wheel-tip[data-k="o-mars"],
+.wheel:has(.wheel-body[data-k="o-jupiter"]:is(:hover, :focus)) .wheel-tip[data-k="o-jupiter"],
+.wheel:has(.wheel-body[data-k="o-saturn"]:is(:hover, :focus)) .wheel-tip[data-k="o-saturn"],
+.wheel:has(.wheel-body[data-k="o-uranus"]:is(:hover, :focus)) .wheel-tip[data-k="o-uranus"],
+.wheel:has(.wheel-body[data-k="o-neptune"]:is(:hover, :focus)) .wheel-tip[data-k="o-neptune"],
+.wheel:has(.wheel-body[data-k="o-pluto"]:is(:hover, :focus)) .wheel-tip[data-k="o-pluto"],
+.wheel:has(.wheel-body[data-k="o-node"]:is(:hover, :focus)) .wheel-tip[data-k="o-node"] { opacity: 1; }
