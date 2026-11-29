@@ -123,7 +123,8 @@ export interface Dynamic {
 /**
  * Recurring relationship dynamics shown by aspects in your own chart. Keys: "<faster>-<slower>".
  * The choice of planet pairs and their themes follows Sue Tompkins, "Aspects in Astrology";
- * the wording is our own and is limited to what each pair means in relationships.
+ * the wording is our own and is limited to what each pair means in relationships. The Mercury
+ * pairs at the end are the exception: see the note above them.
  */
 export const DYNAMICS: Record<string, Dynamic> = {
   "venus-saturn": {
@@ -368,6 +369,103 @@ export const DYNAMICS: Record<string, Dynamic> = {
     hard: "Being loved is central to who you are. You see the best in a partner and gloss over problems, compromise readily, and will keep the peace at almost any price. Learning to value yourself without someone’s approval is your task.",
     flowing: "Being loved is central to who you are. You see the best in a partner and gloss over problems, compromise readily, and will keep the peace at almost any price. Learning to value yourself without someone’s approval is your task.",
   },
+
+  /*
+   * Mercury pairs: how a person talks, listens and thinks in a relationship.
+   *
+   * Honesty about the source: the copy of Tompkins available to us could be read only as far as
+   * her general account of Mercury (ch. 1: Mercury names things and connects the parts of a chart,
+   * its aspects show how we communicate and what gets in the way of it) and her note on the
+   * Sun–Mercury conjunction (ch. 3: identifying with one's own opinions). Her chapter on the
+   * individual Mercury aspects (ch. 8) could not be read. The nine entries below are therefore
+   * written from that framing and from the standard astrological meaning of each pair. The wording
+   * is our own, and it needs the owner's editorial review.
+   *
+   * Mercury is never more than 28° from the Sun, so that pair is always a conjunction; Mercury and
+   * Venus are never more than 76° apart, so they meet by conjunction or sextile only. The `hard`
+   * texts of those two pairs are kept for completeness and are not reached.
+   */
+  "sun-mercury": {
+    name: "My Own Point Of View",
+    them: "They identify with their own opinions, so a disagreement feels personal to them and they can be slow to hear another view.",
+    easyName: "Speaks Their Mind",
+    themEasy: "They speak for themselves clearly, and identify closely with what they think and say.",
+    conj: "flowing",
+    hard: "You identify with what you think and say, so a disagreement can feel like a rejection of you, and you can be slow to hear a view that is not your own. Asking a question before you answer is the habit to grow.",
+    flowing: "You identify with what you think and say. Your opinions feel like you, so you speak for yourself clearly and a partner always knows your view. The cost is that a disagreement can feel like a rejection of you, and you can be slow to hear a view that is not your own. Asking a question before you answer is the habit to grow.",
+  },
+  "moon-mercury": {
+    name: "Head Against Heart",
+    them: "What they feel and what they say do not match easily: they talk around a feeling, and their account of things shifts with their mood.",
+    easyName: "Feelings Into Words",
+    themEasy: "They put feelings into words easily and listen with sympathy.",
+    conj: "flowing",
+    hard: "What you feel and what you say do not match easily. You explain a feeling away, or talk fast and at length when you are upset, and your account of things shifts with your mood. You are sensitive to tone, and a partner’s careless word stays with you for days. Saying the feeling first and the reasons second is what helps.",
+    flowing: "You put feelings into words easily, and you listen with sympathy. You remember what a partner told you, you pick up the feeling behind what they say, and everyday talk with you is a comfort.",
+  },
+  "mercury-venus": {
+    name: "Keeps It Pleasant",
+    them: "They say the agreeable thing more readily than the true one, and smooth a disagreement over before it has been had.",
+    easyName: "Kind With Words",
+    themEasy: "They are kind and tactful with words, and say affectionate things easily.",
+    conj: "flowing",
+    hard: "You would sooner say the agreeable thing than the true one. You are tactful and charming in talk, and you smooth a disagreement over before it has been had, so a partner can be left guessing what you really think.",
+    flowing: "You are kind with words. You say affectionate things easily, you are tactful, and you like to talk about the relationship itself. Conversation is part of how you love, and you need a partner you can talk to with pleasure. The risk is choosing the agreeable word over the true one.",
+  },
+  "mercury-mars": {
+    name: "Quick To Argue",
+    them: "They think fast and argue to win: their words come out sharper than they intend, and they interrupt.",
+    easyName: "Straight Talker",
+    themEasy: "They say what they mean plainly and enjoy a good argument without taking it personally.",
+    conj: "hard",
+    hard: "You think fast and you argue to win. Your words come out sharper than you intend, you interrupt, and a discussion turns into a debate before either of you has noticed. You are honest and quick, and you say what other people are avoiding. Waiting until a partner has finished, and letting a point go once it is made, is your task.",
+    flowing: "You say what you mean without fuss. You are direct and decisive in talk, you enjoy a good argument without taking it personally, and a partner does not have to guess what you think.",
+  },
+  "mercury-jupiter": {
+    name: "Talks Big",
+    them: "They talk in large terms, promise more than they have thought through, and can be too sure of an opinion to listen.",
+    easyName: "Good Conversation",
+    themEasy: "They are open-minded and encouraging in talk, and generous in how they take what a partner says.",
+    conj: "flowing",
+    hard: "You talk in large terms. You promise more than you have thought through, miss the detail a partner asked you to remember, and can be so sure of your opinion that you stop listening. You are generous with ideas and encouragement. Checking the facts, and what you have actually agreed to, is your task.",
+    flowing: "You are good to talk to. You are open-minded, encouraging and interested in ideas, you see the larger picture in a quarrel, and you are generous in how you take what a partner says.",
+  },
+  "mercury-saturn": {
+    name: "Careful With Words",
+    them: "They weigh their words and often do not say them: they go quiet in a difficult conversation and can sound more critical than they feel.",
+    easyName: "Means What They Say",
+    themEasy: "They think before they speak, mean what they say and listen patiently.",
+    conj: "hard",
+    hard: "You weigh your words before you say them, and often you do not say them. You are wary of sounding foolish or being misunderstood, so you go quiet in a difficult conversation, and a partner can take the silence for coldness or disapproval. You can also sound more critical than you feel. What you do say is considered and dependable. Speaking before the thought is perfect is your task.",
+    flowing: "You think before you speak and you mean what you say. You are a patient listener, you remember what was agreed, and you can talk through a hard subject calmly.",
+  },
+  "mercury-uranus": {
+    name: "Mind Of Their Own",
+    them: "Their mind is quick and contrary: they say the startling thing, interrupt, and resist being told what to think.",
+    easyName: "Quick And Original",
+    themEasy: "They are quick and original in talk, and frank without being harsh.",
+    conj: "hard",
+    hard: "Your mind is quick, independent and contrary. You say the startling thing, change the subject or your opinion without warning, and resist being told what to think. You can stop listening once you have guessed the end of the sentence, and a partner can find you abrupt. You are honest to a fault and never dull to talk to.",
+    flowing: "You think for yourself and you are quick. You bring fresh ideas and humour into a relationship, you are frank without being harsh, and you leave a partner free to think differently.",
+  },
+  "mercury-neptune": {
+    name: "Lost In Translation",
+    them: "They speak in impressions more than in facts: they are vague about plans and can say what a partner hopes to hear.",
+    easyName: "Reads Between The Lines",
+    themEasy: "They sense a partner’s meaning without being told, and are gentle and imaginative in talk.",
+    conj: "hard",
+    hard: "You speak in impressions more than in facts. You are vague about plans and details, you say what a partner hopes to hear, and you can remember a conversation as you wished it had gone. You hear the feeling beneath the words and miss the words, and something told to you in confidence can slip out. Stating things plainly, and checking what was actually said, is your task.",
+    flowing: "You understand more than is said. You are imaginative and tactful in talk, you sense a partner’s meaning from a look or a tone, and you have a gift for the gentle word.",
+  },
+  "mercury-pluto": {
+    name: "Has To Know",
+    them: "They need to know what is really going on: they question and probe, and give little of their own thinking away.",
+    easyName: "Sees Through It",
+    themEasy: "They are perceptive and can talk about difficult things without flinching.",
+    conj: "hard",
+    hard: "You need to know what is really going on. You question, probe and read between the lines, while giving little of your own thinking away. Your words can cut deep in a quarrel, you hold strong opinions, and you are hard to argue out of them. You keep a confidence absolutely. Saying what you think as freely as you ask what a partner thinks is your task.",
+    flowing: "You go to the heart of a subject. You are perceptive, you can talk about difficult and private things without flinching, and a partner can tell you anything and know that it stays with you.",
+  },
 };
 
 /** Fallback headline when no dynamic stands out: by Venus sign. */
@@ -542,6 +640,56 @@ const CONTACT_NOTES: Record<string, { conj: "hard" | "flowing"; hard: string; fl
     conj: "flowing",
     hard: "An important meeting that challenges where one of you is going.",
     flowing: "A significant meeting: one person helps the other move forward.",
+  },  // Mercury contacts: written from standard meaning, like the Mercury pairs in DYNAMICS above.
+  "moon-mercury": {
+    conj: "flowing",
+    hard: "One of you wants to talk a feeling through and the other wants it felt first. Words and moods miss each other until you learn each other's timing.",
+    flowing: "Easy, comforting everyday talk. One person finds the words for what the other feels.",
+  },
+  "mercury-mercury": {
+    conj: "flowing",
+    hard: "You think along different lines and can talk past each other. Listening to the end turns the difference into insight.",
+    flowing: "You think along similar lines, and conversation flows.",
+  },
+  "mercury-venus": {
+    conj: "flowing",
+    hard: "Pleasant talk that steers round the difficult subjects. One person's way of putting things can cool the other's warmth.",
+    flowing: "Talk is affectionate and easy, and compliments are given and taken well.",
+  },
+  "mercury-sun": {
+    conj: "flowing",
+    hard: "One person's opinions grate on the other's sense of who they are. Listening has to be learned.",
+    flowing: "You understand each other's point of view and enjoy exchanging ideas.",
+  },
+  "mercury-mars": {
+    conj: "hard",
+    hard: "Quick arguments. The Mars person pushes, the Mercury person answers back, and words are used to score points.",
+    flowing: "Lively talk that gets things moving: you spur each other to decide and to act.",
+  },
+  "mercury-jupiter": {
+    conj: "flowing",
+    hard: "Big plans and big talk, with details and promises that slip.",
+    flowing: "Encouraging, wide-ranging conversation. You broaden each other's thinking.",
+  },
+  "mercury-saturn": {
+    conj: "hard",
+    hard: "The Saturn person corrects or dampens what the Mercury person says, and the Mercury person goes quiet or defensive.",
+    flowing: "Serious, constructive talk. Plans are thought through and kept.",
+  },
+  "mercury-uranus": {
+    conj: "hard",
+    hard: "Stimulating and erratic: interruptions, sudden changes of subject and nerves on edge.",
+    flowing: "Ideas spark between you. You surprise each other and do not run out of things to say.",
+  },
+  "mercury-neptune": {
+    conj: "hard",
+    hard: "Misunderstandings, and things left vague. One of you hears what was never said.",
+    flowing: "An intuitive understanding: you catch each other's meaning without much explanation.",
+  },
+  "mercury-pluto": {
+    conj: "hard",
+    hard: "Probing conversations, and arguments neither of you will drop. One person can put pressure on how the other thinks.",
+    flowing: "Talk goes deep quickly, and each can tell the other what they tell nobody else.",
   },
 };
 

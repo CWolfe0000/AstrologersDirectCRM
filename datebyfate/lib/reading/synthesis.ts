@@ -436,6 +436,8 @@ const ASPECT_WORDS = /\b(Conjunct|Opposite|Square|Trine|Sextile|On|Your)\b/g;
 /** "Sam’s Mars Square Your Venus" → "Sam’s Mars square your Venus" */
 /** The two points of a contact, whichever way round its title puts them. */
 const pairKey = (title: string) => (title.match(/(Your|\S+’s) (North Node|[A-Z][a-z]+)/g) ?? []).sort().join("|");
+/** A sentence that opens with a planet's name keeps its capital when it is joined onto another. */
+const PROPER = /^(Sun|Moon|Mercury|Venus|Mars|Jupiter|Saturn|Uranus|Neptune|Pluto|Chiron|Juno)\b/;
 const inSentence = (title: string) => title.replace(ASPECT_WORDS, (w) => w.toLowerCase());
 
 /**
@@ -590,7 +592,7 @@ export function coupleSynthesis(you: Chart, them: Chart, name: string): Synthesi
   const carries = [
     `Between you and ${name}, start with the bedrock. ${sentences(report.bedrock, 1)}`,
     easyContact ? `${cap(easyContact.gist)} is the ${easyContact.tone === "easy" ? "closest easy link" : "closest fusion"} between the charts.` : "",
-    isHigh ? `${cap(AREA_PROSE[hi.id])} is the strongest of your areas at ${hi.score}: ${AREA_PRACTICE[hi.id].high[0]!.replace(/^./, (c) => c.toLowerCase())}` : `${cap(AREA_PROSE[hi.id])} is the strongest of your areas at ${hi.score}, which is still mixed, so nothing here carries the two of you unaided.`,
+    isHigh ? `${cap(AREA_PROSE[hi.id])} is the strongest of your areas at ${hi.score}: ${AREA_PRACTICE[hi.id].high[0]!.replace(/^./, (c, _i: number, all: string) => (PROPER.test(all) ? c : c.toLowerCase()))}` : `${cap(AREA_PROSE[hi.id])} is the strongest of your areas at ${hi.score}, which is still mixed, so nothing here carries the two of you unaided.`,
     inTune * 2 >= n ? `By element, ${inTune} of the ${n} pairings of your Sun and Moon with ${name}’s are in harmony, which is what lets each of you be yourself with the other.` : "",
   ];
   // Where the work is.
@@ -601,7 +603,7 @@ export function coupleSynthesis(you: Chart, them: Chart, name: string): Synthesi
   ];
   // What to do about it.
   const todo = [
-    lo.id !== hi.id && isLow ? `For ${AREA_PROSE[lo.id]}: ${AREA_PRACTICE[lo.id].low[1].replace(/^./, (c) => c.toLowerCase())}` : "",
+    lo.id !== hi.id && isLow ? `For ${AREA_PROSE[lo.id]}: ${AREA_PRACTICE[lo.id].low[1].replace(/^./, (c, _i: number, all: string) => (PROPER.test(all) ? c : c.toLowerCase()))}` : "",
     pressed ? `When ${inSentence(pressed.t.title)} sets things off, treat it as ${pressed.mine ? "your" : `${name}’s`} own pattern being pressed, not as something the other is doing on purpose.` : "",
     isHigh ? `Lean on ${AREA_PROSE[hi.id]}. ${AREA_PRACTICE[hi.id].high[1]}` : "",
     `As a pair, the composite Sun in ${SIGNS[cSun]!.name} says what keeps this going. ${compositeLine}`,

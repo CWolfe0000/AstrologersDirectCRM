@@ -1,6 +1,7 @@
-import type { BodyId, Chart } from "@/lib/astro/types";
+import type { BodyId, Chart, ExtraId } from "@/lib/astro/types";
 import { separation } from "@/lib/astro/spherical";
-import { LUMINARY_ORBS, NATAL_ORBS, POINT_NAMES, SIGNS, aspectBetween, signIndex, type AspectName } from "@/lib/astro/zodiac";
+import { extraAspect } from "@/lib/astro/wheel";
+import { EXTRA_ORBS, LUMINARY_ORBS, NATAL_ORBS, POINT_NAMES, SIGNS, VERTEX_ORB, aspectBetween, signIndex, type AspectName } from "@/lib/astro/zodiac";
 
 /**
  * A placement is never read alone, and it is never watered down. Every reading of a planet by sign
@@ -116,6 +117,43 @@ export function aspectsTo(chart: Chart, point: BodyId): AspectContext {
       const weight = closeness * KIND_WEIGHT[asp.name] * (hard ? PRESS_WEIGHT : SUPPORT_WEIGHT)[other]! * standing;
       detail.push({ label, other, aspect: asp.name, orb: asp.orb, weight, hard, roles });
     }
+  detail.sort((a, b) => b.weight - a.weight);
+  const sum = (hard: boolean) => detail.filter((d) => d.hard === hard).reduce((t, d) => t + d.weight, 0);
+  Object.defineProperties(out, { detail: { value: detail }, pressure: { value: sum(true) }, support: { value: sum(false) } });
+  return out;
+}
+
+/**
+ * The aspects Chiron, Juno or the Vertex receives from the planets of the same chart, weighed as
+ * `aspectsTo` weighs a planet's, with the tight orbs these points are read by (3° for Chiron and
+ * Juno; 2°, conjunction or opposition only, for the Vertex). Only the five major aspects count:
+ * the minor aspects are listed in the tables and never weighed.
+ *
+ * A conjunction is read as pressure when the planet is one that presses (Mars, Saturn, Uranus,
+ * Pluto) and as support otherwise: Datebyfate's own rule, in line with the one for planets above.
+ * Chiron moves slowly, so its aspects to Jupiter and beyond are shared by everyone of a similar
+ * age and are left out. An empty context means the point is unaspected; `weigh` then says so.
+ */
+export function aspectsToPoint(chart: Chart, point: ExtraId): AspectContext {
+  const out: AspectContext = { hard: [], flowing: [] };
+  const detail: AspectDetail[] = [];
+  const at = chart.extra?.[point];
+  if (at) {
+    const rulers = rulersOf(chart);
+    for (const other of PLANETS) {
+      if (point === "chiron" && SLOW.has(other)) continue;
+      if (!chart.houses && other === "moon") continue;
+      const asp = extraAspect(point, at.lon, chart.bodies[other].lon);
+      if (!asp) continue;
+      const label = `${asp.name} ${POINT_NAMES[other]}`;
+      const hard = asp.cls === "hard" || (asp.cls === "conjunction" && !SOFT.has(other) && other !== "sun" && other !== "mercury");
+      (hard ? out.hard : out.flowing).push(label);
+      const roles = [other === rulers.chart ? "ruler of the chart" : "", other === rulers.sun && other !== "sun" ? "ruler of the Sun sign" : "", angleOf(chart, other) ? "on an angle" : ""].filter(Boolean);
+      const closeness = 1 - 0.75 * (asp.orb / (point === "vertex" ? VERTEX_ORB : EXTRA_ORBS[asp.name]));
+      const standing = (other === rulers.chart ? RULES_CHART : 1) * (other === rulers.sun && other !== "sun" ? RULES_SUN : 1) * (angleOf(chart, other) ? ANGULAR : 1);
+      detail.push({ label, other, aspect: asp.name, orb: asp.orb, weight: closeness * KIND_WEIGHT[asp.name] * (hard ? PRESS_WEIGHT : SUPPORT_WEIGHT)[other]! * standing, hard, roles });
+    }
+  }
   detail.sort((a, b) => b.weight - a.weight);
   const sum = (hard: boolean) => detail.filter((d) => d.hard === hard).reduce((t, d) => t + d.weight, 0);
   Object.defineProperties(out, { detail: { value: detail }, pressure: { value: sum(true) }, support: { value: sum(false) } });

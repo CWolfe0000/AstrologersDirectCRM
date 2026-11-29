@@ -191,6 +191,11 @@ export function PatternBody({ pattern, elements, part, open = false }: { pattern
           <div className="grid gap-4 lg:grid-cols-2">{pattern.nodes.map((i) => <InsightCard open={open} key={i.title} insight={i} />)}</div>
         </Section>
       )}
+      {show("pattern") && pattern.extras && pattern.extras.length > 0 && (
+        <Section title="Chiron, Juno And The Vertex" intro="Three further points in your chart. Chiron marks a place you are tender about and skilled around, Juno what commitment means to you, and the Vertex a point of meetings that feel appointed. Each is weighed by the close aspects it makes to your planets. Chiron by house and the Vertex need a birth time.">
+          <div className="grid gap-4 lg:grid-cols-2">{pattern.extras.map((i) => <InsightCard open={open} key={i.title} insight={i} />)}</div>
+        </Section>
+      )}
       {show("pattern") && pattern.drawnTo.length > 0 && (
         <Section title="Who You Are Drawn To" intro="Your Descendant and the ruler of your 7th house.">
           <div className="grid gap-4 lg:grid-cols-2">{pattern.drawnTo.map((i) => <InsightCard open={open} key={i.title} insight={i} />)}</div>
@@ -203,7 +208,7 @@ export function PatternBody({ pattern, elements, part, open = false }: { pattern
         </Section>
       )}
       {show("dynamics") && (
-        <Section title="Your Recurring Dynamics" intro={pattern.dynamics.length ? "The aspects between your Sun, Moon, Venus and Mars and the other planets: what tends to happen once you are in a relationship, closest aspect first." : undefined}>
+        <Section title="Your Recurring Dynamics" intro={pattern.dynamics.length ? "The aspects between your Sun, Moon, Mercury, Venus and Mars and the other planets: what tends to happen once you are in a relationship, and how you talk and listen in one, closest aspect first." : undefined}>
           {pattern.dynamics.length ? (
             <div className="grid gap-4 lg:grid-cols-2">{pattern.dynamics.map((i) => <InsightCard open={open} key={i.basis} insight={i} />)}</div>
           ) : (

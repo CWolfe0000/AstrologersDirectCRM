@@ -154,7 +154,7 @@ function AspectRows({ rows, caption }: { rows: AspectRow[]; caption?: string }) 
   );
 }
 
-const SHORT = { asc: "As", mc: "Mc" } as const;
+const SHORT = { asc: "ASC", mc: "MC" } as const;
 
 /**
  * The chart's own aspects, closest first: the major aspects between the planets, then those of

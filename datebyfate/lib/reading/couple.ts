@@ -1,6 +1,7 @@
 import type { BodyId, Chart, PointId } from "@/lib/astro/types";
 import { COUPLE_ORBS, POINT_NAMES, aspectBetween, houseOf, ordinal, signIndex } from "@/lib/astro/zodiac";
 import { elementNote } from "./elements";
+import { extraContacts } from "./extra-points";
 import type { Insight } from "./own";
 import { HOUSE_OVERLAY, ORDER, TRIAD, kindOf, synastryText } from "./synastry";
 
@@ -20,6 +21,12 @@ export interface CoupleReport {
   challenging: Insight[];
   /** Where each person's planets fall in the other's houses, grouped by house. */
   overlays: (Insight & { emphasis: boolean })[];
+  /**
+   * Chiron, Juno and the Vertex of each person on the other's Sun, Moon, Venus, Mars and Ascendant
+   * (extra-points.ts), closest first. A separate list: these contacts take no part in the three
+   * lists above, the bedrock line or the compatibility scores.
+   */
+  extras: Insight[];
   notes: string[];
 }
 
@@ -92,5 +99,5 @@ export function coupleReport(you: Chart, them: Chart, name: string): CoupleRepor
   lay(them, you, `${name}’s`, "your");
   lay(you, them, "Your", `${name}’s`);
 
-  return { bedrock, fusions: top(lists.conjunction), flowing: top(lists.flowing), challenging: top(lists.challenging), overlays, notes };
+  return { bedrock, fusions: top(lists.conjunction), flowing: top(lists.flowing), challenging: top(lists.challenging), overlays, extras: extraContacts(you, them, name), notes };
 }

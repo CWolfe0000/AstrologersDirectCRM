@@ -1,9 +1,10 @@
-import type { BodyId, Chart } from "@/lib/astro/types";
+import type { BodyId, Chart, ExtraId } from "@/lib/astro/types";
 import { LUMINARY_ORBS, NATAL_ORBS, TIGHT_ORBS, POINT_NAMES, SIGNS, aspectBetween, houseOf, ordinal, signIndex, signName, type AspectName } from "@/lib/astro/zodiac";
 import { delta } from "@/lib/astro/spherical";
 import { SIGN_MANNER, aspectsTo, weigh, type Reading } from "./context";
 import { HOUSE_LOVE, MARS_LOVE, MOON_LOVE, RISING_LOVE, SUN_LOVE, VENUS_LOVE } from "./natal-love";
 import { NODES_HOUSE_LOVE, NODES_SIGN_LOVE } from "./natal-nodes";
+import { ownExtras } from "./extra-points";
 import { ownStellium, stelliumOf } from "./stellium";
 import { DESCENDANT, DYNAMICS, KIND_NOTE, type Dynamic, RULER_HOUSE, VENUS_HEADLINES } from "./text";
 
@@ -13,10 +14,12 @@ import { DESCENDANT, DYNAMICS, KIND_NOTE, type Dynamic, RULER_HOUSE, VENUS_HEADL
  */
 export interface InsightGlyph {
   planet?: BodyId | "asc" | "node";
+  /** Chiron, Juno or the Vertex, in place of `planet`. */
+  extra?: ExtraId;
   /** 0 Aries … 11 Pisces. */
   sign?: number;
   /** The other end of a contact or aspect between two bodies. */
-  second?: BodyId | "asc";
+  second?: BodyId | "asc" | ExtraId;
   aspect?: AspectName;
 }
 
@@ -46,6 +49,8 @@ export interface OwnPattern {
   dynamics: Insight[];
   /** The nodal axis by sign and, with a birth time, by house. */
   nodes: Insight[];
+  /** Chiron by house, Juno by sign and house, and the Vertex (extra-points.ts). Absent on a chart without them. */
+  extras?: Insight[];
   /** Three or more personal planets in one sign. */
   stellium: Insight | null;
   notes: string[];
@@ -179,7 +184,10 @@ export function ownPattern(chart: Chart): OwnPattern {
   found.sort((p, q) => p.orb - q.orb);
   const dynamics = found.map(({ title, body, basis, glyph }) => ({ title, body, basis, glyph }));
 
-  const lead = found.find((f) => f.hard) ?? null;
+  // The headline stays with the pairs it has always been chosen from. A Mercury pair (how you talk
+  // and listen) is listed among the dynamics but does not become the name of the whole pattern:
+  // whether it should is the owner's decision. Dropping the Mercury test below is all it takes.
+  const lead = found.find((f) => f.hard && f.glyph?.planet !== "mercury" && f.glyph?.second !== "mercury") ?? null;
   const headline = lead
     ? { name: lead.title, line: firstSentence(lead.body) }
     : { name: VENUS_HEADLINES[signIndex(b.venus.lon)]!, line: firstSentence(VENUS_LOVE[signIndex(b.venus.lon)]!.core) };
@@ -198,7 +206,10 @@ export function ownPattern(chart: Chart): OwnPattern {
   const cluster = ownStellium(chart);
   const stellium = cluster ? { ...cluster, glyph: { sign: stelliumOf(chart)!.sign } } : null;
 
-  return { headline, core, drawnTo, arc, dynamics, nodes, stellium, notes };
+  // Chiron, Juno and the Vertex: derived readings, each weighed by the point's own aspects.
+  const extras = ownExtras(chart);
+
+  return { headline, core, drawnTo, arc, dynamics, nodes, ...(extras.length ? { extras } : {}), stellium, notes };
 }
 
 export type Placement = { point: string; sign: string };

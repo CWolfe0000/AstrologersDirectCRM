@@ -4,6 +4,7 @@ import {
   C_SATURN_HOUSE, C_SUN_HOUSE, C_SUN_SIGN, C_VENUS_HOUSE, C_VENUS_SIGN,
 } from "@/lib/reading/composite-love";
 import type { Reading } from "@/lib/reading/context";
+import { CHIRON_HOUSE, JUNO_HOUSE, JUNO_SIGN, VERTEX } from "@/lib/reading/extra-points";
 import { allEntries, allGroups, applyOverrides, entry, firstSentence, isOverridden, original, readingProblem, reset } from "@/lib/reading/library";
 import { HOUSE_LOVE, MARS_LOVE, MOON_LOVE, RISING_LOVE, SUN_LOVE, VENUS_LOVE } from "@/lib/reading/natal-love";
 import { NODES_HOUSE_LOVE, NODES_SIGN_LOVE } from "@/lib/reading/natal-nodes";
@@ -15,7 +16,8 @@ const composite: Reading[] = [
   ...C_SUN_SIGN, ...C_SUN_HOUSE, ...C_MOON_SIGN, ...C_MOON_HOUSE, ...C_RISING_SIGN, ...C_VENUS_SIGN, ...C_VENUS_HOUSE, ...C_MARS_SIGN, ...C_MARS_HOUSE,
   ...C_SATURN_HOUSE, ...Object.values(C_OTHER_HOUSE).flat(), ...C_NODES_SIGN, ...C_NODES_HOUSE,
 ];
-const everyTableReading: Reading[] = [...natal, ...natalNodes, ...composite, ...HOUSE_OVERLAY];
+const extraPoints: Reading[] = [...CHIRON_HOUSE, ...JUNO_SIGN, ...JUNO_HOUSE, VERTEX];
+const everyTableReading: Reading[] = [...natal, ...natalNodes, ...extraPoints, ...composite, ...HOUSE_OVERLAY];
 
 /** Deep copy of every table, taken before any test runs, to prove each test leaves the shared state as it found it. */
 const pristine = JSON.stringify(everyTableReading);
@@ -41,20 +43,23 @@ describe("reading library", () => {
     expect(natalNodes).toHaveLength(24);
     expect(composite).toHaveLength(204);
     expect(HOUSE_OVERLAY).toHaveLength(12);
-    expect(allEntries()).toHaveLength(360);
-    expect(new Set(allEntries().map((e) => e.key)).size).toBe(360);
+    // Chiron by house, Juno by sign and by house, and the Vertex: 12 + 12 + 12 + 1.
+    expect(extraPoints).toHaveLength(37);
+    expect(allEntries()).toHaveLength(397);
+    expect(new Set(allEntries().map((e) => e.key)).size).toBe(397);
 
     // Each entry points at its own table object: marking through `set` reaches every table reading once.
     allEntries().forEach((e, i) => e.set({ core: `mark ${i}`, expressions: e.get().expressions }));
     const marks = everyTableReading.map((r) => r.core);
     expect(marks.every((m) => /^mark \d+$/.test(m))).toBe(true);
-    expect(new Set(marks).size).toBe(360);
+    expect(new Set(marks).size).toBe(397);
   });
 
   it("counts entries per part of the library", () => {
     const count = (prefix: string) => allEntries().filter((e) => e.key.startsWith(prefix)).length;
     expect(count("natal.nodes.")).toBe(24);
     expect(count("natal.")).toBe(144);
+    expect(count("extra.")).toBe(37);
     expect(count("composite.")).toBe(204);
     expect(count("synastry.overlay.")).toBe(12);
   });
@@ -71,6 +76,11 @@ describe("reading library", () => {
     expect(entry("composite.sun.house.8")?.get()).toEqual(C_SUN_HOUSE[7]);
     expect(entry("composite.other.pluto.house.10")?.get()).toEqual(C_OTHER_HOUSE.pluto[9]);
     expect(entry("synastry.overlay.5")?.get()).toEqual(HOUSE_OVERLAY[4]);
+    expect(entry("extra.chiron.house.7")?.label).toBe("Chiron In The 7th House");
+    expect(entry("extra.chiron.house.7")?.get()).toEqual(CHIRON_HOUSE[6]);
+    expect(entry("extra.juno.sign.6")?.label).toBe("Juno In Libra");
+    expect(entry("extra.juno.house.12")?.get()).toEqual(JUNO_HOUSE[11]);
+    expect(entry("extra.vertex")?.get()).toEqual(VERTEX);
     expect(entry("natal.venus.sign.12")).toBeUndefined();
   });
 
@@ -81,7 +91,7 @@ describe("reading library", () => {
       expect(lowercaseWords(e.source), `${e.key} source "${e.source}"`).toEqual([]);
       expect(e.source.length).toBeGreaterThan(0);
     }
-    expect(new Set(allEntries().map((e) => e.label)).size).toBe(360);
+    expect(new Set(allEntries().map((e) => e.label)).size).toBe(397);
     expect(allGroups().length).toBeGreaterThan(10);
   });
 

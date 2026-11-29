@@ -17,6 +17,7 @@ import {
   C_SATURN_HOUSE, C_SUN_HOUSE, C_SUN_SIGN, C_VENUS_HOUSE, C_VENUS_SIGN,
 } from "./composite-love";
 import type { Reading } from "./context";
+import { CHIRON_HOUSE, JUNO_HOUSE, JUNO_SIGN, VERTEX } from "./extra-points";
 import { HOUSE_LOVE, MARS_LOVE, MOON_LOVE, RISING_LOVE, SUN_LOVE, VENUS_LOVE, type LoveHouse } from "./natal-love";
 import { NODES_HOUSE_LOVE, NODES_SIGN_LOVE } from "./natal-nodes";
 import { HOUSE_OVERLAY } from "./synastry";
@@ -40,6 +41,8 @@ const NATAL_SOURCE = "Skymates, Volume 1, Chs. 4–11 (The Forrests)";
 const NATAL_NODES_SOURCE = "Derived (From The Forrests’ Method)";
 const COMPOSITE_SOURCE = "Skymates, Volume Two, Chs. 5–16 (The Forrests)";
 const OVERLAY_SOURCE = "Derived";
+/** No book in the project's sources reads Chiron, Juno or the Vertex: see the header of extra-points.ts. */
+const EXTRA_SOURCE = "Derived (No Book In Our Sources; Needs Editorial Review)";
 
 const copy = (r: Reading): Reading => ({ core: r.core, expressions: [...r.expressions] });
 
@@ -97,6 +100,13 @@ for (const house of [4, 5, 6, 7, 8] as LoveHouse[]) {
 
 NODES_SIGN_LOVE.forEach((r, i) => add(`natal.nodes.sign.${i}`, "Natal: Nodes By Sign", `South Node In ${signOf(i)} / North Node In ${opposite(i)}`, NATAL_NODES_SOURCE, r));
 NODES_HOUSE_LOVE.forEach((r, i) => add(`natal.nodes.house.${i + 1}`, "Natal: Nodes By House", `South Node In The ${ordinal(i + 1)} House / North Node In The ${ordinal(oppositeHouse(i + 1))} House`, NATAL_NODES_SOURCE, r));
+
+/* ---------- Chiron, Juno and the Vertex: 12 + 12 + 12 + 1, all derived ---------- */
+
+byHouse("extra.chiron", "Natal: Chiron By House", EXTRA_SOURCE, CHIRON_HOUSE, (h) => `Chiron In The ${h} House`);
+bySign("extra.juno", "Natal: Juno By Sign", EXTRA_SOURCE, JUNO_SIGN, (s) => `Juno In ${s}`);
+byHouse("extra.juno", "Natal: Juno By House", EXTRA_SOURCE, JUNO_HOUSE, (h) => `Juno In The ${h} House`);
+add("extra.vertex", "Natal: The Vertex", "The Vertex", EXTRA_SOURCE, VERTEX);
 
 /* ---------- Composite ---------- */
 

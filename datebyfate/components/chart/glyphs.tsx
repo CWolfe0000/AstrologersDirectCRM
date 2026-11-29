@@ -1,25 +1,32 @@
-import type { BodyId } from "@/lib/astro/types";
-import { POINT_NAMES, SIGNS, type AspectName } from "@/lib/astro/zodiac";
-import { ASPECT_COLORS, ASPECT_GLYPHS, PLANET_GLYPHS, SIGN_GLYPHS } from "@/lib/astro/wheel";
+import type { BodyId, ExtraId } from "@/lib/astro/types";
+import { EXTRA_NAMES, POINT_NAMES, SIGNS, type AspectName } from "@/lib/astro/zodiac";
+import { ASPECT_COLORS, ASPECT_GLYPHS, EXTRA_GLYPHS, PLANET_GLYPHS, SIGN_GLYPHS } from "@/lib/astro/wheel";
 import type { InsightGlyph } from "@/lib/reading/own";
 import { elementClass } from "./palette";
 
 const ASPECT_CLASS: Record<AspectName, keyof typeof ASPECT_COLORS> = { conjunction: "conjunction", opposition: "hard", square: "hard", trine: "flowing", sextile: "flowing" };
 const ASPECT_WORD: Record<AspectName, string> = { conjunction: "Conjunct", opposition: "Opposite", square: "Square", trine: "Trine", sextile: "Sextile" };
-const pointName = (id: BodyId | "asc") => (id === "asc" ? POINT_NAMES.asc : POINT_NAMES[id]);
+type MarkId = BodyId | "asc" | ExtraId;
+const isExtra = (id: MarkId): id is ExtraId => id === "chiron" || id === "juno" || id === "vertex";
+const pointName = (id: MarkId) => (isExtra(id) ? EXTRA_NAMES[id] : POINT_NAMES[id]);
 
 /** "Venus In Pisces", "Venus Square Saturn": what the symbols say, in words. */
 export function glyphLabel(glyph: InsightGlyph): string {
   const sign = glyph.sign !== undefined ? SIGNS[((glyph.sign % 12) + 12) % 12]!.name : null;
-  if (glyph.planet && glyph.second) return `${pointName(glyph.planet)} ${glyph.aspect ? ASPECT_WORD[glyph.aspect] : "And"} ${pointName(glyph.second)}`;
-  if (glyph.planet && sign) return `${pointName(glyph.planet)} In ${sign}`;
-  return glyph.planet ? pointName(glyph.planet) : (sign ?? "");
+  const first: MarkId | undefined = glyph.planet ?? glyph.extra;
+  return labelOf(first, glyph, sign);
 }
 
-function Point({ id, small }: { id: BodyId | "asc"; small: boolean }) {
-  // The Ascendant has no glyph of its own: its usual short form, set small.
-  if (id === "asc") return <span className={`font-sans font-semibold tracking-wide ${small ? "text-[9.5px]" : "text-[11.5px]"}`}>ASC</span>;
-  return <span className="glyph">{PLANET_GLYPHS[id]}</span>;
+function labelOf(planet: MarkId | undefined, glyph: InsightGlyph, sign: string | null): string {
+  if (planet && glyph.second) return `${pointName(planet)} ${glyph.aspect ? ASPECT_WORD[glyph.aspect] : "And"} ${pointName(glyph.second)}`;
+  if (planet && sign) return `${pointName(planet)} In ${sign}`;
+  return planet ? pointName(planet) : (sign ?? "");
+}
+
+function Point({ id, small }: { id: MarkId; small: boolean }) {
+  // The Ascendant and the Vertex have no glyph of their own: their usual short forms, set small.
+  if (id === "asc" || id === "vertex") return <span className={`font-sans font-semibold tracking-wide ${small ? "text-[9.5px]" : "text-[11.5px]"}`}>{id === "asc" ? "ASC" : "VX"}</span>;
+  return <span className="glyph">{isExtra(id) ? EXTRA_GLYPHS[id] : PLANET_GLYPHS[id]}</span>;
 }
 
 /**
@@ -28,7 +35,8 @@ function Point({ id, small }: { id: BodyId | "asc"; small: boolean }) {
  * says the same thing in words, so it is hidden from screen readers and carries a hover title.
  */
 export function GlyphMark({ glyph, size = "md", tone = "light", className = "" }: { glyph: InsightGlyph; size?: "sm" | "md" | "lg"; tone?: "light" | "dark"; className?: string }) {
-  const { planet, second, aspect } = glyph;
+  const { second, aspect } = glyph;
+  const planet: MarkId | undefined = glyph.planet ?? glyph.extra;
   const sign = glyph.sign !== undefined ? ((glyph.sign % 12) + 12) % 12 : undefined;
   if (!planet && sign === undefined) return null;
   const small = size === "sm";

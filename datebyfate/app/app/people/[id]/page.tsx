@@ -191,6 +191,9 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
             {report.challenging.length ? <div className="grid gap-4 lg:grid-cols-2">{report.challenging.map((i) => <InsightCard key={i.title} insight={i} />)}</div> : <p className="card text-ink-2">No close squares or oppositions between the two charts. That is comfortable, and it can leave a couple short of spark.</p>}
           </div>
         </Section>
+        <Section title="Chiron, Juno And The Vertex Between You" intro="Each person’s Chiron, Juno and Vertex on the other’s Sun, Moon, Venus, Mars and rising sign, closest first. Chiron marks a tender place that is also a place of skill, Juno the terms on which a person commits, and the Vertex a meeting that feels appointed. They count by close contact only: within 3° for Chiron and Juno, and by conjunction within 2° for the Vertex. They are read beside the contacts above and do not change your scores.">
+          {report.extras.length ? <div className="grid gap-4 lg:grid-cols-2">{report.extras.map((i) => <InsightCard key={i.title} insight={i} />)}</div> : <p className="card text-ink-2">No close contacts from Chiron, Juno or the Vertex between your two charts.</p>}
+        </Section>
         <Section title="Your Elements Together" intro="Whether the two of you run on the same kind of energy. Where your elements are in tune you feed each other; where they are not, it takes energy. None of this decides the outcome.">
           <div className="card grid gap-4 sm:grid-cols-2">
             <p><span className="font-semibold">You.</span> <span className="text-ink-2">{elements.yours}</span></p>
