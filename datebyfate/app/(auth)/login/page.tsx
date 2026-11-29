@@ -14,7 +14,7 @@ export default async function Login() {
       <h1 className="mb-6 text-3xl font-semibold">Sign In</h1>
       <AuthForm
         action={login}
-        submit="Sign in"
+        submit="Sign In"
         fields={[
           { name: "email", label: "Email", type: "email", autoComplete: "email" },
           { name: "password", label: "Password", type: "password", autoComplete: "current-password" },

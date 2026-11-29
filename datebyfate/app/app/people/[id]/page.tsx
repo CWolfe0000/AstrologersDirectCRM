@@ -26,10 +26,10 @@ export const metadata: Metadata = { title: "Person" };
 
 const TABS = [
   { id: "overview", label: "Overview" },
-  { id: "between", label: "Between you" },
-  { id: "triggers", label: "Triggers and support" },
-  { id: "relationship", label: "The relationship" },
-  { id: "time", label: "At the time" },
+  { id: "between", label: "Between You" },
+  { id: "triggers", label: "Triggers And Support" },
+  { id: "relationship", label: "The Relationship" },
+  { id: "time", label: "At The Time" },
 ];
 
 export default async function PersonPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
@@ -61,7 +61,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
           title={person.name}
           subtitle={`${STATUS_LABEL[statusOf(person)]} · Born ${formatDate(person.birth.date)}${person.birth.time ? ` at ${person.birth.time}` : ", time unknown"}, ${person.birth.place}`}
         >
-          <Link href={`${base}/edit`} className="btn-ghost">Edit details</Link>
+          <Link href={`${base}/edit`} className="btn-ghost">Edit Details</Link>
           <form action={removePerson}>
             <input type="hidden" name="id" value={person.id} />
             <button type="submit" className="btn border border-danger/30 bg-white text-danger hover:bg-danger-50">Delete</button>
@@ -236,13 +236,13 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
       <>
         <Section title="What You Set Off In Each Other" intro="Each of you has difficult aspects in your own chart, whoever you are with. The other person’s planets can press on them (conjunction, square, opposition) or ease them (trine, sextile).">
           <div className="grid gap-8 lg:grid-cols-2">
-            {column("In you", yours.length ? <TriggerList aspects={yours} quiet={`Nothing in ${person.name}’s chart touches this. It stays quiet between you.`} /> : <p className="card text-ink-2">Your chart has no difficult aspects between the relationship planets.</p>)}
+            {column("In You", yours.length ? <TriggerList aspects={yours} quiet={`Nothing in ${person.name}’s chart touches this. It stays quiet between you.`} /> : <p className="card text-ink-2">Your chart has no difficult aspects between the relationship planets.</p>)}
             {column(`In ${person.name}`, theirs.length ? <TriggerList aspects={theirs} quiet="Nothing in your chart touches this. It stays quiet between you." /> : <p className="card text-ink-2">{person.name}’s chart has no difficult aspects between the relationship planets{person.birth.time ? "" : " that can be read without a birth time"}.</p>)}
           </div>
         </Section>
         <Section title="What You Bring Out In Each Other" intro="Each of you also has supportive aspects in your own chart. These are the strengths the other person’s planets land on or support.">
           <div className="grid gap-8 lg:grid-cols-2">
-            {column("In you", yourGifts.length ? <GiftList gifts={yourGifts} quiet={`Nothing in ${person.name}’s chart touches this. It is yours either way.`} /> : <p className="card text-ink-2">Your chart has no supportive aspects between the relationship planets.</p>)}
+            {column("In You", yourGifts.length ? <GiftList gifts={yourGifts} quiet={`Nothing in ${person.name}’s chart touches this. It is yours either way.`} /> : <p className="card text-ink-2">Your chart has no supportive aspects between the relationship planets.</p>)}
             {column(`In ${person.name}`, theirGifts.length ? <GiftList gifts={theirGifts} quiet="Nothing in your chart touches this. It is theirs either way." /> : <p className="card text-ink-2">{person.name}’s chart has no supportive aspects between the relationship planets{person.birth.time ? "" : " that can be read without a birth time"}.</p>)}
           </div>
         </Section>
@@ -310,7 +310,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
 
   /* ---------- At the time: your chart on the dates that mattered ---------- */
   const time = () => {
-    const moments = ([["The day you met", person.metDate], ["The day it began", person.startDate], ["The day it ended", person.endDate]] as [string, string | null | undefined][]).filter((m): m is [string, string] => !!m[1]);
+    const moments = ([["The Day You Met", person.metDate], ["The Day It Began", person.startDate], ["The Day It Ended", person.endDate]] as [string, string | null | undefined][]).filter((m): m is [string, string] => !!m[1]);
     if (!moments.length) return <p className="card text-ink-2">Add the day you met, the day it began{isEx ? " and the day it ended" : ""}, on <Link className="link" href={`${base}/edit`}>{person.name}’s details</Link>, to see what was working on your chart at those times.</p>;
     if (!user.premium) return locked("Your Chart On The Dates That Mattered", "Subscribe to see the slow planets on your relationship points and your progressed Moon on each date.");
     return (
@@ -340,7 +340,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
       </div>
       {tab === "overview" && person.chart && (
         <div className="card mt-8">
-          <h2 className="mb-3 text-[20px]">Aspects In {person.name}’s chart</h2>
+          <h2 className="mb-3 text-[20px]">Aspects In {person.name}’s Chart</h2>
           <AspectTable chart={person.chart} />
         </div>
       )}

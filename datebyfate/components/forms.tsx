@@ -14,7 +14,7 @@ export function Submit({ children, className = "btn-primary" }: { children: Reac
   const { pending } = useFormStatus();
   return (
     <button type="submit" className={className} disabled={pending}>
-      {pending ? "One moment…" : children}
+      {pending ? "One Moment…" : children}
     </button>
   );
 }
@@ -123,7 +123,8 @@ export function PersonForm({ action, status: firstStatus, initial, submit }: { a
         <input type="hidden" name="metTz" value={met?.tz ?? ""} />
       </div>
       <fieldset className="space-y-4 border-t border-line pt-5">
-        <legend className="text-sm font-semibold">The Relationship <span className="font-normal text-muted">(all optional, and the closest date you remember is fine)</span></legend>
+        <legend className="text-sm font-semibold">The Relationship</legend>
+        <p className="!mt-1 text-sm text-muted">All optional, and the closest date you remember is fine.</p>
         <div className="grid gap-4 sm:grid-cols-3">
           {dates.map(([n, label]) => (
             <div key={n}>

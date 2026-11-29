@@ -7,7 +7,7 @@
   body { @apply bg-canvas font-sans text-[14.5px] leading-relaxed text-ink; }
   h1, h2, h3, h4 { @apply font-display tracking-normal; }
   /* House style: every word of a heading starts with a capital. Use .heading on heading-like text that isn't an h1–h4. */
-  h1, h2, h3, h4, legend, .heading { text-transform: capitalize; }
+  h1, h2, h3, h4, legend, .heading, button, summary, th { text-transform: capitalize; }
   ::selection { background: #EDDCE1; }
   :focus-visible { outline: 2px solid #824B59; outline-offset: 2px; }
   input, textarea, select { font: inherit; }

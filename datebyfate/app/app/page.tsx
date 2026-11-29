@@ -20,7 +20,7 @@ const TABS = [
   { id: "pattern", label: "Pattern" },
   { id: "elements", label: "Elements" },
   { id: "dynamics", label: "Dynamics" },
-  { id: "intimacy", label: "Arc of intimacy" },
+  { id: "intimacy", label: "Arc Of Intimacy" },
   { id: "aspects", label: "Aspects" },
 ];
 
@@ -32,7 +32,7 @@ export default async function You({ searchParams }: { searchParams: Promise<{ ta
     return (
       <div className="mx-auto max-w-xl">
         <PageHeader title={`Welcome, ${user.name}`} subtitle="Start with your own birth details. Everything else is read against your chart." />
-        <div className="card"><SelfForm action={saveSelf} submit="Show my chart" /></div>
+        <div className="card"><SelfForm action={saveSelf} submit="Show My Chart" /></div>
       </div>
     );
 
@@ -43,7 +43,7 @@ export default async function You({ searchParams }: { searchParams: Promise<{ ta
   return (
     <div>
       <PageHeader title="You" subtitle={`Born ${formatDate(self.birth.date)}${self.birth.time ? ` at ${self.birth.time}` : ", time unknown"}, ${self.birth.place}`}>
-        <Link href="/app/you" className="btn-ghost">Change birth details</Link>
+        <Link href="/app/you" className="btn-ghost">Change Birth Details</Link>
       </PageHeader>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,560px)_1fr]">
@@ -84,12 +84,12 @@ export default async function You({ searchParams }: { searchParams: Promise<{ ta
             <div className="card">
               <h2 className="text-[20px]">Is It True Of Your Past?</h2>
               <p className="mt-2 text-ink-2">{ctx.exes.length === 0 ? "This is what your chart says. Add the people you have been with and see what they actually had in common." : `You have added ${plural(ctx.exes.length, "past partner")}.${ctx.exes.length < 2 ? " Add one more to see what repeats." : ""}`}</p>
-              <Link href={ctx.exes.length >= 2 ? "/app/patterns" : "/app/people/new?kind=ex"} className="btn-dark mt-4">{ctx.exes.length >= 2 ? "See your patterns" : "Add a past partner"}</Link>
+              <Link href={ctx.exes.length >= 2 ? "/app/patterns" : "/app/people/new?kind=ex"} className="btn-dark mt-4">{ctx.exes.length >= 2 ? "See Your Patterns" : "Add A Past Partner"}</Link>
             </div>
             <div className="card">
               <h2 className="text-[20px]">Met Someone?</h2>
               <p className="mt-2 text-ink-2">Add them to see your two charts together, and whether they fit your pattern or break it.</p>
-              <Link href="/app/people/new?kind=match" className="btn-dark mt-4">Add someone new</Link>
+              <Link href="/app/people/new?kind=match" className="btn-dark mt-4">Add Someone New</Link>
             </div>
           </section>
         </>

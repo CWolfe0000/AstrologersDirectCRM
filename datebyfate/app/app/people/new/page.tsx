@@ -9,8 +9,8 @@ export const metadata: Metadata = { title: "Add A Person" };
 
 const COPY: Record<Status, { title: string; subtitle: string; submit: string }> = {
   past: { title: "Add A Past Partner", subtitle: "A birth date is enough. Add the dates of the relationship if you remember them.", submit: "Add" },
-  current: { title: "Add Your Current Partner", subtitle: "A birth date is enough. Add when you met and when it began if you remember.", submit: "Add and read" },
-  new: { title: "Add Someone New", subtitle: "Someone you have met or are getting to know.", submit: "Add and read" },
+  current: { title: "Add Your Current Partner", subtitle: "A birth date is enough. Add when you met and when it began if you remember.", submit: "Add And Read" },
+  new: { title: "Add Someone New", subtitle: "Someone you have met or are getting to know.", submit: "Add And Read" },
 };
 
 export default async function NewPerson({ searchParams }: { searchParams: Promise<{ kind?: string }> }) {

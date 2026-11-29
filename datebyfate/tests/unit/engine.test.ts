@@ -156,9 +156,9 @@ describe("pattern across partners", () => {
 
 describe("couple report and wording", () => {
   it("names contacts from your side", () => {
-    expect(contactText("venus", "saturn", "hard").title).toBe("Their Saturn in tension with your Venus");
+    expect(contactText("venus", "saturn", "hard").title).toBe("Their Saturn In Tension With Your Venus");
     const t = contactText("saturn", "moon", "conjunction", "Sam");
-    expect(t.title).toBe("Sam’s Moon on your Saturn");
+    expect(t.title).toBe("Sam’s Moon On Your Saturn");
     expect(t.body).toMatch(/^Your Saturn steadies, tests or holds back Sam’s emotional needs\./);
     expect(t.tone).toBe("hard");
   });

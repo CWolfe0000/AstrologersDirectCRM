@@ -1,4 +1,5 @@
 import type { AspectClass, BodyId, PointId } from "@/lib/astro/types";
+import { titleCase } from "@/lib/format";
 import { POINT_NAMES } from "@/lib/astro/zodiac";
 
 /**
@@ -564,7 +565,7 @@ export function contactText(
   const actorOwner = yourActs ? "Your" : possessive;
   const receiverOwner = yourActs ? (theirName === "Their" ? "their" : possessive) : "your";
   const kind = exact ? exact.word : cls === "conjunction" ? "on" : cls === "hard" ? "in tension with" : "in harmony with";
-  const title = `${possessive} ${POINT_NAMES[theirs]} ${kind} your ${POINT_NAMES[yours]}`;
+  const title = titleCase(`${possessive} ${POINT_NAMES[theirs]} ${kind} your ${POINT_NAMES[yours]}`);
   const note = CONTACT_NOTES[pairKey(yours, theirs)];
   const general = `${actorOwner} ${POINT_NAMES[actor]} ${ACTS[actor] ?? "meets"} ${receiverOwner} ${AREA[receiver]}.`;
   // A conjunction takes its tone from the hand-written note, or from the planets involved.

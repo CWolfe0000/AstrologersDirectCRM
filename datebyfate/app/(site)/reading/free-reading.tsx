@@ -26,14 +26,14 @@ export function FreeReadingTool({ signedIn }: { signedIn: boolean }) {
             <div className="card">
               <h2 className="text-2xl font-semibold">Keep This Reading</h2>
               <p className="mt-2 text-ink-2">A free account saves your pattern and shows your next relationship period. Your birth details carry over.</p>
-              <Link href={signedIn ? "/app" : "/signup"} className="btn-dark mt-4">{signedIn ? "Go to your pattern" : "Create a free account"}</Link>
+              <Link href={signedIn ? "/app" : "/signup"} className="btn-dark mt-4">{signedIn ? "Go To Your Pattern" : "Create A Free Account"}</Link>
             </div>
             <Locked title="Now Find Out Whether It Is True" signedIn={signedIn}>
               <p>This is what your chart says. Add your past partners and Datebyfate shows what they actually had in common, measured against chance, and checks anyone new against it.</p>
             </Locked>
           </section>
 
-        <button type="button" className="link mt-8" onClick={() => setResult(null)}>Read a different chart</button>
+        <button type="button" className="link mt-8" onClick={() => setResult(null)}>Read A Different Chart</button>
       </div>
     );
 
@@ -49,7 +49,7 @@ export function FreeReadingTool({ signedIn }: { signedIn: boolean }) {
     >
       <BirthFields who="you" onChange={setBirth} />
       {result && "error" in result && <p role="alert" className="rounded-xl bg-rose-soft px-3.5 py-2.5 text-sm text-rose-hover">{result.error}</p>}
-      <button type="submit" className="btn-primary w-full" disabled={pending}>{pending ? "Reading your chart…" : "Show my pattern"}</button>
+      <button type="submit" className="btn-primary w-full" disabled={pending}>{pending ? "Reading Your Chart…" : "Show My Pattern"}</button>
       <p className="text-center text-sm text-muted">We use these details to calculate your chart. Nothing is saved unless you create an account.</p>
     </form>
   );

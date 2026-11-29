@@ -15,7 +15,7 @@ export default async function Signup() {
       <p className="mb-6 mt-1.5 text-muted">Free. Your own pattern is saved and waiting each time you come back.</p>
       <AuthForm
         action={signup}
-        submit="Create account"
+        submit="Create Account"
         fields={[
           { name: "name", label: "First name", type: "text", autoComplete: "given-name" },
           { name: "email", label: "Email", type: "email", autoComplete: "email" },

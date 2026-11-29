@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { startCheckout } from "@/app/actions";
 import { SiteHeader } from "@/components/site-chrome";
+import { titleCase } from "@/lib/format";
 import { FREE_FEATURES, PREMIUM_FEATURES, PRICES } from "@/lib/plans";
 import { getUser } from "@/lib/server/auth";
 import { billingConfigured } from "@/lib/server/billing";
@@ -19,11 +20,11 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
 
   const subscribe = (interval: "monthly" | "yearly", className: string) =>
     user?.premium ? (
-      <Link href="/app/account" className={className}>You’re subscribed</Link>
+      <Link href="/app/account" className={className}>You’re Subscribed</Link>
     ) : user ? (
       <form action={startCheckout}>
         <input type="hidden" name="interval" value={interval} />
-        <button type="submit" className={`${className} w-full`}>Subscribe {interval}</button>
+        <button type="submit" className={`${className} w-full`}>Subscribe {titleCase(interval)}</button>
       </form>
     ) : (
       <Link href="/signup" className={className}>Create an account to subscribe</Link>
@@ -47,7 +48,7 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
             <ul className="mt-5 flex-1 space-y-2.5 text-ink-2">
               {FREE_FEATURES.map((f) => <li key={f} className="flex gap-2.5"><Tick />{f}</li>)}
             </ul>
-            <Link href={user ? "/app" : "/reading"} className="btn-ghost mt-6">{user ? "Go to your pattern" : "Get your free pattern"}</Link>
+            <Link href={user ? "/app" : "/reading"} className="btn-ghost mt-6">{user ? "Go To Your Pattern" : "Get Your Free Pattern"}</Link>
           </section>
 
           <section className="card flex flex-col">

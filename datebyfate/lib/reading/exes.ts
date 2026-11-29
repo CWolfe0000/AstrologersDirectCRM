@@ -95,7 +95,7 @@ export function describeSignature(key: string, you: Chart): { title: string; bod
     default: {
       // A contact between the two charts, worded from the same source as the couple report.
       const kind = c === "conjunction" ? "conjunction" : c === "hard" ? "challenging" : "flowing";
-      const how = c === "conjunction" ? "on" : c === "hard" ? "in tension with" : "in harmony with";
+      const how = c === "conjunction" ? "On" : c === "hard" ? "In Tension With" : "In Harmony With";
       return { title: `Their ${POINT_NAMES[b as PointId]} ${how} Your ${POINT_NAMES[a as PointId]}`, body: synastryText(a as PointId, b as PointId, kind, null).body };
     }
   }

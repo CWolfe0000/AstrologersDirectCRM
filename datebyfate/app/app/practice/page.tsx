@@ -51,7 +51,7 @@ export default async function Practice() {
       {day && today ? (
         <>
           <section className="card mt-6">
-            <p className="eyebrow">Today in {place.place}</p>
+            <p className="eyebrow">Today In {place.place}</p>
             <h2 className="mt-1 text-[26px]">{day.weekday}, Day Of {POINT_NAMES[day.ruler]}</h2>
             <p className="mt-2 max-w-3xl text-ink-2">
               {POINT_NAMES[day.ruler]} is worked with for {today.purpose}. The planetary day runs from sunrise ({clock.format(day.sunrise)}) to the next sunrise.
@@ -141,7 +141,7 @@ export default async function Practice() {
             {DAY_RULERS.map((d) => (
               <details key={d} className="card group" open={day?.ruler === d}>
                 <summary className="heading flex cursor-pointer list-none items-center justify-between gap-4 font-display text-xl font-semibold">
-                  {dayOf(d)}, day of {POINT_NAMES[d]}
+                  {dayOf(d)}, Day Of {POINT_NAMES[d]}
                   <span className="text-rose transition-transform group-open:rotate-45" aria-hidden="true">+</span>
                 </summary>
                 <p className="mt-2 text-sm text-muted">In love, {POINT_NAMES[d]} is worked with for: {IN_LOVE[d].charAt(0).toLowerCase() + IN_LOVE[d].slice(1)}</p>

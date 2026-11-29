@@ -62,7 +62,7 @@ export function ScoreCards({ scores }: { scores: Scores }) {
           <p className="mt-2 text-ink-2">{a.about}</p>
           {a.factors.length > 0 ? (
             <details className="mt-3 border-t border-line pt-2.5">
-              <summary className="cursor-pointer text-[13px] font-medium text-accent">What this is built from ({a.factors.length})</summary>
+              <summary className="cursor-pointer text-[13px] font-medium text-accent">What This Is Built From ({a.factors.length})</summary>
               <ul className="mt-2 space-y-1.5 text-[13px] text-ink-2">
                 {a.factors.map((f) => (
                   <li key={f.label} className="flex justify-between gap-3">
@@ -107,7 +107,7 @@ export function Locked({ title, children, signedIn = true }: { title: string; ch
       <p className="eyebrow !text-accent">Subscribers</p>
       <h3 className="mt-1 text-xl font-semibold">{title}</h3>
       <div className="mt-2 text-ink-2">{children}</div>
-      <Link href={signedIn ? "/pricing" : "/signup"} className="btn-primary mt-4">{signedIn ? "See plans" : "Create a free account"}</Link>
+      <Link href={signedIn ? "/pricing" : "/signup"} className="btn-primary mt-4">{signedIn ? "See Plans" : "Create A Free Account"}</Link>
     </div>
   );
 }

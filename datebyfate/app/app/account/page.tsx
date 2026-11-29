@@ -24,8 +24,8 @@ export default async function Account({ searchParams }: { searchParams: Promise<
         <h2 className="text-xl font-semibold">You</h2>
         <p className="mt-2 text-ink-2">{user.name} · {user.email}</p>
         <div className="mt-4 flex flex-wrap gap-3">
-          <Link href="/app/you" className="btn-ghost">Change birth details</Link>
-          <form action={logout}><button type="submit" className="btn-ghost">Sign out</button></form>
+          <Link href="/app/you" className="btn-ghost">Change Birth Details</Link>
+          <form action={logout}><button type="submit" className="btn-ghost">Sign Out</button></form>
         </div>
       </section>
 
@@ -42,14 +42,14 @@ export default async function Account({ searchParams }: { searchParams: Promise<
                   ? `Your subscription is cancelled and ends on ${until}. You have full access until then.`
                   : `Your subscription is active${until ? ` and renews on ${until}` : ""}.`}
             </p>
-            <form action={openBillingPortal} className="mt-4"><button type="submit" className="btn-dark">Manage billing</button></form>
+            <form action={openBillingPortal} className="mt-4"><button type="submit" className="btn-dark">Manage Billing</button></form>
           </>
         ) : (
           <>
             <p className="mt-2 text-ink-2">You are on the free plan: your own pattern and your next relationship period.</p>
             <div className="mt-4 flex flex-wrap gap-3">
-              <Link href="/pricing" className="btn-primary">See plans</Link>
-              {user.hasStripeCustomer && <form action={openBillingPortal}><button type="submit" className="btn-ghost">Billing history</button></form>}
+              <Link href="/pricing" className="btn-primary">See Plans</Link>
+              {user.hasStripeCustomer && <form action={openBillingPortal}><button type="submit" className="btn-ghost">Billing History</button></form>}
             </div>
           </>
         )}

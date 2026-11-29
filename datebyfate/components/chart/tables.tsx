@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { BODIES, type Chart } from "@/lib/astro/types";
+import { titleCase } from "@/lib/format";
 import { POINT_NAMES, houseOf } from "@/lib/astro/zodiac";
 import { ASPECT_COLORS, ASPECT_GLYPHS, GLYPH_FONT, PLANET_GLYPHS, aspectsBetween, aspectsWithin, formatLon, type WheelAspect } from "@/lib/astro/wheel";
 
@@ -93,7 +94,7 @@ export function AspectTable({ chart }: { chart: Chart }) {
                   {PLANET_GLYPHS[a.a]} <span style={{ color: ASPECT_COLORS[a.cls] }}>{ASPECT_GLYPHS[a.name]}</span> {PLANET_GLYPHS[a.b]}
                 </span>
                 <span>
-                  {POINT_NAMES[a.a]} {a.name} {POINT_NAMES[a.b]}
+                  {POINT_NAMES[a.a]} {titleCase(a.name)} {POINT_NAMES[a.b]}
                 </span>
               </span>
             </th>

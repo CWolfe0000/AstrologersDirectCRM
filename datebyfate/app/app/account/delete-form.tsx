@@ -11,7 +11,7 @@ export function DeleteAccountForm() {
       <label className="label" htmlFor="confirm">Type DELETE to confirm</label>
       <input id="confirm" name="confirm" className="input max-w-xs" autoComplete="off" />
       <Notice state={state} />
-      <Submit className="btn bg-rose-hover text-white hover:bg-rose">Delete my account</Submit>
+      <Submit className="btn bg-rose-hover text-white hover:bg-rose">Delete My Account</Submit>
     </form>
   );
 }

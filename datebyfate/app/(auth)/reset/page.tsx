@@ -10,13 +10,13 @@ export default async function Reset({ searchParams }: { searchParams: Promise<{ 
   return token ? (
     <>
       <h1 className="mb-6 text-3xl font-semibold">Choose A New Password</h1>
-      <AuthForm action={resetPassword} submit="Save password" hidden={{ token }} fields={[{ name: "password", label: "New password", type: "password", autoComplete: "new-password", hint: "At least 10 characters." }]} />
+      <AuthForm action={resetPassword} submit="Save Password" hidden={{ token }} fields={[{ name: "password", label: "New password", type: "password", autoComplete: "new-password", hint: "At least 10 characters." }]} />
     </>
   ) : (
     <>
       <h1 className="text-3xl font-semibold">Reset Your Password</h1>
       <p className="mb-6 mt-1.5 text-muted">Enter your email and we’ll send you a link.</p>
-      <AuthForm action={requestReset} submit="Send link" fields={[{ name: "email", label: "Email", type: "email", autoComplete: "email" }]} />
+      <AuthForm action={requestReset} submit="Send Link" fields={[{ name: "email", label: "Email", type: "email", autoComplete: "email" }]} />
       <p className="mt-5 text-sm"><Link className="link" href="/login">Back to sign in</Link></p>
     </>
   );

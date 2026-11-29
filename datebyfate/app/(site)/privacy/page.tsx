@@ -14,18 +14,18 @@ export default function Privacy() {
       <main className="container max-w-3xl py-14">
         <h1 className="text-4xl font-semibold sm:text-5xl">Privacy</h1>
         <P>This page describes what Datebyfate stores and why.</P>
-        <H>What we store</H>
+        <H>What We Store</H>
         <P>Your account: your first name, email address and a one-way hash of your password. Your birth date, time and place. For each person you add: the name or nickname you give them, their birth date, time and place, and anything you enter about the relationship.</P>
         <P>Birth details and names are encrypted in our database. They are used only to calculate the readings you see.</P>
-        <H>The free reading</H>
+        <H>The Free Reading</H>
         <P>If you use the free reading without an account, your birth details are sent to our server to calculate the chart and are not saved. They stay in your browser tab so that you don’t have to type them again if you sign up.</P>
-        <H>Other people’s details</H>
+        <H>Other People’s Details</H>
         <P>The birth details of your partners belong to them too. Please use a nickname or initial. Only you can see the people you add. We never contact them and never show their details to anyone else.</P>
         <H>Payments</H>
         <P>Subscriptions are handled by Stripe. We store your Stripe customer number and the status of your subscription. We never see your card number.</P>
         <H>Cookies</H>
         <P>We set one cookie, which keeps you signed in. We do not use advertising or tracking cookies.</P>
-        <H>Deleting your data</H>
+        <H>Deleting Your Data</H>
         <P>You can delete any person from their page. Deleting your account, under Account, removes your details and everyone you added, and cancels your subscription.</P>
       </main>
     </>

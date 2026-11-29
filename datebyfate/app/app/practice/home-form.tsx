@@ -16,7 +16,7 @@ export function HomeForm({ initial }: { initial: Place | null }) {
       <input type="hidden" name="lon" value={place?.lon ?? ""} />
       <input type="hidden" name="tz" value={place?.tz ?? ""} />
       <Notice state={state} />
-      <Submit className="btn-ghost">Save place</Submit>
+      <Submit className="btn-ghost">Save Place</Submit>
     </form>
   );
 }

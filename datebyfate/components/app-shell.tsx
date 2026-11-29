@@ -56,7 +56,7 @@ function Sidebar({ name, email, premium, onNavigate }: { name: string; email: st
           <div className="mx-2 mt-6 rounded-lg border border-white/[0.08] bg-white/[0.03] p-3">
             <p className="text-[11.5px] font-medium text-white">Free Plan</p>
             <p className="mt-0.5 text-[11.5px] leading-snug text-[#9C969E]">Your own chart and pattern. Subscribe for people, patterns, the full calendar and practices.</p>
-            <Link href="/pricing" onClick={onNavigate} className="mt-2 inline-block text-[11.5px] text-[#E3C9D0] hover:text-white">See plans</Link>
+            <Link href="/pricing" onClick={onNavigate} className="mt-2 inline-block text-[11.5px] text-[#E3C9D0] hover:text-white">See Plans</Link>
           </div>
         )}
       </nav>

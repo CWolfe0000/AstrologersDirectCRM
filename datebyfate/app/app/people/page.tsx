@@ -16,9 +16,9 @@ export default async function People() {
   return (
     <div>
       <PageHeader title="People" subtitle="Everyone you have been with, are with, or have just met. Each one is read with your chart.">
-        <Link href="/app/people/new?kind=ex" className="btn-ghost">Add a past partner</Link>
-        <Link href="/app/people/new?kind=current" className="btn-ghost">Add your current partner</Link>
-        <Link href="/app/people/new?kind=match" className="btn-primary">Add someone new</Link>
+        <Link href="/app/people/new?kind=ex" className="btn-ghost">Add A Past Partner</Link>
+        <Link href="/app/people/new?kind=current" className="btn-ghost">Add Your Current Partner</Link>
+        <Link href="/app/people/new?kind=match" className="btn-primary">Add Someone New</Link>
       </PageHeader>
       {!ctx.self && <p className="card mb-5">Add <Link className="link" href="/app">your own birth details</Link> first.</p>}
       {people.length === 0 ? (

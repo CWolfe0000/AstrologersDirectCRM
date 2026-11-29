@@ -31,7 +31,7 @@ export default async function Exes() {
   return (
     <div>
       <PageHeader title="Patterns" subtitle="What repeats across the people you have been with, checked against chance: in their charts, in how their charts met yours, and in your own chart when relationships began and ended.">
-        <Link href="/app/people/new?kind=ex" className="btn-primary">Add a past partner</Link>
+        <Link href="/app/people/new?kind=ex" className="btn-primary">Add A Past Partner</Link>
       </PageHeader>
 
       {!ctx.self && <p className="card">Add <Link className="link" href="/app">your own birth details</Link> first: partners are read against your chart.</p>}
@@ -44,7 +44,7 @@ export default async function Exes() {
       {pattern && (
         <>
           <section className="card">
-            <p className="eyebrow">Across {plural(pattern.partners, "partner")}: {ctx.exes.map((e) => e.name).join(", ")}</p>
+            <p className="eyebrow">Across {plural(pattern.partners, "Partner")}: {ctx.exes.map((e) => e.name).join(", ")}</p>
             <h2 className="mt-1 text-[26px]">{found === 0 ? "No Repeats That Stand Out" : `${plural(found, "Repeat")} Found`}</h2>
             <p className="mt-2 max-w-3xl text-ink-2">
               We checked {pattern.checked} signatures. A random group of {pattern.partners} people born in the same years would show about {expected.toFixed(1)}.{" "}
