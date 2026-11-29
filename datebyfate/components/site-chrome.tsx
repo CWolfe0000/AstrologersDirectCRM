@@ -39,7 +39,7 @@ export function SiteFooter() {
         <div className="text-sm">
           <p className="font-semibold">Datebyfate</p>
           <ul className="mt-3 space-y-2 text-muted">
-            <li><Link className="hover:text-ink" href="/reading">Free reading</Link></li>
+            <li><Link className="hover:text-ink" href="/reading">Free Reading</Link></li>
             <li><Link className="hover:text-ink" href="/method">How It Works</Link></li>
             <li><Link className="hover:text-ink" href="/pricing">Pricing</Link></li>
           </ul>

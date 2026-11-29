@@ -23,7 +23,7 @@ page.on("console", (m) => m.type() === "error" && errors.push(`${page.url()}: ${
 const lowercase = new Set();
 async function checkCase() {
   const found = await page.evaluate(() =>
-    [...document.querySelectorAll("h1, h2, h3, h4, legend, button, summary, th, label, option, .label, .chip, .eyebrow, [class*='btn'], nav a, [role='tab']")]
+    [...document.querySelectorAll("h1, h2, h3, h4, legend, button, summary, th, label, option, .label, .chip, .eyebrow, [class*='btn'], nav a, footer a, [role='tab']")]
       .map((el) => (el.textContent ?? "").replace(/\s+/g, " ").trim())
       .filter((t) => t && t.length < 120 && /(^|[\s\-/(“‘])[a-z]/.test(t)),
   );
