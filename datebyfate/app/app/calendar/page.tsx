@@ -55,7 +55,7 @@ export default async function Timing() {
         </Section>
       )}
 
-      <Section title="The Next 12 Months" intro="One card for each slow planet at work on your relationship points, with every period it makes this year. The effect of a period builds toward its exact dates and fades after them. Periods marked Major touch your Sun, Moon or partnership axis, or are made by the planet that rules your year by annual profection; read the others in their light. Each planet is also read with its condition in your own chart.">
+      <Section title="The Next 12 Months" intro="One card for each slow planet at work on your relationship points, with every period it makes this year. The effect of a period builds toward its exact dates and fades after them. Periods marked Major are the ones that count most once everything is weighed: what the planet touches, whether it rules your year, and whether it repeats an aspect you were born with. Year Ruler marks a period made by the planet that rules your year by annual profection. Read the others in their light. Each planet is also read with its condition in your own chart.">
         {windows.length === 0 && <p className="card text-ink-2">No slow planet reaches your relationship points in the next 12 months. Read this year as the aftermath of the last such period, or the lead-in to the next.</p>}
         <TransitGroups windows={shown} />
       </Section>

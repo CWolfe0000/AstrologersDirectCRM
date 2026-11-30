@@ -5,7 +5,7 @@ import { POINT_NAMES, SIGNS, aspectBetween, houseOf, ordinal, signIndex, type Or
 import { ARRIVES, FUNCTION, TRANSIT_LINE, HOUSE_TRANSIT, LIFE_CYCLE, PROGRESSED_MOON_HOUSE, PROGRESSED_MOON_SIGN, PROGRESSED_OTHER, PROGRESSED_VENUS, TRANSIT, TRIGGER } from "@/lib/reading/forecast";
 import type { Insight } from "@/lib/reading/own";
 import { TARGET_AREA } from "@/lib/reading/text";
-import { MAJOR_WEIGHT, transitReader, type TransitCondition } from "@/lib/reading/transit-condition";
+import { MAJOR_SIGNIFICANCE, significance, transitReader, type TransitCondition } from "@/lib/reading/transit-condition";
 import { bodiesAt, housesFromRamc } from "./swiss";
 
 export interface Target {
@@ -42,6 +42,8 @@ export interface Window {
    * exact in (a weight of `MAJOR_WEIGHT` or more), when the windows are read through a birth chart.
    */
   major: boolean;
+  /** Made by the planet that rules the year by annual profection: its own label, separate from Major. */
+  yearRuler?: boolean;
   /**
    * The transit read through the birth chart: the planet's natal condition, its dignity in the
    * sign it is passing through, a natal aspect it repeats, and the profection year. Set only when
@@ -122,7 +124,8 @@ export function transitWindows(targets: Target[], fromMs = Date.now(), days = 36
               passes,
               active: start === 0,
               ongoing: end === days,
-              major: (m.id !== "jupiter" && MAJOR_TARGETS.has(target.id)) || (condition?.weight ?? 1) >= MAJOR_WEIGHT,
+              major: significance(m.id, MAJOR_TARGETS.has(target.id), condition?.weight ?? 1) >= MAJOR_SIGNIFICANCE,
+              yearRuler: !!condition?.yearLord,
               ...(condition ? { condition } : {}),
             });
             start = -1;

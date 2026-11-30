@@ -100,7 +100,8 @@ export const DIGNITY_WEIGHT = { domicile: 0.6, exaltation: 0.5, detriment: 0.6, 
  */
 export const SECT_WEIGHT = 0.3;
 /** The planets whose condition sect is weighed into: the two that give most and the two that press most. */
-const SECT_PLANETS = new Set<BodyId>(["jupiter", "saturn", "venus", "mars"]);
+// The owner's decision: start with Saturn and Mars, the two planets sect changes most.
+const SECT_PLANETS = new Set<BodyId>(["saturn", "mars"]);
 
 /**
  * Whether an aspect between two planets is read as pressure. A square or opposition always is. A
@@ -340,6 +341,9 @@ export function weigh(reading: Reading, ctx: AspectContext, where = "your chart"
   const out = weighCore(reading, ctx, where, subject);
   // Sect is said in a person's own chart, never for the chart of a relationship.
   if (!ctx.sect || !ctx.detail || /relationship/.test(where)) return out;
+  // Said only when sect changes how the planet reads on the whole; it is weighed either way.
+  const w = weightsOf(ctx);
+  if (tiltFrom(w.pressure - (ctx.sect.inSect ? 0 : SECT_WEIGHT), w.support - (ctx.sect.inSect ? SECT_WEIGHT : 0)) === tiltFrom(w.pressure, w.support)) return out;
   const planet = ctx.dignity ? POINT_NAMES[ctx.dignity.planet] : "This planet";
   const line = ctx.sect.inSect ? `${planet} works more constructively in a ${ctx.sect.kind} chart such as this one.` : `${planet} is harder to work with in a ${ctx.sect.kind} chart such as this one.`;
   return { ...out, lean: `${out.lean} ${line}`, basis: `${out.basis}; ${ctx.sect.inSect ? "in sect" : "out of sect"}` };
@@ -459,10 +463,12 @@ export function conditionOf(chart: Chart, planet: BodyId, opts: { name?: string 
   // "but" when the sign and the leading aspects pull opposite ways.
   const against = at !== "balanced" && at !== "none" && d.pressure !== d.support && (at === "support") === d.pressure > d.support;
 
-  if (!place && !aspects && sect === null) return { dignity, inSect: sect, tilt, strong, strained, basis, sentence: `${subject} makes no close aspect in ${owner} own chart, so nothing there tips it either way.` };
   // Sect, in plain words: which kind of chart this is, and what that does to this planet.
   const kind = sectOf(chart)?.sect;
-  const sectClause = sect === null ? "" : `${POINT_NAMES[planet]} ${sect ? "works more constructively" : "is harder to work with"} in a ${kind} chart such as ${opts.name ? `${opts.name}’s` : "yours"}`;
+  // Sect is always weighed, and said only when it changes how the planet reads on the whole.
+  const sectShown = sect !== null && tiltFrom(pressure - (sect ? 0 : SECT_WEIGHT), support - (sect ? SECT_WEIGHT : 0)) !== tilt;
+  const sectClause = !sectShown ? "" : `${POINT_NAMES[planet]} ${sect ? "works more constructively" : "is harder to work with"} in a ${kind} chart such as ${opts.name ? `${opts.name}’s` : "yours"}`;
+  if (!place && !aspects && !sectShown) return { dignity, inSect: sect, tilt, strong, strained, basis, sentence: `${subject} makes no close aspect in ${owner} own chart, so nothing there tips it either way.` };
   // "although" when the sect pulls against where the planet ends up on the whole.
   const sectAgainst = sect !== null && (sect ? tilt === "heavy-pressure" || tilt === "light-pressure" : tilt === "support");
   const how =

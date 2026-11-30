@@ -42,6 +42,7 @@ export function TransitGroups({ windows }: { windows: Window[] }) {
                     <p className="heading font-semibold">{w.touches}</p>
                     <p className="text-[12.5px] font-medium text-warn">{span(w)}</p>
                     {w.major && <p className="mt-1 inline-block chip bg-accent-50 text-accent">Major</p>}
+                    {w.yearRuler && <p className="ml-1 mt-1 inline-block chip bg-sage-50 text-sage-dark">Year Ruler</p>}
                   </div>
                   <div>
                     <p className="text-ink-2">{w.body}</p>

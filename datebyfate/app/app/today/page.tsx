@@ -136,6 +136,7 @@ export default async function Today() {
                   <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className="font-semibold text-ink">{POINT_NAMES[w.planet as keyof typeof POINT_NAMES]} {titleCase(w.touches)}</span>
                     {w.major && <span className="chip bg-accent-50 text-accent">Major</span>}
+                    {w.yearRuler && <span className="chip bg-sage-50 text-sage-dark">Year Ruler</span>}
                   </p>
                   <p className="mt-0.5 text-[12.5px] font-medium text-warn">
                     {kind === "exact" ? `Exact ${formatDate(date)}${retrograde ? ", Retrograde" : ""}` : `Closest ${formatDate(date)}`} · In Range {w.start <= today ? "Now" : `From ${formatDate(w.start)}`}, {w.ongoing ? "Beyond A Year" : `Until ${formatDate(w.end)}`}

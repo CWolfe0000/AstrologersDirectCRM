@@ -69,8 +69,8 @@ describe("the natal condition of a planet", () => {
     const chart = move(quiet, { pluto: lon(7, 23) });
     const c = conditionOf(chart, "venus");
     expect(c.strong).toBe(true);
-    expect(c.sentence).toBe("Your Venus is in Pisces, the sign of its exaltation, and is trined by your own Pluto (1.0° from exact), and Venus works more constructively in a night chart such as yours, so it works at its best.");
-    expect(conditionOf(quiet, "venus").sentence).toBe("Your Venus is in Pisces, the sign of its exaltation, with no close aspect in your own chart, and Venus works more constructively in a night chart such as yours, so it works well.");
+    expect(c.sentence).toBe("Your Venus is in Pisces, the sign of its exaltation, and is trined by your own Pluto (1.0° from exact), so it works at its best.");
+    expect(conditionOf(quiet, "venus").sentence).toBe("Your Venus is in Pisces, the sign of its exaltation, with no close aspect in your own chart, so it works well.");
     const lone = move(quiet, { uranus: lon(2, 20), sun: lon(0, 1), mercury: lon(0, 2), mars: lon(0, 3), moon: lon(0, 4), venus: lon(0, 5) });
     expect(conditionOf(lone, "uranus").sentence).toBe("Your Uranus makes no close aspect in your own chart, so nothing there tips it either way.");
     expect(conditionOf(lone, "uranus").dignity).toBeNull();

@@ -59,16 +59,16 @@ describe("sect", () => {
     expect(SECT_WEIGHT).toBeLessThan(NOTABLE);
     const byDay = conditionOf(day, "saturn"), byNight = conditionOf(night, "saturn");
     expect(byDay.inSect).toBe(true);
-    expect(byDay.sentence).toBe("Your Saturn is in Capricorn, the sign it rules, with no close aspect in your own chart, and Saturn works more constructively in a day chart such as yours, so it works well.");
+    expect(byDay.sentence).toBe("Your Saturn is in Capricorn, the sign it rules, with no close aspect in your own chart, so it works well.");
     expect(byNight.inSect).toBe(false);
     // Out of sect the sign it rules still outweighs the sect: it works well, and the sentence says what pulls against that.
-    expect(byNight.sentence).toBe("Your Saturn is in Capricorn, the sign it rules, with no close aspect in your own chart, and although Saturn is harder to work with in a night chart such as yours, it works well.");
+    expect(byNight.sentence).toBe("Your Saturn is in Capricorn, the sign it rules, with no close aspect in your own chart, so it works well.");
     expect(byNight.strong).toBe(true);
     expect(conditionOf(night, "saturn", { name: "Sam" }).sentence).toContain("in a night chart such as Sam’s");
     // Sect alone never makes a planet strong or strained: a peregrine Saturn with no aspects.
     const plain = conditionOf(move(day, { saturn: lon(11, 16) }), "saturn");
     expect([plain.strong, plain.strained]).toEqual([false, false]);
-    expect(plain.sentence).toBe("Your Saturn makes no close aspect in your own chart, and Saturn works more constructively in a day chart such as yours, so it works with slight support.");
+    expect(plain.sentence).toBe("Your Saturn makes no close aspect in your own chart, so it works with slight support.");
     // The Sun, the Moon and the outer planets are not given a sect clause.
     expect(conditionOf(day, "moon").inSect).toBeNull();
     expect(conditionOf(day, "pluto").sentence).not.toMatch(/chart such as/);
@@ -111,7 +111,7 @@ describe("a transit read through the birth chart", () => {
   it("a natal Saturn in Capricorn by day is a resource, and transiting Saturn in Aries is named as in its fall", () => {
     const c = transitCondition(day, "saturn", moonTarget(day), { at: inAries, birthDate: BORN });
     expect(c.condition.strong).toBe(true);
-    expect(c.natal).toBe("Your Saturn is in Capricorn, the sign it rules, with no close aspect in your own chart, and Saturn works more constructively in a day chart such as yours, so it works well: it is a resource here, and you can turn the pressure of this transit into a workable limit or a commitment that lasts.");
+    expect(c.natal).toBe("Your Saturn is in Capricorn, the sign it rules, with no close aspect in your own chart, so it works well: it is a resource here, and you can turn the pressure of this transit into a workable limit or a commitment that lasts.");
     expect(c.sky).toBe("Saturn makes this transit in Aries, the sign of its fall: the pressure is real, and circumstances push for quick action where patience and restraint are called for.");
     // The two are separate: the sky's condition does not change the natal line.
     const home = transitCondition(day, "saturn", moonTarget(day), { at: [{ date: "2027-06-01", lon: lon(9, 5) }], birthDate: BORN });

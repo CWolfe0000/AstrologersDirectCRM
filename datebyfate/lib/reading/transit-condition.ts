@@ -51,6 +51,21 @@ export const YEAR_LORD_WEIGHT = 1.5;
 export const FAMILIAR_WEIGHT = 1.25;
 /** From this weight up a period is marked Major on the calendar: the planet's own year does it, a repeated natal aspect alone does not. */
 export const MAJOR_WEIGHT = 1.5;
+/**
+ * Major is a threshold on significance after the boosts, not a label for the year ruler. A contact's
+ * base significance is what it touches: the Sun, Moon or partnership axis count in full, other
+ * relationship points count for less, and Jupiter's contacts count for less than the heavier planets'.
+ * That base is multiplied by the transit's weight (year ruler, repeats a natal aspect) and the
+ * period is Major at `MAJOR_SIGNIFICANCE` or more. So Saturn to the Moon is Major by itself; Saturn
+ * to Venus becomes Major only when Saturn rules the year AND the transit repeats a natal aspect;
+ * Jupiter to the Moon becomes Major in Jupiter's year. The year ruler has its own label.
+ */
+export const BASE_SIGNIFICANCE = { majorTarget: 1, otherTarget: 0.6, jupiterMajorTarget: 0.7, jupiterOtherTarget: 0.45 } as const;
+export const MAJOR_SIGNIFICANCE = 1;
+export function significance(planet: string, majorTarget: boolean, weight = 1): number {
+  const base = planet === "jupiter" ? (majorTarget ? BASE_SIGNIFICANCE.jupiterMajorTarget : BASE_SIGNIFICANCE.jupiterOtherTarget) : majorTarget ? BASE_SIGNIFICANCE.majorTarget : BASE_SIGNIFICANCE.otherTarget;
+  return base * weight;
+}
 
 /** What a well-conditioned natal planet lets a person do with its transit. Each follows "you can" or "{Name} can". */
 export const AS_RESOURCE: Record<string, string> = {

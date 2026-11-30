@@ -283,11 +283,11 @@ function monthRuns(months: Date[]) {
 }
 
 /** A transit read through the birth chart: one-sentence lines, the period's own first and the planet's natal condition last. */
-function InChart({ condition, whose }: { condition: TransitCondition; whose: string }) {
+function InChart({ condition, whose, full = false }: { condition: TransitCondition; whose: string; full?: boolean }) {
   return (
     <div className="mt-2 rounded-lg bg-canvas px-3 py-2">
       <p className="heading text-[12px] font-semibold text-ink">In {whose} Chart</p>
-      {[...periodLines(condition), condition.brief].map((line) => <p key={line} className="mt-1 text-[13.5px] text-ink-2">{line}</p>)}
+      {[...periodLines(condition), full ? condition.natal : condition.brief].map((line) => <p key={line} className="mt-1 text-[13.5px] text-ink-2">{line}</p>)}
     </div>
   );
 }
@@ -330,7 +330,7 @@ function EventItem({ event: e, whose }: { event: TimelineEvent; whose: string })
       <div className="min-w-0">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1"><span className="heading font-semibold text-ink">{e.title}</span><RomanceChip romance={e.romance} /></p>
         <p className="mt-1 text-ink-2">{e.body}</p>
-        {e.condition && <InChart condition={e.condition} whose={whose} />}
+        {e.condition && <InChart condition={e.condition} whose={whose} full />}
       </div>
     </li>
   );

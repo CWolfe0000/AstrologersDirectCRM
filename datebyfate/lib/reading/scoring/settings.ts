@@ -1,0 +1,287 @@
+import type { AspectName } from "@/lib/astro/zodiac";
+
+/**
+ * Every number the compatibility scores use, in one place.
+ *
+ * PROTOTYPE VALUES. The weights, orbs, taper and caps below are the prototype choices of the
+ * owner's engine handoff (Draft 14), to be tested and changed here and nowhere else. Change
+ * anything in this file and `SCORING_VERSION` must change with it, the benchmark in
+ * tests/unit/scores.test.ts must be rerun, and `BENCHMARK` and `BANDS` below must be replaced with
+ * what it reports (the test fails until they are).
+ */
+export const SCORING_VERSION = "2.0.0-prototype";
+
+export type AreaId = "identity" | "emotional" | "love" | "intellectual" | "physical" | "lasting";
+
+/**
+ * One contact's points at exact: [first facet, second facet]. The first is never negative; the
+ * second is signed. What the two facets are depends on the card (`FACETS`): on Commitment &
+ * Stability they are structural support and effort or strain, on Chemistry attraction and physical
+ * ease, on Communication stimulation and conversational ease.
+ */
+export type Pts = readonly [number, number];
+/** Points by aspect, in the order conjunction, trine, sextile, opposition, square. */
+export type ByAspect = readonly [Pts, Pts, Pts, Pts, Pts];
+export const ASPECT_ORDER: readonly AspectName[] = ["conjunction", "trine", "sextile", "opposition", "square"];
+
+/** The two things each card shows separately. */
+export const FACETS: Record<AreaId, readonly [string, string]> = {
+  identity: ["Rapport", "Friction"],
+  emotional: ["Recognizing Needs", "Under Pressure"],
+  love: ["Affection Given And Received", "Effort"],
+  intellectual: ["Stimulation", "Conversational Ease"],
+  physical: ["Attraction", "Physical Ease"],
+  lasting: ["Structural Support", "Effort Or Strain"],
+};
+
+export const AREA_TITLES: Record<AreaId, string> = {
+  identity: "Core Harmony",
+  emotional: "Emotional Compatibility",
+  love: "Love Language",
+  intellectual: "Communication",
+  physical: "Chemistry",
+  lasting: "Commitment & Stability",
+};
+export const AREA_ORDER: readonly AreaId[] = ["identity", "emotional", "love", "intellectual", "physical", "lasting"];
+
+/** "axis" is the Ascendant–Descendant axis of the second person; "ruler7" the planet ruling their Descendant. */
+export type RuleTarget = "sun" | "moon" | "mercury" | "venus" | "mars" | "jupiter" | "saturn" | "uranus" | "neptune" | "pluto" | "axis" | "ruler7";
+
+export interface ContactRule {
+  /** The two points. Read in both directions; a pair of the same planet is read once. */
+  a: Exclude<RuleTarget, "axis" | "ruler7">;
+  b: RuleTarget;
+  /** The card where this contact has its primary, full contribution. */
+  area: AreaId;
+  pts: ByAspect;
+  /** A cutoff tighter than the published orb, for contacts that only count when close. */
+  maxOrb?: number;
+  /** A second card where the same contact measures something else. Counted under that card's secondary cap. */
+  secondary?: { area: AreaId; pts: ByAspect };
+}
+
+const none: Pts = [0, 0];
+
+export const SETTINGS = {
+  /** Every card starts here; contacts add to it and take from it. */
+  base: 50,
+  /** The published cutoff for a contact between two charts: 7° for the major aspects, 5° for the sextile. */
+  orbs: { conjunction: 7, opposition: 7, square: 7, trine: 7, sextile: 5 } satisfies Record<AspectName, number>,
+  /**
+   * How a contact's weight falls off with its orb: full within `fullWithin` degrees of exact, then
+   * in a straight line down to `floor` of its weight at the cutoff, and nothing beyond it.
+   */
+  taper: { fullWithin: 1, floor: 0.2 },
+  /** A "tight" contact: Arroyo's first-pass focus for close contacts, used for the Sun, Venus and Mars on the relationship axis. */
+  tightOrb: 4,
+  /** Pluto to Venus or Mars counts on Chemistry only this close. */
+  plutoOrb: 3,
+
+  /**
+   * The contacts, each with the card where it counts in full. [first facet, second facet] by
+   * aspect: conjunction, trine, sextile, opposition, square. For the axis, "conjunction" is a
+   * conjunction with the Ascendant and "opposition" is a conjunction with the Descendant: the two
+   * descriptions of one contact are never both counted.
+   */
+  contacts: [
+    // Core Harmony: [rapport, friction]
+    { a: "sun", b: "sun", area: "identity", pts: [[6, 0], [5, 0], [4, 0], [2, -3], [0, -5]] },
+    { a: "sun", b: "moon", area: "identity", pts: [[8, 0], [6, 0], [5, 0], [3, -3], [0, -5]] },
+    { a: "sun", b: "axis", area: "identity", maxOrb: 4, pts: [[5, 0], [3, 0], [3, 0], [5, 0], [0, -3]] },
+    // Emotional Compatibility: [recognizing needs, under pressure]
+    { a: "moon", b: "moon", area: "emotional", pts: [[8, 0], [7, 0], [5, 0], [2, -4], [0, -6]], secondary: { area: "identity", pts: [[3, 0], [3, 0], [2, 0], [1, -1], [0, -2]] } },
+    { a: "moon", b: "venus", area: "emotional", pts: [[7, 0], [6, 0], [5, 0], [3, -2], [2, -3]], secondary: { area: "love", pts: [[3, 0], [3, 0], [2, 0], [1, -1], [1, -1]] } },
+    { a: "moon", b: "uranus", area: "emotional", pts: [[0, -2], [0, 2], [0, 2], [0, -5], [0, -5]] },
+    { a: "moon", b: "neptune", area: "emotional", pts: [[3, -3], [3, 0], [2, 0], [1, -4], [0, -4]] },
+    { a: "moon", b: "pluto", area: "emotional", pts: [[3, -4], [3, 0], [2, 0], [0, -5], [0, -5]] },
+    // Love Language: [affection given and received, effort]
+    { a: "venus", b: "venus", area: "love", pts: [[7, 0], [6, 0], [4, 0], [2, -2], [0, -4]] },
+    { a: "venus", b: "sun", area: "love", pts: [[7, 0], [5, 0], [4, 0], [2, -2], [0, -3]] },
+    { a: "venus", b: "mercury", area: "love", pts: [[4, 0], [3, 0], [3, 0], [0, -1], [0, -2]] },
+    { a: "venus", b: "jupiter", area: "love", pts: [[5, 0], [4, 0], [3, 0], [2, -1], [2, -2]] },
+    { a: "venus", b: "axis", area: "love", maxOrb: 4, pts: [[5, 0], [3, 0], [3, 0], [6, 0], [0, -2]], secondary: { area: "physical", pts: [[3, 0], [1, 0], [1, 0], [3, 0], [1, -1]] } },
+    // Communication: [stimulation, conversational ease]
+    { a: "mercury", b: "mercury", area: "intellectual", pts: [[0, 7], [0, 6], [0, 4], [3, -3], [2, -5]] },
+    { a: "mercury", b: "moon", area: "intellectual", pts: [[0, 5], [0, 4], [0, 3], [0, -3], [0, -4]] },
+    { a: "mercury", b: "sun", area: "intellectual", pts: [[0, 5], [0, 4], [0, 3], [2, -2], [0, -3]] },
+    { a: "mercury", b: "mars", area: "intellectual", pts: [[5, -3], [4, 0], [3, 0], [3, -4], [3, -5]] },
+    { a: "mercury", b: "jupiter", area: "intellectual", pts: [[4, 0], [3, 0], [3, 0], [2, -2], [2, -2]] },
+    { a: "mercury", b: "saturn", area: "intellectual", pts: [[0, -1], [0, 3], [0, 2], [0, -4], [0, -4]] },
+    { a: "mercury", b: "uranus", area: "intellectual", pts: [[5, -2], [4, 0], [3, 0], [3, -3], [3, -3]] },
+    { a: "mercury", b: "neptune", area: "intellectual", pts: [[2, -3], [2, 0], [2, 0], [0, -4], [0, -4]] },
+    { a: "mercury", b: "pluto", area: "intellectual", pts: [[3, -3], [3, 0], [2, 0], [2, -4], [2, -4]] },
+    // Chemistry: [attraction, physical ease]
+    { a: "venus", b: "mars", area: "physical", pts: [[8, 0], [5, 2], [4, 1], [6, -2], [5, -3]], secondary: { area: "love", pts: [[3, 0], [3, 0], [2, 0], [1, -1], [0, -2]] } },
+    { a: "sun", b: "mars", area: "physical", pts: [[5, -2], [4, 0], [3, 0], [4, -3], [3, -4]] },
+    { a: "moon", b: "mars", area: "physical", pts: [[4, -3], [4, 0], [3, 0], [3, -4], [3, -4]], secondary: { area: "emotional", pts: [[0, -2], [0, 2], [0, 1], [0, -3], [0, -3]] } },
+    { a: "mars", b: "mars", area: "physical", pts: [[4, -2], [4, 1], [3, 0], [2, -4], [2, -5]] },
+    { a: "mars", b: "axis", area: "physical", maxOrb: 4, pts: [[5, -1], [2, 0], [2, 0], [5, -1], [2, -2]] },
+    { a: "venus", b: "pluto", area: "physical", maxOrb: 3, pts: [[4, -2], [3, 0], [2, 0], [3, -3], [3, -3]] },
+    { a: "mars", b: "pluto", area: "physical", maxOrb: 3, pts: [[4, -2], [3, 0], [2, 0], [3, -3], [3, -3]] },
+    // Commitment & Stability: [structural support, effort or strain]
+    { a: "saturn", b: "moon", area: "lasting", pts: [[8, -6], [7, 0], [5, 0], [8, -8], [6, -8]], secondary: { area: "emotional", pts: [[0, -3], [0, 2], [0, 1], [0, -3], [0, -3]] } },
+    { a: "saturn", b: "sun", area: "lasting", pts: [[7, -5], [6, 0], [5, 0], [6, -6], [5, -7]] },
+    { a: "saturn", b: "venus", area: "lasting", pts: [[7, -5], [6, 0], [5, 0], [6, -6], [5, -7]], secondary: { area: "love", pts: [[0, -2], [2, 0], [1, 0], [0, -3], [0, -3]] } },
+    { a: "saturn", b: "axis", area: "lasting", pts: [[5, -4], [4, 0], [4, 0], [8, -3], [3, -4]] },
+    { a: "saturn", b: "ruler7", area: "lasting", pts: [[4, -3], [3, 0], [2, 0], [3, -3], [2, -4]] },
+  ] satisfies ContactRule[] as ContactRule[],
+
+  /** All secondary uses on one card together move it by at most this much either way. */
+  secondaryCap: 4,
+
+  /**
+   * Same-target mitigation, on Commitment & Stability: a strong supportive contact from the Saturn
+   * person to the very point their Saturn strains softens that strain once. The structural support
+   * is left as it is.
+   */
+  mitigation: {
+    cap: 4,
+    /** The supportive contact must be worth at least this many points where it is counted in full. */
+    minSupport: 3,
+    /** Whose planets can soften it, and by which aspects. */
+    planets: ["sun", "moon", "venus", "jupiter"],
+    aspects: ["conjunction", "trine", "sextile"] as AspectName[],
+  },
+
+  /** Natal promise and activation: the partner sets off, supports or brings out a pattern in the person's own chart. */
+  natal: {
+    cap: 8,
+    /** A planet on, square or opposite one end of a difficult natal aspect. */
+    complicates: -3,
+    /** A planet trine or sextile one end of a difficult natal aspect, or the Moon, Venus or Jupiter on it. */
+    supports: 2,
+    /** A planet on, trine or sextile one end of a supportive natal aspect. */
+    bringsOut: 1.5,
+    /** A wide natal aspect counts for this share of a close one. */
+    wideShare: 0.6,
+    /** Full within 1° of exact, down to this share at the trigger's own limit (4° on, 3° square, opposite or trine, 2° sextile). */
+    taper: { fullWithin: 1, floor: 0.4 },
+    /** On Commitment & Stability: the natal condition of a Saturn that makes a contact, counted once per Saturn. */
+    saturnStrong: 2,
+    saturnStrained: -2,
+    /** And of the Sun, Moon or Venus it meets by conjunction, square or opposition, once per point. */
+    targetStrong: 1.5,
+    targetStrained: -1.5,
+  },
+
+  /** House overlays: one person's planet in the other's house. The house owner experiences it. */
+  overlays: {
+    cap: 4,
+    rules: [
+      { planet: "sun", house: 1, area: "identity", points: 2 },
+      { planet: "sun", house: 7, area: "identity", points: 2 },
+      { planet: "moon", house: 4, area: "emotional", points: 2 },
+      { planet: "moon", house: 7, area: "emotional", points: 1 },
+      { planet: "venus", house: 5, area: "love", points: 2 },
+      { planet: "venus", house: 7, area: "love", points: 2 },
+      { planet: "venus", house: 11, area: "love", points: 1 },
+      { planet: "saturn", house: 5, area: "love", points: -1 },
+      { planet: "mercury", house: 3, area: "intellectual", points: 2 },
+      { planet: "mercury", house: 9, area: "intellectual", points: 1 },
+      { planet: "mars", house: 1, area: "physical", points: 1 },
+      { planet: "mars", house: 5, area: "physical", points: 2 },
+      { planet: "mars", house: 8, area: "physical", points: 2 },
+      { planet: "venus", house: 8, area: "physical", points: 1 },
+      { planet: "saturn", house: 7, area: "lasting", points: 2 },
+      { planet: "saturn", house: 4, area: "lasting", points: 1 },
+    ] as { planet: "sun" | "moon" | "mercury" | "venus" | "mars" | "saturn"; house: number; area: AreaId; points: number }[],
+  },
+
+  /**
+   * The midpoint composite: tight aspects between two of its own planets. [first facet, second
+   * facet] for a conjunction, a trine or sextile, and a square or opposition.
+   */
+  composite: {
+    cap: 8,
+    orb: 3,
+    sextileOrb: 2,
+    taper: { fullWithin: 1, floor: 0.4 },
+    rules: [
+      { a: "sun", b: "moon", area: "identity", conj: [4, 0], soft: [3, 0], hard: [1, -2] },
+      { a: "moon", b: "venus", area: "emotional", conj: [4, 0], soft: [3, 0], hard: [2, -1] },
+      { a: "moon", b: "mars", area: "emotional", conj: [0, -2], soft: [0, 2], hard: [0, -3] },
+      { a: "moon", b: "uranus", area: "emotional", conj: [0, -2], soft: [0, 1], hard: [0, -3] },
+      { a: "sun", b: "venus", area: "love", conj: [4, 0], soft: [2, 0], hard: [0, -1] },
+      { a: "venus", b: "jupiter", area: "love", conj: [3, 0], soft: [3, 0], hard: [1, -1] },
+      { a: "sun", b: "mercury", area: "intellectual", conj: [0, 3], soft: [0, 0], hard: [0, 0] },
+      { a: "mercury", b: "mars", area: "intellectual", conj: [2, -2], soft: [2, 0], hard: [2, -3] },
+      { a: "mercury", b: "saturn", area: "intellectual", conj: [0, -1], soft: [0, 2], hard: [0, -3] },
+      { a: "venus", b: "mars", area: "physical", conj: [4, 0], soft: [3, 1], hard: [3, -2] },
+      { a: "sun", b: "mars", area: "physical", conj: [3, -2], soft: [3, 0], hard: [2, -3] },
+      { a: "venus", b: "saturn", area: "lasting", conj: [4, -4], soft: [5, 0], hard: [4, -6] },
+      { a: "sun", b: "saturn", area: "lasting", conj: [4, -3], soft: [4, 0], hard: [3, -5] },
+      { a: "moon", b: "saturn", area: "lasting", conj: [3, -4], soft: [4, 0], hard: [3, -5] },
+    ] as { a: "sun" | "moon" | "mercury" | "venus"; b: "moon" | "mercury" | "venus" | "mars" | "jupiter" | "saturn" | "uranus"; area: AreaId; conj: Pts; soft: Pts; hard: Pts }[],
+  },
+
+  /** Juno, on Commitment & Stability only. */
+  juno: {
+    /** For the pair, both directions together. */
+    cap: 2,
+    points: 2,
+    orb: 2,
+    taper: { fullWithin: 1, floor: 0.5 },
+    targets: ["venus", "moon", "saturn", "axis"] as ("venus" | "moon" | "saturn" | "axis")[],
+  },
+
+  /**
+   * The Fated card: the Vertex and the lunar nodes by conjunction or opposition, and Pluto by
+   * conjunction, square or opposition, to the other person's Sun, Moon, Venus, Mars and
+   * Ascendant–Descendant axis. Shown, never scored.
+   */
+  fated: {
+    orb: 2,
+    plutoOrb: 2,
+    targets: ["sun", "moon", "venus", "mars", "asc"] as ("sun" | "moon" | "venus" | "mars" | "asc")[],
+    /** The mean node, worked out from the birth moment (Meeus, "Astronomical Algorithms", ch. 47). */
+    node: "mean" as "mean" | "true",
+  },
+
+  /** An outer planet on the other person's Ascendant or Descendant leads the synthesis and carries no points. */
+  anglePlanets: ["uranus", "neptune", "pluto"] as ("uranus" | "neptune" | "pluto")[],
+  angleOrb: 3,
+
+  /** The overall number: the cards averaged with these weights. */
+  areaWeights: { identity: 3, emotional: 2, love: 2, intellectual: 1.5, physical: 1.5, lasting: 1.5 } satisfies Record<AreaId, number>,
+} as const;
+
+export { none as NO_POINTS };
+
+export interface Distribution { min: number; p10: number; p25: number; median: number; p75: number; p90: number; max: number }
+
+/**
+ * The benchmark: what this version of the engine gives for pairs of charts drawn at random. The
+ * numbers are produced by `runBenchmark` (benchmark.ts) and checked by tests/unit/scores.test.ts,
+ * which fails when they no longer match what the engine gives. The interface and the method page
+ * state their ranges from here.
+ *
+ * `timed`: 600 pairs, both birth times known, the fuller evidence of the pair page.
+ * `untimed`: the same pairs with the second person's birth time removed.
+ * `common`: the same pairs on the common evidence set used when a comparison mixes known and unknown birth times.
+ */
+export const BENCHMARK: { version: string; pairs: number; seed: string; timed: Record<"overall" | AreaId, Distribution>; untimed: Record<"overall", Distribution>; common: Record<"overall", Distribution> } = {
+  version: SCORING_VERSION,
+  pairs: 600,
+  seed: "datebyfate-scores-v2",
+  timed: {
+    overall: { min: 0, p10: 0, p25: 0, median: 0, p75: 0, p90: 0, max: 0 },
+    identity: { min: 0, p10: 0, p25: 0, median: 0, p75: 0, p90: 0, max: 0 },
+    emotional: { min: 0, p10: 0, p25: 0, median: 0, p75: 0, p90: 0, max: 0 },
+    love: { min: 0, p10: 0, p25: 0, median: 0, p75: 0, p90: 0, max: 0 },
+    intellectual: { min: 0, p10: 0, p25: 0, median: 0, p75: 0, p90: 0, max: 0 },
+    physical: { min: 0, p10: 0, p25: 0, median: 0, p75: 0, p90: 0, max: 0 },
+    lasting: { min: 0, p10: 0, p25: 0, median: 0, p75: 0, p90: 0, max: 0 },
+  },
+  untimed: { overall: { min: 0, p10: 0, p25: 0, median: 0, p75: 0, p90: 0, max: 0 } },
+  common: { overall: { min: 0, p10: 0, p25: 0, median: 0, p75: 0, p90: 0, max: 0 } },
+};
+
+/**
+ * Score bands, set from the benchmark: Very High is the highest tenth of random pairs, High the
+ * rest of the highest quarter, Mixed the middle half, Low the rest of the lowest quarter and Very
+ * Low the lowest tenth. `area` is for one card (the six cards pooled), `overall` for the overall number.
+ */
+export const BANDS = {
+  area: { veryHigh: 0, high: 0, mixed: 0, low: 0 },
+  overall: { veryHigh: 0, high: 0, mixed: 0, low: 0 },
+};
