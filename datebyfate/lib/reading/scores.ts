@@ -11,3 +11,4 @@ export { AREA_ORDER, AREA_TITLES, BANDS, BENCHMARK, COVERAGE_LABEL, COVERAGE_ORD
 export { BENCHMARK_SENTENCE, CONDITIONAL_LABEL, bandOf, benchmarkSentence, comparableEvidence, overallBandOf, scoresBetween, signed, taper, type AreaScore, type Coverage, type EvidenceMode, type EvidencePoint, type Factor, type Layer, type MoonBasis, type Scores, type Who } from "./scoring/engine";
 export { FATED_SUBTITLE, fatedBetween, nodeOf, type Fated, type FatedSignature, type SignatureKind } from "./scoring/fated";
 export { BANDS_IN_ORDER, BAND_TONE, cardDetails, conditionalReading, freeInsight, freeView, hasSelectedMoon, headline, overallDetails, toneOf, type Band, type ConditionalReading, type FreeInsight, type FreeView } from "./scoring/present";
+export { bandShares } from "./scoring/benchmark";

@@ -1,6 +1,6 @@
 import type { Birth, Chart } from "@/lib/astro/types";
 import { scoresBetween, type EvidenceMode } from "./engine";
-import { AREA_ORDER, COVERAGE_ORDER, type AreaId, type CoverageId, type Distribution } from "./settings";
+import { AREA_ORDER, COVERAGE_ORDER, type AreaId, type BandCutoffs, type CoverageId, type Distribution } from "./settings";
 
 /**
  * The random-pair benchmark: what the engine gives for pairs of charts drawn at random. The score
@@ -38,6 +38,8 @@ export interface BenchmarkRun {
   pooledAreas: Distribution;
   /** On how many pairs each card could be scored (the Moon without a birth time often rules a card out). */
   scored: Record<AreaId, number>;
+  /** Every score the run produced, for the share of pairs in each band: the overall numbers, and the scored cards of all pairs pooled. */
+  raw: { overall: number[]; pooled: number[] };
 }
 
 export type BenchmarkResult = { pairs: number } & Record<CoverageId, BenchmarkRun>;
@@ -67,10 +69,25 @@ export function runBenchmark(random: () => number, cast: (birth: Birth) => Chart
     areas: Object.fromEntries(AREA_ORDER.map((id) => [id, distribution(r.areas[id].length ? r.areas[id] : [0])])) as Record<AreaId, Distribution>,
     pooledAreas: distribution(AREA_ORDER.flatMap((id) => r.areas[id])),
     scored: Object.fromEntries(AREA_ORDER.map((id) => [id, r.areas[id].length])) as Record<AreaId, number>,
+    raw: { overall: r.overall, pooled: AREA_ORDER.flatMap((id) => r.areas[id]) },
   });
   return { pairs, ...(Object.fromEntries(COVERAGE_ORDER.map((id) => [id, close(runs[id])])) as Record<CoverageId, BenchmarkRun>) };
 }
 
 function empty(): Record<AreaId, number[]> {
   return { identity: [], emotional: [], love: [], intellectual: [], physical: [], lasting: [] };
+}
+
+const BAND_NAMES = ["Very High", "High", "Mixed", "Low", "Very Low"] as const;
+
+/**
+ * The share of scores (percent, one decimal) falling in each band under a set of cut-offs: Very High
+ * from `veryHigh`, High from `high`, Mixed from `mixed`, Low from `low`, Very Low below. Used to
+ * compare the published bands with the proposed ones on the same benchmark run.
+ */
+export function bandShares(values: number[], cut: BandCutoffs): Record<(typeof BAND_NAMES)[number], number> {
+  const count = [0, 0, 0, 0, 0];
+  for (const v of values) count[v >= cut.veryHigh ? 0 : v >= cut.high ? 1 : v >= cut.mixed ? 2 : v >= cut.low ? 3 : 4]!++;
+  const pct = (n: number) => Math.round((n / (values.length || 1)) * 1000) / 10;
+  return Object.fromEntries(BAND_NAMES.map((b, i) => [b, pct(count[i]!)])) as Record<(typeof BAND_NAMES)[number], number>;
 }
