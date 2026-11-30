@@ -664,9 +664,12 @@ export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evi
     const isSM = (f: Factor) => f.layer === "synastry" && f.aspect === "opposition" && f.b && [f.a.point, f.b.point].sort().join() === "moon,saturn";
     for (const f of factors.filter((x) => x.role === "primary" && isSM(x))) {
       const soft = factors.find((x) => x.mitigates === f.title);
-      const v = soft ? 4 : 0;
+      // Without independent support the contact is 0 only when the Moon person's birth time is unknown (the Moon itself is uncertain); with a birth time the pressure is real and scores -3.
+      const moonOwner = f.a.point === "moon" ? f.a.owner : f.b!.owner;
+      const moonTimed = (moonOwner === "you" ? Y : T).timed;
+      const v = soft ? 4 : moonTimed ? -3 : 0;
       f.support = v; f.effort = 0; f.effortAfter = undefined; f.points = v; f.facet = [v, 0];
-      f.note = `${f.note} TEST: scored once as ${v >= 0 ? "+" : ""}${v}, ${soft ? "because independent support for the same Moon is present" : "because no independent support for the same Moon is present"}; the pressure is described in the reading and is not scored.`;
+      f.note = `${f.note} TEST: scored once as ${v >= 0 ? "+" : ""}${v}, ${soft ? "because independent support for the same Moon is present" : moonTimed ? "because no independent support for the same Moon is present, and the Moon person has a birth time, so the pressure counts" : "because no independent support is present and the Moon person has no birth time"}; the pressure is described in the reading and is not scored.`;
       const key = [`${f.a.owner}:${f.a.point}`, `${f.b!.owner}:${f.b!.point}`].sort().join("~");
       for (let i = factors.length - 1; i >= 0; i--) {
         const x = factors[i]!;
