@@ -24,8 +24,8 @@ export const SOURCE_CONTACTS: ContactRule[] = SETTINGS.contacts.map((r) => {
   const v = SOURCE_TABLE[`${r.a}-${r.b}`];
   if (!v) throw new Error(`no source row for ${r.a}-${r.b}`);
   const pts = toPts(v, r) as unknown as number[][];
-  // The Saturn–Moon opposition is 0 or +4 by the support rule, which the engine applies afterwards (opts.saturnMoon); the original entry stays so the contact exists for that rule to read.
-  if (r.a === "saturn" && r.b === "moon") pts[3] = [...r.pts[3]!];
+  // The Saturn–Moon opposition and square are +2, or +4 with independent support, by the rule, which the engine applies afterwards (opts.saturnMoon); the original entry stays so the contact exists for that rule to read.
+  if (r.a === "saturn" && r.b === "moon") { pts[3] = [...r.pts[3]!]; pts[4] = [...r.pts[4]!]; }
   return { ...r, pts: pts as unknown as ByAspect, secondary: undefined };
 });
 export const SOURCE_CONTACTS_WITH_ANGLES: ContactRule[] = [

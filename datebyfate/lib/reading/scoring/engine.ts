@@ -354,7 +354,7 @@ const COMPOSITE_PLANETS: BodyId[] = ["sun", "moon", "mercury", "venus", "mars", 
  *   (a side-by-side comparison in which not everyone has a birth time: no houses, angles, overlays
  *   or Vertex for anyone, and the Moon only where a contact holds through the whole day).
  */
-export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evidence?: EvidenceMode; moon?: MoonBasis; contacts?: ContactRule[]; single?: boolean; saturnMoon?: boolean; saturnMoonTimedValue?: number } = {}): Scores {
+export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evidence?: EvidenceMode; moon?: MoonBasis; contacts?: ContactRule[]; single?: boolean; saturnMoon?: boolean } = {}): Scores {
   const mode: EvidenceMode = opts.evidence ?? "full";
   const basis: MoonBasis = opts.moon ?? "comparable";
   const Y = sideOf(you, "you", name, mode, basis), T = sideOf(them, "them", name, mode, basis);
@@ -659,21 +659,19 @@ export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evi
   }
   prominent.sort((p, q) => Number(q.established) - Number(p.established) || p.orb - q.orb || p.title.localeCompare(q.title));
 
-  /* TEST ONLY (opts.saturnMoon): a Saturn–Moon opposition is one contribution on Commitment & Stability: +4 when independent support for the same Moon is present (the same evidence that gives same-target mitigation), 0 when it is not. No separate mitigation line and no second use on Emotional Compatibility. The pressure stays in the reading. */
+  /* TEST ONLY (opts.saturnMoon): every Saturn–Moon opposition or square is one positive contribution on Commitment & Stability, crediting the structure and staying power Saturn can bring: +2 base, +4 when an independent supportive contact reaches the same Moon from the Saturn person's chart (the evidence that gives same-target mitigation), times the usual orb taper, once. No separate mitigation line, no second use on Emotional Compatibility, no activation charge for the same contact. The pressure is described in the reading and is not scored. */
   if (opts.saturnMoon) {
-    const isSM = (f: Factor) => f.layer === "synastry" && f.aspect === "opposition" && f.b && [f.a.point, f.b.point].sort().join() === "moon,saturn";
+    const isSM = (f: Factor) => f.layer === "synastry" && (f.aspect === "opposition" || f.aspect === "square") && f.b && [f.a.point, f.b.point].sort().join() === "moon,saturn";
     for (const f of factors.filter((x) => x.role === "primary" && isSM(x))) {
       const soft = factors.find((x) => x.mitigates === f.title);
-      // Without independent support the contact is 0 only when the Moon person's birth time is unknown (the Moon itself is uncertain); with a birth time the pressure is real and scores -3.
-      const moonOwner = f.a.point === "moon" ? f.a.owner : f.b!.owner;
-      const moonTimed = (moonOwner === "you" ? Y : T).timed;
-      const v = soft ? 4 : moonTimed ? (opts.saturnMoonTimedValue ?? -3) : 0;
+      const base = soft ? 4 : 2;
+      const v = r1(base * taper(f.orb ?? 0, f.raw?.cutoff ?? SETTINGS.orbs[f.aspect!]));
       f.support = v; f.effort = 0; f.effortAfter = undefined; f.points = v; f.facet = [v, 0];
-      f.note = `${f.note} TEST: scored once as ${v >= 0 ? "+" : ""}${v}, ${soft ? "because independent support for the same Moon is present" : moonTimed ? "because no independent support for the same Moon is present, and the Moon person has a birth time, so the pressure counts" : "because no independent support is present and the Moon person has no birth time"}; the pressure is described in the reading and is not scored.`;
+      f.note = `${f.note} TEST: scored once as +${v} (${base} at exactness${soft ? ", because independent support for the same Moon is present" : ", with no independent support for the same Moon"}, with the orb weight); the pressure is described in the reading and is not scored.`;
       const key = [`${f.a.owner}:${f.a.point}`, `${f.b!.owner}:${f.b!.point}`].sort().join("~");
       for (let i = factors.length - 1; i >= 0; i--) {
         const x = factors[i]!;
-        if (x === soft || (x.role === "adjustment" && (x.layer === "synastry" || x.layer === "natal-activation") && x.b && [`${x.a.owner}:${x.a.point}`, `${x.b.owner}:${x.b.point}`].sort().join("~") === key && x.aspect === "opposition")) factors.splice(i, 1);
+        if (x === soft || (x.role === "adjustment" && (x.layer === "synastry" || x.layer === "natal-activation") && x.b && [`${x.a.owner}:${x.a.point}`, `${x.b.owner}:${x.b.point}`].sort().join("~") === key && (x.aspect === "opposition" || x.aspect === "square"))) factors.splice(i, 1);
       }
     }
   }
