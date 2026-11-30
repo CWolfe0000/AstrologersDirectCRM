@@ -354,7 +354,7 @@ const COMPOSITE_PLANETS: BodyId[] = ["sun", "moon", "mercury", "venus", "mars", 
  *   (a side-by-side comparison in which not everyone has a birth time: no houses, angles, overlays
  *   or Vertex for anyone, and the Moon only where a contact holds through the whole day).
  */
-export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evidence?: EvidenceMode; moon?: MoonBasis; contacts?: ContactRule[]; single?: boolean; saturnMoon?: boolean } = {}): Scores {
+export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evidence?: EvidenceMode; moon?: MoonBasis; contacts?: ContactRule[]; single?: boolean; saturnMoon?: boolean; saturnMoonTimedValue?: number } = {}): Scores {
   const mode: EvidenceMode = opts.evidence ?? "full";
   const basis: MoonBasis = opts.moon ?? "comparable";
   const Y = sideOf(you, "you", name, mode, basis), T = sideOf(them, "them", name, mode, basis);
@@ -667,7 +667,7 @@ export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evi
       // Without independent support the contact is 0 only when the Moon person's birth time is unknown (the Moon itself is uncertain); with a birth time the pressure is real and scores -3.
       const moonOwner = f.a.point === "moon" ? f.a.owner : f.b!.owner;
       const moonTimed = (moonOwner === "you" ? Y : T).timed;
-      const v = soft ? 4 : moonTimed ? -3 : 0;
+      const v = soft ? 4 : moonTimed ? (opts.saturnMoonTimedValue ?? -3) : 0;
       f.support = v; f.effort = 0; f.effortAfter = undefined; f.points = v; f.facet = [v, 0];
       f.note = `${f.note} TEST: scored once as ${v >= 0 ? "+" : ""}${v}, ${soft ? "because independent support for the same Moon is present" : moonTimed ? "because no independent support for the same Moon is present, and the Moon person has a birth time, so the pressure counts" : "because no independent support is present and the Moon person has no birth time"}; the pressure is described in the reading and is not scored.`;
       const key = [`${f.a.owner}:${f.a.point}`, `${f.b!.owner}:${f.b!.point}`].sort().join("~");
