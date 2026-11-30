@@ -354,7 +354,7 @@ const COMPOSITE_PLANETS: BodyId[] = ["sun", "moon", "mercury", "venus", "mars", 
  *   (a side-by-side comparison in which not everyone has a birth time: no houses, angles, overlays
  *   or Vertex for anyone, and the Moon only where a contact holds through the whole day).
  */
-export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evidence?: EvidenceMode; moon?: MoonBasis; contacts?: ContactRule[] } = {}): Scores {
+export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evidence?: EvidenceMode; moon?: MoonBasis; contacts?: ContactRule[]; single?: boolean } = {}): Scores {
   const mode: EvidenceMode = opts.evidence ?? "full";
   const basis: MoonBasis = opts.moon ?? "comparable";
   const Y = sideOf(you, "you", name, mode, basis), T = sideOf(them, "them", name, mode, basis);
@@ -683,7 +683,7 @@ export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evi
       if (f.layer !== "synastry" && f.layer !== "natal-activation") continue;
       const k = contactKey(f);
       if (!k) continue;
-      if (f.layer === "natal-activation" && primaryAreas.get(k)?.has(f.area)) { drop.add(f); continue; }
+      if (f.layer === "natal-activation" && (primaryAreas.get(k)?.has(f.area) || (opts.single && primaryAreas.has(k)))) { drop.add(f); continue; }
       secondary.set(k, [...(secondary.get(k) ?? []), f]);
     }
     for (const group of secondary.values()) {
