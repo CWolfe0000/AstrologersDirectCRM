@@ -128,5 +128,5 @@ export function selectedMoon(c: Chart, narrow: [number, number], span: [number, 
   const lon = c.bodies.moon.lon;
   const from = (lon + narrow[0] + 360) % 360, to = (lon + narrow[1] + 360) % 360;
   const sign = Math.floor(from / 30) % 12;
-  return { ...whole, moonSignCertain: false, moon: { ...whole.moon!, source: "selected", sign, possible: [sign, (sign + 1) % 12], from, to } };
+  return { ...whole, moon: { ...whole.moon!, source: "selected", sign, from, to } };
 }

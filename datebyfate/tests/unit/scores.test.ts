@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { Chart } from "@/lib/astro/types";
 import { runBenchmark } from "@/lib/reading/scoring/benchmark";
-import { AREA_TITLES, BANDS, BENCHMARK, BENCHMARK_SENTENCE, COVERAGE_ORDER, FACETS, PROPOSED_BANDS, SCORING_VERSION, SETTINGS, bandOf, benchmarkSentence, cardDetails, comparableEvidence, conditionalReading, cutoffsOf, fatedBetween, freeInsight, hasSelectedMoon, headline, nodeOf, overallBandOf, overallDetails, scoresBetween, taper, toneOf, type AreaId, type Factor, type Scores } from "@/lib/reading/scores";
+import { AREA_TITLES, BANDS, BENCHMARK, BENCHMARK_SENTENCE, COVERAGE_ORDER, FACETS, PROPOSED_BANDS, SCORING_VERSION, SETTINGS, bandOf, benchmarkSentence, bandShares, cardDetails, comparableEvidence, conditionalReading, cutoffsOf, fatedBetween, freeInsight, freeView, hasSelectedMoon, headline, nodeOf, overallBandOf, overallDetails, scoresBetween, taper, toneOf, type AreaId, type Factor, type Scores } from "@/lib/reading/scores";
 import { chartFor } from "@/lib/server/charts";
 import { seeded } from "@/lib/server/reference";
+import { moonAspectAcross } from "@/lib/astro/moon-day";
 import { at, move, personA, personB, quietA, quietB, rotate, selectedMoon, untimed } from "./scores-fixtures";
 
 /**
@@ -603,6 +604,183 @@ describe("the Fated card", () => {
   });
 });
 
+describe("the restored contacts", () => {
+  const rule = (a: string, b: string) => SETTINGS.contacts.find((r) => r.a === a && r.b === b)!;
+  const total = (r: { pts: readonly (readonly [number, number])[] }) => r.pts.reduce((t, [x, y]) => t + Math.abs(x) + Math.abs(y), 0);
+
+  it("are primary, on the card where each belongs, and about half the size of the comparable entries", () => {
+    expect(rule("moon", "jupiter").area).toBe("emotional");
+    expect(rule("venus", "uranus").area).toBe("physical");
+    expect(rule("venus", "neptune").area).toBe("love");
+    expect(rule("moon", "jupiter").secondary).toBeUndefined();
+    expect(total(rule("moon", "jupiter"))).toBeLessThanOrEqual(0.6 * total(rule("moon", "venus")));
+    expect(total(rule("venus", "uranus"))).toBeLessThanOrEqual(0.6 * total(rule("venus", "mars")));
+    expect(total(rule("venus", "neptune"))).toBeLessThanOrEqual(0.6 * Math.min(total(rule("venus", "venus")), total(rule("venus", "sun"))));
+  });
+
+  const pair = (a: Parameters<typeof move>[1], b: Parameters<typeof move>[1]) => scoresBetween(move(quietA, a), move(quietB, b), NAME);
+  const only = (s: Scores, id: AreaId, x: [Factor["a"]["owner"], string], y: [Factor["a"]["owner"], string]) => between(s, id, x, y).filter((f) => f.layer === "synastry");
+
+  it("Moon–Jupiter: reassurance by trine, orb-weighted, and overreach by square and opposition, with a note", () => {
+    const trine = only(pair({ moon: 200 }, { jupiter: 320 }), "emotional", ["you", "moon"], ["them", "jupiter"]);
+    expect(trine).toHaveLength(1);
+    expect(trine[0]).toMatchObject({ role: "primary", aspect: "trine", orb: 0, support: 3, effort: 0, facet: [3, 0] });
+    expect(trine[0]!.supports).toMatch(/reassurance/);
+    expect(trine[0]!.note).toMatch(/Adds reassurance and generosity around feelings/);
+    expect(trine[0]!.note).toMatch(/leans toward reassurance/);
+    const square = only(pair({ moon: 200 }, { jupiter: 294 }), "emotional", ["you", "moon"], ["them", "jupiter"]);
+    expect(square[0]).toMatchObject({ aspect: "square", orb: 4, support: 0, effort: r1(-2 * taper(4, 7)) });
+    expect(square[0]!.note).toMatch(/Asks for effort: overreach/);
+    expect(square[0]!.note).toMatch(/leans toward overreach/);
+    expect(square[0]!.note).toMatch(/Weighted at 60% for its orb/);
+    const opposition = only(pair({ moon: 200 }, { jupiter: 20 }), "emotional", ["you", "moon"], ["them", "jupiter"]);
+    expect(opposition[0]).toMatchObject({ aspect: "opposition", support: 1, effort: -1 });
+    // The other direction is its own contact, and nothing else on any card repeats it.
+    const back = pair({ jupiter: 200 }, { moon: 320 });
+    expect(only(back, "emotional", ["them", "moon"], ["you", "jupiter"])).toHaveLength(1);
+    expect(everything(back).filter((f) => f.a.point !== f.b?.point && [f.a.point, f.b?.point].sort().join() === "jupiter,moon" && f.layer === "synastry")).toHaveLength(1);
+  });
+
+  it("Venus–Uranus: spark by conjunction, differences in pacing by square and opposition, counted once on Chemistry", () => {
+    const conj = pair({ venus: 200 }, { uranus: 200 });
+    const [c] = only(conj, "physical", ["you", "venus"], ["them", "uranus"]);
+    expect(c).toMatchObject({ role: "primary", aspect: "conjunction", support: 4, effort: 0 });
+    expect(c!.supports).toMatch(/^spark/);
+    expect(everything(conj).filter((f) => f.layer === "synastry" && [f.a.point, f.b?.point].sort().join() === "uranus,venus")).toHaveLength(1);
+    const [sq] = only(pair({ venus: 200 }, { uranus: 290 }), "physical", ["you", "venus"], ["them", "uranus"]);
+    expect(sq).toMatchObject({ aspect: "square", support: 2, effort: -2 });
+    expect(sq!.strains).toMatch(/^differences in pacing/);
+    expect(sq!.note).toMatch(/leans toward differences in pacing/);
+    const [op] = only(pair({ venus: 200 }, { uranus: 20 }), "physical", ["you", "venus"], ["them", "uranus"]);
+    expect(op).toMatchObject({ aspect: "opposition", support: 3, effort: -1 });
+  });
+
+  it("Venus–Neptune: tenderness by sextile, idealization by square and opposition, counted once on Love Language", () => {
+    const [sx] = only(pair({ venus: 200 }, { neptune: 260 }), "love", ["you", "venus"], ["them", "neptune"]);
+    expect(sx).toMatchObject({ role: "primary", aspect: "sextile", support: 2, effort: 0 });
+    expect(sx!.supports).toMatch(/^tenderness/);
+    expect(sx!.note).toMatch(/leans toward tenderness/);
+    const sq = pair({ venus: 200 }, { neptune: 290 });
+    const [q] = only(sq, "love", ["you", "venus"], ["them", "neptune"]);
+    expect(q).toMatchObject({ aspect: "square", support: 0, effort: -2 });
+    expect(q!.strains).toMatch(/^idealization/);
+    expect(q!.note).toMatch(/Asks for effort: idealization/);
+    expect(q!.note).toMatch(/leans toward idealization/);
+    expect(everything(sq).filter((f) => f.layer === "synastry" && [f.a.point, f.b?.point].sort().join() === "neptune,venus")).toHaveLength(1);
+  });
+
+  it("show up in the reference pair as one modest contact, and nowhere else", () => {
+    const s = scoresBetween(personA, personB, NAME);
+    const [v] = only(s, "love", ["you", "venus"], ["them", "neptune"]);
+    expect(v).toMatchObject({ role: "primary", aspect: "sextile", orb: 0.2, support: 2, effort: 0 });
+    for (const f of everything(s).filter((x) => x.layer === "composite")) expect([f.a.point, f.b!.point].sort().join()).not.toBe("neptune,venus");
+  });
+});
+
+describe("a Moon without a birth time is read over the actual birth day", () => {
+  // Person B's Moon was at 200° at noon and travelled from 196° to 209° that day (not 193.5° to 206.5°, which is noon plus and minus half a day).
+  const day = (sun: number) => scoresBetween(move(quietA, { sun }), untimed(move(quietB, { moon: 197 }), [-1, 12]), NAME);
+  const sunMoon = (s: Scores) => between(s, "identity", ["you", "sun"], ["them", "moon"]).filter((f) => f.role === "primary");
+
+  it("scores a contact that holds across the whole interval, at its widest orb in it", () => {
+    // Person A's Sun at 203°: 7.0° from the Moon at the start of the day and 6.0° at the end. Both are inside the 7° cutoff.
+    const [c] = sunMoon(day(203));
+    expect(c).toMatchObject({ aspect: "conjunction", orb: 7, support: r1(8 * taper(7, 7)) });
+    expect(c!.label).toBe("Your Sun in Aries conjunct Person B’s Moon in Taurus, at most 7.0° from exact whatever the birth time that day".replace("Aries", "Libra").replace("Taurus", "Libra"));
+    // The same orb would be 12.5° from noon plus half a day's travel, so a noon-based reading could not have found it.
+    expect(Math.abs(203 - 197) + 6.5).toBeGreaterThan(7);
+  });
+
+  it("leaves out a contact that fails anywhere in the interval", () => {
+    expect(sunMoon(day(204))).toEqual([]);
+    expect(sunMoon(day(195))).toEqual([]);
+  });
+
+  it("reads exactly what the chart's own interval says, and leaves the Moon out when the chart carries none", () => {
+    const b = untimed(move(quietB, { moon: 197 }), [-1, 12]);
+    expect(moonAspectAcross(b, 203, SETTINGS.orbs)).toMatchObject({ name: "conjunction", maxOrb: 7, basis: "whole-day" });
+    const bare = { ...b, moon: undefined };
+    expect(scoresBetween(move(quietA, { sun: 203 }), bare, NAME).areas.flatMap((a) => a.factors).some((f) => f.b?.point === "moon" && f.b.owner === "them")).toBe(false);
+  });
+
+  it("is the same for a chart with the Moon exact: a known birth time still gives one orb", () => {
+    const [c] = sunMoon(scoresBetween(move(quietA, { sun: 203 }), move(quietB, { moon: 197 }), NAME));
+    expect(c).toMatchObject({ orb: 6, label: "Your Sun in Libra conjunct Person B’s Moon in Libra, 6.0° from exact" });
+  });
+
+  it("reads a selected Moon sign as a labelled, conditional reading and never in the comparable score", () => {
+    const narrow = selectedMoon(personB, [-1, 3]);
+    const plain = untimed(personB);
+    expect(hasSelectedMoon(personA, narrow)).toBe(true);
+    expect(hasSelectedMoon(personA, plain)).toBe(false);
+    // The comparable score ignores the selection: its Moon is the whole day, as it was.
+    expect(scoresBetween(personA, narrow, NAME)).toEqual(scoresBetween(personA, plain, NAME));
+    expect(scoresBetween(personA, narrow, NAME, { evidence: "common" })).toEqual(scoresBetween(personA, plain, NAME, { evidence: "common" }));
+    expect(between(scoresBetween(personA, narrow, NAME), "emotional", ["you", "moon"], ["them", "moon"])).toEqual([]);
+    // The conditional reading uses the narrowed interval: the two Moons, 3°24′ apart, now hold across it.
+    const comparable = scoresBetween(personA, narrow, NAME);
+    const cond = conditionalReading(personA, narrow, NAME, comparable)!;
+    expect(cond.label).toBe("Conditional On The Selected Moon Sign");
+    expect(cond.scores.moonBasis).toBe("selected");
+    expect(comparable.moonBasis).toBe("comparable");
+    const [moons] = between(cond.scores, "emotional", ["you", "moon"], ["them", "moon"]).filter((f) => f.role === "primary");
+    expect(moons!.label).toMatch(/at most 4\.4° from exact across the selected Moon sign’s part of the day$/);
+    expect(cond.scores.notes[0]).toMatch(/^Conditional On The Selected Moon Sign\./);
+    expect(cond.scores.coverage.summary).toMatch(/^Conditional On The Selected Moon Sign:/);
+    expect(cond.line).toMatch(/^If the selected Moon sign is right, the overall band is /);
+    expect(cond.line).toMatch(/Emotional Compatibility can be scored|comparable score/);
+    // Only on the pair page's full evidence, and only for a selected sign.
+    expect(conditionalReading(personA, plain, NAME, scoresBetween(personA, plain, NAME))).toBeNull();
+    expect(conditionalReading(personA, narrow, NAME, scoresBetween(personA, narrow, NAME, { evidence: "common" }))).toBeNull();
+  });
+});
+
+describe("band first, and what a free member sees", () => {
+  const s = scoresBetween(personA, personB, NAME);
+
+  it("leads with the band and keeps the raw number, with no multiplier, in the details", () => {
+    expect(headline(s)).toBe(s.band);
+    expect(overallDetails(s)).toBe(`${s.overall} out of 100 overall. ${benchmarkSentence("timed")}`);
+    expect(cardDetails(s.areas[0]!)).toBe(`${s.areas[0]!.score} out of 100`);
+    const weights = SETTINGS.areaWeights;
+    expect(s.overall).toBe(Math.round(s.areas.reduce((t, a) => t + a.score * weights[a.id], 0) / s.areas.reduce((t, a) => t + weights[a.id], 0)));
+    expect(toneOf("Very High").bar).toBe(toneOf("High").bar);
+    expect(toneOf("Very Low").bar).not.toBe(toneOf("Mixed").bar);
+    expect(s.coverage.id).toBe("timed");
+    expect(scoresBetween(personA, untimed(personB), NAME).coverage.id).toBe("oneUntimed");
+    expect(scoresBetween(untimed(personA), untimed(personB), NAME).coverage.id).toBe("bothUntimed");
+    expect(scoresBetween(personA, untimed(personB), NAME, { evidence: "common" }).coverage.id).toBe("common");
+  });
+
+  it("gives a free member the band and one sentence about the single strongest primary contact, and no card", () => {
+    const insight = freeInsight(s)!;
+    const primaries = everything(s).filter((f) => f.layer === "synastry" && f.role === "primary");
+    for (const f of primaries) expect(Math.abs(f.points)).toBeLessThanOrEqual(Math.abs(insight.factor.points));
+    expect(insight.factor.role).toBe("primary");
+    expect(insight.sentence.startsWith(insight.factor.label)).toBe(true);
+    expect(insight.sentence).toMatch(/° from exact/);
+    expect(insight.sentence.endsWith(".")).toBe(true);
+    expect(insight.sentence.match(/\. /g)).toBeNull();
+    const view = freeView(s);
+    expect(view.band).toBe(s.band);
+    expect(view.insight).toBe(insight.sentence);
+    const shown = JSON.stringify(view);
+    for (const title of Object.values(AREA_TITLES)) expect(shown).not.toContain(title);
+    expect(shown).not.toMatch(/"areas"|"factors"|"facets"|"adjustments"/);
+  });
+
+  it("chooses by net signed points, leads with effort when the contact asks for more than it adds, and says nothing without a contact", () => {
+    // An exact Mars on Venus (+8) beats a wide Sun square Sun.
+    const strong = scoresBetween(move(quietA, { mars: quietB.bodies.venus.lon, sun: 200 }), move(quietB, { sun: 292 }), NAME);
+    expect(freeInsight(strong)!.sentence).toMatch(/Venus in Taurus conjunct your Mars in Aries, 0\.0° from exact, which adds direct attraction|Mars in Aries conjunct Person B’s Venus in Taurus, 0\.0° from exact, which adds direct attraction/);
+    // Only a square between the Suns: it asks for effort and adds nothing.
+    const hard = freeInsight(scoresBetween(move(quietA, { sun: 200 }), move(quietB, { sun: 290 }), NAME))!;
+    expect(hard.sentence).toMatch(/, which asks for effort: two centres of gravity that pull in different directions\.$/);
+    expect(freeInsight(scoresBetween(quietA, quietB, NAME))).toBeNull();
+    expect(freeView(scoresBetween(quietA, quietB, NAME)).insight).toBeNull();
+  });
+});
+
 describe("the benchmark", () => {
   const result = runBenchmark(seeded(BENCHMARK.seed), chartFor, BENCHMARK.pairs);
 
@@ -616,6 +794,14 @@ describe("the benchmark", () => {
     }
     // `pooled`, which the method page reads, is the six cards on pairs with both birth times.
     expect(BENCHMARK.pooled).toEqual(BENCHMARK.pooledBy.timed);
+    // The share of pairs in each band, under the published and the proposed cut-offs, comes from the same run.
+    for (const id of COVERAGE_ORDER)
+      for (const cuts of [BANDS.overall, PROPOSED_BANDS.overall[id]]) {
+        const shares = bandShares(result[id].raw.overall, cuts);
+        expect(Object.values(shares).reduce((t, x) => t + x, 0)).toBeCloseTo(100, 0);
+        expect(Object.keys(shares)).toEqual(["Very High", "High", "Mixed", "Low", "Very Low"]);
+      }
+    expect(bandShares([40, 50, 60, 70], { veryHigh: 70, high: 60, mixed: 50, low: 45 })).toEqual({ "Very High": 25, High: 25, Mixed: 25, Low: 0, "Very Low": 25 });
     // Without birth times the Moon seldom holds across the whole day: that card is scored on fewer pairs, and is never counted where it was not scored.
     expect(BENCHMARK.scored.timed.emotional).toBe(BENCHMARK.pairs);
     expect(BENCHMARK.scored.bothUntimed.emotional).toBeLessThan(BENCHMARK.scored.oneUntimed.emotional);
