@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/app-shell";
 import { signName } from "@/lib/astro/zodiac";
 import { formatDate } from "@/lib/format";
 import { STATUS_LABEL, statusOf } from "@/lib/people";
-import { BANDS, comparableEvidence, scoresBetween } from "@/lib/reading/scores";
+import { comparableEvidence, scoresBetween, toneOf } from "@/lib/reading/scores";
 import { requireUser } from "@/lib/server/auth";
 import { loadContext } from "@/lib/server/readings";
 
@@ -58,19 +58,18 @@ export default async function People() {
   );
 }
 
-/** The overall score as a ring that fills with the score, with the number inside and its band beside it. */
+/** The overall band leads, written beside a ring that fills with the score and carries the raw number small inside it. */
 function ScoreCell({ score }: { score: { overall: number; band: string } }) {
   const r = 15, c = 2 * Math.PI * r;
-  // High and above, Mixed, and below Mixed: the bands set from the random-pair benchmark.
-  const tone = score.overall >= BANDS.overall.high ? "#5E7266" : score.overall >= BANDS.overall.mixed ? "#9A6B1F" : "#824B59";
+  const tone = toneOf(score.band).ring;
   return (
     <span className="inline-flex items-center gap-2.5">
-      <svg viewBox="0 0 40 40" className="size-10 shrink-0" role="img" aria-label={`${score.overall} Out Of 100`}>
+      <svg viewBox="0 0 40 40" className="size-10 shrink-0" role="img" aria-label={`${score.band}, ${score.overall} Out Of 100`}>
         <circle cx="20" cy="20" r={r} fill="none" stroke="#E7E2DA" strokeWidth="4" />
         <circle cx="20" cy="20" r={r} fill="none" stroke={tone} strokeWidth="4" strokeLinecap="round" strokeDasharray={`${(score.overall / 100) * c} ${c}`} transform="rotate(-90 20 20)" />
-        <text x="20" y="24" textAnchor="middle" fontSize="12" fontWeight="600" fill="#29272B">{score.overall}</text>
+        <text x="20" y="24" textAnchor="middle" fontSize="11" fontWeight="500" fill="#68645F">{score.overall}</text>
       </svg>
-      <span className="text-[12.5px] text-muted">{score.band}</span>
+      <span className="text-[14px] font-semibold text-ink">{score.band}</span>
     </span>
   );
 }

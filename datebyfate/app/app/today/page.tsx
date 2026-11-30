@@ -7,7 +7,7 @@ import { POINT_NAMES, signName } from "@/lib/astro/zodiac";
 import { formatDate, plural, titleCase } from "@/lib/format";
 import { STATUS_LABEL, statusOf, type Status } from "@/lib/people";
 import { planetaryDayAt } from "@/lib/reading/hours";
-import { comparableEvidence, scoresBetween } from "@/lib/reading/scores";
+import { comparableEvidence, freeView, scoresBetween } from "@/lib/reading/scores";
 import { leadLine } from "@/lib/reading/transit-condition";
 import { requireUser } from "@/lib/server/auth";
 import { loadContext, relationshipTargets } from "@/lib/server/readings";
@@ -90,15 +90,14 @@ export default async function Today() {
                 <span className={`chip ${STATUS_CHIP[chosen.status]}`}>{STATUS_LABEL[chosen.status]}</span>
               </div>
               {chosen.status === "new" && <p className="mt-1.5 text-[13px] text-muted">You have no current partner saved, so this is the newest person you added.</p>}
-              <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
-                <p className="flex items-baseline gap-2">
-                  <span className="font-display text-[44px] leading-none">{scores.overall}</span>
-                  <span className="text-muted">/ 100</span>
-                </p>
-                <div className="min-w-0">
-                  <p className="eyebrow">Overall Compatibility</p>
-                  <p className="mt-0.5 font-medium text-ink">{scores.band}</p>
-                </div>
+              <div className="mt-4">
+                <p className="eyebrow">Overall Compatibility</p>
+                <p className="mt-0.5 font-display text-[36px] leading-none">{scores.band}</p>
+                <details className="mt-2">
+                  <summary className="cursor-pointer text-[13px] font-medium text-accent">Details</summary>
+                  <p className="mt-1 text-[13.5px] text-ink-2">{freeView(scores).details}</p>
+                </details>
+                {!user.premium && freeView(scores).insight && <p className="mt-3 text-[13.5px] text-ink-2">{freeView(scores).insight}</p>}
               </div>
               {user.premium && highest && lowest ? (
                 <dl className="mt-4 grid gap-3 border-t border-line pt-4 sm:grid-cols-2">
@@ -228,7 +227,10 @@ export default async function Today() {
                 <li key={p.id} className="flex items-center gap-3 border-b border-line py-2.5">
                   <Link href={`/app/people/${p.id}`} className="link min-w-0 flex-1 truncate !text-ink">{p.name}</Link>
                   <span className={`chip shrink-0 ${STATUS_CHIP[statusOf(p)]}`}>{STATUS_LABEL[statusOf(p)]}</span>
-                  {user.premium && <span className="w-8 shrink-0 text-right font-semibold tabular-nums" title="Overall Compatibility">{scoresBetween(self.chart, p.chart, p.name, { evidence }).overall}<span className="sr-only"> out of 100 overall</span></span>}
+                  {user.premium && (() => {
+                    const r = scoresBetween(self.chart, p.chart, p.name, { evidence });
+                    return <span className="shrink-0 text-right text-[13px] font-semibold" title="Overall Compatibility">{r.band}<span className="ml-1 text-[11.5px] font-normal tabular-nums text-muted">{r.overall}</span><span className="sr-only"> out of 100 overall</span></span>;
+                  })()}
                 </li>
               ))}
             </ul>

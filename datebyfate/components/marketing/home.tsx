@@ -60,7 +60,7 @@ export function HomeHero() {
         <figcaption className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-center text-[13px] text-cream/70">
           <span className="chip border border-cream/25 bg-cream/5 text-cream">Example</span>
           <span>{EXAMPLE.you.name} inside, {EXAMPLE.them.name} outside. Point at or tap a planet to see what it touches.</span>
-          <a href="#example" className="font-medium text-rose-line underline-offset-4 hover:underline">Their score is {scores.overall} out of 100. See why.</a>
+          <a href="#example" className="font-medium text-rose-line underline-offset-4 hover:underline">Their overall band is {scores.band}. See why.</a>
         </figcaption>
       </figure>
     </section>
@@ -137,13 +137,13 @@ export function HomeBody() {
           <div className="card flex flex-col justify-center">
             <ScoreRadar scores={scores} label={`${you.name} And ${them.name}`} />
             <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-4">
-              <div className="flex items-baseline gap-2">
-                <span className="font-display text-[44px] leading-none">{scores.overall}</span>
-                <span className="text-muted">/ 100</span>
-              </div>
               <div className="min-w-0 flex-1 basis-56">
-                <p className="eyebrow">Overall Compatibility: {scores.band}</p>
-                <p className="mt-1 text-[13.5px] text-ink-2">A weighted average of the six areas. {BENCHMARK_SENTENCE}</p>
+                <p className="eyebrow">Overall Compatibility</p>
+                <p className="mt-1 font-display text-[36px] leading-none">{scores.band}</p>
+                <details className="mt-2">
+                  <summary className="cursor-pointer text-[13px] font-medium text-accent">Details</summary>
+                  <p className="mt-1 text-[13.5px] text-ink-2">{scores.overall} out of 100, a weighted average of the six areas. {BENCHMARK_SENTENCE}</p>
+                </details>
               </div>
             </div>
           </div>

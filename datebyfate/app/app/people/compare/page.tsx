@@ -64,10 +64,10 @@ export default async function Compare({ searchParams }: { searchParams: Promise<
     const top = m?.max === value, bottom = m?.min === value;
     return (
       <td key={col} className={`px-3 py-2.5 text-center ${TINT[band] ?? ""}`}>
-        <span className={`tabular-nums text-ink ${col === "overall" ? "text-[17px] font-semibold" : "text-[15px] font-medium"}`}>{value}</span>
+        <span className={`text-ink ${col === "overall" ? "text-[15px] font-semibold" : "text-[13.5px] font-medium"}`}>{band}</span>
         {top && <span className="ml-1 text-[11px] font-semibold text-sage-dark" title="Highest In This Column"><span aria-hidden>▲</span><span className="sr-only"> Highest in this column</span></span>}
         {bottom && <span className="ml-1 text-[11px] font-semibold text-accent" title="Lowest In This Column"><span aria-hidden>▼</span><span className="sr-only"> Lowest in this column</span></span>}
-        <span className="block text-[11px] leading-tight text-muted">{band}</span>
+        <span className="block text-[11px] leading-tight tabular-nums text-muted">{value}</span>
       </td>
     );
   };
@@ -124,7 +124,7 @@ export default async function Compare({ searchParams }: { searchParams: Promise<
             </table>
           </div>
           <p className="mt-3 max-w-3xl text-[12.5px] text-muted">
-            Each number is out of 100, with its band written under it. ▲ marks the highest and ▼ the lowest in a column. {user.premium ? `For the six areas, Very High starts at ${BANDS.area.veryHigh}, High at ${BANDS.area.high}, Mixed at ${BANDS.area.mixed} and Low at ${BANDS.area.low}; the overall score averages the six, so it bunches closer together and its bands are narrower (Very High from ${BANDS.overall.veryHigh}, High from ${BANDS.overall.high}, Mixed from ${BANDS.overall.mixed}, Low from ${BANDS.overall.low}). ` : ""}{BENCHMARK_SENTENCE} Choose a column heading to sort by it.
+            Each cell leads with its band, with the number out of 100 written small under it. ▲ marks the highest and ▼ the lowest in a column. {user.premium ? `For the six areas, Very High starts at ${BANDS.area.veryHigh}, High at ${BANDS.area.high}, Mixed at ${BANDS.area.mixed} and Low at ${BANDS.area.low}; the overall score averages the six, so it bunches closer together and its bands are narrower (Very High from ${BANDS.overall.veryHigh}, High from ${BANDS.overall.high}, Mixed from ${BANDS.overall.mixed}, Low from ${BANDS.overall.low}). ` : ""}{BENCHMARK_SENTENCE} Choose a column heading to sort by it.
           </p>
 
           <div className="mt-3 max-w-3xl rounded-xl border border-line bg-canvas px-4 py-3 text-[12.5px] text-ink-2">

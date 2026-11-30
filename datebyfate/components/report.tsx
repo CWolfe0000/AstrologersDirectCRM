@@ -9,7 +9,7 @@ import { astrologerLink } from "@/lib/links";
 import { composite as readComposite } from "@/lib/reading/composite";
 import { coupleReport } from "@/lib/reading/couple";
 import { attunement } from "@/lib/reading/elements";
-import { BENCHMARK, fatedBetween, scoresBetween } from "@/lib/reading/scores";
+import { BENCHMARK, conditionalReading, fatedBetween, scoresBetween } from "@/lib/reading/scores";
 import { difficultAspects, gifts } from "@/lib/reading/triggers";
 
 /**
@@ -140,7 +140,7 @@ export function Report({ you, them, houses, audience = "member", actions }: Repo
       </Section>
 
       <Section title="Your Scores" intro={`Each score starts at a neutral 50 and is moved by the aspects your planets actually make to each other, weighed by planet pair, kind of aspect and closeness, with capped adjustments for natal patterns the other person sets off or supports, house overlays, the composite chart and Juno. The comparison is organised after Stephen Arroyo, who compares charts planet by planet and gives no numbers: the numbers and weights are DateByFate’s own, and the elements are described in words without adding points. Across ${BENCHMARK.pairs} pairs of charts drawn at random, a card runs from about ${BENCHMARK.pooled.p10} to about ${BENCHMARK.pooled.p90} for eight in ten. A low score names where the work is. It is not a verdict.`}>
-        <ScoreSummary scores={scores} name={name} />
+        <ScoreSummary scores={scores} name={name} conditional={conditionalReading(you.chart, them.chart, name, scores)} />
         <div className="mt-4"><ScoreCards scores={scores} open /></div>
       </Section>
 

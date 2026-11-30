@@ -17,7 +17,7 @@ export function FatedCard({ fated, className = "" }: { fated: Fated; className?:
         </div>
         <span className={`chip whitespace-nowrap ${fated.signatures.length ? "bg-accent-50 text-accent" : "bg-canvas-2 text-ink-2"}`}>{fated.label}</span>
       </div>
-      <p className="mt-3 text-ink-2">Close Vertex contacts can describe a sense of recognition, South Node contacts can suggest familiarity, and North Node contacts can suggest a turning point. Tight Pluto contacts add context about intensity. {fated.summary}</p>
+      <p className="mt-3 text-ink-2">Close Vertex contacts can describe a sense of recognition, South Node contacts can suggest familiarity, and North Node contacts can suggest a turning point. Tight Pluto contacts add context about intensity. The nodes are the true nodes, the same position the chart wheel draws. {fated.summary}</p>
       {fated.signatures.length > 0 && (
         <ul className="mt-4 grid gap-3 border-t border-line pt-4 lg:grid-cols-2">
           {fated.signatures.map((s) => (
