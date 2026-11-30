@@ -21,7 +21,7 @@ export const env = {
     return process.env.RESEND_API_KEY || "";
   },
   get emailFrom() {
-    return process.env.EMAIL_FROM || "Datebyfate <no-reply@datebyfate.local>";
+    return process.env.EMAIL_FROM || "DateByFate <no-reply@datebyfate.local>";
   },
   /** Shared secret for the scheduled jobs under /api/cron: Vercel sends it as a bearer token. */
   get cronSecret() {

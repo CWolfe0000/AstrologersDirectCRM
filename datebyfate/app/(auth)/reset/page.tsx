@@ -17,7 +17,7 @@ export default async function Reset({ searchParams }: { searchParams: Promise<{ 
       <h1 className="text-3xl font-semibold">Reset Your Password</h1>
       <p className="mb-6 mt-1.5 text-muted">Enter your email and we’ll send you a link.</p>
       <AuthForm action={requestReset} submit="Send Link" fields={[{ name: "email", label: "Email", type: "email", autoComplete: "email" }]} />
-      <p className="mt-5 text-sm"><Link className="link" href="/login">Back to sign in</Link></p>
+      <p className="mt-5 text-sm"><Link className="link" href="/login">Back To Sign In</Link></p>
     </>
   );
 }

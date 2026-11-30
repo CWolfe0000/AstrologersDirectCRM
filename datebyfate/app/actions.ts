@@ -75,7 +75,7 @@ export async function requestReset(_: FormState, form: FormData): Promise<FormSt
     const [u] = await db().select().from(schema.users).where(eq(schema.users.email, email.data));
     if (u) {
       const token = await issueResetToken(u.id);
-      await sendMail(u.email, "Reset your Datebyfate password", `Hi ${u.name},\n\nUse this link to choose a new password. It works once and expires in two hours.\n\n${env.appUrl}/reset?token=${token}\n\nIf you didn’t ask for this, you can ignore this email.`);
+      await sendMail(u.email, "Reset your DateByFate password", `Hi ${u.name},\n\nUse this link to choose a new password. It works once and expires in two hours.\n\n${env.appUrl}/reset?token=${token}\n\nIf you didn’t ask for this, you can ignore this email.`);
     }
   }
   // The same answer whether or not the account exists.
@@ -141,9 +141,14 @@ async function savePersonFrom(kind: PersonKind, form: FormData): Promise<FormSta
 
 export async function saveSelf(_: FormState, form: FormData): Promise<FormState> {
   const user = await requireUser();
-  form.set("name", user.name);
+  // The details page also lets a member change the name they are addressed by.
+  const typed = form.get("displayName");
+  const name = typeof typed === "string" ? typed.trim() : user.name;
+  if (!name || name.length > 60) return { error: "Enter your name, up to 60 characters." };
+  form.set("name", name);
   const r = await savePersonFrom("self", form);
   if (typeof r !== "string") return r;
+  if (name !== user.name) await db().update(schema.users).set({ name }).where(eq(schema.users.id, user.id));
   revalidatePath("/app", "layout");
   redirect("/app");
 }

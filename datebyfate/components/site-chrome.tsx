@@ -33,11 +33,11 @@ export function SiteFooter() {
         <div>
           <Logo />
           <p className="mt-3 max-w-sm text-sm text-muted">
-            Astrology is a way of reflecting on your relationships. It is not science and it does not predict what a person will do. Datebyfate is not a substitute for advice from a therapist, doctor or lawyer.
+            Astrology is a way of reflecting on your relationships. It is not science and it does not predict what a person will do. DateByFate is not a substitute for advice from a therapist, doctor or lawyer.
           </p>
         </div>
         <div className="text-sm">
-          <p className="font-semibold">Datebyfate</p>
+          <p className="font-semibold">DateByFate</p>
           <ul className="mt-3 space-y-2 text-muted">
             <li><Link className="hover:text-ink" href="/reading">Free Reading</Link></li>
             <li><Link className="hover:text-ink" href="/method">How It Works</Link></li>
@@ -53,7 +53,7 @@ export function SiteFooter() {
           </ul>
         </div>
       </div>
-      <div className="container border-t border-line py-5 text-xs text-muted">© {new Date().getFullYear()} Datebyfate</div>
+      <div className="container border-t border-line py-5 text-xs text-muted">© {new Date().getFullYear()} DateByFate</div>
     </footer>
   );
 }

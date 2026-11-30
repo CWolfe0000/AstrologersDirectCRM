@@ -3,7 +3,7 @@ import { ELEMENT_COLORS } from "./components/chart/palette";
 
 /**
  * The palette, type and surfaces of AstrologersDirect, so the two products read as one family.
- * The older Datebyfate colour names (cream, paper, rose, gold, night) are kept as aliases of it.
+ * The older DateByFate colour names (cream, paper, rose, gold, night) are kept as aliases of it.
  */
 const config: Config = {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],

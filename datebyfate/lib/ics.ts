@@ -53,7 +53,7 @@ const dayStart = (d: Date) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.ge
 /** A whole calendar, ready to serve as `text/calendar`. `now` becomes the DTSTAMP of every event. */
 export function buildCalendar(opts: { name: string; events: IcsEvent[]; now?: Date }): string {
   const stamp = stampValue(opts.now ?? new Date());
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Datebyfate//Calendar Export//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", `X-WR-CALNAME:${escapeText(opts.name)}`];
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//DateByFate//Calendar Export//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", `X-WR-CALNAME:${escapeText(opts.name)}`];
   for (const e of opts.events) {
     const first = dayStart(e.start);
     const last = Math.max(first, dayStart(e.end ?? e.start));

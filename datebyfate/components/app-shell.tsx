@@ -24,7 +24,7 @@ function Sidebar({ name, email, premium, admin, onNavigate }: { name: string; em
     <div className="flex h-full flex-col bg-ink text-[#CFCAD0]">
       <div className="flex h-16 items-center px-5">
         <Link href="/app" onClick={onNavigate} className="inline-flex items-center gap-2 font-display text-[20px] text-white">
-          <Mark className="h-6 w-6" /> Datebyfate
+          <Mark className="h-6 w-6" /> DateByFate
         </Link>
       </div>
       <nav aria-label="Main" className="scrollbar-thin flex-1 overflow-y-auto px-3 pb-4">
@@ -104,7 +104,7 @@ export function AppShell({ name, email, premium, admin, children }: { name: stri
       <div className="lg:pl-[248px]">
         <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-canvas/95 px-4 backdrop-blur lg:hidden">
           <button aria-label="Open Menu" aria-expanded={open} onClick={() => setOpen(true)} className="rounded-lg p-1.5 hover:bg-canvas-2"><Menu className="size-5" /></button>
-          <Link href="/app/today" className="inline-flex items-center gap-2 font-display text-[18px]"><Mark className="h-5 w-5" /> Datebyfate</Link>
+          <Link href="/app/today" className="inline-flex items-center gap-2 font-display text-[18px]"><Mark className="h-5 w-5" /> DateByFate</Link>
         </header>
         <main id="main" className="mx-auto w-full max-w-[1320px] px-4 py-6 md:px-6 md:py-8 lg:px-8">{children}</main>
       </div>

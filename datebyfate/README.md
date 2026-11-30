@@ -1,4 +1,4 @@
-# Datebyfate
+# DateByFate
 
 A relationship pattern tool, offered on subscription.
 
@@ -38,7 +38,7 @@ npm run test:e2e                           # full walk-through in a browser (nee
 ## Before launch
 
 1. **Stripe.** Create a product with a monthly and a yearly price and set `STRIPE_SECRET_KEY`, `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_YEARLY`. Add a webhook to `<APP_URL>/api/stripe/webhook` for `checkout.session.completed` and `customer.subscription.created/updated/deleted`, and set `STRIPE_WEBHOOK_SECRET`. Turn on the customer portal in Stripe. The prices shown on the site are in `lib/plans.ts`; keep them equal to the Stripe prices. Checkout, the portal and the webhook have not been run against a real Stripe account yet.
-2. **Swiss Ephemeris licence.** Commercial use needs a Professional License from Astrodienst that covers Datebyfate. Until then keep `SWISS_EPHEMERIS_LICENSE=staging` for testing only; set it to `confirmed` once licensed.
+2. **Swiss Ephemeris licence.** Commercial use needs a Professional License from Astrodienst that covers DateByFate. Until then keep `SWISS_EPHEMERIS_LICENSE=staging` for testing only; set it to `confirmed` once licensed.
 3. **Email.** Set `RESEND_API_KEY` and `EMAIL_FROM` so that password-reset emails are sent.
 4. **Legal pages.** `/privacy` and `/terms` describe what the software does in plain language. They need the operator's company details and a lawyer's review.
 5. **Birthplaces.** The built-in list has about 7,300 cities. Set `GEONAMES_USERNAME` (free account) to search every town.

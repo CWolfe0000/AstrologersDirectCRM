@@ -15,7 +15,7 @@ export function Logo({ href = "/", light = false }: { href?: string; light?: boo
   return (
     <Link href={href} className={`inline-flex items-center gap-2 font-display text-[22px] font-semibold tracking-tight ${light ? "text-cream" : "text-ink"}`}>
       <Mark />
-      Datebyfate
+      DateByFate
     </Link>
   );
 }

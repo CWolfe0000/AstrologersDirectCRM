@@ -1,5 +1,5 @@
 /**
- * Links out of Datebyfate.
+ * Links out of DateByFate.
  *
  * ASTROLOGERS_DIRECT_URL is the page on AstrologersDirect where a member books a reader. It is set by
  * the owner and nothing is assumed about it: when it is unset there is no link and no button. If the

@@ -11,7 +11,7 @@ import { BODIES } from "@/lib/astro/types";
  *
  * License gate: in production the calculations only run once
  * SWISS_EPHEMERIS_LICENSE is "confirmed" (a Professional License covers
- * Datebyfate) or "staging" (non-commercial testing).
+ * DateByFate) or "staging" (non-commercial testing).
  */
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const sw = require("sweph") as typeof import("sweph");

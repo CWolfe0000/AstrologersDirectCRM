@@ -156,10 +156,19 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
     return (
       <>
         <NoteList notes={[...report.notes, ...scores.notes]} />
-        <div className="mb-5"><SynthesisCard synthesis={coupleSynthesis(self.chart, person.chart, person.name)} eyebrow="The Two Of You: The Short Version" /></div>
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:items-center">
-          <ScoreSummary scores={scores} name={person.name} />
-          <div className="card"><ScoreRadar scores={scores} label={`You And ${person.name}`} /></div>
+        <div className="mb-5">
+          <SynthesisCard
+            synthesis={coupleSynthesis(self.chart, person.chart, person.name)}
+            eyebrow="The Two Of You: The Short Version"
+            aside={
+              <div className="rounded-xl border border-line bg-canvas p-4">
+                <p className="eyebrow">Overall Compatibility With {person.name}</p>
+                <p className="mt-1 flex items-baseline gap-2"><span className="font-display text-[48px] leading-none">{scores.overall}</span><span className="text-muted">/ 100 · {scores.band}</span></p>
+                <ScoreRadar scores={scores} label={`You And ${person.name}`} />
+                <p className="text-[12.5px] text-muted">Two charts picked at random score about 57, and eight in ten fall between 49 and 66.</p>
+              </div>
+            }
+          />
         </div>
         <div className="mt-5"><ScoreCards scores={scores} /></div>
         <p className="mt-3 max-w-3xl text-[12.5px] text-muted">The scores compare your charts planet by planet through the elements, after Stephen Arroyo, and add the aspects your planets actually make to each other. Arroyo describes levels of harmony and gives no numbers: the numbers and weights are Datebyfate’s own. A low score names where the work is. It is not a verdict.</p>
@@ -276,7 +285,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
       <>
         {comp.notes.map((n) => <p key={n} className="mb-4 rounded-lg bg-warn-50 px-4 py-3 text-[13px] text-ink-2">{n}</p>)}
         <div className="grid gap-5 xl:grid-cols-[minmax(0,520px)_1fr]">
-          <div className="card self-start"><ChartWheel chart={comp.chart} label={`The composite chart of you and ${person.name}`} /></div>
+          <div className="card self-start"><ChartWheel chart={comp.chart} label={`The Composite Chart Of You And ${person.name}`} /></div>
           <div className="space-y-5">
             <div className="card">
               <p className="eyebrow">The Relationship Itself</p>

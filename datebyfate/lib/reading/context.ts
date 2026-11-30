@@ -52,7 +52,7 @@ const SLOW = new Set<BodyId>(["jupiter", "saturn", "uranus", "neptune", "pluto"]
 const SOFT = new Set<BodyId>(["moon", "venus", "jupiter", "neptune"]);
 
 /**
- * How much each planet counts when it is the one aspecting. Datebyfate's own numbers, on the usual
+ * How much each planet counts when it is the one aspecting. DateByFate's own numbers, on the usual
  * ordering: Saturn and Pluto press hardest, then Mars and Uranus, then Neptune; Jupiter and Venus
  * support most; a luminary counts more than Mercury either way.
  */
@@ -130,7 +130,7 @@ export function aspectsTo(chart: Chart, point: BodyId): AspectContext {
  * the minor aspects are listed in the tables and never weighed.
  *
  * A conjunction is read as pressure when the planet is one that presses (Mars, Saturn, Uranus,
- * Pluto) and as support otherwise: Datebyfate's own rule, in line with the one for planets above.
+ * Pluto) and as support otherwise: DateByFate's own rule, in line with the one for planets above.
  * Chiron moves slowly, so its aspects to Jupiter and beyond are shared by everyone of a similar
  * age and are left out. An empty context means the point is unaspected; `weigh` then says so.
  */

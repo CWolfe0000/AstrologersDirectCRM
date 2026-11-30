@@ -133,7 +133,7 @@ export default async function Compare({ searchParams }: { searchParams: Promise<
             <h2 className="text-[22px]">What The Numbers Say</h2>
             <div className="card mt-5 space-y-2.5">
               {notes.map((n) => <p key={n} className="text-ink-2">{n}</p>)}
-              <p className="text-[13px] text-muted">The scores compare charts through the elements, after Stephen Arroyo, with the aspects your planets actually make to each other; the numbers and weights are Datebyfate’s own. A low score names where the work is. It is not a verdict on a person or on what happened.</p>
+              <p className="text-[13px] text-muted">The scores compare charts through the elements, after Stephen Arroyo, with the aspects your planets actually make to each other; the numbers and weights are DateByFate’s own. A low score names where the work is. It is not a verdict on a person or on what happened.</p>
             </div>
           </section>
         </>

@@ -27,7 +27,7 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
         <button type="submit" className={`${className} w-full`}>Subscribe {titleCase(interval)}</button>
       </form>
     ) : (
-      <Link href="/signup" className={className}>Create an account to subscribe</Link>
+      <Link href="/signup" className={className}>Create An Account To Subscribe</Link>
     );
 
   return (
@@ -72,7 +72,7 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
             <div className="mt-6">{subscribe("yearly", "btn-primary")}</div>
           </section>
         </div>
-        <p className="mx-auto mt-8 max-w-xl text-center text-sm text-muted">Payments are handled by Stripe. Datebyfate never sees or stores your card number.</p>
+        <p className="mx-auto mt-8 max-w-xl text-center text-sm text-muted">Payments are handled by Stripe. DateByFate never sees or stores your card number.</p>
       </main>
     </>
   );

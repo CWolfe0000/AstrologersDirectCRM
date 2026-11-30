@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-chrome";
 
-export const metadata: Metadata = { title: "How It Works", description: "What Datebyfate calculates, where the words come from, how the scores and romance windows are worked out, and how the pattern across your partners is checked against chance." };
+export const metadata: Metadata = { title: "How It Works", description: "What DateByFate calculates, where the words come from, how the scores and romance windows are worked out, and how the pattern across your partners is checked against chance." };
 
 const H = ({ children }: { children: React.ReactNode }) => <h2 className="mt-10 text-2xl font-semibold">{children}</h2>;
 const P = ({ children }: { children: React.ReactNode }) => <p className="mt-3 text-ink-2">{children}</p>;
@@ -13,7 +13,7 @@ export default function Method() {
       <SiteHeader />
       <main className="container max-w-3xl py-14">
         <p className="eyebrow">How It Works</p>
-        <h1 className="mt-2 text-4xl font-semibold sm:text-5xl">What Datebyfate Does, Exactly</h1>
+        <h1 className="mt-2 text-4xl font-semibold sm:text-5xl">What DateByFate Does, Exactly</h1>
         <P>Every reading is produced by fixed rules from a calculated chart. The same birth details always give the same reading, and each paragraph names the chart factor it comes from.</P>
 
         <H>The Charts</H>

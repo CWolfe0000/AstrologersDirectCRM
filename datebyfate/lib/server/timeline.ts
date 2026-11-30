@@ -17,7 +17,7 @@ import { MOVERS } from "./timing";
  *
  * The romance weighting (0, 1 or 2 for each event, in `romanceOf`) and the convergence rule (a
  * romance window is a run of months in which romance factors from at least two of the three
- * techniques are active at once) are Datebyfate's own method. They are not taken from a book,
+ * techniques are active at once) are DateByFate's own method. They are not taken from a book,
  * and nothing here predicts an event.
  */
 
@@ -235,7 +235,7 @@ const SOFT = new Set<EventAspect>(["conjunction", "trine", "sextile"]);
 const MAIN = new Set<EventAspect>(["conjunction", "opposition", "square"]);
 
 /**
- * Datebyfate's own romance weighting. 2 = strongly supports, 1 = supports, 0 = shown on the
+ * DateByFate's own romance weighting. 2 = strongly supports, 1 = supports, 0 = shown on the
  * timeline but not counted toward a romance window. `mover` and `target` are as named by `named`.
  *
  * Strongly supports (2):

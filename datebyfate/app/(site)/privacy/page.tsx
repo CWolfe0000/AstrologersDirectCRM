@@ -13,7 +13,7 @@ export default function Privacy() {
       <SiteHeader />
       <main className="container max-w-3xl py-14">
         <h1 className="text-4xl font-semibold sm:text-5xl">Privacy</h1>
-        <P>This page describes what Datebyfate stores and why.</P>
+        <P>This page describes what DateByFate stores and why.</P>
         <H>What We Store</H>
         <P>Your account: your first name, email address and a one-way hash of your password. Your birth date, time and place. For each person you add: the name or nickname you give them, their birth date, time and place, and anything you enter about the relationship.</P>
         <P>Birth details and names are encrypted in our database. They are used only to calculate the readings you see.</P>

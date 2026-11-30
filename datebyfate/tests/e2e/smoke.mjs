@@ -23,7 +23,8 @@ page.on("console", (m) => m.type() === "error" && errors.push(`${page.url()}: ${
 const lowercase = new Set();
 async function checkCase() {
   const found = await page.evaluate(() =>
-    [...document.querySelectorAll("h1, h2, h3, h4, legend, button, summary, th, label, option, .label, .chip, .eyebrow, [class*='btn'], nav a, footer a, [role='tab']")]
+    [...document.querySelectorAll("h1, h2, h3, h4, legend, button, summary, th, label, option, .label, .chip, .eyebrow, [class*='btn'], a.link, nav a, footer a, [role='tab']")]
+      .filter((el) => !(el.matches("a.link") && (el.parentElement?.textContent ?? "").trim() !== (el.textContent ?? "").trim()))
       .map((el) => (el.textContent ?? "").replace(/\s+/g, " ").trim())
       .filter((t) => t && t.length < 120 && /(^|[\s\-/(“‘])[a-z]/.test(t)),
   );
@@ -197,7 +198,7 @@ await page.getByRole("heading", { name: /Day Of (Sun|Moon|Mars|Mercury|Jupiter|V
 assert.equal(await page.locator("ol > li").filter({ hasText: /\d{1,2}:\d{2}/ }).count(), 24);
 await page.getByRole("heading", { name: "The forty-nine hours" }).waitFor();
 assert.equal(await page.locator("details ul > li").count(), 49);
-assert.match(await page.locator("main").innerText(), /Datebyfate makes no claim that any working will have an effect/i);
+assert.match(await page.locator("main").innerText(), /DateByFate makes no claim that any working will have an effect/i);
 assert.match(await page.locator("main").textContent(), /A curse to turn a person’s loved ones against them/i); // inside a closed day
 await page.getByRole("heading", { name: "A practice for each of your dynamics" }).waitFor();
 assert.match(await page.locator("main").innerText(), /(Venus|Mars|Sun|Moon|Saturn|Jupiter|Mercury) Hour On (Sun|Mon|Tues|Wednes|Thurs|Fri|Satur)day/i);
@@ -263,6 +264,14 @@ for (const path of ["/", "/pricing", "/app", "/app/people", "/app/patterns", "/a
   if (path !== "/pricing") await shot(`11-mobile${path.replace(/\//g, "-")}`);
 }
 await page.setViewportSize({ width: 1280, height: 900 });
+
+step("a member can change their own name");
+await page.goto(`${BASE}/app/you`);
+await page.getByRole("link", { name: "← Your Pattern" }).waitFor();
+await page.fill("#displayName", "Robin Q");
+await page.getByRole("button", { name: "Save", exact: true }).click();
+await page.waitForURL("**/app");
+await page.getByText("Robin Q").first().waitFor();
 
 step("every page: headings and buttons are in Title Case");
 await page.goto(`${BASE}/app/people`);

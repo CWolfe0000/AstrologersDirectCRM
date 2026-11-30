@@ -18,7 +18,7 @@ import { difficultAspects } from "./triggers";
  * Every other reading takes one factor at a time. This one scores each candidate factor by how
  * much it dominates (rulership of the chart, closeness to an angle, tightness of orb, whether the
  * Sun or Moon is involved), keeps the three to six strongest, and writes a few paragraphs on how
- * they reinforce or pull against each other. The ranking rules and the numbers are Datebyfate's
+ * they reinforce or pull against each other. The ranking rules and the numbers are DateByFate's
  * own; they follow the usual order of chart reading (chart ruler and angular planets first, then
  * the tightest aspects to the personal planets). Wording is reused from the existing tables where
  * one fits (DYNAMICS, SIGN_MANNER, HOUSE_AREA, RULER_HOUSE, ELEMENT_PEOPLE, the couple report, the

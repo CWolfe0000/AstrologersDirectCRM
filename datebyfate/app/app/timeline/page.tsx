@@ -95,7 +95,7 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
         </nav>
       )}
 
-      <p className="mb-4 max-w-3xl text-[13.5px] text-muted">Progressions and solar arcs set the background for a year or two at a time; a transit is the timer. A window opens when a strong transit to your relationship points peaks while a progression or solar arc points the same way. It is marked ideal when both do. This convergence rule is Datebyfate’s own, and nothing here predicts an event.</p>
+      <p className="mb-4 max-w-3xl text-[13.5px] text-muted">Progressions and solar arcs set the background for a year or two at a time; a transit is the timer. A window opens when a strong transit to your relationship points peaks while a progression or solar arc points the same way. It is marked ideal when both do. This convergence rule is DateByFate’s own, and nothing here predicts an event.</p>
       {timeline.notes.map((n) => (
         <p key={n} className="mb-4 rounded-lg bg-warn-50 px-4 py-3 text-[13px] text-ink-2">{n}{!other && <> <Link className="link" href="/app/you">Add your birth time</Link> to include them.</>}</p>
       ))}

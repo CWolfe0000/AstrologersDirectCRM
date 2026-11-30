@@ -138,7 +138,7 @@ describe("iCalendar text", () => {
   });
 
   const text = buildCalendar({
-    name: "Datebyfate",
+    name: "DateByFate",
     now: utc(2027, 2, 25, 8),
     events: [
       { uid: "window:2027-03:p_1@datebyfate", start: utc(2027, 3, 1), end: new Date(Date.UTC(2027, 5, 1) - 1), summary: "Romance Window (Ideal)", description: "An ideal period: one, two; three.\n\nJupiter Trine Your Venus. " + "It opens a door. ".repeat(12) },
@@ -154,7 +154,7 @@ describe("iCalendar text", () => {
   });
 
   it("has the required calendar and event properties", () => {
-    expect(unfolded.slice(0, 3)).toEqual(["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Datebyfate//Calendar Export//EN"]);
+    expect(unfolded.slice(0, 3)).toEqual(["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//DateByFate//Calendar Export//EN"]);
     expect(unfolded.filter((l) => l === "BEGIN:VEVENT")).toHaveLength(2);
     expect(unfolded.filter((l) => l === "END:VEVENT")).toHaveLength(2);
     expect(unfolded.filter((l) => l === "DTSTAMP:20270225T080000Z")).toHaveLength(2);

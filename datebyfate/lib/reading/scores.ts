@@ -10,7 +10,7 @@ import { relationOf } from "./elements";
  * the closest harmony, the other element of the same pair (fire with air, earth with water) is
  * compatible, and a mix across the pairs is discordant. Arroyo describes these as levels of
  * energy attunement and does not put numbers on them. The numbers, the choice of which planets
- * feed which area, and the weight given to exact aspects between the charts are Datebyfate's own.
+ * feed which area, and the weight given to exact aspects between the charts are DateByFate's own.
  *
  * Each area is a weighted average of its links, 0 to 100. A link is either an element comparison
  * (same 100, compatible 75, discordant 15) or an aspect actually made between the two planets

@@ -25,7 +25,7 @@ export default async function Signup() {
       <p className="mt-5 text-sm text-muted">
         By creating an account you agree to the <Link className="link" href="/terms">terms</Link> and <Link className="link" href="/privacy">privacy notice</Link>.
       </p>
-      <p className="mt-3 text-sm">Already have an account? <Link className="link" href="/login">Sign in</Link></p>
+      <p className="mt-3 text-sm">Already have an account? <Link className="link" href="/login">Sign In</Link></p>
     </>
   );
 }

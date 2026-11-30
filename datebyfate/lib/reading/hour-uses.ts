@@ -92,4 +92,4 @@ export const IN_LOVE: Record<Classical, string> = {
 };
 
 export const DISCLAIMER =
-  "Planetary magic is a traditional spiritual practice, described here for personal use and entertainment. Datebyfate makes no claim that any working will have an effect, and you are responsible for how you use what is on this page. It is not a substitute for medical, legal, financial or psychological advice.";
+  "Planetary magic is a traditional spiritual practice, described here for personal use and entertainment. DateByFate makes no claim that any working will have an effect, and you are responsible for how you use what is on this page. It is not a substitute for medical, legal, financial or psychological advice.";

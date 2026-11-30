@@ -3,7 +3,7 @@ import { titleCase } from "@/lib/format";
 import { POINT_NAMES } from "@/lib/astro/zodiac";
 
 /**
- * The words. Every reading on Datebyfate is assembled from these entries by
+ * The words. Every reading on DateByFate is assembled from these entries by
  * fixed rules (lib/reading/*.ts), so the same chart always reads the same way.
  * Arrays of twelve are in zodiac order, Aries first.
  */

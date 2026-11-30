@@ -42,7 +42,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
       <div className="no-print">
         <h1 className="mt-8 text-[28px] leading-tight">{pair.inviter} Invited You</h1>
         <p className="mt-2 max-w-2xl text-ink-2">
-          {pair.inviter} uses Datebyfate, which reads two birth charts together, and would like to share the report for the two of you. {pair.inviter} entered birth details for you; check them and correct anything that is off, because the reading depends on them. A birth time matters most.
+          {pair.inviter} uses DateByFate, which reads two birth charts together, and would like to share the report for the two of you. {pair.inviter} entered birth details for you; check them and correct anything that is off, because the reading depends on them. A birth time matters most.
         </p>
         <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="card">

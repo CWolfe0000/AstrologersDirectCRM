@@ -89,7 +89,7 @@ export default async function You({ searchParams }: { searchParams: Promise<{ ta
             {windows[0] ? <TransitGroups windows={[windows[0]]} /> : <p className="card text-ink-2">No slow planet reaches your relationship points in the next 12 months. Read this year as the aftermath of the last such period, or the lead-in to the next.</p>}
             {windows.length > 1 &&
               (user.premium ? (
-                <Link href="/app/calendar" className="link">See all {windows.length} periods in your calendar</Link>
+                <Link href="/app/calendar" className="link">See All {windows.length} Periods In Your Calendar</Link>
               ) : (
                 <Locked title={`${plural(windows.length - 1, "More Period")} In Your Next 12 Months`}><p>Your calendar lists each one with its dates.</p></Locked>
               ))}

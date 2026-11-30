@@ -150,7 +150,7 @@ export function Report({ you, them, houses, audience = "member", actions }: Repo
         <div className="min-w-0">
           <p className="eyebrow">Relationship Report</p>
           <h1 className="mt-1 text-[30px] leading-tight">{you.name?.trim() || "You"} And {name}</h1>
-          <p className="mt-1 text-muted">Prepared by Datebyfate on {formatDate(new Date().toISOString().slice(0, 10))}.</p>
+          <p className="mt-1 text-muted">Prepared by DateByFate on {formatDate(new Date().toISOString().slice(0, 10))}.</p>
         </div>
         {actions && <div className="no-print flex flex-wrap items-center gap-2">{actions}</div>}
       </header>
@@ -172,7 +172,7 @@ export function Report({ you, them, houses, audience = "member", actions }: Repo
         </div>
       </Section>
 
-      <Section title="Your Scores" intro="The scores compare your charts planet by planet through the elements, after Stephen Arroyo, and add the aspects your planets actually make to each other. Arroyo describes levels of harmony and gives no numbers: the numbers and weights are Datebyfate’s own. A low score names where the work is. It is not a verdict.">
+      <Section title="Your Scores" intro="The scores compare your charts planet by planet through the elements, after Stephen Arroyo, and add the aspects your planets actually make to each other. Arroyo describes levels of harmony and gives no numbers: the numbers and weights are DateByFate’s own. A low score names where the work is. It is not a verdict.">
         <ScoreSummary scores={scores} name={name} />
         <OpenScoreCards scores={scores} />
       </Section>

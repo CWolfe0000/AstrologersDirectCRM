@@ -31,7 +31,7 @@ export function FreeReadingTool({ signedIn }: { signedIn: boolean }) {
               <Link href={signedIn ? "/app" : "/signup"} className="btn-dark mt-4">{signedIn ? "Go To Your Pattern" : "Create A Free Account"}</Link>
             </div>
             <Locked title="Now Find Out Whether It Is True" signedIn={signedIn}>
-              <p>This is what your chart says. Add your past partners and Datebyfate shows what they actually had in common, measured against chance, and checks anyone new against it.</p>
+              <p>This is what your chart says. Add your past partners and DateByFate shows what they actually had in common, measured against chance, and checks anyone new against it.</p>
             </Locked>
           </section>
 

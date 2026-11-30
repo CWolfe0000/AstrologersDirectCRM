@@ -21,8 +21,8 @@ export default async function Login() {
         ]}
       />
       <div className="mt-5 flex justify-between text-sm">
-        <Link className="link" href="/reset">Forgot your password?</Link>
-        <Link className="link" href="/signup">Create an account</Link>
+        <Link className="link" href="/reset">Forgot Your Password?</Link>
+        <Link className="link" href="/signup">Create An Account</Link>
       </div>
     </>
   );

@@ -24,7 +24,7 @@ export async function GET(req: Request) {
   const now = new Date();
   const timeline = timelineFor(person.chart, Date.parse(person.chart.utc), { from: now, months: 12 });
   const other = person === self ? undefined : person.name;
-  const text = buildCalendar({ name: other ? `Datebyfate: ${other}` : "Datebyfate", now, events: calendarEvents(timeline, { key: person.id, from: now, name: other }) });
+  const text = buildCalendar({ name: other ? `DateByFate: ${other}` : "DateByFate", now, events: calendarEvents(timeline, { key: person.id, from: now, name: other }) });
   return new NextResponse(text, {
     headers: { "Content-Type": "text/calendar; charset=utf-8", "Content-Disposition": 'attachment; filename="datebyfate.ics"', "Cache-Control": "private, no-store" },
   });

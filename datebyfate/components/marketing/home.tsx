@@ -12,7 +12,7 @@ const span = (from: Date, to: Date) => (monthYear(from) === monthYear(to) ? mont
 
 const STEPS = [
   { n: "1", title: "Start With Your Own Chart", body: "Enter your birth date, time and place. You get your relationship pattern straight away: how you love, what you need and who you are drawn to. Free." },
-  { n: "2", title: "Add The People You Have Loved", body: "A birth date is enough for each one. Datebyfate looks for what they have in common, and how each of their charts met yours." },
+  { n: "2", title: "Add The People You Have Loved", body: "A birth date is enough for each one. DateByFate looks for what they have in common, and how each of their charts met yours." },
   { n: "3", title: "Check Someone New", body: "Add the person you have just met. See which parts of your pattern they repeat, which they break, and what the two of you are like together." },
 ];
 
@@ -47,7 +47,7 @@ export function HomeHero() {
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-rose-line">Relationship Patterns, From Your Birth Chart</p>
         <h1 className="mt-4 text-5xl font-semibold leading-[1.05] sm:text-6xl">You Don’t Have A Type. You Have A Pattern.</h1>
         <p className="mt-5 max-w-xl text-lg text-cream/80">
-          Datebyfate reads your chart for the way you love, finds what your past partners had in common, and tells you whether the person you have just met is more of the same.
+          DateByFate reads your chart for the way you love, finds what your past partners had in common, and tells you whether the person you have just met is more of the same.
         </p>
         <div className="mt-7 flex flex-wrap items-center gap-4">
           <Link href="/reading" className="btn-primary !px-6 !py-3 text-base">Get Your Free Pattern</Link>
@@ -199,9 +199,9 @@ export function HomeBody() {
           <h2 className="mt-2 text-4xl font-semibold">We Tell You When It Is Probably A Coincidence</h2>
           <p className="mt-4 text-lg text-ink-2">Compare any three people and you will find things they share. Most astrology apps stop there and call it fate.</p>
           <p className="mt-3 text-ink-2">
-            Datebyfate compares every repeat with a group of 500 random people born in the same years as your partners. You see how common each one is, how many repeats a random group would show, and how many you have. If your pattern is no stronger than chance, the page says so.
+            DateByFate compares every repeat with a group of 500 random people born in the same years as your partners. You see how common each one is, how many repeats a random group would show, and how many you have. If your pattern is no stronger than chance, the page says so.
           </p>
-          <Link href="/method" className="link mt-4 inline-block">Read how the method works</Link>
+          <Link href="/method" className="link mt-4 inline-block">Read How The Method Works</Link>
         </div>
         <div>
           <p className="eyebrow">Questions</p>

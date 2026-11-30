@@ -13,8 +13,8 @@ export default function Terms() {
       <SiteHeader />
       <main className="container max-w-3xl py-14">
         <h1 className="text-4xl font-semibold sm:text-5xl">Terms</h1>
-        <H>What Datebyfate Is</H>
-        <P>Datebyfate provides astrological readings for reflection and entertainment. It does not predict events or behaviour, and it is not advice from a therapist, doctor, lawyer or financial adviser. Decisions about your relationships are yours.</P>
+        <H>What DateByFate Is</H>
+        <P>DateByFate provides astrological readings for reflection and entertainment. It does not predict events or behaviour, and it is not advice from a therapist, doctor, lawyer or financial adviser. Decisions about your relationships are yours.</P>
         <H>Your Account</H>
         <P>You must be 18 or older. Keep your password to yourself. Add only people you have a personal reason to add, and use a nickname for them.</P>
         <H>Subscriptions</H>

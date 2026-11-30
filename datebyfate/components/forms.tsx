@@ -58,8 +58,9 @@ export const stashBirth = (b: Birth) => {
 };
 
 /** Your own birth details. */
-export function SelfForm({ action, initial, submit }: { action: Action; initial?: Birth | null; submit: string }) {
+export function SelfForm({ action, initial, name: savedName, submit }: { action: Action; initial?: Birth | null; name?: string; submit: string }) {
   const [state, formAction] = useActionState(action, undefined);
+  const [name, setName] = useState(savedName ?? "");
   const [prefill, setPrefill] = useState<Birth | null | undefined>(initial ?? undefined);
   useEffect(() => {
     if (initial) return;
@@ -73,6 +74,13 @@ export function SelfForm({ action, initial, submit }: { action: Action; initial?
   if (prefill === undefined) return <div className="h-64" aria-hidden="true" />;
   return (
     <form action={formAction} className="space-y-5">
+      {savedName !== undefined && (
+        <div>
+          <label className="label" htmlFor="displayName">Your Name</label>
+          <input id="displayName" name="displayName" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} className="input" autoComplete="given-name" />
+          <p className="mt-1.5 text-sm text-muted">How DateByFate addresses you, and the name an invited partner sees.</p>
+        </div>
+      )}
       <BirthFields who="you" initial={prefill} />
       <Notice state={state} />
       <Submit>{submit}</Submit>
