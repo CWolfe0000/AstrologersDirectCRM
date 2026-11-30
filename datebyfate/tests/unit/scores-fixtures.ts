@@ -19,8 +19,13 @@ export interface Spec {
   utc?: string;
 }
 
-/** Far from everything: 3° of each sign in turn, which makes no aspect closer than 30° apart by itself only when overridden with care. */
-const QUIET: Record<BodyId, number> = { sun: 3, moon: 48, mercury: 14, venus: 71, mars: 126, jupiter: 160, saturn: 205, uranus: 228, neptune: 262, pluto: 296, node: 331 };
+/**
+ * A chart with every body bunched between 6° and 21° of Aries, spaced so that no pair the composite
+ * rules read is within 3°. Two such charts 30° apart make no contact of any kind with each other.
+ */
+const QUIET: Record<BodyId, number> = { sun: 6, jupiter: 6.5, uranus: 7, node: 9, moon: 11, mercury: 11.5, neptune: 14, venus: 16, pluto: 18, mars: 20, saturn: 21 };
+/** Houses in which both bunches fall in the 2nd, which no overlay rule reads, with the angles clear of both. */
+const QUIET_CUSPS = [300, 358, 60, 85, 100, 110, 120, 140, 240, 265, 280, 290];
 
 export function chart(spec: Spec): Chart {
   const lon = { ...QUIET, ...spec.bodies };
@@ -73,3 +78,32 @@ export const personB = chart({
   juno: at(1, 0),
   vertex: at(1, 10),
 });
+
+/** Two charts with no contact between them at all: nothing scores, and nothing is a signature. */
+export const quietA = chart({ asc: 300, cusps: QUIET_CUSPS, bodies: {}, juno: 13, vertex: 15 });
+export const quietB = chart({ asc: 300, cusps: QUIET_CUSPS, bodies: Object.fromEntries(Object.entries(QUIET).map(([id, lon]) => [id, lon + 30])), juno: 43, vertex: 45 });
+
+/** The same chart with some bodies moved. */
+export function move(c: Chart, bodies: Partial<Record<BodyId, number>>, extra: { juno?: number; vertex?: number } = {}): Chart {
+  return {
+    ...c,
+    bodies: { ...c.bodies, ...Object.fromEntries(Object.entries(bodies).map(([id, lon]) => [id, { lon: lon!, speed: id === "moon" ? 13 : 1 }])) },
+    extra: { ...c.extra!, ...(extra.juno !== undefined ? { juno: { lon: extra.juno, speed: 0 } } : {}), ...(extra.vertex !== undefined ? { vertex: { lon: extra.vertex } } : {}) },
+  };
+}
+
+/** The same chart turned through `k` degrees: every aspect and house is kept, and the signs change. */
+export function rotate(c: Chart, k: number): Chart {
+  const turn = (lon: number) => (lon + k + 360) % 360;
+  return {
+    ...c,
+    bodies: Object.fromEntries(Object.entries(c.bodies).map(([id, b]) => [id, { ...b, lon: turn(b.lon) }])) as Chart["bodies"],
+    houses: c.houses ? { cusps: c.houses.cusps.map(turn), asc: turn(c.houses.asc), mc: turn(c.houses.mc) } : null,
+    extra: c.extra ? { chiron: { ...c.extra.chiron, lon: turn(c.extra.chiron.lon) }, juno: { ...c.extra.juno, lon: turn(c.extra.juno.lon) }, ...(c.extra.vertex ? { vertex: { lon: turn(c.extra.vertex.lon) } } : {}) } : undefined,
+  };
+}
+
+/** The same chart with no birth time: no houses, no angles, no Vertex, and a Moon that could be half a day's travel either way. */
+export function untimed(c: Chart): Chart {
+  return { ...c, houses: null, extra: c.extra ? { chiron: c.extra.chiron, juno: c.extra.juno } : undefined };
+}

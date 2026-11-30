@@ -139,6 +139,8 @@ export default async function Today() {
                     <span className="font-semibold text-ink">{POINT_NAMES[w.planet as keyof typeof POINT_NAMES]} {titleCase(w.touches)}</span>
                     {w.major && <span className="chip bg-accent-50 text-accent">Major</span>}
                     {w.yearRuler && <span className="chip bg-sage-50 text-sage-dark">Year Ruler</span>}
+                    {w.condition?.natalLabel && <span className="chip bg-canvas text-ink-2">{w.condition.natalLabel}</span>}
+                    {w.now && <span className="chip bg-warn-50 text-warn">Now {w.now.orb.toFixed(1)}° From Exact, {w.now.applying ? "Applying" : "Separating"}</span>}
                   </p>
                   <p className="mt-0.5 text-[12.5px] font-medium text-warn">
                     {kind === "exact" ? `Exact ${formatDate(date)}${retrograde ? ", Retrograde" : ""}` : `Closest ${formatDate(date)}`} · In Range {w.start <= today ? "Now" : `From ${formatDate(w.start)}`}, {w.ongoing ? "Beyond A Year" : `Until ${formatDate(w.end)}`}

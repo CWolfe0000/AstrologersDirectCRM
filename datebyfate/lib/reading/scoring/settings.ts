@@ -27,7 +27,7 @@ export const ASPECT_ORDER: readonly AspectName[] = ["conjunction", "trine", "sex
 /** The two things each card shows separately. */
 export const FACETS: Record<AreaId, readonly [string, string]> = {
   identity: ["Rapport", "Friction"],
-  emotional: ["Recognizing Needs", "Under Pressure"],
+  emotional: ["Recognising Needs", "Under Pressure"],
   love: ["Affection Given And Received", "Effort"],
   intellectual: ["Stimulation", "Conversational Ease"],
   physical: ["Attraction", "Physical Ease"],

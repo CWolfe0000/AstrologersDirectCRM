@@ -39,6 +39,12 @@ export interface Window {
   /** The closest the transit gets within the period looked at, in degrees from exact. */
   closest?: number;
   /**
+   * How close the transit is today, whatever the period as a whole ranks: degrees from exact, and
+   * whether it is still closing (applying) or moving off (separating). Set only while today falls
+   * inside the period.
+   */
+  now?: { orb: number; applying: boolean };
+  /**
    * The periods everything else is read in the light of: `rank.score` at or above
    * `TRANSIT_RANKING.major`. A period is ranked on its own evidence (the point, the aspect, how
    * close it gets, the planet), then boosted for a natal theme, for supporting evidence and for the
@@ -88,13 +94,15 @@ const DAY = 86_400_000;
  * Major when the rank reaches the threshold. With `natal` (the birth chart the targets come from)
  * each period also carries its `condition`, and the rank takes in what only the birth chart can
  * say: a natal theme the transit activates, Jupiter or Saturn in the 5th or 7th house at the peak,
- * and the year ruler. Periods that start on the same day are ordered by rank.
+ * and the year ruler. Periods that start on the same day are ordered by rank. `nowMs` is the
+ * moment `Window.now` is measured at; it is separate from `fromMs` because Today looks a few days back.
  */
-export function transitWindows(targets: Target[], fromMs = Date.now(), days = 365, natal?: NatalFrame): Window[] {
+export function transitWindows(targets: Target[], fromMs = Date.now(), days = 365, natal?: NatalFrame, nowMs = Date.now()): Window[] {
   const read = natal ? transitReader(natal.chart, natal) : null;
   const t0 = Math.floor(fromMs / DAY) * DAY + DAY / 2;
   const sky = Array.from({ length: days + 1 }, (_, d) => bodiesAt(t0 + d * DAY, MOVERS.map((m) => m.id)));
   const date = (d: number) => new Date(t0 + d * DAY).toISOString().slice(0, 10);
+  const today = Math.floor(nowMs / DAY) - Math.floor(fromMs / DAY);
   const out: Window[] = [];
   /** What each period is ranked on, and the day of its peak; in step with `out`. */
   const found: { evidence: TransitEvidence; peak: number }[] = [];
@@ -119,7 +127,9 @@ export function transitWindows(targets: Target[], fromMs = Date.now(), days = 36
             const t = TRANSIT[m.id]!;
             // Read through the birth chart on the exact dates, or on the closest one when it is never exact.
             const at = (passes.length ? passes.map((p) => p.date) : [date(peak)]).map((iso) => ({ date: iso, lon: sky[Math.round((Date.parse(iso + "T12:00:00Z") - t0) / DAY)]![m.id].lon }));
-            const condition = read?.(m.id, target, at);
+            const condition = read?.(m.id, target, at, ASPECT_NAME[angle]);
+            // Today's orb, and which way it is moving: against tomorrow, or against yesterday on the last day looked at.
+            const now = today >= start && today <= end ? { orb: orbAt(today), applying: today < days ? orbAt(today + 1) < orbAt(today) : orbAt(today) < orbAt(today - 1) } : null;
             const onAxis = AXES.has(target.id);
             found.push({
               peak,
@@ -131,7 +141,10 @@ export function transitWindows(targets: Target[], fromMs = Date.now(), days = 36
                 closest: best,
                 orb: m.orb,
                 natal: condition?.natalLink ?? null,
+                natalLabel: condition?.natalLabel,
+                natalOrb: condition?.natalOrb,
                 yearRuler: !!condition?.yearLord,
+                yearNote: condition?.profectionEvidence.join("; "),
                 touches: target.id === "axis" && angle !== 90 ? (angle === 0 ? "your Ascendant" : "your Descendant") : TARGET_AREA[target.id]!.split(",")[0],
               },
             });
@@ -150,6 +163,7 @@ export function transitWindows(targets: Target[], fromMs = Date.now(), days = 36
               active: start === 0,
               ongoing: end === days,
               closest: best,
+              ...(now ? { now } : {}),
               major: false,
               yearRuler: !!condition?.yearLord,
               ...(condition ? { condition } : {}),

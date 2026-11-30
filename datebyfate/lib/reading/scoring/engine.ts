@@ -143,7 +143,7 @@ export interface Scores {
 const WORD: Record<AspectName, string> = { conjunction: "conjunct", opposition: "opposite", square: "square", trine: "trine", sextile: "sextile" };
 /** To one decimal, so that sums are exact whatever order they are taken in. */
 const tenths = (x: number) => Math.round(x * 10);
-const r1 = (x: number) => tenths(x) / 10;
+const r1 = (x: number) => tenths(x) / 10 || 0;
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
 export const signed = (x: number) => (x > 0 ? `+${x.toFixed(1)}` : x < 0 ? `−${Math.abs(x).toFixed(1)}` : "0");
 const deg = (x: number) => `${x.toFixed(1)}°`;
@@ -374,7 +374,10 @@ export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evi
 
   /* --- Same-target mitigation: a supportive contact from the Saturn person softens their Saturn's strain on the same point, once --- */
   const spent = new Set<Factor>();
-  for (const f of primaries().filter((x) => x.area === "lasting" && x.a.point === "saturn" && x.effort < 0 && x.b && ["sun", "moon", "venus"].includes(x.b.point))) {
+  // In an order that does not depend on which of the two people is "you": the heaviest strain first.
+  const order = (f: Factor) => `${f.aspect}|${f.a.point}|${f.b?.point}|${f.orb}`;
+  const strained = primaries().filter((x) => x.area === "lasting" && x.a.point === "saturn" && x.effort < 0 && x.b && ["sun", "moon", "venus"].includes(x.b.point)).sort((p, q) => p.effort - q.effort || q.support - p.support || order(p).localeCompare(order(q)));
+  for (const f of strained) {
     const m = SETTINGS.mitigation;
     const helper = primaries()
       .filter((g) => g !== f && !spent.has(g) && g.b && g.aspect && m.aspects.includes(g.aspect) && g.support >= m.minSupport)
@@ -384,7 +387,7 @@ export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evi
         const toTarget = ends.find((e) => e.owner === f.b!.owner && e.point === f.b!.point);
         return !!fromSaturnPerson && !!toTarget && fromSaturnPerson !== toTarget;
       })
-      .sort((p, q) => q.support - p.support || p.title.localeCompare(q.title))[0];
+      .sort((p, q) => q.support - p.support || order(p).localeCompare(order(q)))[0];
     if (!helper) continue;
     spent.add(helper);
     const amount = r1(Math.min(m.cap, helper.support, -f.effort));

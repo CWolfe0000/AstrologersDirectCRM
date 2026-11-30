@@ -1,9 +1,10 @@
 import type { BodyId, Chart, PointId } from "@/lib/astro/types";
 import { dignityOf, type DignityKind } from "@/lib/astro/dignity";
-import { profectionAt } from "@/lib/astro/profection";
-import { LUMINARY_ORBS, NATAL_ORBS, POINT_NAMES, SIGNS, aspectBetween, ordinal, signIndex, type AspectName } from "@/lib/astro/zodiac";
+import { profectionAt, type Profection } from "@/lib/astro/profection";
+import { LUMINARY_ORBS, NATAL_ORBS, POINT_NAMES, SIGNS, aspectBetween, ordinal, signIndex, signName, type AspectName } from "@/lib/astro/zodiac";
 import { formatDate } from "@/lib/format";
 import { conditionOf, pressing, type Condition } from "./context";
+import { TARGET_AREA } from "./text";
 
 /**
  * A transit read through the chart it lands on. DateByFate's own method.
@@ -41,7 +42,11 @@ export interface TransitCondition {
   /** The planet's natal condition, as `conditionOf` gives it. */
   condition: Condition;
   natal: string;
-  /** The natal condition in one short sentence, for places that list many transits (the Timeline). */
+  /**
+   * One short line of natal context (12 to 20 words) for places that list many transits (the
+   * Timeline): the planet by sign, what it can help with or what to watch for, and the pattern or
+   * point this transit reaches. The fuller sentence is `natal`.
+   */
   brief: string;
   /** "" when the planet is not Jupiter or Saturn, or is peregrine in the sign it is passing through. */
   sky: string;
@@ -51,13 +56,28 @@ export interface TransitCondition {
   theme: string;
   /** "" when the planet is not the lord of the year. */
   yearLord: string;
-  /** How the transit activates a natal theme: it repeats a natal aspect, it brings one forward through another point, or neither. */
-  natalLink: "repeat" | "theme" | null;
+  /**
+   * How the transit activates something the person was born with. "repeat": the same two points
+   * in the same kind of aspect. "pattern": the same two points through a different aspect (natal
+   * Saturn opposite the Moon, transiting Saturn square it). "theme": the planet has a natal
+   * conjunction, square or opposition to another personal point, and reaches this one. Null: none.
+   */
+  natalLink: NatalLink | null;
+  /** The label for that link: "Repeats Your Natal Aspect", "Activates Your Natal Moon–Saturn Pattern", "Activates Your Natal Moon–Neptune Theme"; "" without one. */
+  natalLabel: string;
+  /** The orb of the natal aspect behind the link, in degrees; null without one. Kept apart from the transit's own orb. */
+  natalOrb: number | null;
   /** The natal aspect that establishes the theme, when `natalLink` is "theme". */
   themeAspect: NatalTheme | null;
+  /** The profection year in force on each date read (each exact pass), and whether this planet rules it. A period that crosses a birthday has two. */
+  profections: (Profection & { date: string; rules: boolean })[];
+  /** The profection evidence as label lines, one for each year the dates fall in: "Annual Profection · Whole Sign · Capricorn · 10th House · Year Ruler Saturn". */
+  profectionEvidence: string[];
   /** The timeline's tie-break only. Major and the calendar's order come from `rankTransit`. */
   weight: number;
 }
+
+export type NatalLink = "repeat" | "pattern" | "theme";
 
 export const YEAR_LORD_WEIGHT = 1.5;
 export const FAMILIAR_WEIGHT = 1.25;
@@ -83,10 +103,12 @@ export const FAMILIAR_WEIGHT = 1.25;
  *
  * Then the boosts, each a fixed number of points added to the contact score:
  *
- *  - `natalRepeat`: the transit repeats a natal aspect between the same two points; or else
- *    `natalTheme`: the planet already has a conjunction, square or opposition (within `themeOrb`) to
- *    another personal point in the birth chart, and now brings that theme forward through this one.
- *    The two do not add up: the larger applies.
+ *  - natal theme activation, one of three, never more than one: `natalRepeat`, the transit repeats
+ *    a natal aspect (the same two points in the same kind of aspect); `natalPattern`, the same two
+ *    points are in aspect in the birth chart and the transit reaches the pattern through a
+ *    different aspect; `natalTheme`, the planet already has a conjunction, square or opposition
+ *    (within `themeOrb`) to another personal point in the birth chart, and now brings that theme
+ *    forward through this one.
  *  - `support`: other relationship evidence at the peak. Either another period, made by a different
  *    planet, that is in range on this period's peak date and has a contact score of
  *    `supportMinContact` or more of its own (so one background contact cannot prop up another); or
@@ -97,6 +119,11 @@ export const FAMILIAR_WEIGHT = 1.25;
  *
  * Major = the final score at or above `major`. The boosts are added, not multiplied, so they lift a
  * contact that is already close and cannot make a wide one Major: all three together are 35 points.
+ *
+ * No piece of evidence is counted twice. Each boost is given once however much there is behind it.
+ * The natal boosts exclude one another. A planet never supports its own period: its other periods
+ * and its own house passage are left out of `support`, so Jupiter on the Descendant is not also
+ * counted as Jupiter in the 7th house. The year ruler is counted in the Year Ruler boost only.
  *
  * What the starting numbers give (see tests/unit/transit-major.test.ts):
  *   Saturn square the Moon, exact                                90     Major
@@ -115,11 +142,11 @@ export const TRANSIT_RANKING = {
   point: { sun: 1, moon: 1, axis: 1, asc: 1, dsc: 1, venus: 0.85, mars: 0.85, ruler: 0.85, ruler5: 0.85, "c-sun": 1, "c-moon": 1, "c-asc": 1, "c-mc": 1, "c-venus": 0.85, other: 0.6 } as Record<string, number>,
   aspect: { conjunction: 1, opposition: 0.9, square: 0.9, trine: 0.75, sextile: 0.55 } as Record<AspectName, number>,
   planet: { saturn: 1, uranus: 1, neptune: 1, pluto: 1, jupiter: 0.75, other: 0.75 } as Record<string, number>,
-  boosts: { natalRepeat: 12, natalTheme: 10, support: 8, yearRuler: 15 },
+  boosts: { natalRepeat: 12, natalPattern: 12, natalTheme: 10, support: 8, yearRuler: 15 },
   /** The widest natal conjunction, square or opposition that establishes a theme, in degrees. */
   themeOrb: 5,
   /** The least contact score another period needs to count as supporting evidence. */
-  supportMinContact: 40,
+  supportMinContact: 50,
   /** The threshold: a period is Major at this score or more. */
   major: 80,
 } as const;
@@ -137,18 +164,24 @@ export interface TransitEvidence {
   closest: number;
   /** The orb the planet is given by transit. */
   orb: number;
-  /** It repeats a natal aspect between the same two points ("repeat"), or brings a natal theme forward through another point ("theme"). */
-  natal?: "repeat" | "theme" | null;
+  /** How it activates something natal, if it does: see `TransitCondition.natalLink`. */
+  natal?: NatalLink | null;
+  /** The label for that link, e.g. "Activates Your Natal Moon–Saturn Pattern". Defaults by `natal`. */
+  natalLabel?: string;
+  /** The orb of the natal aspect behind the link, in degrees. */
+  natalOrb?: number | null;
   /** Other relationship evidence at the peak, one short note for each piece. Any at all earns the boost, once. */
   support?: string[];
   /** The planet rules the profection year on the exact date. */
   yearRuler?: boolean;
+  /** The profection evidence behind that, e.g. "Annual Profection · Whole Sign · Capricorn · 10th House · Year Ruler Saturn". */
+  yearNote?: string;
   /** The point as it is said in a sentence, e.g. "your Moon". Defaults by `target`. */
   touches?: string;
 }
 
 export interface RankPart {
-  /** "Contact", "Repeats A Natal Aspect", "Natal Theme", "Supporting Evidence" or "Year Ruler". */
+  /** "Contact", the natal label ("Repeats Your Natal Aspect", "Activates Your Natal Moon–Saturn Pattern", …), "Supporting Evidence" or "Year Ruler". */
   label: string;
   /** The points this part adds to the score. */
   value: number;
@@ -164,6 +197,8 @@ export interface TransitRank {
   major: boolean;
   /** The contact score alone, before any boost. */
   contact: number;
+  /** The transit's own orb at its closest (0 with an exact pass) and the orb of the natal aspect behind a natal boost, kept apart. */
+  orbs: { transit: number; natal: number | null };
   /** The four factors the contact score is the product of (times `scale`). */
   factors: { point: number; aspect: number; closeness: number; planet: number };
   /** Every part that adds to the score, largest first. They sum to `score`. */
@@ -195,25 +230,28 @@ export function rankTransit(e: TransitEvidence): TransitRank {
   const R = TRANSIT_RANKING, B = R.boosts;
   const factors = { point: R.point[e.target] ?? R.point.other!, aspect: R.aspect[e.aspect], closeness: closenessOf(e), planet: R.planet[e.planet] ?? R.planet.other! };
   const contact = contactScore(e);
+  const orbs = { transit: e.exact ? 0 : e.closest, natal: e.natal ? e.natalOrb ?? null : null };
   const touches = e.touches ?? TOUCHES[e.target] ?? "this point";
   const P = POINT_NAMES[e.planet as BodyId] ?? e.planet;
   const parts: RankPart[] = [{
     label: "Contact",
     value: contact,
-    why: e.exact ? `an exact ${ASPECT_TO[e.aspect]} ${touches}` : `a ${ASPECT_TO[e.aspect]} ${touches} that comes within ${e.closest.toFixed(1)}° of exact`,
-    note: `point ${factors.point} × aspect ${factors.aspect} × closeness ${round(factors.closeness)} × planet ${factors.planet}`,
+    why: e.exact ? `an exact ${ASPECT_TO[e.aspect]} ${touches}` : `${e.aspect === "opposition" ? "an" : "a"} ${ASPECT_TO[e.aspect]} ${touches} that comes within ${e.closest.toFixed(1)}° of exact`,
+    note: `point ${factors.point} × aspect ${factors.aspect} × closeness ${round(factors.closeness)} × planet ${factors.planet}; transit orb ${orbs.transit.toFixed(1)}° at its closest`,
   }];
-  if (e.natal === "repeat") parts.push({ label: "Repeats A Natal Aspect", value: B.natalRepeat, why: "it repeats an aspect you were born with" });
-  else if (e.natal === "theme") parts.push({ label: "Natal Theme", value: B.natalTheme, why: "it brings a theme from your birth chart forward" });
+  const natalNote = orbs.natal === null ? undefined : `natal orb ${orbs.natal.toFixed(1)}°; transit orb ${orbs.transit.toFixed(1)}° at its closest`;
+  if (e.natal === "repeat") parts.push({ label: e.natalLabel || "Repeats Your Natal Aspect", value: B.natalRepeat, why: "it repeats an aspect you were born with", note: natalNote });
+  else if (e.natal === "pattern") parts.push({ label: e.natalLabel || "Activates Your Natal Pattern", value: B.natalPattern, why: "it activates a pattern you were born with", note: natalNote });
+  else if (e.natal === "theme") parts.push({ label: e.natalLabel || "Activates Your Natal Theme", value: B.natalTheme, why: "it brings a theme from your birth chart forward", note: natalNote });
   if (e.support?.length) parts.push({ label: "Supporting Evidence", value: B.support, why: "other relationship timing supports it", note: e.support.join("; ") });
-  if (e.yearRuler) parts.push({ label: "Year Ruler", value: B.yearRuler, why: `${P} rules your year` });
+  if (e.yearRuler) parts.push({ label: "Year Ruler", value: B.yearRuler, why: `${P} rules your year`, note: e.yearNote });
   // A stable sort: parts of equal value stay in the order above.
   parts.sort((a, b) => b.value - a.value);
   const score = round(parts.reduce((t, p) => t + p.value, 0));
   const major = score >= R.major;
   const top = parts.slice(0, 3).map((p) => p.why);
   const why = !major ? "" : `Major: ${top.length === 1 ? top[0] : `${top.slice(0, -1).join(", ")}, and ${top[top.length - 1]}`}.`;
-  return { score, major, contact, factors, parts, why, version: R.version };
+  return { score, major, contact, orbs, factors, parts, why, version: R.version };
 }
 
 export interface NatalTheme {
@@ -266,6 +304,11 @@ export const UNDER_STRAIN: Record<string, string> = {
   neptune: "drifting, seeing what is hoped for in place of what is there, or giving way to keep the peace",
   pluto: "holding on tightly, expecting the worst, or shutting down when a feeling gets strong",
 };
+
+/** What a well-conditioned natal planet helps with, in three or four words, for the one-line `brief`. Each follows "can help you". */
+export const BRIEF_HELP: Record<string, string> = { jupiter: "trust a real opening", saturn: "set clearer limits", uranus: "choose change deliberately", neptune: "stay open yet clear-eyed", pluto: "face what surfaces honestly" };
+/** What to watch for when it is strained, in two or three words. Each follows "watch for" or "tip into". */
+export const BRIEF_WATCH: Record<string, string> = { jupiter: "promising too much", saturn: "carrying too much", uranus: "breaking off abruptly", neptune: "wishful seeing", pluto: "holding on tightly" };
 
 /** The conditions of the time when Jupiter or Saturn is in each dignity by transit. Each follows "{Planet} makes this transit in {Sign}, the sign …:". */
 export const SKY: Record<"jupiter" | "saturn", Record<Exclude<DignityKind, "peregrine">, string>> = {
@@ -331,11 +374,12 @@ export function natalAspect(chart: Chart, planet: BodyId, target: { id: string; 
  * @param planet       the transiting planet.
  * @param target       the natal point it touches: a planet, "asc", "dsc", "axis" (the Ascendant) or "ruler" (the ruler of the 7th).
  * @param opts.at      the dates the transit is exact (or its closest date when it is never exact), with the planet's longitude on each.
+ * @param opts.aspect   the aspect the transit makes to the target; with it a natal aspect of the same kind is a repeat, without it (or of another kind) a pattern.
  * @param opts.birthDate the calendar date of birth, YYYY-MM-DD, for the profection year.
  * @param opts.name    the chart's owner by name; leave out for the member ("you").
  * @param opts.natal   the planet's `conditionOf`, when the caller already has it.
  */
-export function transitCondition(chart: Chart, planet: BodyId, target: { id: string; lon: number }, opts: { at: { date: string; lon: number }[]; birthDate: string; name?: string | null; natal?: Condition }): TransitCondition {
+export function transitCondition(chart: Chart, planet: BodyId, target: { id: string; lon: number }, opts: { at: { date: string; lon: number }[]; birthDate: string; name?: string | null; natal?: Condition; aspect?: AspectName }): TransitCondition {
   const name = opts.name || null;
   const who = name ?? "you", Who = name ?? "You", whose = name ? `${name}’s` : "your";
   const P = POINT_NAMES[planet];
@@ -367,6 +411,8 @@ export function transitCondition(chart: Chart, planet: BodyId, target: { id: str
         : `${Who} ${name ? "was" : "were"} born with ${what}: this transit brings that familiar pattern back into focus.`;
     weight *= FAMILIAR_WEIGHT;
   }
+  // The natal aspect as it stands to the target itself: an opposition to the Ascendant is given above as a conjunction with the Descendant.
+  const bornAspect = born && (target.id === "axis" && born.point === "dsc" ? "opposition" : born.aspect);
 
   // A natal theme brought forward through another point. A repeat of the same pair says more, so it comes first.
   let theme = "";
@@ -374,12 +420,25 @@ export function transitCondition(chart: Chart, planet: BodyId, target: { id: str
   if (themeAspect) {
     const verb = themeAspect.aspect === "opposition" ? "already opposes" : themeAspect.aspect === "square" ? "already squares" : "is already conjunct";
     const point = natalPoint(chart, target);
-    const through = target.id === "axis" ? `${whose} Ascendant–Descendant axis`
-      : target.id === "ruler" && point ? `${POINT_NAMES[point.id]}, the ruler of ${whose} 7th house`
-        : !point ? "this point"
-          : point.id === "venus" || point.id === "mars" ? POINT_NAMES[point.id] : `${whose} ${POINT_NAMES[point.id]}`;
-    theme = `${P} ${verb} ${whose} ${POINT_NAMES[themeAspect.point]} in ${name ? "the" : "your"} birth chart (${themeAspect.orb.toFixed(1)}° from exact), so this period brings that theme forward through ${through}.`;
+    // Which point it reaches and why that point matters in this chart: its role here when it has one, else what it stands for.
+    const role = !point || !chart.houses || target.id === "axis" || target.id === "ruler" ? ""
+      : point.id === SIGNS[signIndex(chart.houses.asc + 180)]!.ruler ? `the ruler of ${whose} 7th house`
+        : point.id === SIGNS[signIndex(chart.houses.asc)]!.ruler ? `the ruler of ${whose} chart` : "";
+    const meaning = role || (TARGET_AREA[target.id]?.split(", ")[1] ?? "").replace(/\byour\b/g, whose).replace(/\byou\b/g, who);
+    const reached = target.id === "axis" ? `${whose} Ascendant–Descendant axis`
+      : !point ? "this point"
+        : point.id === "sun" || point.id === "moon" ? `${whose} ${POINT_NAMES[point.id]}` : POINT_NAMES[point.id];
+    theme = `${P} ${verb} ${whose} ${POINT_NAMES[themeAspect.point]} in ${name ? "the" : "your"} birth chart (${themeAspect.orb.toFixed(1)}° from exact), so this period brings that theme forward through ${reached}${meaning ? `, ${meaning}` : ""}.`;
   }
+
+  // The profection year on each date read. A period that crosses a birthday is exact in two years: each pass has its own ruler.
+  const profections: TransitCondition["profections"] = [];
+  for (const at of opts.at) {
+    const year = profectionAt(chart, opts.birthDate, at.date);
+    if (year) profections.push({ ...year, date: at.date, rules: year.lord === planet });
+  }
+  const years = profections.filter((y, i) => profections.findIndex((x) => x.from === y.from) === i);
+  const profectionEvidence = years.map((y) => `${years.length > 1 ? `${formatDate(y.from)} To ${formatDate(y.to)} · ` : ""}Annual Profection · Whole Sign · ${y.sign} · ${ordinal(y.house)} House · Year Ruler ${POINT_NAMES[y.lord]}`);
 
   let yearLord = "";
   for (const at of opts.at) {
@@ -390,11 +449,21 @@ export function transitCondition(chart: Chart, planet: BodyId, target: { id: str
     break;
   }
 
-  const subjectP = `${name ? `${name}’s` : "Your"} ${P}`;
-  const brief = condition.strong ? `${subjectP} works well in ${whose} own chart, so it is a resource here.`
-    : condition.strained ? `${subjectP} works under strain in ${whose} own chart, so this transit can bring its familiar difficulty.`
-      : `${subjectP} works unevenly in ${whose} own chart: a resource at its best, a familiar difficulty under strain.`;
-  return { condition, natal, brief, sky, familiar, theme, yearLord, natalLink: born ? "repeat" : themeAspect ? "theme" : null, themeAspect, weight };
+  // One line for a list: the planet by sign, what it helps with or what to watch for, and what this transit reaches.
+  const mine = `${name ? `${name}’s` : "Your"} ${signName(chart.bodies[planet].lon)} ${P}`;
+  const help = BRIEF_HELP[planet], watch = BRIEF_WATCH[planet];
+  const pair = born ? `${POINT_NAMES[born.point]}–${P}` : themeAspect ? `${POINT_NAMES[themeAspect.point]}–${P}` : "";
+  const point = natalPoint(chart, target);
+  const short = target.id === "axis" ? `${whose} Ascendant–Descendant axis` : point ? `${whose} ${POINT_NAMES[point.id]}` : "this point";
+  const reaches = born ? `brings a familiar ${born.kind === "hard" ? "pressure" : "pattern"} into focus` : themeAspect ? `brings ${whose} ${pair} theme forward` : `reaches ${short}`;
+  const brief = !help || !watch ? condition.sentence
+    : condition.strong ? `${mine} can help ${who} ${help} as this transit ${reaches}.`
+      : condition.strained ? `${mine} works under strain: watch for ${watch} as this transit ${reaches}.`
+        : `${mine} can help ${who} ${help}, or tip into ${watch}, ${born ? "in this familiar pattern" : themeAspect ? `in ${whose} ${pair} theme` : `at ${short}`}.`;
+  const natalLink: NatalLink | null = born ? (opts.aspect && opts.aspect === bornAspect ? "repeat" : "pattern") : themeAspect ? "theme" : null;
+  const Owner = name ? `${name}’s` : "Your";
+  const natalLabel = natalLink === "repeat" ? `Repeats ${Owner} Natal Aspect` : natalLink === "pattern" ? `Activates ${Owner} Natal ${pair} Pattern` : natalLink === "theme" ? `Activates ${Owner} Natal ${pair} Theme` : "";
+  return { condition, natal, brief, sky, familiar, theme, yearLord, natalLink, natalLabel, natalOrb: born?.orb ?? themeAspect?.orb ?? null, themeAspect, profections, profectionEvidence, weight };
 }
 
 /** The lines that belong to one period, most significant first. The natal line is the same for every period of a planet, so it is shown once, apart. */
@@ -405,8 +474,8 @@ export const leadLine = (c: TransitCondition): string => c.yearLord || c.familia
 /** A reader of transits for one chart, which works out each planet's natal condition once. */
 export function transitReader(chart: Chart, opts: { birthDate: string; name?: string | null }) {
   const natal = new Map<BodyId, Condition>();
-  return (planet: BodyId, target: { id: string; lon: number }, at: { date: string; lon: number }[]): TransitCondition => {
+  return (planet: BodyId, target: { id: string; lon: number }, at: { date: string; lon: number }[], aspect?: AspectName): TransitCondition => {
     if (!natal.has(planet)) natal.set(planet, conditionOf(chart, planet, { name: opts.name || null }));
-    return transitCondition(chart, planet, target, { at, birthDate: opts.birthDate, name: opts.name, natal: natal.get(planet) });
+    return transitCondition(chart, planet, target, { at, birthDate: opts.birthDate, name: opts.name, natal: natal.get(planet), aspect });
   };
 }
