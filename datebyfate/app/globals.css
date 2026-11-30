@@ -170,3 +170,21 @@ h1, h2, h3, h4, [class~="font-display"] { font-weight: 400 !important; }
 .wheel:has(.wheel-body[data-k="o-neptune"]:is(:hover, :focus)) .wheel-tip[data-k="o-neptune"],
 .wheel:has(.wheel-body[data-k="o-pluto"]:is(:hover, :focus)) .wheel-tip[data-k="o-pluto"],
 .wheel:has(.wheel-body[data-k="o-node"]:is(:hover, :focus)) .wheel-tip[data-k="o-node"] { opacity: 1; }
+
+/* House style: running text inside cards is justified, with hyphenation so the spacing stays even.
+   Labels, chips, headings and the small capital lines are left alone. */
+.card p:not(.eyebrow):not(.uppercase):not(.chip):not(.text-center),
+.card li:not(.chip),
+.card-quiet p:not(.eyebrow):not(.uppercase):not(.text-center),
+.card-raised p:not(.eyebrow):not(.uppercase):not(.text-center),
+.card-dark p:not(.eyebrow):not(.uppercase):not(.text-center) {
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+/* Lists of chips, score factors and table-like rows keep their own alignment. */
+.card ul.flex li, .card li.flex, .card ol.grid li p.flex, .card p.flex { text-align: left; hyphens: manual; }
+/* Titles, small capital lines and anything marked as a heading are never justified. */
+.card .heading, .card p:has(> .heading), .card p[class*="uppercase"], .card p[class*="tracking-wider"], .card p[class*="tracking-["],
+.card h1, .card h2, .card h3, .card h4, .card summary { text-align: left !important; hyphens: manual !important; -webkit-hyphens: manual !important; }
