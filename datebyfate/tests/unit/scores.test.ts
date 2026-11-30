@@ -872,4 +872,14 @@ describe("the audit fixes", () => {
     }
     for (const areas of seen.values()) expect(areas.size).toBe(1);
   });
+
+  it("tells a pair with strong support and strong friction from a pair with little evidence either way", () => {
+    const rich = scoresBetween(personA, personB, NAME);
+    const quiet = scoresBetween(quietA, quietB, NAME);
+    expect(rich.strongest).not.toBeNull();
+    expect(rich.friction).not.toBeNull();
+    expect(quiet.strongest).toBeNull();
+    expect(quiet.friction).toBeNull();
+  });
 });
+

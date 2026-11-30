@@ -32,8 +32,8 @@ export default async function Compare({ searchParams }: { searchParams: Promise<
 
   const people = [...matches, ...exes];
   // A side-by-side view: when not everyone has a birth time, everyone is scored on the evidence all of them can supply.
-  const evidence = comparableEvidence([self.chart, ...people.map((p) => p.chart)]);
-  const all = people.map((p) => scoreRow(p, scoresBetween(self.chart, p.chart, p.name, { evidence })));
+  const evidence = people.some((p) => comparableEvidence([self.chart, p.chart]) === "common") ? "common" : "full";
+  const all = people.map((p) => scoreRow(p, scoresBetween(self.chart, p.chart, p.name, { evidence: comparableEvidence([self.chart, p.chart]) })));
   const timed = new Map(people.map((p) => [p.id, !!p.chart.houses]));
   const columns: { key: SortKey; label: string }[] = [{ key: "name", label: "Name" }, { key: "status", label: "Status" }, { key: "overall", label: "Overall" }, ...(user.premium ? AREA_COLUMNS.map((a) => ({ key: a.id as SortKey, label: a.label })) : [])];
   const sort = columns.find((c) => c.key === rawSort && SORT_KEYS.includes(c.key))?.key ?? "overall";

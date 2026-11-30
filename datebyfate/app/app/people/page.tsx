@@ -32,7 +32,7 @@ export default async function People() {
           <table className="w-full min-w-[760px] text-left text-[13.5px]">
             <thead className="border-b border-line text-[11.5px] uppercase tracking-wider text-muted">
               <tr>
-                {["Name", "Status", "Score", "Sun", "Moon", "Venus", "Mars", "Together"].map((h) => <th key={h} scope="col" className="px-4 py-2.5 font-semibold">{h}</th>)}
+                {["Name", "Status", "Chart Dynamics", "Sun", "Moon", "Venus", "Mars", "Together"].map((h) => <th key={h} scope="col" className="px-4 py-2.5 font-semibold">{h}</th>)}
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -57,18 +57,13 @@ export default async function People() {
   );
 }
 
-/** The overall band leads, written beside a ring that fills with the score and carries the raw number small inside it. */
-function ScoreCell({ score }: { score: { overall: number; band: string; coverage: { label: string } } }) {
-  const r = 15, c = 2 * Math.PI * r;
-  const tone = toneOf(score.band).ring;
+/** Chart Dynamics preview: the strongest support and the most consequential friction, each only where the evidence supports it, on this pair's own coverage. The overall number sits in Details. */
+function ScoreCell({ score }: { score: { overall: number; band: string; coverage: { label: string }; strongest: { title: string } | null; friction: { title: string } | null } }) {
   return (
-    <span className="inline-flex items-center gap-2.5">
-      <svg viewBox="0 0 40 40" className="size-10 shrink-0" role="img" aria-label={`${score.band}, ${score.overall} Out Of 100`}>
-        <circle cx="20" cy="20" r={r} fill="none" stroke="#E7E2DA" strokeWidth="4" />
-        <circle cx="20" cy="20" r={r} fill="none" stroke={tone} strokeWidth="4" strokeLinecap="round" strokeDasharray={`${(score.overall / 100) * c} ${c}`} transform="rotate(-90 20 20)" />
-        <text x="20" y="24" textAnchor="middle" fontSize="11" fontWeight="500" fill="#68645F">{score.overall}</text>
-      </svg>
-      <span className="text-[14px] font-semibold text-ink">{score.band}<span className="block text-[11.5px] font-normal text-muted">{score.coverage.label}</span></span>
-    </span>
+    <div className="text-[13px] leading-snug">
+      <p><span className="font-semibold text-ink">Strongest Support: </span>{score.strongest ? score.strongest.title : "None Stands Out"}</p>
+      <p className="mt-0.5"><span className="font-semibold text-ink">Main Friction: </span>{score.friction ? score.friction.title : "None Stands Out"}</p>
+      <details className="mt-1 text-[12px] text-muted"><summary className="cursor-pointer">Details</summary>Overall {score.overall}, {score.band}. {score.coverage.label}.</details>
+    </div>
   );
 }
