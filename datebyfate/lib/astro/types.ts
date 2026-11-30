@@ -77,6 +77,8 @@ export interface Chart {
   bodies: Record<BodyId, { lon: number; speed: number }>;
   /** Houses and angles — only when the birth time is known. */
   houses: { cusps: number[]; asc: number; mc: number } | null;
+  /** Set by the common evidence set, which puts the houses aside: the birth time is still known, so the Moon is exact. */
+  moonExact?: boolean;
   /** True when the Moon stays in one sign for the whole birth day (always true with a known time). */
   moonSignCertain: boolean;
   /**

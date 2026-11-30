@@ -92,7 +92,7 @@ export interface PatternOptions {
 /** The figures in a chart: grand crosses, T-squares, grand trines and yods (tightest first within each kind), then stelliums. */
 export function detectPatterns(chart: Chart, options: PatternOptions = {}): Pattern[] {
   // Without a birth time the Moon can be 6° either way, so it makes no aspects (as on the wheel).
-  const ids = PLANETS.filter((id) => id !== "moon" || chart.houses);
+  const ids = PLANETS.filter((id) => id !== "moon" || chart.houses || chart.moonExact);
   const lon = (id: BodyId) => chart.bodies[id].lon;
   const key = (a: BodyId, b: BodyId) => `${a}|${b}`;
 

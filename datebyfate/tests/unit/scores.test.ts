@@ -83,16 +83,12 @@ describe("the reference pair, from synthetic charts", () => {
     expect(SETTINGS.mitigation.cap).toBe(4);
   });
 
-  it("keeps Neptune opposite the Moon as its own emotional contact, and groups the two hits on Person A's own Moon pattern", () => {
+  it("keeps Neptune opposite the Moon as its own emotional contact, and does not charge the same contact again as a natal activation", () => {
     const [neptune] = between(s, "emotional", ["you", "neptune"], ["them", "moon"]).filter((f) => f.layer === "synastry");
     expect(neptune).toMatchObject({ role: "primary", aspect: "opposition", orb: 0.9, support: 1, effort: -4 });
-    // Person B's Moon is opposite both ends of Person A's own Moon opposite Saturn and Neptune: one activation, both named.
-    const activations = emotional.factors.filter((f) => f.layer === "natal-activation" && f.a.owner === "them" && f.a.point === "moon" && f.effort < 0);
-    expect(activations).toHaveLength(1);
-    expect(activations[0]).toMatchObject({ role: "adjustment", experiencedBy: "you", points: SETTINGS.natal.complicates });
-    expect(activations[0]!.note).toMatch(/Moon opposite Saturn/);
-    expect(activations[0]!.note).toMatch(/Moon opposite Neptune/);
-    expect(activations[0]!.note).toMatch(/opposite your Saturn \(0\.3°\) and opposite your Neptune \(0\.9°\)/);
+    // The same contact is already the primary line on this card, so it is not charged a second time as a natal activation.
+    const activations = emotional.factors.filter((f) => f.layer === "natal-activation" && f.a.owner === "them" && f.a.point === "moon" && f.b?.point === "neptune");
+    expect(activations).toHaveLength(0);
   });
 
   it("adds +2 for Juno opposite Venus, as an expectation and not a penalty", () => {
@@ -165,12 +161,8 @@ describe("the reference pair, from synthetic charts", () => {
     expect(talk.facets.map((f) => f.label)).toEqual(["Stimulation", "Conversational Ease"]);
     expect(talk.facets[0]!.points).toBe(8);
     expect(talk.facets[1]!.points).toBe(-6);
-    // Person B's own Mars square Uranus is the pattern it activates, at both ends.
-    const activated = talk.factors.filter((f) => f.layer === "natal-activation" && f.a.owner === "you" && f.a.point === "mercury" && f.effort < 0);
-    expect(activated).toHaveLength(1);
-    expect(activated[0]!.experiencedBy).toBe("them");
-    expect(activated[0]!.note).toMatch(/Person B’s own chart: Mars square Uranus/);
-    expect(activated[0]!.note).toMatch(/conjunct Person B’s Mars \(0\.2°\) and square Person B’s Uranus \(0\.4°\)/);
+    // Mercury's contacts with Mars and Uranus are already the primary lines here, so Person B's own Mars square Uranus is not charged again.
+    expect(talk.factors.filter((f) => f.layer === "natal-activation" && f.a.owner === "you" && f.a.point === "mercury" && f.effort < 0)).toHaveLength(0);
   });
 
   it("gives Mars square Venus one orb-weighted contribution, with the shared air said in words", () => {
@@ -849,5 +841,35 @@ describe("the benchmark", () => {
         for (const x of fated.signatures) expect(x.orb).toBeLessThanOrEqual(2);
       }
     }
+  });
+});
+
+describe("the audit fixes", () => {
+  it("rounds the overall once, from the unrounded cards", () => {
+    const s = scoresBetween(personA, personB, NAME);
+    const w = SETTINGS.areaWeights;
+    const total = Object.values(w).reduce((t, x) => t + x, 0);
+    const exact = s.areas.reduce((t, a) => t + (a as unknown as { raw: number }).raw * w[a.id], 0) / total;
+    expect(s.overall).toBe(Math.round(exact));
+  });
+
+  it("scores a pair on its own evidence: an unrelated untimed person never changes it", () => {
+    const own = comparableEvidence([personA, personB]);
+    expect(own).toBe("full");
+    const alone = scoresBetween(personA, personB, NAME, { evidence: own });
+    const withOther = scoresBetween(personA, personB, NAME, { evidence: comparableEvidence([personA, personB]) });
+    expect(withOther.overall).toBe(alone.overall);
+    expect(comparableEvidence([personA, personB, untimed(personB)])).toBe("common");
+  });
+
+  it("charges no contact twice: one adjustment line per contact outside its own card", () => {
+    const s = scoresBetween(personA, personB, NAME);
+    const seen = new Map<string, Set<string>>();
+    for (const f of everything(s)) {
+      if (f.role !== "adjustment" || f.mitigates || !f.b || !f.aspect || (f.layer !== "synastry" && f.layer !== "natal-activation")) continue;
+      const k = [`${f.a.owner}:${f.a.point}`, `${f.b.owner}:${f.b.point}`].sort().join("~") + f.aspect;
+      seen.set(k, (seen.get(k) ?? new Set()).add(f.area));
+    }
+    for (const areas of seen.values()) expect(areas.size).toBe(1);
   });
 });

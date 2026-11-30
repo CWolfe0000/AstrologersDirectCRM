@@ -174,7 +174,7 @@ export function aspectsTo(chart: Chart, point: BodyId): AspectContext {
       if (other === point) continue;
       if (SLOW.has(point) && SLOW.has(other)) continue;
       // Without a birth time the Moon can be 6° either way: too loose for aspects.
-      if (!chart.houses && (other === "moon" || point === "moon")) continue;
+      if (!chart.houses && !chart.moonExact && (other === "moon" || point === "moon")) continue;
       const luminary = [point, other].some((p) => p === "sun" || p === "moon");
       const orbs = luminary ? LUMINARY_ORBS : NATAL_ORBS;
       const asp = aspectBetween(chart.bodies[point].lon, chart.bodies[other].lon, orbs);
@@ -215,7 +215,7 @@ export function aspectsToPoint(chart: Chart, point: ExtraId): AspectContext {
     const rulers = rulersOf(chart);
     for (const other of PLANETS) {
       if (point === "chiron" && SLOW.has(other)) continue;
-      if (!chart.houses && other === "moon") continue;
+      if (!chart.houses && !chart.moonExact && other === "moon") continue;
       const asp = extraAspect(point, at.lon, chart.bodies[other].lon);
       if (!asp) continue;
       const label = `${asp.name} ${POINT_NAMES[other]}`;

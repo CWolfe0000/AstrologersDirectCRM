@@ -71,7 +71,7 @@ type Touch = { by: PointId; end: BodyId; word: string; orb: number };
 /** The other person's points that touch one natal aspect, by the given kinds of aspect. */
 function touching(aspect: NatalAspect, owner: Chart, other: Chart, kinds: readonly { word: string; angle: number; orb: number }[]): Touch[] {
   // Their Moon and Ascendant need their birth time.
-  const points: [PointId, number][] = BODIES.filter((id) => id !== "moon" || other.houses).map((id) => [id, other.bodies[id].lon]);
+  const points: [PointId, number][] = BODIES.filter((id) => id !== "moon" || other.houses || other.moonExact).map((id) => [id, other.bodies[id].lon]);
   if (other.houses) points.push(["asc", other.houses.asc]);
   const out: Touch[] = [];
   for (const [by, lon] of points)

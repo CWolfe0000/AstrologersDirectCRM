@@ -15,8 +15,7 @@ export default async function People() {
   const user = await requireUser();
   const ctx = await loadContext(user.id);
   const people = [...ctx.matches, ...ctx.exes];
-  // The rings are read side by side: when not everyone has a birth time, all of them are scored on the common evidence.
-  const evidence = comparableEvidence([...(ctx.self ? [ctx.self.chart] : []), ...people.map((p) => p.chart)]);
+  // Each ring is that pair's own score, on the evidence the two of them can supply, exactly as on the pair's page: adding someone else to the list never changes it.
   return (
     <div>
       <PageHeader title="People" subtitle="Everyone you have been with, are with, or have just met. Each one is read with your chart.">
@@ -41,7 +40,7 @@ export default async function People() {
                 <tr key={p.id} className="hover:bg-canvas">
                   <th scope="row" className="px-4 py-3 font-medium"><Link href={`/app/people/${p.id}`} className="link !text-ink inline-flex items-center gap-2.5"><Avatar name={p.name} sunSign={signName(p.chart.bodies.sun.lon)} size={28} />{p.name}</Link></th>
                   <td className="px-4 py-3"><span className={`chip ${statusOf(p) === "past" ? "bg-canvas-2 text-ink-2" : statusOf(p) === "current" ? "bg-accent-50 text-accent" : "bg-sage-50 text-sage-dark"}`}>{STATUS_LABEL[statusOf(p)]}</span></td>
-                  <td className="px-4 py-3">{ctx.self ? <ScoreCell score={scoresBetween(ctx.self.chart, p.chart, p.name, { evidence })} /> : <span className="text-muted">–</span>}</td>
+                  <td className="px-4 py-3">{ctx.self ? <ScoreCell score={scoresBetween(ctx.self.chart, p.chart, p.name, { evidence: comparableEvidence([ctx.self.chart, p.chart]) })} /> : <span className="text-muted">–</span>}</td>
                   <td className="px-4 py-3">{signName(p.chart.bodies.sun.lon)}</td>
                   <td className="px-4 py-3">{p.chart.moonSignCertain ? signName(p.chart.bodies.moon.lon) : "Uncertain"}</td>
                   <td className="px-4 py-3">{signName(p.chart.bodies.venus.lon)}</td>
@@ -53,13 +52,13 @@ export default async function People() {
           </table>
         </div>
       )}
-      {ctx.self && people.length > 0 && evidence === "common" && <p className="mt-3 max-w-3xl text-[12.5px] text-muted">Not everyone here has a birth time, so these scores use the evidence everyone can supply: no houses, angles or Vertex, and the Moon only where a contact holds through the whole day. Each person’s own page uses the fuller evidence, so a number there can differ.</p>}
+      {ctx.self && people.length > 0 && people.some((p) => comparableEvidence([ctx.self!.chart, p.chart]) === "common") && <p className="mt-3 max-w-3xl text-[12.5px] text-muted">Not everyone here has a birth time, so these scores use the evidence everyone can supply: no houses, angles or Vertex, and the Moon only where a contact holds through the whole day. Each person’s own page uses the fuller evidence, so a number there can differ.</p>}
     </div>
   );
 }
 
 /** The overall band leads, written beside a ring that fills with the score and carries the raw number small inside it. */
-function ScoreCell({ score }: { score: { overall: number; band: string } }) {
+function ScoreCell({ score }: { score: { overall: number; band: string; coverage: { label: string } } }) {
   const r = 15, c = 2 * Math.PI * r;
   const tone = toneOf(score.band).ring;
   return (
@@ -69,7 +68,7 @@ function ScoreCell({ score }: { score: { overall: number; band: string } }) {
         <circle cx="20" cy="20" r={r} fill="none" stroke={tone} strokeWidth="4" strokeLinecap="round" strokeDasharray={`${(score.overall / 100) * c} ${c}`} transform="rotate(-90 20 20)" />
         <text x="20" y="24" textAnchor="middle" fontSize="11" fontWeight="500" fill="#68645F">{score.overall}</text>
       </svg>
-      <span className="text-[14px] font-semibold text-ink">{score.band}</span>
+      <span className="text-[14px] font-semibold text-ink">{score.band}<span className="block text-[11.5px] font-normal text-muted">{score.coverage.label}</span></span>
     </span>
   );
 }

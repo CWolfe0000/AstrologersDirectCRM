@@ -87,6 +87,8 @@ export interface AreaScore {
   /** What this card measures. */
   about: string;
   score: number;
+  /** The card before rounding (one decimal, clamped to 0–100): the overall is worked out from this, then rounded once. */
+  raw: number;
   band: string;
   /** False when the evidence this card needs is not available (the Moon without a birth time): it is left out of the overall number. */
   computed: boolean;
@@ -213,7 +215,7 @@ function sideOf(chart: Chart, who: "you" | "them", name: string, mode: EvidenceM
   const moonArc: Arc | null = timed || !chart.moon ? null : narrowed ? { from: chart.moon.from, to: chart.moon.to } : chart.moon.day ?? { from: chart.moon.from, to: chart.moon.to };
   const moonAcross: Side["moonAcross"] = narrowed ? "selected" : "day";
   // The common evidence set: no houses, angles or Vertex for anyone.
-  const used: Chart = mode === "common" ? { ...chart, houses: null, extra: chart.extra ? { chiron: chart.extra.chiron, juno: chart.extra.juno } : undefined } : chart;
+  const used: Chart = mode === "common" ? { ...chart, houses: null, moonExact: !!chart.houses, extra: chart.extra ? { chiron: chart.extra.chiron, juno: chart.extra.juno } : undefined } : chart;
   return who === "you" ? { who, chart: used, timed, moonArc, moonAcross, name: null, poss: "your", Poss: "Your", subj: "you" } : { who, chart: used, timed, moonArc, moonAcross, name, poss: `${name}’s`, Poss: `${name}’s`, subj: name };
 }
 
@@ -652,6 +654,41 @@ export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evi
   }
   prominent.sort((p, q) => Number(q.established) - Number(p.established) || p.orb - q.orb || p.title.localeCompare(q.title));
 
+  /* --- Counting a contact once ---
+   * One contact between the two charts is scored in full on one card. Anywhere else it can leave at most
+   * one capped adjustment (a second use, or an activation of a natal pattern, whichever is larger), and a
+   * separate natal-activation charge on the contact's own card needs distinct evidence, so it is not made.
+   * An outer planet on the other person's Ascendant or Descendant is an angle contact: it leads the
+   * summary and the Fated card, and does not also activate a natal pattern. */
+  {
+    const contactKey = (f: Factor) => (f.a && f.b && f.aspect ? [`${f.a.owner}:${f.a.point}`, `${f.b.owner}:${f.b.point}`].sort().join("~") + `|${f.aspect}` : null);
+    const primaryAreas = new Map<string, Set<AreaId>>();
+    for (const f of factors) {
+      const k = f.role === "primary" ? contactKey(f) : null;
+      if (k) primaryAreas.set(k, (primaryAreas.get(k) ?? new Set()).add(f.area));
+    }
+    const outer = new Set(["uranus", "neptune", "pluto"]);
+    const drop = new Set<Factor>();
+    const secondary = new Map<string, Factor[]>();
+    for (const f of factors) {
+      if (f.mitigates || f.role !== "adjustment") continue;
+      if (f.layer === "natal-activation" && f.b && f.a.point === "asc" && outer.has(f.b.point) && (f.orb ?? 99) <= SETTINGS.angleOrb) { drop.add(f); continue; }
+      if (f.layer !== "synastry" && f.layer !== "natal-activation") continue;
+      const k = contactKey(f);
+      if (!k) continue;
+      if (f.layer === "natal-activation" && primaryAreas.get(k)?.has(f.area)) { drop.add(f); continue; }
+      secondary.set(k, [...(secondary.get(k) ?? []), f]);
+    }
+    for (const group of secondary.values()) {
+      const byCard = new Map<AreaId, Factor[]>();
+      for (const f of group) if (!drop.has(f)) byCard.set(f.area, [...(byCard.get(f.area) ?? []), f]);
+      // At most one adjustment line for this contact across every card other than its own.
+      const all = [...byCard.values()].flat().sort((p, q) => Math.abs(q.points) - Math.abs(p.points) || Number(p.layer !== "synastry") - Number(q.layer !== "synastry") || AREA_ORDER.indexOf(p.area) - AREA_ORDER.indexOf(q.area) || `${p.a.point}>${p.b?.point ?? ""}`.localeCompare(`${q.a.point}>${q.b?.point ?? ""}`));
+      for (const f of all.slice(1)) drop.add(f);
+    }
+    if (drop.size) for (let i = factors.length - 1; i >= 0; i--) if (drop.has(factors[i]!)) factors.splice(i, 1);
+  }
+
   /* --- The cards --- */
   const moonsExact = Y.timed && T.timed;
   const usableMoon = (s: Side) => s.timed || s.chart.moonSignCertain || (s.moonAcross === "selected" && s.chart.moon?.sign != null);
@@ -674,7 +711,8 @@ export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evi
     const first = sum(prim, (f) => facetOf(f)[0]), second = r1(sum(prim, (f) => facetOf(f)[1]) + mitigation);
     const adjustments = r1(secondary + natal + overlay + comp + juno);
     const total = SETTINGS.base + first + second + adjustments;
-    const score = clamp(Math.round(r1(total)), 0, 100);
+    const raw = clamp(r1(total), 0, 100);
+    const score = Math.round(raw);
     const computed = id !== "emotional" || moonsExact || own.length > 0;
 
     const highlights: string[] = [];
@@ -717,7 +755,7 @@ export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evi
           ].join(" ");
 
     return {
-      id, title: AREA_TITLES[id], about: AREA_ABOUT[id], score, band: bandOf(score), computed, synthesis: lead + elements,
+      id, title: AREA_TITLES[id], about: AREA_ABOUT[id], score, raw, band: bandOf(score), computed, synthesis: lead + elements,
       facets: [{ label: FACETS[id][0], points: first }, { label: FACETS[id][1], points: second }],
       adjustments, support: sum(own, (f) => f.support), effort: sum(own, (f) => f.effort), factors: own, caps: caps[id], context: context[id], highlights,
     };
@@ -725,7 +763,8 @@ export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evi
 
   const usable = areas.filter((a) => a.computed);
   const weight = usable.reduce((t, a) => t + SETTINGS.areaWeights[a.id], 0);
-  const overall = Math.round(usable.reduce((t, a) => t + a.score * SETTINGS.areaWeights[a.id], 0) / weight);
+  // The overall comes from the unrounded cards and is rounded once; the band is read from that displayed number.
+  const overall = Math.round(usable.reduce((t, a) => t + a.raw * SETTINGS.areaWeights[a.id], 0) / weight);
 
   /* --- The relationship in brief --- */
   const all = areas.flatMap((a) => a.factors);

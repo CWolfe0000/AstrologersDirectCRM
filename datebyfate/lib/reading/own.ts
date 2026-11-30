@@ -91,7 +91,7 @@ export function aspectsOf(chart: Chart): NatalAspect[] {
   for (const [key, d] of Object.entries(DYNAMICS)) {
     const [x, y] = key.split("-") as [BodyId, BodyId];
     // Without a birth time the Moon can be 6° either way: too loose for aspects.
-    if (!chart.houses && (x === "moon" || y === "moon")) continue;
+    if (!chart.houses && !chart.moonExact && (x === "moon" || y === "moon")) continue;
     const luminary = x === "sun" || x === "moon" || y === "sun" || y === "moon";
     const asp = aspectBetween(chart.bodies[x].lon, chart.bodies[y].lon, luminary ? LUMINARY_ORBS : NATAL_ORBS);
     if (!asp) continue;
