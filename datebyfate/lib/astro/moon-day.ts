@@ -161,7 +161,7 @@ const along = (arc: Arc | number): number[] => {
  * orbs it takes. Null when it fails anywhere. No orb is ever taken from noon or from a midpoint.
  */
 export function aspectAcross(a: Arc | number, b: Arc | number, orbs: Orbs): AspectAcross | null {
-  let out: AspectAcross | null = null;
+  let out = null as AspectAcross | null;
   for (const x of along(a))
     for (const y of along(b)) {
       const asp = aspectBetween(x, y, orbs);
