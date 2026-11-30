@@ -2,13 +2,14 @@ import type { Birth, Chart } from "@/lib/astro/types";
 import { SynthesisCard } from "@/components/synthesis";
 import { coupleSynthesis } from "@/lib/reading/synthesis";
 import { ChartWheel } from "@/components/chart/wheel";
-import { GiftList, InsightCard, NoteList, ScoreSummary, Section, TriggerList } from "@/components/reading";
+import { FatedCard } from "@/components/fated";
+import { GiftList, InsightCard, NoteList, ScoreCards, ScoreSummary, Section, TriggerList } from "@/components/reading";
 import { formatDate } from "@/lib/format";
 import { astrologerLink } from "@/lib/links";
 import { composite as readComposite } from "@/lib/reading/composite";
 import { coupleReport } from "@/lib/reading/couple";
 import { attunement } from "@/lib/reading/elements";
-import { scoresBetween, type Scores } from "@/lib/reading/scores";
+import { BENCHMARK, fatedBetween, scoresBetween } from "@/lib/reading/scores";
 import { difficultAspects, gifts } from "@/lib/reading/triggers";
 
 /**
@@ -51,44 +52,6 @@ const PRINT_CSS = `
   .report a { color: inherit; text-decoration: none; }
 }
 `;
-
-const scoreTone = (n: number) => (n >= 65 ? "bg-sage" : n >= 50 ? "bg-warn" : "bg-accent");
-
-/** The area scores with what each is built from written out (the on-screen cards fold that list away). */
-function OpenScoreCards({ scores }: { scores: Scores }) {
-  return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      {scores.areas.map((a) => (
-        <article key={a.id} className="card">
-          <div className="flex items-start justify-between gap-3">
-            <h3 className="text-[18px] leading-snug">{a.title}</h3>
-            <span className="whitespace-nowrap font-display text-[26px] leading-none">{a.score}</span>
-          </div>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line" role="img" aria-label={`${a.score} out of 100`}>
-            <div className={`h-full rounded-full ${scoreTone(a.score)}`} style={{ width: `${a.score}%` }} />
-          </div>
-          <p className="mt-1.5 text-[12px] font-medium uppercase tracking-wider text-muted">{a.band}</p>
-          <p className="mt-2 text-ink-2">{a.about}</p>
-          {a.factors.length > 0 ? (
-            <div className="mt-3 border-t border-line pt-2.5">
-              <p className="eyebrow">What This Is Built From</p>
-              <ul className="mt-2 space-y-1.5 text-[13px] text-ink-2">
-                {a.factors.map((f) => (
-                  <li key={f.label} className="flex justify-between gap-3">
-                    <span>{f.label}</span>
-                    <span className="whitespace-nowrap text-muted">{f.value}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : (
-            <p className="mt-3 border-t border-line pt-2.5 text-[13px] text-muted">No close contacts of this kind between your charts.</p>
-          )}
-        </article>
-      ))}
-    </div>
-  );
-}
 
 function BirthCard({ who, birth }: { who: string; birth: Birth }) {
   return (
@@ -172,9 +135,13 @@ export function Report({ you, them, houses, audience = "member", actions }: Repo
         </div>
       </Section>
 
-      <Section title="Your Scores" intro="The scores compare your charts planet by planet through the elements, after Stephen Arroyo, and add the aspects your planets actually make to each other. Arroyo describes levels of harmony and gives no numbers: the numbers and weights are DateByFate’s own. A low score names where the work is. It is not a verdict.">
+      <Section title="Fated" intro="Close contacts from the Vertex, the lunar nodes and Pluto. This card stands outside the compatibility scores.">
+        <FatedCard fated={fatedBetween(you.chart, them.chart, name)} />
+      </Section>
+
+      <Section title="Your Scores" intro={`Each score starts at a neutral 50 and is moved by the aspects your planets actually make to each other, weighed by planet pair, kind of aspect and closeness, with capped adjustments for natal patterns the other person sets off or supports, house overlays, the composite chart and Juno. The comparison is organised after Stephen Arroyo, who compares charts planet by planet and gives no numbers: the numbers and weights are DateByFate’s own, and the elements are described in words without adding points. Across ${BENCHMARK.pairs} pairs of charts drawn at random, a card runs from about ${BENCHMARK.pooled.p10} to about ${BENCHMARK.pooled.p90} for eight in ten. A low score names where the work is. It is not a verdict.`}>
         <ScoreSummary scores={scores} name={name} />
-        <OpenScoreCards scores={scores} />
+        <div className="mt-4"><ScoreCards scores={scores} open /></div>
       </Section>
 
       <Section title="How Your Charts Meet" intro="The contacts between your two charts, strongest first. No contact is good or bad in itself: the easy ones can make a couple complacent, and the hard ones supply much of the passion and the growth.">

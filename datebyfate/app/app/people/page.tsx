@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/app-shell";
 import { signName } from "@/lib/astro/zodiac";
 import { formatDate } from "@/lib/format";
 import { STATUS_LABEL, statusOf } from "@/lib/people";
-import { scoresBetween } from "@/lib/reading/scores";
+import { BANDS, comparableEvidence, scoresBetween } from "@/lib/reading/scores";
 import { requireUser } from "@/lib/server/auth";
 import { loadContext } from "@/lib/server/readings";
 
@@ -15,6 +15,8 @@ export default async function People() {
   const user = await requireUser();
   const ctx = await loadContext(user.id);
   const people = [...ctx.matches, ...ctx.exes];
+  // The rings are read side by side: when not everyone has a birth time, all of them are scored on the common evidence.
+  const evidence = comparableEvidence([...(ctx.self ? [ctx.self.chart] : []), ...people.map((p) => p.chart)]);
   return (
     <div>
       <PageHeader title="People" subtitle="Everyone you have been with, are with, or have just met. Each one is read with your chart.">
@@ -39,7 +41,7 @@ export default async function People() {
                 <tr key={p.id} className="hover:bg-canvas">
                   <th scope="row" className="px-4 py-3 font-medium"><Link href={`/app/people/${p.id}`} className="link !text-ink inline-flex items-center gap-2.5"><Avatar name={p.name} sunSign={signName(p.chart.bodies.sun.lon)} size={28} />{p.name}</Link></th>
                   <td className="px-4 py-3"><span className={`chip ${statusOf(p) === "past" ? "bg-canvas-2 text-ink-2" : statusOf(p) === "current" ? "bg-accent-50 text-accent" : "bg-sage-50 text-sage-dark"}`}>{STATUS_LABEL[statusOf(p)]}</span></td>
-                  <td className="px-4 py-3">{ctx.self ? <ScoreCell score={scoresBetween(ctx.self.chart, p.chart, p.name)} /> : <span className="text-muted">–</span>}</td>
+                  <td className="px-4 py-3">{ctx.self ? <ScoreCell score={scoresBetween(ctx.self.chart, p.chart, p.name, { evidence })} /> : <span className="text-muted">–</span>}</td>
                   <td className="px-4 py-3">{signName(p.chart.bodies.sun.lon)}</td>
                   <td className="px-4 py-3">{p.chart.moonSignCertain ? signName(p.chart.bodies.moon.lon) : "Uncertain"}</td>
                   <td className="px-4 py-3">{signName(p.chart.bodies.venus.lon)}</td>
@@ -51,6 +53,7 @@ export default async function People() {
           </table>
         </div>
       )}
+      {ctx.self && people.length > 0 && evidence === "common" && <p className="mt-3 max-w-3xl text-[12.5px] text-muted">Not everyone here has a birth time, so these scores use the evidence everyone can supply: no houses, angles or Vertex, and the Moon only where a contact holds through the whole day. Each person’s own page uses the fuller evidence, so a number there can differ.</p>}
     </div>
   );
 }
@@ -58,7 +61,8 @@ export default async function People() {
 /** The overall score as a ring that fills with the score, with the number inside and its band beside it. */
 function ScoreCell({ score }: { score: { overall: number; band: string } }) {
   const r = 15, c = 2 * Math.PI * r;
-  const tone = score.overall >= 62 ? "#5E7266" : score.overall >= 52 ? "#9A6B1F" : "#824B59";
+  // High and above, Mixed, and below Mixed: the bands set from the random-pair benchmark.
+  const tone = score.overall >= BANDS.overall.high ? "#5E7266" : score.overall >= BANDS.overall.mixed ? "#9A6B1F" : "#824B59";
   return (
     <span className="inline-flex items-center gap-2.5">
       <svg viewBox="0 0 40 40" className="size-10 shrink-0" role="img" aria-label={`${score.overall} Out Of 100`}>

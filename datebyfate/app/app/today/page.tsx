@@ -7,7 +7,7 @@ import { POINT_NAMES, signName } from "@/lib/astro/zodiac";
 import { formatDate, plural, titleCase } from "@/lib/format";
 import { STATUS_LABEL, statusOf, type Status } from "@/lib/people";
 import { planetaryDayAt } from "@/lib/reading/hours";
-import { scoresBetween } from "@/lib/reading/scores";
+import { comparableEvidence, scoresBetween } from "@/lib/reading/scores";
 import { leadLine } from "@/lib/reading/transit-condition";
 import { requireUser } from "@/lib/server/auth";
 import { loadContext, relationshipTargets } from "@/lib/server/readings";
@@ -53,8 +53,10 @@ export default async function Today() {
   const chosen = choosePartner(matches);
   const partner = chosen?.person ?? null;
   const scores = partner ? scoresBetween(self.chart, partner.chart, partner.name) : null;
-  const ranked = scores ? scores.areas.filter((a) => a.factors.length > 0 || a.id === "lasting").sort((a, b) => b.score - a.score) : [];
+  const ranked = scores ? scores.areas.filter((a) => a.computed).sort((a, b) => b.score - a.score) : [];
   const highest = ranked[0], lowest = ranked[ranked.length - 1];
+  // The list of people is a comparison: when not everyone has a birth time, all of them are scored on the common evidence.
+  const evidence = comparableEvidence([self.chart, ...people.map((p) => p.chart)]);
 
   /* This week in your chart: the calendar's own periods, swept from a few days back. */
   const week = thisWeek(transitWindows(relationshipTargets(self.chart), now - BEHIND * DAY, 365 + BEHIND, { chart: self.chart, birthDate: self.birth.date }), today, AHEAD);
@@ -223,7 +225,7 @@ export default async function Today() {
                 <li key={p.id} className="flex items-center gap-3 border-b border-line py-2.5">
                   <Link href={`/app/people/${p.id}`} className="link min-w-0 flex-1 truncate !text-ink">{p.name}</Link>
                   <span className={`chip shrink-0 ${STATUS_CHIP[statusOf(p)]}`}>{STATUS_LABEL[statusOf(p)]}</span>
-                  {user.premium && <span className="w-8 shrink-0 text-right font-semibold tabular-nums" title="Overall Compatibility">{scoresBetween(self.chart, p.chart, p.name).overall}<span className="sr-only"> out of 100 overall</span></span>}
+                  {user.premium && <span className="w-8 shrink-0 text-right font-semibold tabular-nums" title="Overall Compatibility">{scoresBetween(self.chart, p.chart, p.name, { evidence }).overall}<span className="sr-only"> out of 100 overall</span></span>}
                 </li>
               ))}
             </ul>

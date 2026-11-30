@@ -3,7 +3,7 @@ import { ARC_OF_INTIMACY } from "@/lib/reading/natal-love";
 import type { Insight, OwnPattern, Placement } from "@/lib/reading/own";
 import type { ElementBalance } from "@/lib/reading/elements";
 import type { DifficultAspect, Gift, Trigger } from "@/lib/reading/triggers";
-import type { Scores } from "@/lib/reading/scores";
+import { AREA_TITLES, BANDS, BENCHMARK_SENTENCE, SETTINGS, signed, type Factor, type Scores } from "@/lib/reading/scores";
 import { GlyphMark } from "@/components/chart/glyphs";
 import { ELEMENT_LABEL, ELEMENT_NAMES, elementClass } from "@/components/chart/palette";
 
@@ -73,57 +73,160 @@ export function InsightCard({ insight, tag, open = false, variant = "card", id, 
   );
 }
 
-const scoreTone = (n: number) => (n >= 65 ? "bg-sage" : n >= 50 ? "bg-warn" : "bg-accent");
+const scoreTone = (n: number) => (n >= BANDS.area.high ? "bg-sage" : n >= BANDS.area.mixed ? "bg-warn" : "bg-accent");
+const LAYER_LABEL: Record<Factor["layer"], string> = { synastry: "Between The Charts", "natal-activation": "Natal Pattern", overlay: "House Overlay", composite: "Composite", juno: "Juno" };
+const pointsTone = (n: number) => (n > 0 ? "text-sage-dark" : n < 0 ? "text-accent" : "text-muted");
 
-/** The overall score, large, with its band. */
-export function ScoreSummary({ scores, name }: { scores: Scores; name: string }) {
-  return (
-    <div className="card flex flex-wrap items-center gap-x-6 gap-y-3">
+/**
+ * The relationship in brief, then the overall number. The synthesis leads and the number is
+ * secondary: the strongest support, the clearest friction and the adjustments that moved a card
+ * the most are named before it. With `detail` false only the number, its band and the benchmark
+ * are shown (for members who cannot see the six cards).
+ */
+export function ScoreSummary({ scores, name, detail = true }: { scores: Scores; name: string; detail?: boolean }) {
+  const number = (
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
       <div className="flex items-baseline gap-2">
-        <span className="font-display text-[44px] leading-none">{scores.overall}</span>
+        <span className={`font-display leading-none ${detail ? "text-[30px]" : "text-[44px]"}`}>{scores.overall}</span>
         <span className="text-muted">/ 100</span>
       </div>
       <div className="min-w-0 flex-1">
         <p className="eyebrow">Overall Compatibility With {name}</p>
-        <p className="mt-1 text-ink-2">{scores.band}. A weighted average of the areas below, with core harmony counting most. Two charts picked at random score about 57, and eight in ten fall between 49 and 66.</p>
+        <p className="mt-1 text-[13.5px] text-ink-2">{scores.band}. A weighted average of the six cards, with Core Harmony counting most. {BENCHMARK_SENTENCE}</p>
       </div>
+    </div>
+  );
+  if (!detail) return <div className="card">{number}</div>;
+  const line = (label: string, f: Factor) => (
+    <div>
+      <dt className="eyebrow">{label}</dt>
+      <dd className="mt-1 text-[13.5px] text-ink-2">
+        <span className="font-medium text-ink">{f.label}</span> · {AREA_TITLES[f.area]} · <span className={`whitespace-nowrap font-medium ${pointsTone(f.points)}`}>{f.support ? signed(f.support) : ""}{f.support && f.effort ? " / " : ""}{f.effort ? signed(f.effortAfter ?? f.effort) : ""}</span>
+      </dd>
+    </div>
+  );
+  return (
+    <div className="card">
+      <p className="eyebrow">You And {name}: What The Scores Rest On</p>
+      <p className="mt-2 text-ink-2">{scores.synthesis}</p>
+      <dl className="mt-4 grid gap-4 border-t border-line pt-4 md:grid-cols-2">
+        {scores.strongest && line("Strongest Support", scores.strongest)}
+        {scores.friction && line("Clearest Friction", scores.friction)}
+        {scores.changed.length > 0 && (
+          <div className="md:col-span-2">
+            <dt className="eyebrow">What Changed The Score</dt>
+            <dd className="mt-1">
+              <ul className="space-y-1 text-[13.5px] text-ink-2">
+                {scores.changed.map((f) => (
+                  <li key={`${f.area}-${f.label}`} className="flex justify-between gap-3">
+                    <span>{f.label} · {AREA_TITLES[f.area]}</span>
+                    <span className={`whitespace-nowrap font-medium ${pointsTone(f.points)}`}>{signed(f.points)}</span>
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        )}
+      </dl>
+      <div className="mt-4 border-t border-line pt-4">{number}</div>
+      <p className="mt-3 text-[12px] font-medium uppercase tracking-wider text-muted">{scores.coverage.label} · Scoring Version {scores.version}</p>
+      <p className="mt-1 text-[12.5px] text-muted">{scores.coverage.summary}</p>
     </div>
   );
 }
 
-/** One card per area: the score, a bar, and the links it was built from. */
-export function ScoreCards({ scores }: { scores: Scores }) {
+/**
+ * One card per area. The synthesis comes first, then the two things the card shows separately
+ * (support and effort, or their equivalents), then every factor with its signed points and the
+ * caps that were applied. `open` lays the factor list open, for print and report views.
+ */
+export function ScoreCards({ scores, open = false }: { scores: Scores; open?: boolean }) {
   return (
-    <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
-      {scores.areas.map((a) => (
-        <article key={a.id} className="card">
-          <div className="flex items-start justify-between gap-3">
-            <h3 className="text-[18px] leading-snug">{a.title}</h3>
-            <span className="whitespace-nowrap font-display text-[26px] leading-none">{a.score}</span>
-          </div>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line" role="img" aria-label={`${a.score} out of 100`}>
-            <div className={`h-full rounded-full ${scoreTone(a.score)}`} style={{ width: `${a.score}%` }} />
-          </div>
-          <p className="mt-1.5 text-[12px] font-medium uppercase tracking-wider text-muted">{a.band}</p>
-          <p className="mt-2 text-ink-2">{a.about}</p>
-          {a.highlights.map((h) => <p key={h} className="mt-2 rounded-lg bg-sage-50 px-3 py-2 text-[13.5px] text-ink">{h}</p>)}
-          {a.factors.length > 0 ? (
-            <details className="mt-3 border-t border-line pt-2.5">
-              <summary className="cursor-pointer text-[13px] font-medium text-accent">What This Is Built From ({a.factors.length})</summary>
-              <ul className="mt-2 space-y-1.5 text-[13px] text-ink-2">
-                {a.factors.map((f) => (
-                  <li key={f.label} className="flex justify-between gap-3">
-                    <span>{f.label}</span>
-                    <span className="whitespace-nowrap text-muted">{f.value}</span>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          ) : (
-            <p className="mt-3 border-t border-line pt-2.5 text-[13px] text-muted">No close contacts of this kind between your charts.</p>
-          )}
-        </article>
-      ))}
+    <div className={`grid gap-4 lg:grid-cols-2 ${open ? "" : "xl:grid-cols-3"}`}>
+      {scores.areas.map((a) => {
+        const built = (
+          <>
+            <ul className="mt-2 space-y-2.5 text-[13px] text-ink-2">
+              {a.factors.map((f) => (
+                <li key={f.label}>
+                  <div className="flex justify-between gap-3">
+                    <span className="font-medium text-ink">{f.label}</span>
+                    <span className="whitespace-nowrap font-medium">
+                      {f.support > 0 && <span className="text-sage-dark">{signed(f.support)}</span>}
+                      {f.support > 0 && f.effort < 0 && <span className="text-muted"> / </span>}
+                      {f.effort < 0 && <span className="text-accent">{signed(f.effort)}{f.effortAfter !== undefined ? ` → ${signed(f.effortAfter)}` : ""}</span>}
+                      {!f.support && !f.effort && <span className="text-muted">0</span>}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-[11.5px] font-medium uppercase tracking-wider text-muted">{LAYER_LABEL[f.layer]} · {f.role === "primary" ? "Primary" : "Adjustment"}</p>
+                  <p className="mt-0.5 text-muted">{f.note}</p>
+                </li>
+              ))}
+            </ul>
+            {a.caps.length > 0 && (
+              <div className="mt-3">
+                <p className="text-[11.5px] font-medium uppercase tracking-wider text-muted">Caps Applied</p>
+                <ul className="mt-1 space-y-1 text-[13px] text-muted">{a.caps.map((c) => <li key={c}>{c}</li>)}</ul>
+              </div>
+            )}
+            <p className="mt-3 text-[12.5px] text-muted">Every card starts at {SETTINGS.base}. Primary contacts count in full; adjustments are capped for each kind. The elements are described in the summary above and carry no points.</p>
+          </>
+        );
+        return (
+          <article key={a.id} className="card">
+            <div className="flex items-start justify-between gap-3">
+              <h3 className="text-[18px] leading-snug">{a.title}</h3>
+              {a.computed ? <span className="whitespace-nowrap font-display text-[22px] leading-none text-ink-2">{a.score}</span> : <span className="chip whitespace-nowrap bg-canvas-2 text-ink-2">Not Scored</span>}
+            </div>
+            <p className="mt-2 text-ink">{a.synthesis}</p>
+            {a.computed && (
+              <>
+                <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-line pt-3 text-[13px]">
+                  {a.facets.map((f) => (
+                    <div key={f.label}>
+                      <dt className="text-[11.5px] font-medium uppercase tracking-wider text-muted">{f.label}</dt>
+                      <dd className={`mt-0.5 font-medium ${pointsTone(f.points)}`}>{signed(f.points)}</dd>
+                    </div>
+                  ))}
+                  {a.adjustments !== 0 && (
+                    <div className="col-span-2">
+                      <dt className="text-[11.5px] font-medium uppercase tracking-wider text-muted">Adjustments, After Caps</dt>
+                      <dd className={`mt-0.5 font-medium ${pointsTone(a.adjustments)}`}>{signed(a.adjustments)}</dd>
+                    </div>
+                  )}
+                </dl>
+                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-line" role="img" aria-label={`${a.score} out of 100`}>
+                  <div className={`h-full rounded-full ${scoreTone(a.score)}`} style={{ width: `${a.score}%` }} />
+                </div>
+                <p className="mt-1.5 text-[12px] font-medium uppercase tracking-wider text-muted">{a.band}</p>
+              </>
+            )}
+            <p className="mt-2 text-[13.5px] text-ink-2">{a.about}</p>
+            {a.highlights.map((h) => <p key={h} className="mt-2 rounded-lg bg-sage-50 px-3 py-2 text-[13.5px] text-ink">{h}</p>)}
+            {a.context.length > 0 && (
+              <div className="mt-3">
+                <p className="text-[11.5px] font-medium uppercase tracking-wider text-muted">Natal Condition Of The Planets Involved</p>
+                <ul className="mt-1 space-y-1 text-[13px] text-ink-2">{a.context.map((c) => <li key={c}>{c}</li>)}</ul>
+              </div>
+            )}
+            {a.factors.length > 0 ? (
+              open ? (
+                <div className="mt-3 border-t border-line pt-2.5">
+                  <p className="eyebrow">What This Is Built From</p>
+                  {built}
+                </div>
+              ) : (
+                <details className="mt-3 border-t border-line pt-2.5">
+                  <summary className="cursor-pointer text-[13px] font-medium text-accent">What This Is Built From ({a.factors.length})</summary>
+                  {built}
+                </details>
+              )
+            ) : (
+              <p className="mt-3 border-t border-line pt-2.5 text-[13px] text-muted">No close contacts of this kind between your charts.</p>
+            )}
+          </article>
+        );
+      })}
     </div>
   );
 }

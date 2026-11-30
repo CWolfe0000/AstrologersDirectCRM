@@ -235,7 +235,11 @@ describe("the extra points between two charts", () => {
     const plain = coupleReport(bare(me), bare(sam), "Sam");
     expect(plain.extras).toEqual([]);
     expect({ ...report, extras: [] }).toEqual(plain);
-    expect(scoresBetween(me, sam, "Sam")).toEqual(scoresBetween(bare(me), bare(sam), "Sam"));
+    // Chiron and the Vertex never reach the scores. Juno alone can add up to 2 points to Commitment & Stability
+    // (tests/unit/scores.test.ts); between these two charts it makes no qualifying contact, so every card is unchanged.
+    const scored = scoresBetween(me, sam, "Sam"), unscored = scoresBetween(bare(me), bare(sam), "Sam");
+    expect(scored.areas).toEqual(unscored.areas);
+    expect(scored.overall).toBe(unscored.overall);
   });
 });
 

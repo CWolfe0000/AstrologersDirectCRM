@@ -14,12 +14,13 @@ const span = (w: Window) => `${w.active ? "Under Way" : formatDate(w.start)} –
  *
  * When the periods have been read through the birth chart (`Window.condition`), the planet's natal
  * condition is said once under the card's heading, and each period gets an "In Your Chart" block of
- * one-sentence lines: the profection year, a natal aspect the transit repeats, and the planet's
- * dignity in the sign it is passing through. The planet with the heaviest period comes first.
+ * one-sentence lines: the profection year, a natal aspect the transit repeats or a natal theme it
+ * brings forward, and the planet's dignity in the sign it is passing through. A Major period says
+ * why in one sentence (`Window.rank.why`). The planet with the highest-ranked period comes first.
  */
 export function TransitGroups({ windows }: { windows: Window[] }) {
-  const heaviest = (planet: string) => Math.max(...windows.filter((w) => w.planet === planet).map((w) => w.condition?.weight ?? 1));
-  // A stable sort: planets of equal weight stay in the order their first period starts.
+  const heaviest = (planet: string) => Math.max(...windows.filter((w) => w.planet === planet).map((w) => w.rank?.score ?? 0));
+  // A stable sort: planets of equal rank stay in the order their first period starts.
   const planets = [...new Set(windows.map((w) => w.planet))].sort((a, b) => heaviest(b) - heaviest(a));
   return (
     <div className="grid gap-4">
@@ -49,6 +50,7 @@ export function TransitGroups({ windows }: { windows: Window[] }) {
                     <p className="mt-1 text-sm text-muted">
                       {w.passes.length ? `Exact ${w.passes.map((p) => `${formatDate(p.date)}${p.retrograde ? " (retrograde, an inward pass)" : ""}`).join(", ")}.` : `Closest ${formatDate(w.peak)}, not exact within the year.`}
                     </p>
+                    {w.major && w.rank?.why && <p className="mt-1 text-sm text-ink-2">{w.rank.why}</p>}
                     {w.condition && periodLines(w.condition).length > 0 && (
                       <div className="mt-2 rounded-lg bg-canvas px-3 py-2">
                         <p className="heading text-[12px] font-semibold text-ink">In Your Chart</p>

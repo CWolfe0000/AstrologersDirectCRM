@@ -103,9 +103,9 @@ export const AREA_COLUMNS: { id: AreaId; label: string }[] = [
   { id: "identity", label: "Core Harmony" },
   { id: "emotional", label: "Emotional" },
   { id: "love", label: "Love Language" },
-  { id: "intellectual", label: "Intellectual" },
-  { id: "physical", label: "Physical" },
-  { id: "lasting", label: "Staying Power" },
+  { id: "intellectual", label: "Communication" },
+  { id: "physical", label: "Chemistry" },
+  { id: "lasting", label: "Commitment & Stability" },
 ];
 
 export type Column = "overall" | AreaId;
@@ -121,8 +121,8 @@ export interface ScoreRow {
 }
 
 export function scoreRow(person: { id: string; name: string; kind: PersonKind; status?: Status | null }, scores: Scores): ScoreRow {
-  // Staying Power is low by design when there are no contacts; any other area with nothing to weigh was not computed.
-  const areas = Object.fromEntries(scores.areas.map((a) => [a.id, a.factors.length === 0 && a.id !== "lasting" ? null : a.score])) as Record<AreaId, number | null>;
+  // A card whose evidence is not available (the Moon without a birth time) was not computed.
+  const areas = Object.fromEntries(scores.areas.map((a) => [a.id, a.computed ? a.score : null])) as Record<AreaId, number | null>;
   return { id: person.id, name: person.name, status: statusOf(person), overall: scores.overall, areas };
 }
 

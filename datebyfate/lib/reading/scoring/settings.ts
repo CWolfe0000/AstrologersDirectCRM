@@ -259,21 +259,22 @@ export interface Distribution { min: number; p10: number; p25: number; median: n
  * `untimed`: the same pairs with the second person's birth time removed.
  * `common`: the same pairs on the common evidence set used when a comparison mixes known and unknown birth times.
  */
-export const BENCHMARK: { version: string; pairs: number; seed: string; timed: Record<"overall" | AreaId, Distribution>; untimed: Record<"overall", Distribution>; common: Record<"overall", Distribution> } = {
+export const BENCHMARK: { version: string; pairs: number; seed: string; timed: Record<"overall" | AreaId, Distribution>; pooled: Distribution; untimed: Record<"overall", Distribution>; common: Record<"overall", Distribution> } = {
   version: SCORING_VERSION,
   pairs: 600,
   seed: "datebyfate-scores-v2",
   timed: {
-    overall: { min: 0, p10: 0, p25: 0, median: 0, p75: 0, p90: 0, max: 0 },
-    identity: { min: 0, p10: 0, p25: 0, median: 0, p75: 0, p90: 0, max: 0 },
-    emotional: { min: 0, p10: 0, p25: 0, median: 0, p75: 0, p90: 0, max: 0 },
-    love: { min: 0, p10: 0, p25: 0, median: 0, p75: 0, p90: 0, max: 0 },
-    intellectual: { min: 0, p10: 0, p25: 0, median: 0, p75: 0, p90: 0, max: 0 },
-    physical: { min: 0, p10: 0, p25: 0, median: 0, p75: 0, p90: 0, max: 0 },
-    lasting: { min: 0, p10: 0, p25: 0, median: 0, p75: 0, p90: 0, max: 0 },
+    overall: { min: 44, p10: 50, p25: 52, median: 53, p75: 55, p90: 57, max: 61 },
+    identity: { min: 36, p10: 46, p25: 49, median: 52, p75: 55, p90: 59, max: 69 },
+    emotional: { min: 24, p10: 42, p25: 47, median: 50, p75: 54, p90: 59, max: 70 },
+    love: { min: 39, p10: 48, p25: 52, median: 56, p75: 59, p90: 63, max: 80 },
+    intellectual: { min: 37, p10: 46, p25: 50, median: 54, p75: 58, p90: 62, max: 78 },
+    physical: { min: 41, p10: 49, p25: 51, median: 55, p75: 59, p90: 64, max: 77 },
+    lasting: { min: 39, p10: 48, p25: 51, median: 56, p75: 59, p90: 64, max: 83 },
   },
-  untimed: { overall: { min: 0, p10: 0, p25: 0, median: 0, p75: 0, p90: 0, max: 0 } },
-  common: { overall: { min: 0, p10: 0, p25: 0, median: 0, p75: 0, p90: 0, max: 0 } },
+  pooled: { min: 24, p10: 46, p25: 50, median: 53, p75: 58, p90: 62, max: 83 },
+  untimed: { overall: { min: 45, p10: 50, p25: 51, median: 52, p75: 54, p90: 55, max: 59 } },
+  common: { overall: { min: 46, p10: 49, p25: 51, median: 52, p75: 53, p90: 55, max: 59 } },
 };
 
 /**
@@ -282,6 +283,6 @@ export const BENCHMARK: { version: string; pairs: number; seed: string; timed: R
  * Low the lowest tenth. `area` is for one card (the six cards pooled), `overall` for the overall number.
  */
 export const BANDS = {
-  area: { veryHigh: 0, high: 0, mixed: 0, low: 0 },
-  overall: { veryHigh: 0, high: 0, mixed: 0, low: 0 },
+  area: { veryHigh: BENCHMARK.pooled.p90, high: BENCHMARK.pooled.p75, mixed: BENCHMARK.pooled.p25, low: BENCHMARK.pooled.p10 },
+  overall: { veryHigh: BENCHMARK.timed.overall.p90, high: BENCHMARK.timed.overall.p75, mixed: BENCHMARK.timed.overall.p25, low: BENCHMARK.timed.overall.p10 },
 };

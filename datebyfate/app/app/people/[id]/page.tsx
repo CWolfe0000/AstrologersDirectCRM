@@ -9,6 +9,7 @@ import { removePerson } from "@/app/actions";
 import { PageHeader } from "@/components/app-shell";
 import { AspectGrid, AspectTable, PlacementsTable } from "@/components/chart/tables";
 import { ChartWheel } from "@/components/chart/wheel";
+import { FatedCard } from "@/components/fated";
 import { GiftList, InsightCard, Locked, NoteList, ScoreCards, ScoreSummary, Section, TriggerList } from "@/components/reading";
 import { Tabs } from "@/components/tabs";
 import { TransitGroups } from "@/components/transit-card";
@@ -18,7 +19,7 @@ import { composite as readComposite } from "@/lib/reading/composite";
 import { coupleReport } from "@/lib/reading/couple";
 import { attunement } from "@/lib/reading/elements";
 import { checkAgainst } from "@/lib/reading/exes";
-import { scoresBetween } from "@/lib/reading/scores";
+import { BENCHMARK, BENCHMARK_SENTENCE, fatedBetween, scoresBetween } from "@/lib/reading/scores";
 import { stelliumBetween } from "@/lib/reading/stellium";
 import { difficultAspects, gifts } from "@/lib/reading/triggers";
 import { requireUser } from "@/lib/server/auth";
@@ -151,9 +152,9 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
     if (!user.premium)
       return (
         <>
-          <ScoreSummary scores={scores} name={person.name} />
+          <ScoreSummary scores={scores} name={person.name} detail={false} />
           <div className="card mx-auto mt-5 max-w-[560px]"><ChartWheel chart={self.chart} outer={person.chart} label="Your Birth Chart" outerLabel={`${person.name}’s Planets`} /></div>
-          <div className="mt-6">{locked(`${plural(report.fusions.length + report.flowing.length, "Flowing Contact")} And ${plural(report.challenging.length, "Challenging Contact")} Between Your Charts`, "Subscribe to see your scores for love language, emotional, intellectual and physical compatibility and staying power, and to read each contact, your elements together, where you land in each other’s lives, and the full aspect grid.")}</div>
+          <div className="mt-6">{locked(`${plural(report.fusions.length + report.flowing.length, "Flowing Contact")} And ${plural(report.challenging.length, "Challenging Contact")} Between Your Charts`, "Subscribe to see your scores for core harmony, emotional compatibility, love language, communication, chemistry, and commitment and stability, with what each is built from, and to read each contact, your elements together, where you land in each other’s lives, and the full aspect grid.")}</div>
         </>
       );
     return (
@@ -166,15 +167,17 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
             aside={
               <div className="rounded-xl border border-line bg-canvas p-4">
                 <p className="eyebrow">Overall Compatibility With {person.name}</p>
-                <p className="mt-1 flex items-baseline gap-2"><span className="font-display text-[48px] leading-none">{scores.overall}</span><span className="text-muted">/ 100 · {scores.band}</span></p>
+                <p className="mt-1 flex items-baseline gap-2"><span className="font-display text-[30px] leading-none">{scores.overall}</span><span className="text-muted">/ 100 · {scores.band}</span></p>
                 <ScoreRadar scores={scores} label={`You And ${person.name}`} />
-                <p className="text-[12.5px] text-muted">Two charts picked at random score about 57, and eight in ten fall between 49 and 66.</p>
+                <p className="text-[12.5px] text-muted">{BENCHMARK_SENTENCE}</p>
               </div>
             }
           />
         </div>
+        <FatedCard fated={fatedBetween(self.chart, person.chart, person.name)} className="mb-5" />
+        <ScoreSummary scores={scores} name={person.name} />
         <div className="mt-5"><ScoreCards scores={scores} /></div>
-        <p className="mt-3 max-w-3xl text-[12.5px] text-muted">The scores compare your charts planet by planet through the elements, after Stephen Arroyo, and add the aspects your planets actually make to each other. Arroyo describes levels of harmony and gives no numbers: the numbers and weights are Datebyfate’s own. A low score names where the work is. It is not a verdict.</p>
+        <p className="mt-3 max-w-3xl text-[12.5px] text-muted">Each score starts at a neutral 50 and is moved by the aspects your planets actually make to each other, weighed by planet pair, kind of aspect and closeness, with capped adjustments for natal patterns the other person sets off or supports, house overlays, the composite chart and Juno. The comparison is organised after Stephen Arroyo, who compares charts planet by planet and gives no numbers: the numbers and weights are DateByFate’s own, and the elements are described in words without adding points. Across {BENCHMARK.pairs} pairs of charts drawn at random, eight in ten cards fall between {BENCHMARK.pooled.p10} and {BENCHMARK.pooled.p90}. A low score names where the work is. It is not a verdict.</p>
         <div className="mt-8 grid gap-5 xl:grid-cols-[minmax(0,560px)_1fr]">
           <div className="card self-start">
             <ChartWheel chart={self.chart} outer={person.chart} label="Your Birth Chart" outerLabel={`${person.name}’s Planets`} />
@@ -203,7 +206,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
             {report.challenging.length ? <div className="grid gap-4 lg:grid-cols-2">{report.challenging.map((i) => <InsightCard key={i.title} insight={i} />)}</div> : <p className="card text-ink-2">No close squares or oppositions between the two charts. That is comfortable, and it can leave a couple short of spark.</p>}
           </div>
         </Section>
-        <Section title="Chiron, Juno And The Vertex Between You" intro="Each person’s Chiron, Juno and Vertex on the other’s Sun, Moon, Venus, Mars and rising sign, closest first. Chiron marks a tender place that is also a place of skill, Juno the terms on which a person commits, and the Vertex a meeting that feels appointed. They count by close contact only: within 3° for Chiron and Juno, and by conjunction within 2° for the Vertex. They are read beside the contacts above and do not change your scores.">
+        <Section title="Chiron, Juno And The Vertex Between You" intro="Each person’s Chiron, Juno and Vertex on the other’s Sun, Moon, Venus, Mars and rising sign, closest first. Chiron marks a tender place that is also a place of skill, Juno the terms on which a person commits, and the Vertex a meeting that feels appointed. They count by close contact only: within 3° for Chiron and Juno, and by conjunction within 2° for the Vertex. Chiron and the Vertex are read beside the contacts above and do not change your scores. Juno adds a small, capped amount to Commitment & Stability when it is within 2° of the other person’s Venus, Moon, Saturn or Descendant and a Saturn contact has already established that theme; the close Vertex contacts are also gathered on the Fated card above.">
           {report.extras.length ? <div className="grid gap-4 lg:grid-cols-2">{report.extras.map((i) => <InsightCard key={i.title} insight={i} />)}</div> : <p className="card text-ink-2">No close contacts from Chiron, Juno or the Vertex between your two charts.</p>}
         </Section>
         <Section title="Your Elements Together" intro="Whether the two of you run on the same kind of energy. Where your elements are in tune you feed each other; where they are not, it takes energy. None of this decides the outcome.">

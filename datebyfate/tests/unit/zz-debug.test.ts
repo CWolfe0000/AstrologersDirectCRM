@@ -1,13 +1,16 @@
 import { it } from "vitest";
 import { scoresBetween, fatedBetween } from "@/lib/reading/scores";
-import { personA, personB } from "./scores-fixtures";
+import { chart } from "./scores-fixtures";
+const QUIET = { sun: 3, moon: 48, mercury: 14, venus: 71, mars: 126, jupiter: 160, saturn: 205, uranus: 228, neptune: 262, pluto: 296, node: 331 };
 it("debug", () => {
-  const s = scoresBetween(personA, personB, "Person B");
-  console.log(s.overall, s.band, "\n", s.synthesis, "\n", s.changed.map((f) => f.label + " " + f.points));
-  for (const a of s.areas) {
-    console.log(`\n== ${a.title} ${a.score} ${a.band} | ${a.facets.map((f) => f.label + " " + f.points).join(" | ")} | adj ${a.adjustments}\n${a.synthesis}\n caps: ${a.caps.join(" / ")}\n ctx: ${a.context.join(" / ")}\n hl: ${a.highlights.join(" / ")}`);
-    for (const f of a.factors) console.log(`  [${f.layer}/${f.role}] ${f.label} :: +${f.support} ${f.effort}${f.effortAfter !== undefined ? "→" + f.effortAfter : ""} (${f.experiencedBy})\n      ${f.note}`);
+  const out: string[] = [];
+  for (let k = 1; k < 360; k++) {
+    const rot = Object.fromEntries(Object.entries(QUIET).map(([id, l]) => [id, (l + k) % 360]));
+    const a = chart({ asc: 100, bodies: {}, juno: 20, vertex: 250 }), b = chart({ asc: (100 + k) % 360, bodies: rot, juno: (20 + k) % 360, vertex: (250 + k) % 360 });
+    const s = scoresBetween(a, b, "B");
+    const n = s.areas.reduce((t, x) => t + x.factors.length, 0);
+    const f = fatedBetween(a, b, "B").signatures.length;
+    if (n <= 1) out.push(`${k}:${n}:${f}:${s.prominent.length}`);
   }
-  console.log(JSON.stringify(fatedBetween(personA, personB, "Person B"), null, 1));
-  console.log(JSON.stringify(s.coverage), s.notes);
+  console.log(out.join(" "));
 });

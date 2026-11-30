@@ -1,7 +1,7 @@
 import type { Scores } from "@/lib/reading/scores";
 
 /** What the radar needs of a set of scores: the overall number and the six areas. */
-export type RadarScores = Pick<Scores, "overall"> & { areas: Pick<Scores["areas"][number], "id" | "title" | "score">[] };
+export type RadarScores = Pick<Scores, "overall"> & { areas: (Pick<Scores["areas"][number], "id" | "title" | "score"> & { computed?: boolean })[] };
 
 export interface ScoreRadarProps {
   scores: RadarScores;
@@ -31,7 +31,8 @@ const clamp = (n: number) => Math.min(100, Math.max(0, n));
  * SVG; the numbers are repeated as a visually hidden list for screen readers.
  */
 export function ScoreRadar({ scores, label = "Your Scores", compare, className = "" }: ScoreRadarProps) {
-  const areas = scores.areas;
+  // A card that could not be scored (the Moon without a birth time) has no axis.
+  const areas = scores.areas.filter((a) => a.computed !== false);
   const n = areas.length;
   if (n < 3) return null;
   const at = (i: number, value: number, extra = 0) => {

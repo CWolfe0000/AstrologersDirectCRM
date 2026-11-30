@@ -1,11 +1,11 @@
 import "server-only";
 import type { BodyId, Chart } from "@/lib/astro/types";
 import { eclipticToRA, separation } from "@/lib/astro/spherical";
-import { POINT_NAMES, SIGNS, aspectBetween, houseOf, ordinal, signIndex, type Orbs } from "@/lib/astro/zodiac";
+import { POINT_NAMES, SIGNS, aspectBetween, houseOf, ordinal, signIndex, type AspectName, type Orbs } from "@/lib/astro/zodiac";
 import { ARRIVES, FUNCTION, TRANSIT_LINE, HOUSE_TRANSIT, LIFE_CYCLE, PROGRESSED_MOON_HOUSE, PROGRESSED_MOON_SIGN, PROGRESSED_OTHER, PROGRESSED_VENUS, TRANSIT, TRIGGER } from "@/lib/reading/forecast";
 import type { Insight } from "@/lib/reading/own";
 import { TARGET_AREA } from "@/lib/reading/text";
-import { MAJOR_SIGNIFICANCE, significance, transitReader, type TransitCondition } from "@/lib/reading/transit-condition";
+import { TRANSIT_RANKING, contactScore, rankTransit, transitReader, type TransitCondition, type TransitEvidence, type TransitRank } from "@/lib/reading/transit-condition";
 import { bodiesAt, housesFromRamc } from "./swiss";
 
 export interface Target {
@@ -36,14 +36,19 @@ export interface Window {
   active: boolean;
   /** Still within range at the end of the period looked at. */
   ongoing: boolean;
+  /** The closest the transit gets within the period looked at, in degrees from exact. */
+  closest?: number;
   /**
-   * Saturn, Uranus, Neptune or Pluto on the Sun, Moon or an angle: the periods everything else is
-   * read in the light of. Also any period made by the planet that rules the profection year it is
-   * exact in (a weight of `MAJOR_WEIGHT` or more), when the windows are read through a birth chart.
+   * The periods everything else is read in the light of: `rank.score` at or above
+   * `TRANSIT_RANKING.major`. A period is ranked on its own evidence (the point, the aspect, how
+   * close it gets, the planet), then boosted for a natal theme, for supporting evidence and for the
+   * year ruler. Supportive periods can be Major.
    */
   major: boolean;
-  /** Made by the planet that rules the year by annual profection: its own label, separate from Major. */
+  /** Made by the planet that rules the year by annual profection: its own label, whether or not the period is Major. */
   yearRuler?: boolean;
+  /** Why the period ranks where it does: the score, its parts and, when Major, the reason in one sentence. Always set by `transitWindows`. */
+  rank?: TransitRank;
   /**
    * The transit read through the birth chart: the planet's natal condition, its dignity in the
    * sign it is passing through, a natal aspect it repeats, and the profection year. Set only when
@@ -70,24 +75,29 @@ export const MOVERS: { id: BodyId; orb: number; angles: number[] }[] = [
   { id: "pluto", orb: 2, angles: [0, 90, 180] },
 ];
 const ASPECT_WORD: Record<number, string> = { 0: "conjunct", 90: "square", 120: "trine", 180: "opposite" };
-const MAJOR_TARGETS = new Set(["sun", "moon", "axis", "c-sun", "c-moon", "c-asc", "c-mc"]);
+const ASPECT_NAME: Record<number, AspectName> = { 0: "conjunction", 90: "square", 120: "trine", 180: "opposition" };
+/** Targets that stand for a whole axis: a planet opposite the point is conjunct the other end. */
+const AXES = new Set(["axis", "c-asc", "c-mc"]);
 const DAY = 86_400_000;
 
 /**
  * Periods in the coming year when a slow planet is working on a relationship point. The
  * retrograde passes of one transit fall inside one period, as one process.
  *
- * With `natal` (the birth chart the targets come from) each period also carries its `condition`,
- * and a period weighted to `MAJOR_WEIGHT` or more is marked Major. Periods that start on the same
- * day are ordered Major first, then by weight.
+ * Every period carries its `rank` (`rankTransit`, by the numbers in `TRANSIT_RANKING`) and is
+ * Major when the rank reaches the threshold. With `natal` (the birth chart the targets come from)
+ * each period also carries its `condition`, and the rank takes in what only the birth chart can
+ * say: a natal theme the transit activates, Jupiter or Saturn in the 5th or 7th house at the peak,
+ * and the year ruler. Periods that start on the same day are ordered by rank.
  */
 export function transitWindows(targets: Target[], fromMs = Date.now(), days = 365, natal?: NatalFrame): Window[] {
   const read = natal ? transitReader(natal.chart, natal) : null;
-  const weight = (w: Window) => w.condition?.weight ?? 1;
   const t0 = Math.floor(fromMs / DAY) * DAY + DAY / 2;
   const sky = Array.from({ length: days + 1 }, (_, d) => bodiesAt(t0 + d * DAY, MOVERS.map((m) => m.id)));
   const date = (d: number) => new Date(t0 + d * DAY).toISOString().slice(0, 10);
   const out: Window[] = [];
+  /** What each period is ranked on, and the day of its peak; in step with `out`. */
+  const found: { evidence: TransitEvidence; peak: number }[] = [];
   for (const m of MOVERS)
     for (const target of targets)
       for (const angle of m.angles) {
@@ -110,6 +120,21 @@ export function transitWindows(targets: Target[], fromMs = Date.now(), days = 36
             // Read through the birth chart on the exact dates, or on the closest one when it is never exact.
             const at = (passes.length ? passes.map((p) => p.date) : [date(peak)]).map((iso) => ({ date: iso, lon: sky[Math.round((Date.parse(iso + "T12:00:00Z") - t0) / DAY)]![m.id].lon }));
             const condition = read?.(m.id, target, at);
+            const onAxis = AXES.has(target.id);
+            found.push({
+              peak,
+              evidence: {
+                planet: m.id,
+                target: target.id,
+                aspect: onAxis && angle === 180 ? "conjunction" : ASPECT_NAME[angle]!,
+                exact: passes.length > 0,
+                closest: best,
+                orb: m.orb,
+                natal: condition?.natalLink ?? null,
+                yearRuler: !!condition?.yearLord,
+                touches: target.id === "axis" && angle !== 90 ? (angle === 0 ? "your Ascendant" : "your Descendant") : TARGET_AREA[target.id]!.split(",")[0],
+              },
+            });
             out.push({
               planet: m.id,
               title: t.name,
@@ -124,7 +149,8 @@ export function transitWindows(targets: Target[], fromMs = Date.now(), days = 36
               passes,
               active: start === 0,
               ongoing: end === days,
-              major: significance(m.id, MAJOR_TARGETS.has(target.id), condition?.weight ?? 1) >= MAJOR_SIGNIFICANCE,
+              closest: best,
+              major: false,
               yearRuler: !!condition?.yearLord,
               ...(condition ? { condition } : {}),
             });
@@ -132,7 +158,24 @@ export function transitWindows(targets: Target[], fromMs = Date.now(), days = 36
           }
         }
       }
-  return out.sort((a, b) => a.start.localeCompare(b.start) || Number(b.major) - Number(a.major) || weight(b) - weight(a) || a.end.localeCompare(b.end));
+  // Supporting evidence needs every period in hand: another planet's period in range on this one's peak, or Jupiter or Saturn in the natal 5th or 7th house then.
+  const cusps = natal?.chart.houses?.cusps;
+  out.forEach((w, i) => {
+    const { evidence, peak } = found[i]!;
+    const support: string[] = [];
+    out.forEach((other, j) => {
+      if (other.planet === w.planet || other.start > w.peak || other.end < w.peak) return;
+      if (contactScore(found[j]!.evidence) >= TRANSIT_RANKING.supportMinContact) support.push(`${other.basis.split(",")[0]} is in range`);
+    });
+    if (cusps)
+      for (const p of ["jupiter", "saturn"] as const) {
+        const house = houseOf(sky[peak]![p].lon, cusps);
+        if (p !== w.planet && (house === 5 || house === 7)) support.push(`${POINT_NAMES[p]} is in your ${ordinal(house)} house`);
+      }
+    w.rank = rankTransit({ ...evidence, support });
+    w.major = w.rank.major;
+  });
+  return out.sort((a, b) => a.start.localeCompare(b.start) || b.rank!.score - a.rank!.score || a.end.localeCompare(b.end));
 }
 
 export interface HousePassage extends Insight {

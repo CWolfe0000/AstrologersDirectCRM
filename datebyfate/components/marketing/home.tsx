@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ScoreRadar } from "@/components/chart/radar";
+import { BENCHMARK, BENCHMARK_SENTENCE } from "@/lib/reading/scores";
 import { ChartWheel } from "@/components/chart/wheel";
 import { InsightCard } from "@/components/reading";
 import { PRICES } from "@/lib/plans";
@@ -33,7 +34,7 @@ const FEATURES = [
 const FAQ = [
   { q: "Do I Need To Know My Birth Time?", a: "No. Without it you still get your Venus, Mars and Sun readings and most of your dynamics. Your rising sign and the section on who you are drawn to need a time, and you can add it later." },
   { q: "I Don’t Know My Exes’ Birth Times. Does It Still Work?", a: "Yes. A birth date is enough. We leave out the parts of their chart that depend on the time and use the rest." },
-  { q: "What Does The Score Tell Me?", a: "Where to look. The overall number is a weighted average of six areas, and two charts picked at random score about 57. Under every score you get the specific contacts it was built from, sorted into what flows and what challenges, in plain words." },
+  { q: "What Does The Score Tell Me?", a: `Where to look. The overall number is a weighted average of six areas (Core Harmony, Emotional Compatibility, Love Language, Communication, Chemistry, and Commitment & Stability), and two charts picked at random score about ${BENCHMARK.timed.overall.median}. Under every score you get the specific contacts it was built from, with what each adds and what it asks for, in plain words.` },
   { q: "Is The Pattern Real Or Coincidence?", a: "With two or three partners, some repeats always happen by chance. So we measure it: every repeat is compared with how often it shows up among random people born in the same years, and the page tells you how many repeats chance alone would produce." },
   { q: "Who Can See The People I Add?", a: "Only you. Names and birth details are encrypted, and you can delete any person, or your whole account, at any time." },
 ];
@@ -142,7 +143,7 @@ export function HomeBody() {
               </div>
               <div className="min-w-0 flex-1 basis-56">
                 <p className="eyebrow">Overall Compatibility: {scores.band}</p>
-                <p className="mt-1 text-[13.5px] text-ink-2">A weighted average of the six areas. Two charts picked at random score about 57, and eight in ten fall between 49 and 66.</p>
+                <p className="mt-1 text-[13.5px] text-ink-2">A weighted average of the six areas. {BENCHMARK_SENTENCE}</p>
               </div>
             </div>
           </div>

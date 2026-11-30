@@ -8,7 +8,7 @@ import { HEAVY, PRESSES, SIGN_MANNER, SUPPORTS, angleOf, aspectTiltOf, aspectsTo
 import { coupleReport } from "./couple";
 import { attunement, elementBalance, relationOf } from "./elements";
 import { aspectsOf, ownTitle } from "./own";
-import { scoresBetween, type AreaId, type AreaScore } from "./scores";
+import { BENCHMARK, scoresBetween, type AreaId, type AreaScore } from "./scores";
 import { stelliumOf } from "./stellium";
 import { ELEMENT_PEOPLE, HOUSE_AREA, RULER_HOUSE } from "./text";
 import { difficultAspects } from "./triggers";
@@ -408,9 +408,9 @@ const AREA_PROSE: Record<AreaId, string> = {
   identity: "core harmony",
   emotional: "emotional compatibility",
   love: "the way you each show love",
-  intellectual: "talk and understanding",
-  physical: "physical ease",
-  lasting: "staying power",
+  intellectual: "communication",
+  physical: "chemistry",
+  lasting: "commitment and stability",
 };
 /** What a high and a low score in each area means in practice: [what it is like, what to do with it]. */
 const AREA_PRACTICE: Record<AreaId, { high: [string, string]; low: [string, string] }> = {
@@ -431,12 +431,12 @@ const AREA_PRACTICE: Record<AreaId, { high: [string, string]; low: [string, stri
     low: ["You think and talk at different speeds and in different styles, so things get lost between you.", "Check what was heard before you answer it."],
   },
   physical: {
-    high: ["Desire and physical ease are strong and need little tending.", "It carries you through rough patches, and it can cover for things that still need saying."],
-    low: ["Physical ease does not arrive unaided between you.", "It takes time, attention and saying what each of you wants."],
+    high: ["Attraction and physical ease are strong and need little tending.", "It carries you through rough patches, and it can cover for things that still need saying."],
+    low: ["Attraction and physical ease do not arrive unaided between you.", "It takes time, attention and saying what each of you wants."],
   },
   lasting: {
-    high: ["Saturn ties your charts together, so the bond has weight and holds under strain.", "The same contacts can feel like duty, so keep some lightness in it."],
-    low: ["Little in the charts binds you for the long haul, so staying is a choice you keep making, not something the bond does for you.", "Commitments made deliberately do the work that Saturn does in other couples."],
+    high: ["Saturn ties your charts together with more support than strain, so commitments get made and kept.", "The same contacts can feel like duty, so keep some lightness in it."],
+    low: ["The Saturn contacts between your charts ask for more effort than they give in support, so commitment takes deliberate work.", "Name the commitments one at a time and keep the small ones first."],
   },
 };
 
@@ -456,7 +456,7 @@ const inSentence = (title: string) => title.replace(ASPECT_WORDS, (w) => w.toLow
  * - a contact from the couple report: 4, + up to 3 for closeness, + 1.5 if it leads its list, + 0.5 if second (three at most);
  * - a difficult natal aspect that the other person sets off: 5, + up to 2 for how close their planet is, + 1 if the natal aspect is close;
  * - Sun and Moon by element: 4, rising to 6 when all or none of the pairings are in harmony;
- * - the highest and the lowest of the six scores: 4, + 1 for every 12 points away from 55;
+ * - the highest and the lowest of the six scores: 4, + 1 for every 4 points away from the benchmark median for a card;
  * - the composite Sun and Moon by sign: 4.2.
  */
 export function coupleSynthesis(you: Chart, them: Chart, name: string): Synthesis {
@@ -558,15 +558,16 @@ export function coupleSynthesis(you: Chart, them: Chart, name: string): Synthesi
   });
 
   // The highest and lowest of the six scores, and what each means in practice.
-  const byScore = scores.areas.map((a, i) => ({ a, i })).sort((p, q) => q.a.score - p.a.score || p.i - q.i).map((x) => x.a);
+  const byScore = scores.areas.filter((a) => a.computed).map((a, i) => ({ a, i })).sort((p, q) => q.a.score - p.a.score || p.i - q.i).map((x) => x.a);
   const hi = byScore[0]!, lo = byScore[byScore.length - 1]!;
-  const isHigh = hi.score >= 65, isLow = lo.score < 45;
+  // The bands come from the random-pair benchmark (scoring/settings.ts).
+  const isHigh = hi.band === "High" || hi.band === "Very High", isLow = lo.band === "Low" || lo.band === "Very Low";
   const heaviest = (a: AreaScore) => (a.factors[0] ? ` Its heaviest link: ${a.factors[0].label}.` : "");
   const scoreCandidate = (a: AreaScore, high: boolean): Candidate => ({
     kind: "score",
-    score: 4 + Math.abs(a.score - 55) / 12,
+    score: 4 + Math.abs(a.score - BENCHMARK.pooled.median) / 4,
     title: `${high ? "Strongest" : "Weakest"} Area: ${a.title}, ${a.score}`,
-    why: `${a.title} scores ${a.score} of 100 (${a.band.toLowerCase()}), the ${high ? "highest" : "lowest"} of the ${scores.areas.length} areas.${heaviest(a)}`,
+    why: `${a.title} scores ${a.score} of 100 (${a.band.toLowerCase()}), the ${high ? "highest" : "lowest"} of the ${byScore.length} areas.${heaviest(a)}`,
     body: high
       ? isHigh ? AREA_PRACTICE[a.id].high.join(" ") : `At ${a.score} this is the strongest of your areas and still mixed. Nothing between you runs unaided, so this is the first place to put effort, because it repays it soonest.`
       : isLow ? AREA_PRACTICE[a.id].low.join(" ") : `At ${a.score} this is the lowest of your areas and still not low. Nothing between you is badly out of tune, so the work is in particular contacts, not in a whole side of the relationship.`,

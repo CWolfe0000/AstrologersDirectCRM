@@ -147,7 +147,7 @@ const r1 = (x: number) => tenths(x) / 10;
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
 export const signed = (x: number) => (x > 0 ? `+${x.toFixed(1)}` : x < 0 ? `−${Math.abs(x).toFixed(1)}` : "0");
 const deg = (x: number) => `${x.toFixed(1)}°`;
-const lower = (s: string) => s.replace(/^Your\b/, "your");
+const lower = (s: string) => s.replace(/^Your\b/, "your").replace(/^Composite\b/, "composite");
 const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** 1 within `fullWithin` of exact, falling in a straight line to `floor` at the cutoff, 0 beyond it. */
@@ -391,7 +391,7 @@ export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evi
     f.effortAfter = r1(f.effort + amount);
     f.note += ` ${helper.title} reaches the same point and softens this strain by ${amount.toFixed(1)} (to ${signed(f.effortAfter)}). The structural support is left as it is.`;
     factors.push({
-      area: "lasting", title: `${helper.title} softens the strain of ${lower(f.title)}`, label: `${helper.title} softens the strain of ${lower(f.title)}`,
+      area: "lasting", title: `${helper.title} softens the Saturn strain on the same ${f.b!.name}`, label: `${helper.title} softens the Saturn strain on the same ${f.b!.name}`,
       layer: "synastry", role: "adjustment", a: helper.a, b: helper.b, aspect: helper.aspect, orb: helper.orb,
       support: amount, effort: 0, points: amount, experiencedBy: f.b!.owner,
       supports: `the strain on the same point lands more softly, because the same person also meets it with ${helper.supports || "support"}`, strains: "",
@@ -417,7 +417,7 @@ export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evi
       const k = kindOf(by, end);
       if (!k) return;
       const c = cls(k.name);
-      if (c) touches.push({ by, end, aspect: k.name, orb: k.orb, limit: k.limit, cls: c, tight: basis.endsWith("close"), pattern: basis.replace(/, (close|wide)$/, ""), key });
+      if (c) touches.push({ by, end, aspect: k.name, orb: k.orb, limit: k.limit, cls: c, tight: basis.endsWith("close"), pattern: basis.replace(/, (close|wide)$/, "").replace(" opposition ", " opposite ").replace(" conjunction ", " conjunct "), key });
     };
     for (const d of difficultAspects(owner.chart, other.chart, owner.name, other.name)) {
       for (const t of d.triggers) take(t.by, t.end, d.key, d.basis, (k) => (k === "conjunction" && GENTLE.has(t.by) ? "supports" : "complicates"));
@@ -444,9 +444,10 @@ export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evi
       const area = areaOf(lead);
       const pts = r1(worth(lead));
       if (!area || !pts) continue;
-      const patterns = [...new Set(group.map((t) => t.pattern))].sort();
+      const patterns = [...new Set([lead.pattern, ...group.map((t) => t.pattern).sort()])];
+      const listed = patterns.length > 3 ? `${patterns.slice(0, 3).join("; ")}; and ${patterns.length - 3} more` : patterns.join("; ");
       const ends = [...new Set(group.map((t) => `${WORD[t.aspect]} ${owner.poss} ${POINT_NAMES[t.end]} (${deg(t.orb)})`))];
-      const title = `${other.Poss} ${POINT_NAMES[lead.by]} ${WORD[lead.aspect]} ${owner.poss} ${POINT_NAMES[lead.end]}, one end of ${owner.poss} own ${patterns[0]!.split(",")[0]!}`;
+      const title = `${other.Poss} ${POINT_NAMES[lead.by]} ${WORD[lead.aspect]} ${owner.poss} ${POINT_NAMES[lead.end]}, one end of ${owner.poss} own ${lead.pattern.split(",")[0]!}`;
       const what = lead.cls === "complicates" ? "sets off" : lead.cls === "supports" ? "eases" : "brings out";
       factors.push({
         area, title, label: `${title}, ${deg(lead.orb)} from exact`, layer: "natal-activation", role: "adjustment",
@@ -456,7 +457,7 @@ export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evi
         support: Math.max(0, pts), effort: Math.min(0, pts), points: pts, experiencedBy: owner.who,
         supports: pts > 0 ? `a ${lead.cls === "supports" ? "difficult" : "supportive"} pattern already in ${owner.poss} own chart is ${lead.cls === "supports" ? "met with support" : "brought out"}` : "",
         strains: pts < 0 ? `a pattern already in ${owner.poss} own chart is set off, and ${owner.subj} ${owner.who === "you" ? "feel" : "feels"} it first` : "",
-        note: `${other.Poss} ${POINT_NAMES[lead.by]} ${what} what is already in ${owner.poss} own chart: ${patterns.join("; ")}. It is ${ends.join(" and ")}. One activation, whatever the number of ${owner.poss} aspects that share the point.`,
+        note: `${other.Poss} ${POINT_NAMES[lead.by]} ${what} what is already in ${owner.poss} own chart: ${listed}. It is ${ends.slice(0, 3).join(" and ")}. One activation, whatever the number of ${owner.poss} aspects that share the point.`,
       });
     }
   }
@@ -662,8 +663,9 @@ export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evi
     const elements = clauses.length ? ` By element, where no close aspect joins them: ${clauses.join("; ")}. This describes rapport and carries no points.` : "";
 
     const eff = (f: Factor) => f.effortAfter ?? f.effort;
-    const best = [...own].filter((f) => f.support > 0 && f.supports).sort((p, q) => q.support - p.support || p.label.localeCompare(q.label))[0];
-    const worst = [...own].filter((f) => eff(f) < 0 && f.strains).sort((p, q) => eff(p) - eff(q) || p.label.localeCompare(q.label))[0];
+    const first1 = (f: Factor) => Number(f.role === "primary");
+    const best = [...own].filter((f) => f.support > 0 && f.supports).sort((p, q) => first1(q) - first1(p) || q.support - p.support || p.label.localeCompare(q.label))[0];
+    const worst = [...own].filter((f) => eff(f) < 0 && f.strains).sort((p, q) => first1(q) - first1(p) || eff(p) - eff(q) || p.label.localeCompare(q.label))[0];
     const lead = !computed
       ? "Without both birth times the Moon cannot be placed closely enough for any contact to hold through the day, so this card is not scored and is left out of the overall number."
       : !best && !worst
@@ -688,7 +690,7 @@ export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evi
   const all = areas.flatMap((a) => a.factors);
   const eff = (f: Factor) => f.effortAfter ?? f.effort;
   const strongest = [...all].filter((f) => f.support > 0 && f.supports).sort((p, q) => Number(q.role === "primary") - Number(p.role === "primary") || q.support - p.support || p.label.localeCompare(q.label))[0] ?? null;
-  const friction = [...all].filter((f) => eff(f) < 0 && f.strains).sort((p, q) => eff(p) - eff(q) || p.label.localeCompare(q.label))[0] ?? null;
+  const friction = [...all].filter((f) => eff(f) < 0 && f.strains).sort((p, q) => Number(q.role === "primary") - Number(p.role === "primary") || eff(p) - eff(q) || p.label.localeCompare(q.label))[0] ?? null;
   const changed = all.filter((f) => f.role === "adjustment" && f.points !== 0).sort((p, q) => Math.abs(q.points) - Math.abs(p.points) || p.label.localeCompare(q.label)).slice(0, 4);
   const synthesis = [
     ...prominent.slice(0, 1).map((p) => p.body),

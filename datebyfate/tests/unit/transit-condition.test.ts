@@ -3,7 +3,7 @@ import type { BodyId, Chart } from "@/lib/astro/types";
 import { profectionAt } from "@/lib/astro/profection";
 import { inSect, planetSect, sectOf } from "@/lib/astro/sect";
 import { SECT_WEIGHT, DIGNITY_WEIGHT, NOTABLE, conditionOf } from "@/lib/reading/context";
-import { AS_RESOURCE, FAMILIAR_WEIGHT, MAJOR_WEIGHT, SKY, UNDER_STRAIN, YEAR_LORD_WEIGHT, leadLine, natalAspect, periodLines, transitCondition } from "@/lib/reading/transit-condition";
+import { AS_RESOURCE, FAMILIAR_WEIGHT, SKY, UNDER_STRAIN, YEAR_LORD_WEIGHT, leadLine, natalAspect, periodLines, transitCondition } from "@/lib/reading/transit-condition";
 
 const lon = (sign: number, deg: number) => sign * 30 + deg;
 const body = (l: number) => ({ lon: l, speed: 1 });
@@ -175,17 +175,15 @@ describe("a transit read through the birth chart", () => {
     const c = transitCondition(day, "saturn", moonTarget(day), { at, birthDate: BORN });
     expect(c.yearLord).toBe("From Feb 5, 1999 to Feb 5, 2000 is Saturn’s year for you by annual profection, the year of your 10th house counted by sign from the Ascendant, so Saturn’s transits carry extra weight.");
     expect(c.weight).toBe(YEAR_LORD_WEIGHT);
-    expect(c.weight).toBeGreaterThanOrEqual(MAJOR_WEIGHT);
     expect(leadLine(c)).toBe(c.yearLord);
     // Jupiter's transit in the same year is not weighted, and neither is Saturn's the year before.
     expect(transitCondition(day, "jupiter", moonTarget(day), { at, birthDate: BORN }).weight).toBe(1);
     expect(transitCondition(day, "saturn", moonTarget(day), { at: [{ date: "1999-01-20", lon: lon(0, 28) }], birthDate: BORN }).yearLord).toBe("");
-    // With a natal aspect repeated as well, the two multiply; a repeated aspect alone stays below Major.
+    // With a natal aspect repeated as well, the two multiply. (Major is decided by rankTransit: see transit-major.test.ts.)
     const squared = move(day, { moon: lon(0, 13) });
     const both = transitCondition(squared, "saturn", moonTarget(squared), { at, birthDate: BORN });
     expect(both.weight).toBe(YEAR_LORD_WEIGHT * FAMILIAR_WEIGHT);
     expect(periodLines(both)).toEqual([both.yearLord, both.familiar]);
-    expect(FAMILIAR_WEIGHT).toBeLessThan(MAJOR_WEIGHT);
     // Without a birth time there is no profection.
     expect(transitCondition({ ...day, houses: null }, "saturn", { id: "sun", lon: day.bodies.sun.lon }, { at, birthDate: BORN }).yearLord).toBe("");
   });

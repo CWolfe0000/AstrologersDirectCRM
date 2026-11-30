@@ -608,16 +608,27 @@ describe("compatibility scores", () => {
     const s = scoresBetween(a, b, "Sam");
     expect(s.areas.map((x) => x.id)).toEqual(["identity", "emotional", "love", "intellectual", "physical", "lasting"]);
     for (const x of s.areas) { expect(x.score).toBeGreaterThanOrEqual(0); expect(x.score).toBeLessThanOrEqual(100); }
-    expect(s.areas[0]!.factors.some((f) => /Your Sun in Gemini, Sam’s Sun in Pisces: air with water/.test(f.label))).toBe(true);
+    expect(s.areas.map((x) => x.title)).toEqual(["Core Harmony", "Emotional Compatibility", "Love Language", "Communication", "Chemistry", "Commitment & Stability"]);
+    // The two Suns are in aspect, so the aspect is the one signal: it is listed with its signs and signed points, and the elements add nothing.
+    const suns = s.areas[0]!.factors.find((f) => f.label === "Your Sun in Gemini square Sam’s Sun in Pisces, 4.2° from exact")!;
+    expect(suns).toMatchObject({ layer: "synastry", role: "primary", aspect: "square", support: 0 });
+    expect(suns.effort).toBeLessThan(0);
+    expect(s.areas.flatMap((x) => x.factors).some((f) => /air with water/.test(f.label))).toBe(false);
     expect(s.overall).toBeGreaterThan(0);
   });
-  it("a chart with itself scores very high on the element areas", () => {
+  it("a chart with itself has each planet exactly conjunct its twin, counted once at full weight", () => {
     const s = scoresBetween(a, a, "Twin");
-    for (const id of ["identity", "emotional", "love", "intellectual"]) expect(s.areas.find((x) => x.id === id)!.score).toBeGreaterThanOrEqual(65);
+    for (const [id, planet, points] of [["identity", "Sun", 6], ["emotional", "Moon", 8], ["love", "Venus", 7], ["intellectual", "Mercury", 7]] as const) {
+      const twins = s.areas.find((x) => x.id === id)!.factors.filter((f) => f.role === "primary" && f.a.name === planet && f.b?.name === planet);
+      expect(twins).toHaveLength(1);
+      expect(twins[0]).toMatchObject({ aspect: "conjunction", orb: 0, points });
+    }
   });
   it("leaves out the rising sign and an uncertain Moon without a birth time", () => {
     const s = scoresBetween(a, chartFor(born("1988-03-10")), "Sam");
-    expect(s.areas.flatMap((x) => x.factors).some((f) => /Sam’s rising sign/.test(f.label))).toBe(false);
+    expect(s.areas.flatMap((x) => x.factors).some((f) => /Sam’s (Ascendant|Descendant)|in Sam’s \d+\w+ house/.test(f.label))).toBe(false);
+    // Sam's Moon could be anywhere in a 13° stretch that day, so no contact to it holds through the whole day.
+    expect(s.areas.flatMap((x) => x.factors).some((f) => (f.a.owner === "them" && f.a.point === "moon") || (f.b?.owner === "them" && f.b.point === "moon"))).toBe(false);
     expect(s.notes.join(" ")).toMatch(/Without both birth times/);
   });
 });

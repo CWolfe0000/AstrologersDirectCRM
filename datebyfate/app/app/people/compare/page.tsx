@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PageHeader } from "@/components/app-shell";
 import { Locked } from "@/components/reading";
 import { STATUS_LABEL, type Status } from "@/lib/people";
-import { bandOf, overallBandOf, scoresBetween } from "@/lib/reading/scores";
+import { BANDS, BENCHMARK, BENCHMARK_SENTENCE, bandOf, comparableEvidence, overallBandOf, scoresBetween } from "@/lib/reading/scores";
 import { requireUser } from "@/lib/server/auth";
 import { loadContext } from "@/lib/server/readings";
 import { AREA_COLUMNS, SORT_KEYS, averages, choosePartner, compareNotes, extremes, scoreRow, sortRows, valueOf, type Column, type SortKey } from "@/lib/server/today";
@@ -31,7 +31,10 @@ export default async function Compare({ searchParams }: { searchParams: Promise<
     );
 
   const people = [...matches, ...exes];
-  const all = people.map((p) => scoreRow(p, scoresBetween(self.chart, p.chart, p.name)));
+  // A side-by-side view: when not everyone has a birth time, everyone is scored on the evidence all of them can supply.
+  const evidence = comparableEvidence([self.chart, ...people.map((p) => p.chart)]);
+  const all = people.map((p) => scoreRow(p, scoresBetween(self.chart, p.chart, p.name, { evidence })));
+  const timed = new Map(people.map((p) => [p.id, !!p.chart.houses]));
   const columns: { key: SortKey; label: string }[] = [{ key: "name", label: "Name" }, { key: "status", label: "Status" }, { key: "overall", label: "Overall" }, ...(user.premium ? AREA_COLUMNS.map((a) => ({ key: a.id as SortKey, label: a.label })) : [])];
   const sort = columns.find((c) => c.key === rawSort && SORT_KEYS.includes(c.key))?.key ?? "overall";
   const natural = sort === "name" || sort === "status";
@@ -83,7 +86,7 @@ export default async function Compare({ searchParams }: { searchParams: Promise<
       ) : (
         <>
           <div className="card relative max-w-full overflow-x-auto !p-0" role="region" aria-label="Scores For Everyone You Have Added" tabIndex={0}>
-            <table className={`w-full text-left text-[13.5px] ${user.premium ? "min-w-[900px]" : "min-w-[420px]"}`}>
+            <table className={`w-full text-left text-[13.5px] ${user.premium ? "min-w-[1080px]" : "min-w-[520px]"}`}>
               <caption className="sr-only">Compatibility scores out of 100 for each person, sorted by {columns.find((c) => c.key === sort)!.label}, {ascending ? "ascending" : "descending"}.</caption>
               <thead className="border-b border-line text-[11.5px] uppercase tracking-wider text-muted">
                 <tr>
@@ -95,6 +98,7 @@ export default async function Compare({ searchParams }: { searchParams: Promise<
                       </Link>
                     </th>
                   ))}
+                  <th scope="col" className="whitespace-nowrap px-3 py-2.5 font-semibold">Birth Time</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -103,6 +107,7 @@ export default async function Compare({ searchParams }: { searchParams: Promise<
                     <th scope="row" className="sticky left-0 z-10 max-w-[9.5rem] truncate bg-white py-2.5 pl-4 pr-3 font-medium"><Link href={`/app/people/${r.id}?tab=between`} className="link !text-ink">{r.name}</Link></th>
                     <td className="px-3 py-2.5"><span className={`chip whitespace-nowrap ${STATUS_CHIP[r.status]}`}>{STATUS_LABEL[r.status]}</span></td>
                     {scoreColumns.map((col) => cell(valueOf(r, col), col, true))}
+                    <td className="whitespace-nowrap px-3 py-2.5 text-[12.5px] text-muted">{timed.get(r.id) ? "Known" : "Not Known"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -112,19 +117,29 @@ export default async function Compare({ searchParams }: { searchParams: Promise<
                     <th scope="row" className="sticky left-0 z-10 bg-canvas py-2.5 pl-4 pr-3 font-semibold">Past Partners Average</th>
                     <td className="whitespace-nowrap px-3 py-2.5 text-[12.5px] text-muted">Average Of {pastAverage.count}</td>
                     {scoreColumns.map((col) => cell(valueOf(pastAverage, col), col, false))}
+                    <td />
                   </tr>
                 </tfoot>
               )}
             </table>
           </div>
           <p className="mt-3 max-w-3xl text-[12.5px] text-muted">
-            Each number is out of 100, with its band written under it. ▲ marks the highest and ▼ the lowest in a column. {user.premium ? "For the six areas, Very High starts at 78, High at 65, Mixed at 45 and Low at 30; the overall score bunches closer together, so its bands are narrower. " : ""}Two charts picked at random score about 57 overall, and eight in ten fall between 49 and 66. Choose a column heading to sort by it.
+            Each number is out of 100, with its band written under it. ▲ marks the highest and ▼ the lowest in a column. {user.premium ? `For the six areas, Very High starts at ${BANDS.area.veryHigh}, High at ${BANDS.area.high}, Mixed at ${BANDS.area.mixed} and Low at ${BANDS.area.low}; the overall score averages the six, so it bunches closer together and its bands are narrower (Very High from ${BANDS.overall.veryHigh}, High from ${BANDS.overall.high}, Mixed from ${BANDS.overall.mixed}, Low from ${BANDS.overall.low}). ` : ""}{BENCHMARK_SENTENCE} Choose a column heading to sort by it.
           </p>
+
+          <div className="mt-3 max-w-3xl rounded-xl border border-line bg-canvas px-4 py-3 text-[12.5px] text-ink-2">
+            <p className="eyebrow">Data Coverage: {evidence === "common" ? "Common Evidence" : "Full Evidence"}</p>
+            <p className="mt-1">
+              {evidence === "common"
+                ? `Not everyone in this table has a birth time${self.chart.houses ? "" : ", you included"}, so every row is scored on the evidence all of them can supply: the aspects between the charts, the composite and Juno, with no houses, angles, house overlays or Vertex, and the Moon only where a contact holds whatever the birth time that day. Each person’s own page uses the fuller evidence, so a number there can differ from the one here. On this evidence two charts picked at random score about ${BENCHMARK.common.overall.median} overall.`
+                : "Everyone in this table has a birth time, so every row uses the full evidence: the Moon, the relationship axis, house overlays and the composite Moon all take part, as on each person’s own page."}
+            </p>
+          </div>
 
           {!user.premium && (
             <div className="mt-5">
               <Locked title="The Six Areas For Everyone You Have Added">
-                <p>Subscribe to see Core Harmony, Emotional, Love Language, Intellectual, Physical and Staying Power for every person in one table, the averages for your past partners, and which areas repeat.</p>
+                <p>Subscribe to see Core Harmony, Emotional Compatibility, Love Language, Communication, Chemistry and Commitment & Stability for every person in one table, the averages for your past partners, and which areas repeat.</p>
               </Locked>
             </div>
           )}
@@ -133,7 +148,7 @@ export default async function Compare({ searchParams }: { searchParams: Promise<
             <h2 className="text-[22px]">What The Numbers Say</h2>
             <div className="card mt-5 space-y-2.5">
               {notes.map((n) => <p key={n} className="text-ink-2">{n}</p>)}
-              <p className="text-[13px] text-muted">The scores compare charts through the elements, after Stephen Arroyo, with the aspects your planets actually make to each other; the numbers and weights are DateByFate’s own. A low score names where the work is. It is not a verdict on a person or on what happened.</p>
+              <p className="text-[13px] text-muted">Each score is built from the aspects your planets actually make to each other, weighed by planet pair, kind of aspect and closeness. The comparison is organised after Stephen Arroyo; the numbers and weights are DateByFate’s own, and the elements are described in words on each person’s page without adding points. A low score names where the work is. It is not a verdict on a person or on what happened.</p>
             </div>
           </section>
         </>

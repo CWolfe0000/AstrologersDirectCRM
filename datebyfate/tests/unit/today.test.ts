@@ -161,8 +161,9 @@ describe("everyone compared", () => {
   const past = rows.filter((r) => r.status === "past");
 
   it("turns scores into a row, leaving out an area with nothing to weigh", () => {
-    const area = (id: string, score: number, factors: number) => ({ id, title: id, about: "", score, band: "", factors: Array.from({ length: factors }, () => ({ label: "", value: 0, weight: 1 })) });
-    const scores = { overall: 58, band: "Mixed", notes: [], areas: [area("identity", 61, 3), area("emotional", 0, 0), area("love", 70, 2), area("intellectual", 44, 1), area("physical", 66, 2), area("lasting", 20, 0)] } as unknown as Scores;
+    const area = (id: string, score: number, computed = true) => ({ id, title: id, about: "", score, band: "", computed, factors: [] });
+    // A card with no contacts still has a score (its starting point); only a card that could not be computed is left out.
+    const scores = { overall: 58, band: "Mixed", notes: [], areas: [area("identity", 61), area("emotional", 50, false), area("love", 70), area("intellectual", 44), area("physical", 66), area("lasting", 20)] } as unknown as Scores;
     expect(scoreRow({ id: "1", name: "Sam", kind: "ex", status: "current" }, scores)).toEqual({ id: "1", name: "Sam", status: "past", overall: 58, areas: { identity: 61, emotional: null, love: 70, intellectual: 44, physical: 66, lasting: 20 } });
   });
 
@@ -191,10 +192,10 @@ describe("everyone compared", () => {
 
   it("says what repeats across past partners and where the current partner differs", () => {
     expect(compareNotes(rows, { partnerId: "Dee", areas: true })).toEqual([
-      "Across your 3 past partners, Physical is highest on average (85) and Staying Power is lowest (30).",
-      "Physical was the highest of the six areas with 3 of the 3, and Staying Power was the lowest of the six areas with 3 of the 3.",
+      "Across your 3 past partners, Chemistry is highest on average (85) and Commitment & Stability is lowest (30).",
+      "Chemistry was the highest of the six areas with 3 of the 3, and Commitment & Stability was the lowest of the six areas with 3 of the 3.",
       "Dee’s overall score is 70, 15 points above the average of your 3 past partners (55).",
-      "The widest gap is in Staying Power: 75 with Dee against 30, 45 higher.",
+      "The widest gap is in Commitment & Stability: 75 with Dee against 30, 45 higher.",
     ]);
   });
 
