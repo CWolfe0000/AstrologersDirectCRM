@@ -47,7 +47,7 @@ describe("hard aspects involving Saturn, Uranus, Neptune or Pluto (test-only rul
     const a = chartFor(randomBirth(rnd)), b = chartFor(randomBirth(rnd));
     const t = scoresBetween(a, b, "x", { contacts: SOURCE_CONTACTS, single: true, hardOuter: true });
     for (const f of t.areas.flatMap((x) => x.factors).filter((x) => x.layer === "synastry" && x.role === "primary" && x.b && x.note.includes("TEST")))
-      rows.push({ aspect: f.aspect!, orb: f.orb!, cutoff: f.raw!.cutoff, points: f.points, supported: f.note.includes("because") });
+      rows.push({ aspect: f.aspect!, orb: f.orb!, cutoff: f.raw!.cutoff, points: f.points, supported: f.note.includes("is independent support for the same point") });
   }
   it("scores each as +2 (no independent support) or +4 (with it) times the orb weight, once, and only for squares and oppositions", () => {
     expect(rows.length).toBeGreaterThan(20);
