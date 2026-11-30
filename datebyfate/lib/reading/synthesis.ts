@@ -3,7 +3,8 @@ import { midpoint } from "@/lib/astro/spherical";
 import { COUPLE_ORBS, POINT_NAMES, SIGNS, aspectBetween, elementOf, houseOf, ordinal, signIndex, signName, type Element } from "@/lib/astro/zodiac";
 import { titleCase } from "@/lib/format";
 import { C_MOON_SIGN, C_SUN_SIGN } from "./composite-love";
-import { HEAVY, PRESSES, SIGN_MANNER, SUPPORTS, angleOf, aspectsTo, rulersOf, the, tiltOf, type AngleId, type AspectContext } from "./context";
+import { dignityMeaning } from "@/lib/astro/dignity";
+import { HEAVY, PRESSES, SIGN_MANNER, SUPPORTS, angleOf, aspectTiltOf, aspectsTo, rulersOf, the, tiltOf, weightsOf, type AngleId, type AspectContext } from "./context";
 import { coupleReport } from "./couple";
 import { attunement, elementBalance, relationOf } from "./elements";
 import { aspectsOf, ownTitle } from "./own";
@@ -144,7 +145,7 @@ const ANGLE_PLACE: Record<AngleId, (v: Voice) => string> = {
 const toneOf = (ctx: AspectContext): Tone => {
   const tilt = tiltOf(ctx);
   // Light support, like light pressure, does not settle which way a planet goes.
-  return tilt === "heavy-pressure" ? "hard" : tilt === "support" && (ctx.support ?? 0) >= HEAVY ? "easy" : "mixed";
+  return tilt === "heavy-pressure" ? "hard" : tilt === "support" && weightsOf(ctx).support >= HEAVY ? "easy" : "mixed";
 };
 
 /** How the leading factors connect: the second factor seen against the first. */
@@ -192,14 +193,21 @@ export function chartSynthesis(chart: Chart, opts: { person?: string | null } = 
   const manner = (id: BodyId) => (v.third ? SIGN_MANNER[signIndex(b[id].lon)]!.replace("your own", "their own") : SIGN_MANNER[signIndex(b[id].lon)]!);
   const el = (id: BodyId) => elementOf(b[id].lon);
 
-  /** No placement is read alone: one sentence on what the planet's own aspects do to it. */
+  /** No placement is read alone: one sentence on the planet's essential dignity and on what its own aspects do to it. */
   const aspectLine = (id: BodyId): string => {
     const ctx = aspectsTo(chart, id);
+    const line = aspectsAlone(id, ctx);
+    const dig = ctx.dignity && ctx.dignity.kind !== "peregrine" ? ctx.dignity : null;
+    if (!dig) return line;
+    if (aspectTiltOf(ctx) === "none") return `No planet aspects ${the(id)} closely, so its sign is what counts: it is ${dig.phrase}, where it ${dignityMeaning(id, dig)}.`;
+    return `${The(id)} is ${dig.phrase}; ${line.replace(/^The /, "the ")}`;
+  };
+  const aspectsAlone = (id: BodyId, ctx: AspectContext): string => {
     const detail = ctx.detail ?? [];
     const p = detail.find((d) => d.hard), s = detail.find((d) => !d.hard);
     const press = p ? `${The(p.other)} presses on it by ${p.aspect}, ${deg(p.orb)} from exact, which ${PRESSES[p.other]}` : "";
     const help = s ? `${The(s.other)} supports it by ${s.aspect}, ${deg(s.orb)} from exact, which ${SUPPORTS[s.other]}` : "";
-    const tilt = tiltOf(ctx);
+    const tilt = aspectTiltOf(ctx);
     if (tilt === "none") return `No planet aspects ${the(id)} closely, so nothing in the chart presses on it or props it up.`;
     if (tilt === "support") return `${help}${p ? `; the ${p.aspect} from ${the(p.other)} counts for less` : ""}.`;
     if (tilt === "balanced") return `${press}, and ${the(s!.other)} supports it about as strongly by ${s!.aspect}, which ${SUPPORTS[s!.other]}.`;
@@ -495,7 +503,9 @@ export function coupleSynthesis(you: Chart, them: Chart, name: string): Synthesi
         score: 4 + (1 - orb / 7) * 3 + (i === 0 ? 1.5 : i === 1 ? 0.5 : 0),
         title: c.title,
         why: `${cap(aspect!)}, ${deg(orb)} from exact: ${i === 0 ? "the strongest" : "one of the strongest"} of the ${label} between your charts, ranked by the planets involved and by closeness.`,
-        body: sentences(c.body, 2),
+        // The reading of the contact, not the line saying what it is: the case its kind leads with, or,
+        // for a conjunction, the challenging case when the two planets' natal condition makes that likelier.
+        body: sentences((key === "challenging" || (key === "fusions" && c.likelier === "challenging") ? c.expressions?.[1] : c.expressions?.[0])?.replace(/^At Its [A-Za-z ]+: /, "") ?? c.body, 2),
         tone,
         planets: [],
         gist: inSentence(c.title),

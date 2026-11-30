@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/app-shell";
 import { signName } from "@/lib/astro/zodiac";
 import { formatDate } from "@/lib/format";
 import { STATUS_LABEL, statusOf } from "@/lib/people";
+import { scoresBetween } from "@/lib/reading/scores";
 import { requireUser } from "@/lib/server/auth";
 import { loadContext } from "@/lib/server/readings";
 
@@ -27,10 +28,10 @@ export default async function People() {
         <p className="card text-ink-2">Nobody here yet. Add at least two past partners to see what they have in common.</p>
       ) : (
         <div className="card overflow-x-auto !p-0">
-          <table className="w-full min-w-[640px] text-left text-[13.5px]">
+          <table className="w-full min-w-[760px] text-left text-[13.5px]">
             <thead className="border-b border-line text-[11.5px] uppercase tracking-wider text-muted">
               <tr>
-                {["Name", "Status", "Sun", "Moon", "Venus", "Mars", "Together"].map((h) => <th key={h} scope="col" className="px-4 py-2.5 font-semibold">{h}</th>)}
+                {["Name", "Status", "Score", "Sun", "Moon", "Venus", "Mars", "Together"].map((h) => <th key={h} scope="col" className="px-4 py-2.5 font-semibold">{h}</th>)}
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -38,6 +39,7 @@ export default async function People() {
                 <tr key={p.id} className="hover:bg-canvas">
                   <th scope="row" className="px-4 py-3 font-medium"><Link href={`/app/people/${p.id}`} className="link !text-ink inline-flex items-center gap-2.5"><Avatar name={p.name} sunSign={signName(p.chart.bodies.sun.lon)} size={28} />{p.name}</Link></th>
                   <td className="px-4 py-3"><span className={`chip ${statusOf(p) === "past" ? "bg-canvas-2 text-ink-2" : statusOf(p) === "current" ? "bg-accent-50 text-accent" : "bg-sage-50 text-sage-dark"}`}>{STATUS_LABEL[statusOf(p)]}</span></td>
+                  <td className="px-4 py-3">{ctx.self ? <ScoreCell score={scoresBetween(ctx.self.chart, p.chart, p.name)} /> : <span className="text-muted">–</span>}</td>
                   <td className="px-4 py-3">{signName(p.chart.bodies.sun.lon)}</td>
                   <td className="px-4 py-3">{p.chart.moonSignCertain ? signName(p.chart.bodies.moon.lon) : "Uncertain"}</td>
                   <td className="px-4 py-3">{signName(p.chart.bodies.venus.lon)}</td>
@@ -50,5 +52,21 @@ export default async function People() {
         </div>
       )}
     </div>
+  );
+}
+
+/** The overall score as a ring that fills with the score, with the number inside and its band beside it. */
+function ScoreCell({ score }: { score: { overall: number; band: string } }) {
+  const r = 15, c = 2 * Math.PI * r;
+  const tone = score.overall >= 62 ? "#5E7266" : score.overall >= 52 ? "#9A6B1F" : "#824B59";
+  return (
+    <span className="inline-flex items-center gap-2.5">
+      <svg viewBox="0 0 40 40" className="size-10 shrink-0" role="img" aria-label={`${score.overall} Out Of 100`}>
+        <circle cx="20" cy="20" r={r} fill="none" stroke="#E7E2DA" strokeWidth="4" />
+        <circle cx="20" cy="20" r={r} fill="none" stroke={tone} strokeWidth="4" strokeLinecap="round" strokeDasharray={`${(score.overall / 100) * c} ${c}`} transform="rotate(-90 20 20)" />
+        <text x="20" y="24" textAnchor="middle" fontSize="12" fontWeight="600" fill="#29272B">{score.overall}</text>
+      </svg>
+      <span className="text-[12.5px] text-muted">{score.band}</span>
+    </span>
   );
 }

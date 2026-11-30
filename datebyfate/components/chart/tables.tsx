@@ -21,10 +21,10 @@ const MINOR: MinorAspectName[] = ["quincunx", "semisquare", "sesquiquadrate"];
 const MAJOR_CLASS = { conjunction: "conjunction", opposition: "hard", square: "hard", trine: "flowing", sextile: "flowing" } as const;
 
 /** What each aspect symbol stands for. `minorOnly` lists just the three minor aspects. */
-export function AspectLegend({ minorOnly = false }: { minorOnly?: boolean }) {
+export function AspectLegend({ minorOnly = false, majorOnly = false }: { minorOnly?: boolean; majorOnly?: boolean }) {
   const items = [
     ...(minorOnly ? [] : MAJOR.map((n) => ({ key: n, glyph: ASPECT_GLYPHS[n], name: titleCase(n), color: ASPECT_COLORS[MAJOR_CLASS[n]] }))),
-    ...MINOR.map((n) => ({ key: n, glyph: MINOR_ASPECT_GLYPHS[n], name: MINOR_ASPECT_NAMES[n], color: MINOR_ASPECT_COLOR })),
+    ...(majorOnly ? [] : MINOR.map((n) => ({ key: n, glyph: MINOR_ASPECT_GLYPHS[n], name: MINOR_ASPECT_NAMES[n], color: MINOR_ASPECT_COLOR }))),
   ];
   return (
     <ul aria-label="Aspect Symbols" className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
@@ -194,21 +194,29 @@ export function AspectTable({ chart, extras = true }: { chart: Chart; extras?: b
  * Cross table of the aspects between two charts: rows are the inner chart's bodies, columns the
  * outer chart's. The minor aspects are marked too, in their own colour, with a key underneath.
  */
-export function AspectGrid({ inner, outer, innerLabel = "Inner chart", outerLabel = "Outer chart" }: { inner: Chart; outer: Chart; innerLabel?: string; outerLabel?: string }) {
+const CELL_TINT: Record<string, string> = { hard: "#F6ECEE", flowing: "#EDF2EE", conjunction: "#F1EFEC" };
+
+/**
+ * Every pairing of one chart's planets with the other's. The major aspects only, by default: each
+ * cell is tinted by kind (fusion, flowing, challenging) so the grid reads at a glance. The minor
+ * aspects are listed in the aspect tables; pass `minor` to mark them here as well.
+ */
+export function AspectGrid({ inner, outer, innerLabel = "Inner chart", outerLabel = "Outer chart", minor: showMinor = false }: { inner: Chart; outer: Chart; innerLabel?: string; outerLabel?: string; minor?: boolean }) {
   const found = new Map(aspectsBetween(inner, outer).map((a) => [`${a.a}-${a.b}`, a]));
-  const minor = new Map(minorAspectsBetween(inner, outer).map((a) => [`${a.a}-${a.b}`, a]));
+  const minor = new Map(showMinor ? minorAspectsBetween(inner, outer).map((a) => [`${a.a}-${a.b}`, a]) : []);
+  const head = "h-9 text-center font-normal text-ink";
   return (
     <div className="relative w-full max-w-full overflow-x-auto">
-      <table className="border-collapse text-sm text-ink">
+      <table className="w-full table-fixed border-separate border-spacing-[2px] text-sm text-ink">
         <caption className="mb-2 whitespace-nowrap text-left text-xs text-muted">
           Rows: {innerLabel} · Columns: {outerLabel}
         </caption>
         <thead>
           <tr>
-            <td className="border-b border-r border-line" />
+            <td className="w-7" />
             {BODIES.map((id) => (
-              <th key={id} scope="col" title={`${outerLabel}: ${POINT_NAMES[id]}`} className="h-8 w-8 min-w-8 border-b border-line text-center font-normal" style={{ color: ASPECT_COLORS.hard }}>
-                <span aria-hidden="true" style={{ ...glyph, fontSize: "1rem", lineHeight: 1 }}>
+              <th key={id} scope="col" title={`${outerLabel}: ${POINT_NAMES[id]}`} className={head}>
+                <span aria-hidden="true" style={{ ...glyph, fontSize: "1.1rem", lineHeight: 1 }}>
                   {PLANET_GLYPHS[id]}
                 </span>
                 <span className="sr-only">{POINT_NAMES[id]}</span>
@@ -219,8 +227,8 @@ export function AspectGrid({ inner, outer, innerLabel = "Inner chart", outerLabe
         <tbody>
           {BODIES.map((row) => (
             <tr key={row}>
-              <th scope="row" title={`${innerLabel}: ${POINT_NAMES[row]}`} className="h-8 w-8 min-w-8 border-r border-line text-center font-normal">
-                <span aria-hidden="true" style={{ ...glyph, fontSize: "1rem", lineHeight: 1 }}>
+              <th scope="row" title={`${innerLabel}: ${POINT_NAMES[row]}`} className={`${head} w-7`}>
+                <span aria-hidden="true" style={{ ...glyph, fontSize: "1.1rem", lineHeight: 1 }}>
                   {PLANET_GLYPHS[row]}
                 </span>
                 <span className="sr-only">{POINT_NAMES[row]}</span>
@@ -229,12 +237,12 @@ export function AspectGrid({ inner, outer, innerLabel = "Inner chart", outerLabe
                 const a = found.get(`${row}-${col}`);
                 // The orbs never overlap, so a pair has a major aspect, a minor one, or neither.
                 const m = a ? undefined : minor.get(`${row}-${col}`);
-                const text = a ? `${POINT_NAMES[row]} ${a.name} ${POINT_NAMES[col]}, orb ${a.orb.toFixed(1)}°` : m ? `${POINT_NAMES[row]} ${MINOR_ASPECT_NAMES[m.name].toLowerCase()} ${POINT_NAMES[col]}, orb ${m.orb.toFixed(1)}°` : undefined;
+                const text = a ? `${POINT_NAMES[row]} ${titleCase(a.name)} ${POINT_NAMES[col]}, ${a.orb.toFixed(1)}° From Exact` : m ? `${POINT_NAMES[row]} ${MINOR_ASPECT_NAMES[m.name]} ${POINT_NAMES[col]}, ${m.orb.toFixed(1)}° From Exact` : undefined;
                 return (
-                  <td key={col} title={text} className="h-8 w-8 min-w-8 border border-line text-center">
+                  <td key={col} title={text} className="h-9 rounded-[5px] text-center" style={{ background: a ? CELL_TINT[a.cls] : "#FAF9F7" }}>
                     {a && (
                       <>
-                        <span aria-hidden="true" style={{ ...glyph, color: ASPECT_COLORS[a.cls], fontSize: "0.95rem", lineHeight: 1 }}>
+                        <span aria-hidden="true" style={{ ...glyph, color: ASPECT_COLORS[a.cls], fontSize: "1.05rem", lineHeight: 1, fontWeight: a.orb <= 2 ? 700 : 400 }}>
                           {ASPECT_GLYPHS[a.name]}
                         </span>
                         <span className="sr-only">{text}</span>
@@ -242,7 +250,7 @@ export function AspectGrid({ inner, outer, innerLabel = "Inner chart", outerLabe
                     )}
                     {m && (
                       <>
-                        <span aria-hidden="true" style={{ ...glyph, color: MINOR_ASPECT_COLOR, fontSize: "0.95rem", lineHeight: 1 }}>
+                        <span aria-hidden="true" style={{ ...glyph, color: MINOR_ASPECT_COLOR, fontSize: "0.9rem", lineHeight: 1 }}>
                           {MINOR_ASPECT_GLYPHS[m.name]}
                         </span>
                         <span className="sr-only">{text}</span>
@@ -255,7 +263,8 @@ export function AspectGrid({ inner, outer, innerLabel = "Inner chart", outerLabe
           ))}
         </tbody>
       </table>
-      <AspectLegend />
+      <AspectLegend majorOnly={!showMinor} />
+      <p className="mt-1 text-xs text-muted">A bold symbol is within 2° of exact.</p>
     </div>
   );
 }

@@ -8,8 +8,10 @@ import type { Reading } from "./context";
  * The method and themes follow Steven and Jodie Forrest, "Skymates, Volume 1" (chs. 12–14):
  * every contact runs both ways; the planets say what is at stake and the aspect sets the tone;
  * sextiles and trines are "flowing", squares and oppositions "challenging", and the conjunction
- * is a fusion, the strongest form, read mainly through the flowing text. No aspect is good or
- * bad: easy contacts carry risks and hard ones carry passion and growth. Contacts with the
+ * is a fusion, the strongest form. No aspect is good or bad: easy contacts carry risks and hard
+ * ones carry passion and growth. So every contact in the couple report is given twice over, in
+ * its best case and in its most challenging case (`contactForms`), whatever the aspect; which of
+ * the two is likelier is then weighed from the natal condition of both planets (couple.ts). Contacts with the
  * lunar nodes are left out, as the Forrests do not read them this way. The wording is our own.
  *
  * In the texts, {A}/{a} is the owner of the first planet in the key and {B}/{b} the owner of the
@@ -107,6 +109,72 @@ export function synastryText(yours: PointId, theirs: PointId, kind: ContactKind,
   const general = fill(`{A} ${POINT_NAMES[first]} can ${g1} {b} ${POINT_NAMES[second]}, or ${t1} it. In turn {b} ${POINT_NAMES[second]} can ${g2} {a} ${POINT_NAMES[first]}, or ${t2} it.`);
   const tail = kind === "conjunction" ? FUSION : kind === "flowing" ? " By sextile or trine, the gift comes more easily." : " By square or opposition it takes more care, and brings more energy.";
   return { body: general + tail, sourced: false };
+}
+
+/** What each point brings to a contact. Each follows a possessive: "your …", "Sam’s …". */
+const STAKE: Partial<Record<PointId, string>> = {
+  sun: "sense of self and vitality",
+  moon: "feelings and need for safety",
+  asc: "manner and way of meeting people",
+  mercury: "way of thinking and talking",
+  venus: "way of loving and sense of what is attractive",
+  mars: "desire, drive and anger",
+  jupiter: "confidence and appetite for more",
+  saturn: "caution, standards and sense of duty",
+  uranus: "need for freedom and change",
+  neptune: "dreams, imagination and longing",
+  pluto: "intensity and need to get to the bottom of things",
+};
+/** What each kind of aspect does between two charts: a description, not a verdict. */
+const ASPECT_LINE: Record<AspectName, string> = {
+  conjunction: "A conjunction fuses the two, and it is the strongest kind of contact.",
+  opposition: "An opposition sets the two face to face, each meeting in the other what it lacks.",
+  square: "A square sets the two at cross purposes and pushes for action.",
+  trine: "A trine lets the two work together without effort.",
+  sextile: "A sextile lets the two work together when you make use of it.",
+};
+const IS: Record<AspectName, string> = { conjunction: "conjunct", opposition: "opposite", square: "square", trine: "trine", sextile: "sextile" };
+/** The challenging case of an easy aspect: the pair's own harder theme, as the risk of ease. */
+const EASY_RISK = "An easy aspect gets taken for granted, and what is not tended goes slack. The harder side of this pair can then show, more mildly than it would by square or opposition.";
+/** The best case of a hard aspect: what the friction produces when it is worked with. */
+const friction = (aspect: AspectName) => `Worked with, the friction of ${aspect === "opposition" ? "an opposition" : "a square"} keeps the two of you engaged and makes each of you grow, and the easier side of this pair comes within reach.`;
+
+/** The two labels, written into the text so that each form stands alone in a list. */
+export const BEST = "At Its Best: ";
+export const HARDEST = "At Its Most Challenging: ";
+
+/**
+ * One contact as the couple report gives it: what it is, then its best case and its most
+ * challenging case. `yours` and `theirs` are the two points; `name` is the other person's name.
+ *
+ * Both cases come from the pair's two texts in `PAIRS`. A conjunction shows both as they stand. A
+ * trine or sextile gives the flowing text as its best case, and the pair's challenging theme as
+ * the risk of an easy aspect. A square or opposition gives the challenging text as its hard case,
+ * and the flowing text as what the friction can become when it is worked with.
+ */
+export function contactForms(yours: PointId, theirs: PointId, aspect: AspectName, name: string): { what: string; best: string; hard: string; sourced: boolean } {
+  const them = `${name}’s`;
+  const youFirst = ORDER.indexOf(yours) <= ORDER.indexOf(theirs);
+  const [first, second] = youFirst ? [yours, theirs] : [theirs, yours];
+  const fill = (t: string) => t.replaceAll("{A}", youFirst ? "Your" : them).replaceAll("{a}", youFirst ? "your" : them).replaceAll("{B}", youFirst ? them : "Your").replaceAll("{b}", youFirst ? them : "your");
+  const what = `${them} ${POINT_NAMES[theirs]} is ${IS[aspect]} your ${POINT_NAMES[yours]}. What meets here is ${them} ${STAKE[theirs]}, and your ${STAKE[yours]}. ${ASPECT_LINE[aspect]}`;
+  const pair = PAIRS[`${first}-${second}`];
+  let flowing: string, challenging: string;
+  if (pair) [flowing, challenging] = [fill(pair[0]), fill(pair[1])];
+  else {
+    // Every contact runs both ways: each planet can give to the other or take from it.
+    const [g1, t1] = GIFT[first] ?? ["touch", "unsettle"];
+    const [g2, t2] = GIFT[second] ?? ["touch", "unsettle"];
+    flowing = fill(`{A} ${POINT_NAMES[first]} can ${g1} {b} ${POINT_NAMES[second]}, and {b} ${POINT_NAMES[second]} can ${g2} {a} ${POINT_NAMES[first]}.`);
+    challenging = fill(`{A} ${POINT_NAMES[first]} can ${t1} {b} ${POINT_NAMES[second]}, and {b} ${POINT_NAMES[second]} can ${t2} {a} ${POINT_NAMES[first]}.`);
+  }
+  const kind = kindOf(aspect);
+  return {
+    what,
+    best: BEST + (kind === "challenging" ? `${friction(aspect)} ${flowing}` : flowing),
+    hard: HARDEST + (kind === "flowing" ? `${EASY_RISK} ${challenging}` : challenging),
+    sourced: !!pair,
+  };
 }
 
 /**

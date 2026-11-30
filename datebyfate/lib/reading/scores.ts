@@ -37,6 +37,8 @@ export interface AreaScore {
   score: number;
   band: string;
   factors: Factor[];
+  /** What stands out in this area, stated on the card itself: one planet in the very sign of the other's. */
+  highlights: string[];
 }
 
 export interface Scores {
@@ -66,9 +68,10 @@ const AREAS: { id: AreaId; title: string; about: string; links: Link[]; aspects:
   {
     id: "love",
     title: "Love Language",
-    about: "Venus: how each of you gives and takes in affection, what feels like love, and whether the other’s way of showing it lands.",
-    links: [{ mine: "venus", theirs: "venus", weight: 3 }, { mine: "venus", theirs: "moon", weight: 2, both: true }, { mine: "venus", theirs: "sun", weight: 2, both: true }, { mine: "venus", theirs: "asc", weight: 1, both: true }],
-    aspects: [["venus", "venus"], ["venus", "moon"], ["venus", "sun"], ["venus", "asc"], ["venus", "jupiter"], ["venus", "saturn"], ["venus", "neptune"]],
+    about: "Venus, and Mars against Venus: how each of you gives and takes in affection, what feels like love, and whether the way one of you pursues is the way the other wants to be loved.",
+    // Mars against Venus belongs here as well as under Physical: how one person goes after love against how the other wants to be loved.
+    links: [{ mine: "venus", theirs: "venus", weight: 3 }, { mine: "venus", theirs: "mars", weight: 3, both: true }, { mine: "venus", theirs: "moon", weight: 2, both: true }, { mine: "venus", theirs: "sun", weight: 2, both: true }, { mine: "venus", theirs: "asc", weight: 1, both: true }],
+    aspects: [["venus", "venus"], ["venus", "mars"], ["venus", "moon"], ["venus", "sun"], ["venus", "asc"], ["venus", "jupiter"], ["venus", "saturn"], ["venus", "neptune"]],
   },
   {
     id: "intellectual",
@@ -104,6 +107,21 @@ export const bandOf = (score: number) => (score >= 78 ? "Very High" : score >= 6
 /** The overall score averages six areas, so it bunches: random pairs run from about 49 (lowest tenth) to about 66 (highest tenth), median 57. */
 export const overallBandOf = (score: number) => (score >= 70 ? "Very High" : score >= 62 ? "High" : score >= 52 ? "Mixed" : score >= 45 ? "Low" : "Very Low");
 
+/** One planet in the very sign of the other person's planet: what that means, in a sentence, for the areas where it matters most. */
+function sameSignNote(area: AreaId, a: PointId, b: PointId, mineIsYou: boolean, name: string, sign: string): string | null {
+  // a belongs to "mine" (you when mineIsYou), b to the other.
+  const pair = `${a}-${b}`;
+  if (area === "love" && pair === "venus-mars")
+    return mineIsYou ? `${name}’s Mars is in ${sign}, the sign of your Venus: ${name} goes after love the way you want to be loved.` : `Your Mars is in ${sign}, the sign of ${name}’s Venus: you go after love the way ${name} wants to be loved.`;
+  if (area === "love" && pair === "venus-venus") return `Your Venus and ${name}’s Venus are both in ${sign}: you show love, and want it shown, in the same way.`;
+  if (area === "love" && pair === "venus-moon") return mineIsYou ? `Your Venus is in ${sign}, the sign of ${name}’s Moon: the way you show love is what makes ${name} feel safe.` : `${name}’s Venus is in ${sign}, the sign of your Moon: the way ${name} shows love is what makes you feel safe.`;
+  if (area === "emotional" && pair === "moon-moon") return `Your Moon and ${name}’s Moon are both in ${sign}: you need the same things in order to feel at home.`;
+  if (area === "physical" && pair === "mars-venus") return mineIsYou ? `Your Mars is in ${sign}, the sign of ${name}’s Venus: what you go after is what ${name} is drawn to.` : `${name}’s Mars is in ${sign}, the sign of your Venus: what ${name} goes after is what you are drawn to.`;
+  if (area === "intellectual" && pair === "mercury-mercury") return `Your Mercury and ${name}’s Mercury are both in ${sign}: you think and talk in the same register.`;
+  if (area === "identity" && pair === "sun-moon") return mineIsYou ? `Your Sun is in ${sign}, the sign of ${name}’s Moon: who you are is what ${name} needs.` : `${name}’s Sun is in ${sign}, the sign of your Moon: who ${name} is, is what you need.`;
+  return null;
+}
+
 /** `you` is the member, `them` the other person. */
 export function scoresBetween(you: Chart, them: Chart, name: string): Scores {
   const lonOf = (c: Chart, id: PointId) => (id === "asc" ? c.houses?.asc : id === "moon" && !c.moonSignCertain ? undefined : c.bodies[id as BodyId].lon);
@@ -112,11 +130,20 @@ export function scoresBetween(you: Chart, them: Chart, name: string): Scores {
 
   const areas: AreaScore[] = AREAS.map((area) => {
     const factors: Factor[] = [];
+    const highlights: string[] = [];
     const element = (a: PointId, b: PointId, weight: number, mineIsYou: boolean) => {
       const la = lonOf(mineIsYou ? you : them, a), lb = lonOf(mineIsYou ? them : you, b);
       if (la === undefined || lb === undefined) return;
       const ea = elementOf(la), eb = elementOf(lb);
       const [p, q] = owner(mineIsYou);
+      // The same sign is closer than the same element: it counts half as much again, and is said on the card.
+      if (signIndex(la) === signIndex(lb)) {
+        const sign = SIGNS[signIndex(la)]!.name;
+        factors.push({ label: `${p} ${label(a)} and ${q} ${label(b)} are both in ${sign}`, value: 100, weight: weight * 1.5 });
+        const note = sameSignNote(area.id, a, b, mineIsYou, name, sign);
+        if (note && !highlights.includes(note)) highlights.push(note);
+        return;
+      }
       factors.push({ label: `${p} ${label(a)} in ${SIGNS[signIndex(la)]!.name}, ${q} ${label(b)} in ${SIGNS[signIndex(lb)]!.name}: ${ea} with ${eb}`, value: ELEMENT_VALUE[relationOf(ea, eb)], weight });
     };
     for (const l of area.links) {
@@ -148,7 +175,7 @@ export function scoresBetween(you: Chart, them: Chart, name: string): Scores {
       score = w ? Math.round(factors.reduce((t, f) => t + f.value * f.weight, 0) / w) : 0;
     }
     factors.sort((p, q) => q.weight - p.weight);
-    return { id: area.id, title: area.title, about: area.about, score, band: bandOf(score), factors };
+    return { id: area.id, title: area.title, about: area.about, score, band: bandOf(score), factors, highlights };
   });
 
   const usable = areas.filter((a) => a.factors.length || a.id === "lasting");

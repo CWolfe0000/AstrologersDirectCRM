@@ -23,6 +23,10 @@ export interface InsightCardProps {
  * One reading. The symbols for it (`insight.glyph`) lead the card, so a page can be scanned without
  * reading; the several forms it takes are folded away behind a toggle that says how many there are,
  * with the sentence on which way this chart leans left in view.
+ *
+ * A contact between two charts (`insight.cases`) is laid out differently: its two forms, the best
+ * case and the most challenging case, are always in view under their own heading, and the sentence
+ * weighing them by the two planets' natal condition follows them.
  */
 export function InsightCard({ insight, tag, open = false, variant = "card", id, className = "" }: InsightCardProps) {
   const forms = insight.expressions?.length ?? 0;
@@ -36,8 +40,25 @@ export function InsightCard({ insight, tag, open = false, variant = "card", id, 
         </div>
       </div>
       <p className="mt-2.5 text-ink-2">{insight.body}</p>
-      {forms > 0 && insight.lean && <p className="mt-2.5 border-l-2 border-accent-200 pl-3 text-[13px] text-muted">{insight.lean}</p>}
-      {forms > 0 && (
+      {forms > 0 && insight.cases && (
+        <div className="mt-3">
+          <h4 className="text-[13px] font-medium text-accent">Best Case And Challenging Case</h4>
+          <ul className="mt-2 space-y-2 text-ink-2">
+            {insight.expressions!.map((e) => {
+              // Each form carries its own label ("At Its Best: …"), so it also stands alone in plain text.
+              const cut = e.indexOf(": ");
+              return (
+                <li key={e} className="border-l-2 border-accent-200 pl-3">
+                  {cut > 0 ? <><span className="font-medium text-ink">{e.slice(0, cut + 1)}</span>{e.slice(cut + 1)}</> : e}
+                </li>
+              );
+            })}
+          </ul>
+          {insight.lean && <p className="mt-3 text-[13px] text-muted">{insight.lean}</p>}
+        </div>
+      )}
+      {forms > 0 && !insight.cases && insight.lean && <p className="mt-2.5 border-l-2 border-accent-200 pl-3 text-[13px] text-muted">{insight.lean}</p>}
+      {forms > 0 && !insight.cases && (
         <details className="more mt-3" open={open}>
           <summary>
             How It Shows Up <span className="font-normal text-muted">· {forms} {forms === 1 ? "Form" : "Forms"}</span>
@@ -85,6 +106,7 @@ export function ScoreCards({ scores }: { scores: Scores }) {
           </div>
           <p className="mt-1.5 text-[12px] font-medium uppercase tracking-wider text-muted">{a.band}</p>
           <p className="mt-2 text-ink-2">{a.about}</p>
+          {a.highlights.map((h) => <p key={h} className="mt-2 rounded-lg bg-sage-50 px-3 py-2 text-[13.5px] text-ink">{h}</p>)}
           {a.factors.length > 0 ? (
             <details className="mt-3 border-t border-line pt-2.5">
               <summary className="cursor-pointer text-[13px] font-medium text-accent">What This Is Built From ({a.factors.length})</summary>

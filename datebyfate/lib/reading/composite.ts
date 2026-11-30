@@ -150,17 +150,18 @@ export function composite(you: Chart, them: Chart, houses: { cusps: number[]; as
   };
   const house = (at: number) => (houses ? houseOf(at, houses.cusps) : null);
   // Each composite placement is weighed by the aspects that planet makes within the composite chart.
-  const read = (entry: Reading, id: BodyId | null): { body: string; expressions: string[]; lean?: string; basis: string } =>
+  // The dignity of the composite planet in its composite sign is weighed with them (context.ts).
+  const read = (entry: Reading, id: BodyId | null): { body: string; expressions: string[]; lean?: string; basis: string; dignity?: string } =>
     id ? weigh(entry, aspectsTo(chart, id), "the relationship’s chart") : { body: entry.core, expressions: entry.expressions, basis: "" };
   const bySign = (label: string, at: number, texts: Reading[], id: BodyId | null): Insight => {
     const r = read(texts[signIndex(at)]!, id);
-    return { title: `${label} In ${SIGNS[signIndex(at)]!.name}`, body: r.body, expressions: r.expressions, lean: r.lean, basis: `Composite ${label} by sign${r.basis ? `; ${r.basis}` : ""}`, glyph: { ...(id ? { planet: id } : {}), sign: signIndex(at) } };
+    return { title: `${label} In ${SIGNS[signIndex(at)]!.name}`, body: r.body, expressions: r.expressions, lean: r.lean, basis: `Composite ${label} by sign${r.dignity ? `, ${r.dignity}` : ""}${r.basis ? `; ${r.basis}` : ""}`, glyph: { ...(id ? { planet: id } : {}), sign: signIndex(at) } };
   };
   const byHouse = (label: string, at: number, texts: Reading[], id: BodyId | null): Insight[] => {
     const h = house(at);
     if (!h) return [];
     const r = read(texts[h - 1]!, id);
-    return [{ title: `${label} In The ${ordinal(h)} House`, body: r.body, expressions: r.expressions, lean: r.lean, basis: `Composite ${label} by house${r.basis ? `; ${r.basis}` : ""}`, glyph: { ...(id ? { planet: id } : {}), sign: signIndex(at) } }];
+    return [{ title: `${label} In The ${ordinal(h)} House`, body: r.body, expressions: r.expressions, lean: r.lean, basis: `Composite ${label} by house${r.dignity ? `, ${r.dignity}` : ""}${r.basis ? `; ${r.basis}` : ""}`, glyph: { ...(id ? { planet: id } : {}), sign: signIndex(at) } }];
   };
 
   const sections: Composite["sections"] = [];

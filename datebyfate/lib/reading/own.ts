@@ -1,7 +1,7 @@
 import type { BodyId, Chart, ExtraId } from "@/lib/astro/types";
 import { LUMINARY_ORBS, NATAL_ORBS, TIGHT_ORBS, POINT_NAMES, SIGNS, aspectBetween, houseOf, ordinal, signIndex, signName, type AspectName } from "@/lib/astro/zodiac";
 import { delta } from "@/lib/astro/spherical";
-import { SIGN_MANNER, aspectsTo, weigh, type Reading } from "./context";
+import { SIGN_MANNER, aspectsTo, dignityBasis, weigh, type Reading } from "./context";
 import { HOUSE_LOVE, MARS_LOVE, MOON_LOVE, RISING_LOVE, SUN_LOVE, VENUS_LOVE } from "./natal-love";
 import { NODES_HOUSE_LOVE, NODES_SIGN_LOVE } from "./natal-nodes";
 import { ownExtras } from "./extra-points";
@@ -34,6 +34,13 @@ export interface Insight {
   basis: string;
   /** The symbols that stand for this insight. */
   glyph?: InsightGlyph;
+  /**
+   * Set on a contact between two charts: `expressions` then holds exactly two entries, the best
+   * case and the most challenging case, and a card shows both without a click.
+   */
+  cases?: boolean;
+  /** On a contact: which of the two cases the natal condition of the two planets makes likelier. */
+  likelier?: "best" | "challenging" | "both";
 }
 
 /** Titles are written about a third person; in a person's own reading they speak to them. */
@@ -117,10 +124,10 @@ export function ownPattern(chart: Chart): OwnPattern {
   const notes: string[] = [];
   const place = (id: BodyId) => `${POINT_NAMES[id]} in ${signName(b[id].lon)}${h ? `, ${ordinal(houseOf(b[id].lon, h.cusps))} house` : ""}`;
 
-  // Each placement is weighed by the aspects that planet makes in this chart (context.ts).
+  // Each placement is weighed by the planet's essential dignity and the aspects it makes in this chart (context.ts).
   const placed = (title: string, reading: Reading, id: BodyId, note = ""): Insight => {
     const w = weigh(reading, aspectsTo(chart, id));
-    return { title, body: w.body, expressions: w.expressions, lean: w.lean, basis: `${place(id)}${note}; ${w.basis}`, glyph: { planet: id, sign: signIndex(b[id].lon) } };
+    return { title, body: w.body, expressions: w.expressions, lean: w.lean, basis: `${place(id)}${note}${w.dignity ? `, ${w.dignity}` : ""}; ${w.basis}`, glyph: { planet: id, sign: signIndex(b[id].lon) } };
   };
   const core: Insight[] = [
     placed("Who You Are In Love", SUN_LOVE[signIndex(b.sun.lon)]!, "sun"),
@@ -129,7 +136,7 @@ export function ownPattern(chart: Chart): OwnPattern {
     placed("What You Go After", MARS_LOVE[signIndex(b.mars.lon)]!, "mars"),
   ];
   if (h) {
-    // The rising sign is read through its ruler: where that planet is, and the aspects it makes.
+    // The rising sign is read through its ruler: where that planet is, its dignity there, and the aspects it makes.
     const rising = RISING_LOVE[signIndex(h.asc)]!;
     const ruler = SIGNS[signIndex(h.asc)]!.ruler as BodyId;
     const ctx = aspectsTo(chart, ruler);
@@ -139,8 +146,8 @@ export function ownPattern(chart: Chart): OwnPattern {
       title: "How You Come Across",
       body: `${rising.core} ${through}`,
       expressions: rising.expressions,
-      lean: weigh(rising, ctx).lean.replace("this is", `your chart ruler, ${POINT_NAMES[ruler]}, is`),
-      basis: `${signName(h.asc)} rising; ${place(ruler)}${ctx.hard.length ? `, under pressure from ${ctx.hard.join(", ")}` : ctx.flowing.length ? `, supported by ${ctx.flowing.join(", ")}` : ""}${onAsc.length ? `; ${onAsc.join(", ")} rising` : ""}`,
+      lean: weigh(rising, ctx, "your chart", `your chart ruler, ${POINT_NAMES[ruler]},`).lean,
+      basis: `${signName(h.asc)} rising; ${place(ruler)}${dignityBasis(ctx.dignity) ? `, ${dignityBasis(ctx.dignity)}` : ""}${ctx.hard.length ? `, under pressure from ${ctx.hard.join(", ")}` : ctx.flowing.length ? `, supported by ${ctx.flowing.join(", ")}` : ""}${onAsc.length ? `; ${onAsc.join(", ")} rising` : ""}`,
       glyph: { planet: "asc", sign: signIndex(h.asc) },
     });
   }
@@ -175,7 +182,7 @@ export function ownPattern(chart: Chart): OwnPattern {
         if (houseOf(lon, h.cusps) !== house) continue;
         const reading = HOUSE_LOVE[house].planets[key];
         const w = weigh(reading, aspectsTo(chart, key));
-        items.push({ title: `${name} In Your ${ordinal(house)} House`, body: w.body, expressions: w.expressions, lean: w.lean, basis: `${name} in ${signName(lon)}, ${ordinal(house)} house${w.basis ? `; ${w.basis}` : ""}`, glyph: { planet: key, sign: signIndex(lon) } });
+        items.push({ title: `${name} In Your ${ordinal(house)} House`, body: w.body, expressions: w.expressions, lean: w.lean, basis: `${name} in ${signName(lon)}, ${ordinal(house)} house${w.dignity ? `, ${w.dignity}` : ""}${w.basis ? `; ${w.basis}` : ""}`, glyph: { planet: key, sign: signIndex(lon) } });
       }
       if (items.length) arc.push({ house, meaning: HOUSE_LOVE[house].meaning, items });
     }

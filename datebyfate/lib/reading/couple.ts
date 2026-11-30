@@ -1,15 +1,21 @@
 import type { BodyId, Chart, PointId } from "@/lib/astro/types";
-import { COUPLE_ORBS, POINT_NAMES, aspectBetween, houseOf, ordinal, signIndex } from "@/lib/astro/zodiac";
+import { COUPLE_ORBS, POINT_NAMES, SIGNS, aspectBetween, houseOf, ordinal, signIndex, type AspectName } from "@/lib/astro/zodiac";
+import { conditionOf, the, type Condition } from "./context";
 import { elementNote } from "./elements";
 import { extraContacts } from "./extra-points";
 import type { Insight } from "./own";
-import { HOUSE_OVERLAY, ORDER, TRIAD, kindOf, synastryText } from "./synastry";
+import { HOUSE_OVERLAY, ORDER, TRIAD, contactForms, kindOf, type ContactKind } from "./synastry";
 
 /**
  * Two charts read together, following Steven and Jodie Forrest, "Skymates, Volume 1": first how
  * the Sun, Moon and Ascendant of the two people connect, then the contacts between the charts
  * (strongest first: the Sun, Moon and Ascendant, then Venus and Mars, then by kind of aspect and
  * closeness), then where each person's planets fall in the other's houses.
+ *
+ * Every contact is given in two forms, its best case and its most challenging case, whatever the
+ * aspect. Which of the two is likelier is weighed from the natal condition of the two planets it
+ * joins: each one's essential dignity and the aspects it receives in its own chart (`conditionOf`
+ * in context.ts). The Ascendant has no dignity, so it is weighed through its ruler.
  */
 
 export interface CoupleReport {
@@ -38,6 +44,38 @@ const weight = (id: PointId) => (TRIAD.has(id) ? 3 : id === "venus" || id === "m
 
 type Ranked = Insight & { rank: number };
 
+/** The natal condition of one end of a contact. The Ascendant is read through the planet that rules it. */
+function endCondition(chart: Chart, id: PointId, name: string | null): Condition {
+  if (id !== "asc") return conditionOf(chart, id as BodyId, { name });
+  const ruler = SIGNS[signIndex(chart.houses!.asc)]!.ruler as BodyId;
+  return conditionOf(chart, ruler, { name, subject: `The ruler of ${name ? `${name}’s` : "your"} Ascendant, ${the(ruler)},` });
+}
+
+const A_OR_AN = (aspect: AspectName) => (aspect === "opposition" ? "an opposition" : `a ${aspect}`);
+
+/**
+ * Which of a contact's two cases the two planets' natal conditions make likelier, in one sentence.
+ * `mine` and `theirs` are the member's point and the other person's.
+ */
+function likelierCase(mine: Condition, theirs: Condition, yid: PointId, tid: PointId, name: string, aspect: AspectName, kind: ContactKind): { sentence: string; likelier: NonNullable<Insight["likelier"]> } {
+  const you = { side: "your", point: `your ${POINT_NAMES[yid]}`, c: mine }, they = { side: `${name}’s`, point: `${name}’s ${POINT_NAMES[tid]}`, c: theirs };
+  if (mine.strained && theirs.strained) return { likelier: "challenging", sentence: "Both work under strain in their own charts, so the challenging form is the likelier one from both sides, and the best case has to be worked for." };
+  if (mine.strong && theirs.strong) return { likelier: "best", sentence: "Both work well in their own charts, so the best case is the likelier one from both sides." };
+  const strained = mine.strained ? you : theirs.strained ? they : null;
+  const strong = mine.strong ? you : theirs.strong ? they : null;
+  if (strained && strong) return { likelier: "both", sentence: `So the challenging form is the likelier one from ${strained.side} side, and ${strong.point}, working well in its own chart, is what steadies it.` };
+  if (strained) {
+    const other = strained === you ? they : you;
+    return { likelier: "challenging", sentence: `So the challenging form is the likelier one from ${strained.side} side, and ${other.point} neither adds to that nor steadies it.` };
+  }
+  if (strong) {
+    const other = strong === you ? they : you;
+    return { likelier: "best", sentence: `So the best case comes most readily from ${strong.side} side, and ${other.point} neither adds to that nor works against it.` };
+  }
+  const decides = kind === "conjunction" ? "a conjunction shows both forms" : kind === "flowing" ? `${A_OR_AN(aspect)} favours the best case` : `${A_OR_AN(aspect)} favours the challenging form until the friction is worked with`;
+  return { likelier: kind === "conjunction" ? "both" : kind === "flowing" ? "best" : "challenging", sentence: `Neither is tipped far either way in its own chart, so the aspect itself decides: ${decides}.` };
+}
+
 /** `you` is the member, `them` the other person. */
 export function coupleReport(you: Chart, them: Chart, name: string): CoupleReport {
   const notes: string[] = [];
@@ -58,19 +96,28 @@ export function coupleReport(you: Chart, them: Chart, name: string): CoupleRepor
       if (!asp) continue;
       if (TRIAD.has(yid) && TRIAD.has(tid)) triadLinks++;
       const kind = kindOf(asp.name);
-      const text = synastryText(yid, tid, kind, name);
+      const text = contactForms(yid, tid, asp.name, name);
       const note = elementNote(asp.name, ylon, tlon);
+      // Each end of the contact as it stands in its own chart: its dignity and the aspects it receives there.
+      const mine = endCondition(you, yid, null), theirs = endCondition(them, tid, name);
+      const verdict = likelierCase(mine, theirs, yid, tid, name, asp.name, kind);
       lists[kind].push({
         title: `${name}’s ${POINT_NAMES[tid]} ${up(WORD[asp.name])} Your ${POINT_NAMES[yid]}`,
-        body: note ? `${text.body} ${note}` : text.body,
-        basis: `${asp.name}, ${asp.orb.toFixed(1)}° from exact`,
+        body: note ? `${text.what} ${note}` : text.what,
+        expressions: [text.best, text.hard],
+        cases: true,
+        // In the order of the title: their point, then yours, then which case that makes likelier.
+        lean: `${theirs.sentence} ${mine.sentence} ${verdict.sentence}`,
+        likelier: verdict.likelier,
+        basis: [`${asp.name}, ${asp.orb.toFixed(1)}° from exact`, theirs.basis, mine.basis].filter(Boolean).join("; "),
         // In the order of the title: their point, the aspect, your point.
         glyph: { planet: tid as BodyId | "asc", second: yid as BodyId | "asc", aspect: asp.name },
         // Higher is more important: the planets involved, then the kind of aspect, then closeness.
-        rank: weight(yid) + weight(tid) + ASPECT_WEIGHT[asp.name] + (text.sourced ? 1 : 0) - asp.orb * 0.6,
+        // Natal strain is a tie-breaker only: 0.01 for each end that works under strain.
+        rank: weight(yid) + weight(tid) + ASPECT_WEIGHT[asp.name] + (text.sourced ? 1 : 0) - asp.orb * 0.6 + 0.01 * (Number(mine.strained) + Number(theirs.strained)),
       });
     }
-  const top = (xs: Ranked[]) => xs.sort((a, b) => b.rank - a.rank).slice(0, 6).map(({ title, body, basis, glyph }) => ({ title, body, basis, glyph }));
+  const top = (xs: Ranked[]) => xs.sort((a, b) => b.rank - a.rank).slice(0, 6).map(({ rank: _rank, ...insight }) => insight);
 
   // Sun, Moon and Ascendant by sign as well: a link by sign still counts, more weakly.
   const triad = (c: Chart) => points(c).filter(([id]) => TRIAD.has(id));

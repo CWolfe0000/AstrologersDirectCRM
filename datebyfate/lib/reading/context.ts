@@ -405,9 +405,10 @@ export function conditionOf(chart: Chart, planet: BodyId, opts: { name?: string 
 
   const detail = ctx.detail ?? [];
   const press = detail.filter((d) => d.hard), help = detail.filter((d) => !d.hard);
-  const by = (d: AspectDetail) => `${RECEIVED[d.aspect]} by ${owner} own ${POINT_NAMES[d.other]} (${d.orb.toFixed(1)}° from exact)`;
-  // The heaviest aspect on the side that leads, and a second one when it also counts.
-  const lead = (xs: AspectDetail[]) => [xs[0]!, ...(xs[1] && xs[1].weight >= NOTABLE ? [xs[1]] : [])].map(by).join(" and ");
+  const whom = (d: AspectDetail) => `${owner} own ${POINT_NAMES[d.other]} (${d.orb.toFixed(1)}° from exact)`;
+  const by = (d: AspectDetail) => `${RECEIVED[d.aspect]} by ${whom(d)}`;
+  // The heaviest aspect on the side that leads, and a second one when it also counts ("trined by A and B" when the two are of one kind).
+  const lead = (xs: AspectDetail[]) => (xs[1] && xs[1].weight >= NOTABLE ? `${by(xs[0]!)} and ${xs[1].aspect === xs[0]!.aspect ? whom(xs[1]) : by(xs[1])}` : by(xs[0]!));
   const at = aspectTiltOf(ctx);
   const aspects = at === "none" ? "" : at === "balanced" ? `${by(press[0]!)} and ${by(help[0]!)}` : at === "support" ? lead(help) : lead(press);
   const d = dignityWeights(dig);
