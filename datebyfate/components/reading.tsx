@@ -3,7 +3,7 @@ import { ARC_OF_INTIMACY } from "@/lib/reading/natal-love";
 import type { Insight, OwnPattern, Placement } from "@/lib/reading/own";
 import type { ElementBalance } from "@/lib/reading/elements";
 import type { DifficultAspect, Gift, Trigger } from "@/lib/reading/triggers";
-import { AREA_TITLES, BANDS, BENCHMARK_SENTENCE, SETTINGS, signed, type Factor, type Scores } from "@/lib/reading/scores";
+import { AREA_TITLES, SETTINGS, cardDetails, freeView, signed, toneOf, type ConditionalReading, type Factor, type Scores } from "@/lib/reading/scores";
 import { GlyphMark } from "@/components/chart/glyphs";
 import { ELEMENT_LABEL, ELEMENT_NAMES, elementClass } from "@/components/chart/palette";
 
@@ -73,30 +73,39 @@ export function InsightCard({ insight, tag, open = false, variant = "card", id, 
   );
 }
 
-const scoreTone = (n: number) => (n >= BANDS.area.high ? "bg-sage" : n >= BANDS.area.mixed ? "bg-warn" : "bg-accent");
 const LAYER_LABEL: Record<Factor["layer"], string> = { synastry: "Between The Charts", "natal-activation": "Natal Pattern", overlay: "House Overlay", composite: "Composite", juno: "Juno" };
 const pointsTone = (n: number) => (n > 0 ? "text-sage-dark" : n < 0 ? "text-accent" : "text-muted");
 
 /**
- * The relationship in brief, then the overall number. The synthesis leads and the number is
- * secondary: the strongest support, the clearest friction and the adjustments that moved a card
- * the most are named before it. With `detail` false only the number, its band and the benchmark
- * are shown (for members who cannot see the six cards).
+ * The relationship in brief, with the overall BAND as the headline and the raw number out of 100 in
+ * a details line under it, with what random pairs score. With `detail` false (a free member) only the
+ * band, that details line and ONE plain-language insight from the single strongest contact between
+ * the charts are shown: no card's score, factor, adjustment or radar. `conditional` adds the labelled
+ * reading for a selected Moon sign as one more line; it is never the comparable score.
  */
-export function ScoreSummary({ scores, name, detail = true }: { scores: Scores; name: string; detail?: boolean }) {
+export function ScoreSummary({ scores, name, detail = true, conditional = null }: { scores: Scores; name: string; detail?: boolean; conditional?: ConditionalReading | null }) {
+  const view = freeView(scores);
   const number = (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-      <div className="flex items-baseline gap-2">
-        <span className={`font-display leading-none ${detail ? "text-[30px]" : "text-[44px]"}`}>{scores.overall}</span>
-        <span className="text-muted">/ 100</span>
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="eyebrow">Overall Compatibility With {name}</p>
-        <p className="mt-1 text-[13.5px] text-ink-2">{scores.band}. A weighted average of the six cards, with Core Harmony counting most. {BENCHMARK_SENTENCE}</p>
-      </div>
+    <div>
+      <p className="eyebrow">Overall Compatibility With {name}</p>
+      <p className={`mt-1 font-display leading-none ${detail ? "text-[30px]" : "text-[40px]"}`}>{view.band}</p>
+      <details className="mt-2">
+        <summary className="cursor-pointer text-[13px] font-medium text-accent">Details</summary>
+        <p className="mt-1 text-[13.5px] text-ink-2">{view.details} It is a weighted average of the six cards, with Core Harmony counting most.</p>
+      </details>
+      {conditional && (
+        <p className="mt-3 rounded-lg bg-canvas-2 px-3 py-2 text-[13.5px] text-ink-2"><span className="font-medium text-ink">{conditional.label}.</span> {conditional.line} This is not the comparable score: it holds only if the selected sign is right.</p>
+      )}
     </div>
   );
-  if (!detail) return <div className="card">{number}</div>;
+  if (!detail)
+    return (
+      <div className="card">
+        {number}
+        {view.insight && <p className="mt-4 border-t border-line pt-3 text-ink-2"><span className="eyebrow block">The Contact That Stands Out</span>{view.insight}</p>}
+        <p className="mt-3 text-[12px] font-medium uppercase tracking-wider text-muted">{scores.coverage.label}</p>
+      </div>
+    );
   const line = (label: string, f: Factor) => (
     <div>
       <dt className="eyebrow">{label}</dt>
@@ -175,8 +184,11 @@ export function ScoreCards({ scores, open = false }: { scores: Scores; open?: bo
         return (
           <article key={a.id} className="card">
             <div className="flex items-start justify-between gap-3">
-              <h3 className="text-[18px] leading-snug">{a.title}</h3>
-              {a.computed ? <span className="whitespace-nowrap font-display text-[22px] leading-none text-ink-2">{a.score}</span> : <span className="chip whitespace-nowrap bg-canvas-2 text-ink-2">Not Scored</span>}
+              <div className="min-w-0">
+                <h3 className="text-[18px] leading-snug">{a.title}</h3>
+                {a.computed && <p className="mt-0.5 font-display text-[22px] leading-none text-ink-2">{a.band}</p>}
+              </div>
+              {a.computed ? <span className="whitespace-nowrap text-[12.5px] text-muted" title={cardDetails(a)}>{a.score} / 100</span> : <span className="chip whitespace-nowrap bg-canvas-2 text-ink-2">Not Scored</span>}
             </div>
             <p className="mt-2 text-ink">{a.synthesis}</p>
             {a.computed && (
@@ -195,10 +207,9 @@ export function ScoreCards({ scores, open = false }: { scores: Scores; open?: bo
                     </div>
                   )}
                 </dl>
-                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-line" role="img" aria-label={`${a.score} out of 100`}>
-                  <div className={`h-full rounded-full ${scoreTone(a.score)}`} style={{ width: `${a.score}%` }} />
+                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-line" role="img" aria-label={`${a.band}: ${cardDetails(a)}`}>
+                  <div className={`h-full rounded-full ${toneOf(a.band).bar}`} style={{ width: `${a.score}%` }} />
                 </div>
-                <p className="mt-1.5 text-[12px] font-medium uppercase tracking-wider text-muted">{a.band}</p>
               </>
             )}
             <p className="mt-2 text-[13.5px] text-ink-2">{a.about}</p>

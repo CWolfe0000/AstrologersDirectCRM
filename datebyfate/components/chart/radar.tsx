@@ -1,7 +1,7 @@
 import type { Scores } from "@/lib/reading/scores";
 
 /** What the radar needs of a set of scores: the overall number and the six areas. */
-export type RadarScores = Pick<Scores, "overall"> & { areas: (Pick<Scores["areas"][number], "id" | "title" | "score"> & { computed?: boolean })[] };
+export type RadarScores = Pick<Scores, "overall"> & { band?: string; areas: (Pick<Scores["areas"][number], "id" | "title" | "score"> & { computed?: boolean; band?: string })[] };
 
 export interface ScoreRadarProps {
   scores: RadarScores;
@@ -43,7 +43,7 @@ export function ScoreRadar({ scores, label = "Your Scores", compare, className =
   const ring = (value: number) => areas.map((_, i) => at(i, value).join(",")).join(" ");
   const outline = (values: number[]) => values.map((v, i) => at(i, clamp(v)).join(",")).join(" ");
   const other = compare ? areas.map((a) => compare.scores.areas.find((x) => x.id === a.id)?.score ?? null) : null;
-  const said = `${label}: ${scores.overall} out of 100 overall${compare ? `, against ${compare.label}: ${compare.scores.overall}` : ""}`;
+  const said = `${label}: ${scores.band ? `${scores.band}, ` : ""}${scores.overall} out of 100 overall${compare ? `, against ${compare.label}: ${compare.scores.overall}` : ""}`;
 
   return (
     <figure className={`mx-auto w-full max-w-[30rem] ${className}`}>
@@ -71,10 +71,15 @@ export function ScoreRadar({ scores, label = "Your Scores", compare, className =
         })}
 
         {/* the overall number */}
-        <circle cx={CX} cy={CY} r={27} fill="#FFFFFF" stroke="#E7E2DC" strokeWidth={1} />
-        <text x={CX} y={CY + 1} textAnchor="middle" dominantBaseline="central" fontSize={28} fill={INK} fontFamily={DISPLAY_FONT}>
-          {scores.overall}
-        </text>
+        <circle cx={CX} cy={CY} r={scores.band ? 33 : 27} fill="#FFFFFF" stroke="#E7E2DC" strokeWidth={1} />
+        {scores.band ? (
+          <>
+            <text x={CX} y={CY - 5} textAnchor="middle" dominantBaseline="central" fontSize={13} fill={INK} fontFamily={DISPLAY_FONT}>{scores.band}</text>
+            <text x={CX} y={CY + 12} textAnchor="middle" dominantBaseline="central" fontSize={12} fill={MUTED} fontFamily={TEXT_FONT}>{scores.overall}</text>
+          </>
+        ) : (
+          <text x={CX} y={CY + 1} textAnchor="middle" dominantBaseline="central" fontSize={28} fill={INK} fontFamily={DISPLAY_FONT}>{scores.overall}</text>
+        )}
 
         {/* axis labels: the number, then the area's name on one or two lines */}
         {areas.map((a, i) => {
@@ -90,9 +95,15 @@ export function ScoreRadar({ scores, label = "Your Scores", compare, className =
           const theirs = other?.[i];
           return (
             <text key={a.id} textAnchor={anchor} fontFamily={TEXT_FONT}>
-              <tspan x={x} y={round(top + 14)} fontSize={17} fontWeight={600} fill={INK}>
-                {a.score}
+              <tspan x={x} y={round(top + 14)} fontSize={a.band ? 15 : 17} fontWeight={600} fill={INK}>
+                {a.band ?? a.score}
               </tspan>
+              {a.band && (
+                <tspan fontSize={12.5} fontWeight={500} fill={MUTED}>
+                  {"  "}
+                  {a.score}
+                </tspan>
+              )}
               {theirs !== null && theirs !== undefined && (
                 <tspan fontSize={13.5} fontWeight={500} fill={OTHER}>
                   {"  "}
@@ -113,7 +124,7 @@ export function ScoreRadar({ scores, label = "Your Scores", compare, className =
         <figcaption aria-hidden="true" className="mt-1 flex flex-wrap justify-center gap-x-5 gap-y-1 text-[12.5px] text-ink-2">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-0.5 w-4 rounded bg-accent" />
-            {label} <span className="font-semibold text-ink">{scores.overall}</span>
+            {label} <span className="font-semibold text-ink">{scores.band ?? scores.overall}</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="w-4 border-t-2 border-dashed border-sage-dark" />
@@ -123,8 +134,8 @@ export function ScoreRadar({ scores, label = "Your Scores", compare, className =
       )}
 
       <ul className="sr-only">
-        <li>{label}, Overall: {scores.overall} out of 100</li>
-        {areas.map((a) => <li key={a.id}>{a.title}: {a.score} out of 100</li>)}
+        <li>{label}, Overall: {scores.band ? `${scores.band}, ` : ""}{scores.overall} out of 100</li>
+        {areas.map((a) => <li key={a.id}>{a.title}: {a.band ? `${a.band}, ` : ""}{a.score} out of 100</li>)}
         {compare && <li>{compare.label}, Overall: {compare.scores.overall} out of 100</li>}
         {compare && areas.map((a, i) => (other?.[i] !== null && other?.[i] !== undefined ? <li key={a.id}>{compare.label}, {a.title}: {other[i]} out of 100</li> : null))}
       </ul>

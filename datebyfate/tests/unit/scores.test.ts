@@ -772,7 +772,7 @@ describe("band first, and what a free member sees", () => {
   it("chooses by net signed points, leads with effort when the contact asks for more than it adds, and says nothing without a contact", () => {
     // An exact Mars on Venus (+8) beats a wide Sun square Sun.
     const strong = scoresBetween(move(quietA, { mars: quietB.bodies.venus.lon, sun: 200 }), move(quietB, { sun: 292 }), NAME);
-    expect(freeInsight(strong)!.sentence).toMatch(/Venus in Taurus conjunct your Mars in Aries, 0\.0° from exact, which adds direct attraction|Mars in Aries conjunct Person B’s Venus in Taurus, 0\.0° from exact, which adds direct attraction/);
+    expect(freeInsight(strong)!.sentence).toMatch(/^Person B’s Venus in Taurus conjunct your Mars in Taurus, 0\.0° from exact, which adds direct attraction/);
     // Only a square between the Suns: it asks for effort and adds nothing.
     const hard = freeInsight(scoresBetween(move(quietA, { sun: 200 }), move(quietB, { sun: 290 }), NAME))!;
     expect(hard.sentence).toMatch(/, which asks for effort: two centres of gravity that pull in different directions\.$/);

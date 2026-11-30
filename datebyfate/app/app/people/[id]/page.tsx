@@ -19,7 +19,7 @@ import { composite as readComposite } from "@/lib/reading/composite";
 import { coupleReport } from "@/lib/reading/couple";
 import { attunement } from "@/lib/reading/elements";
 import { checkAgainst } from "@/lib/reading/exes";
-import { BENCHMARK, BENCHMARK_SENTENCE, fatedBetween, scoresBetween } from "@/lib/reading/scores";
+import { BENCHMARK, conditionalReading, fatedBetween, overallDetails, scoresBetween } from "@/lib/reading/scores";
 import { stelliumBetween } from "@/lib/reading/stellium";
 import { difficultAspects, gifts } from "@/lib/reading/triggers";
 import { requireUser } from "@/lib/server/auth";
@@ -146,13 +146,15 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
   const between = () => {
     const report = coupleReport(self.chart, person.chart, person.name);
     const scores = scoresBetween(self.chart, person.chart, person.name);
+    // Only when a Moon sign was selected for a chart with no birth time: an additional, labelled line, never the comparable score.
+    const conditional = conditionalReading(self.chart, person.chart, person.name, scores);
     const elements = attunement(self.chart, person.chart, person.name);
     const stelliums = [stelliumBetween(person.chart, self.chart, person.name, null), stelliumBetween(self.chart, person.chart, null, person.name)].filter((x) => x !== null);
     const relationTag = (l: (typeof elements.levels)[number]) => <span className={`chip ${l.relation === "discordant" ? "bg-accent-50 text-accent" : "bg-sage-50 text-sage-dark"}`}>{l.relation === "same" ? "Same Element" : l.relation === "compatible" ? "Feed Each Other" : "Cross Purposes"}</span>;
     if (!user.premium)
       return (
         <>
-          <ScoreSummary scores={scores} name={person.name} detail={false} />
+          <ScoreSummary scores={scores} name={person.name} detail={false} conditional={conditional} />
           <div className="card mx-auto mt-5 max-w-[560px]"><ChartWheel chart={self.chart} outer={person.chart} label="Your Birth Chart" outerLabel={`${person.name}’s Planets`} /></div>
           <div className="mt-6">{locked(`${plural(report.fusions.length + report.flowing.length, "Flowing Contact")} And ${plural(report.challenging.length, "Challenging Contact")} Between Your Charts`, "Subscribe to see your scores for core harmony, emotional compatibility, love language, communication, chemistry, and commitment and stability, with what each is built from, and to read each contact, your elements together, where you land in each other’s lives, and the full aspect grid.")}</div>
         </>
@@ -167,15 +169,15 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
             aside={
               <div className="rounded-xl border border-line bg-canvas p-4">
                 <p className="eyebrow">Overall Compatibility With {person.name}</p>
-                <p className="mt-1 flex items-baseline gap-2"><span className="font-display text-[30px] leading-none">{scores.overall}</span><span className="text-muted">/ 100 · {scores.band}</span></p>
+                <p className="mt-1 font-display text-[30px] leading-none">{scores.band}</p>
                 <ScoreRadar scores={scores} label={`You And ${person.name}`} />
-                <p className="text-[12.5px] text-muted">{BENCHMARK_SENTENCE}</p>
+                <p className="text-[12.5px] text-muted">{overallDetails(scores)}</p>
               </div>
             }
           />
         </div>
         <FatedCard fated={fatedBetween(self.chart, person.chart, person.name)} className="mb-5" />
-        <ScoreSummary scores={scores} name={person.name} />
+        <ScoreSummary scores={scores} name={person.name} conditional={conditional} />
         <div className="mt-5"><ScoreCards scores={scores} /></div>
         <p className="mt-3 max-w-3xl text-[12.5px] text-muted">Each score starts at a neutral 50 and is moved by the aspects your planets actually make to each other, weighed by planet pair, kind of aspect and closeness, with capped adjustments for natal patterns the other person sets off or supports, house overlays, the composite chart and Juno. The comparison is organised after Stephen Arroyo, who compares charts planet by planet and gives no numbers: the numbers and weights are DateByFate’s own, and the elements are described in words without adding points. Across {BENCHMARK.pairs} pairs of charts drawn at random, eight in ten cards fall between {BENCHMARK.pooled.p10} and {BENCHMARK.pooled.p90}. A low score names where the work is. It is not a verdict.</p>
         <div className="mt-8 grid gap-5 xl:grid-cols-[minmax(0,560px)_1fr]">
