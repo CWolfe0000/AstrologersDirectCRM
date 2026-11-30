@@ -59,6 +59,12 @@ export interface ChartMoon {
    */
   from: number;
   to: number;
+  /**
+   * The Moon across the WHOLE local birth day, whatever the member selected: the basis of every
+   * comparable score. Equal to `from`/`to` unless a sign was selected (which narrows them). Absent
+   * with a birth time.
+   */
+  day?: { from: number; to: number };
   /** The instants (ISO) that bound that time. */
   fromUtc: string;
   toUtc: string;

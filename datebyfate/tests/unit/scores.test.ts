@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { Chart } from "@/lib/astro/types";
 import { runBenchmark } from "@/lib/reading/scoring/benchmark";
-import { AREA_TITLES, BANDS, BENCHMARK, BENCHMARK_SENTENCE, FACETS, SCORING_VERSION, SETTINGS, bandOf, comparableEvidence, fatedBetween, meanNode, overallBandOf, scoresBetween, taper, type AreaId, type Factor, type Scores } from "@/lib/reading/scores";
+import { AREA_TITLES, BANDS, BENCHMARK, BENCHMARK_SENTENCE, COVERAGE_ORDER, FACETS, PROPOSED_BANDS, SCORING_VERSION, SETTINGS, bandOf, benchmarkSentence, cardDetails, comparableEvidence, conditionalReading, cutoffsOf, fatedBetween, freeInsight, hasSelectedMoon, headline, nodeOf, overallBandOf, overallDetails, scoresBetween, taper, toneOf, type AreaId, type Factor, type Scores } from "@/lib/reading/scores";
 import { chartFor } from "@/lib/server/charts";
 import { seeded } from "@/lib/server/reference";
-import { at, move, personA, personB, quietA, quietB, rotate, untimed } from "./scores-fixtures";
+import { at, move, personA, personB, quietA, quietB, rotate, selectedMoon, untimed } from "./scores-fixtures";
 
 /**
  * The version 2 scoring engine. Every chart here is synthetic (scores-fixtures.ts): the geometry is
@@ -146,10 +146,11 @@ describe("the reference pair, from synthetic charts", () => {
 
   it("keeps the direction of the Venus overlays clear, as context for Love Language", () => {
     const love = card(s, "love").factors.filter((f) => f.layer === "overlay");
-    expect(love.map((f) => [f.title, f.experiencedBy])).toEqual([["Person B’s Venus in your 11th house", "you"], ["Your Venus in Person B’s 5th house", "them"]]);
-    expect(love[0]!.note).toMatch(/^You experience Person B’s affection as friendship first\./);
-    expect(love[1]!.note).toMatch(/^Person B experiences your affection as courtship, romance and play\./);
-    expect(love[1]!.b).toMatchObject({ owner: "them", house: 5 });
+    // Your Venus now makes the restored Venus–Neptune sextile, so its overlay reinforces a contact on this card and is worth more, which puts it first.
+    expect(love.map((f) => [f.title, f.experiencedBy])).toEqual([["Your Venus in Person B’s 5th house", "them"], ["Person B’s Venus in your 11th house", "you"]]);
+    expect(love[1]!.note).toMatch(/^You experience Person B’s affection as friendship first\./);
+    expect(love[0]!.note).toMatch(/^Person B experiences your affection as courtship, romance and play\./);
+    expect(love[0]!.b).toMatchObject({ owner: "them", house: 5 });
   });
 
   it("shows high mental stimulation and more effort with pacing and tone for Mercury on Mars and square Uranus", () => {
@@ -564,13 +565,21 @@ describe("the Fated card", () => {
     expect(fatedBetween(move(quietA, { sun: 205 }), move(quietB, {}, { vertex: 205 }), NAME).signatures.map((x) => x.title)).toEqual(["Your Sun Conjunct Person B’s Vertex"]);
   });
 
-  it("uses the mean node, worked out from the birth moment", () => {
-    // Meeus, ch. 47: the mean ascending node at the start of the year 2000 is at 125.04°.
-    expect(meanNode(Date.UTC(2000, 0, 1, 12))).toBeCloseTo(125.0445, 2);
-    // It moves backwards through the zodiac by about 19.3° a year.
-    expect(meanNode(Date.UTC(2000, 0, 1, 12)) - meanNode(Date.UTC(2001, 0, 1, 12))).toBeCloseTo(19.38, 1);
-    const chart = chartFor({ date: "1990-06-15", time: "14:30", place: "London", lat: 51.5074, lon: -0.1278, tz: "Europe/London" });
-    expect(Math.abs(meanNode(Date.parse(chart.utc)) - chart.bodies.node.lon)).toBeLessThan(2);
+  it("uses the true node, the one the chart wheel draws, and has no separate mean-node calculation", async () => {
+    const real = chartFor({ date: "1990-06-15", time: "14:30", place: "London", lat: 51.5074, lon: -0.1278, tz: "Europe/London" });
+    expect(nodeOf(real)).toBe(real.bodies.node.lon);
+    // A chart with a real birth moment: put its true node exactly on the other chart's Sun and the signature follows that position.
+    // Under a mean-node calculation the position would come from the birth moment instead and this contact would be missed.
+    const onSun = move(real, { node: quietB.bodies.sun.lon });
+    const found = fatedBetween(onSun, quietB, NAME).signatures.filter((x) => x.kind === "north-node");
+    expect(found.map((x) => [x.owner, x.title, x.orb])).toEqual([["you", "Person B’s Sun Conjunct Your North Node", 0]]);
+    // The mean and the true node of a real chart are different positions: the card follows the one on the chart.
+    const away = move(real, { node: real.bodies.node.lon + 1.5 });
+    const meanLike = move(quietB, { sun: real.bodies.node.lon });
+    expect(fatedBetween(away, meanLike, NAME).signatures.filter((x) => x.kind !== "pluto").map((x) => x.orb.toFixed(1))).toEqual(["1.5"]);
+    const scores = await import("@/lib/reading/scores");
+    expect("meanNode" in scores).toBe(false);
+    expect("node" in SETTINGS.fated).toBe(false);
   });
 
   it("stands outside the totals: its contacts change no score", () => {
@@ -597,19 +606,32 @@ describe("the Fated card", () => {
 describe("the benchmark", () => {
   const result = runBenchmark(seeded(BENCHMARK.seed), chartFor, BENCHMARK.pairs);
 
-  it("scores at least 500 seeded random pairs, with and without birth times, and matches the published distribution", () => {
+  it("scores at least 500 seeded random pairs for each birth-data coverage and matches the published distributions", () => {
     expect(BENCHMARK.pairs).toBeGreaterThanOrEqual(500);
     expect(BENCHMARK.version).toBe(SCORING_VERSION);
-    expect({ overall: result.timed.overall, ...result.timed.areas }).toEqual(BENCHMARK.timed);
-    expect(result.timed.pooledAreas).toEqual(BENCHMARK.pooled);
-    expect(result.untimed.overall).toEqual(BENCHMARK.untimed.overall);
-    expect(result.common.overall).toEqual(BENCHMARK.common.overall);
+    for (const id of COVERAGE_ORDER) {
+      expect({ overall: result[id].overall, ...result[id].areas }).toEqual(BENCHMARK[id]);
+      expect(result[id].pooledAreas).toEqual(BENCHMARK.pooledBy[id]);
+      expect(result[id].scored).toEqual(BENCHMARK.scored[id]);
+    }
+    // `pooled`, which the method page reads, is the six cards on pairs with both birth times.
+    expect(BENCHMARK.pooled).toEqual(BENCHMARK.pooledBy.timed);
+    // Without birth times the Moon seldom holds across the whole day: that card is scored on fewer pairs, and is never counted where it was not scored.
+    expect(BENCHMARK.scored.timed.emotional).toBe(BENCHMARK.pairs);
+    expect(BENCHMARK.scored.bothUntimed.emotional).toBeLessThan(BENCHMARK.scored.oneUntimed.emotional);
+    expect(BENCHMARK.scored.oneUntimed.emotional).toBeLessThan(BENCHMARK.pairs);
   });
 
-  it("sets the bands and the published sentence from that distribution", () => {
-    expect(BANDS.area).toEqual({ veryHigh: BENCHMARK.pooled.p90, high: BENCHMARK.pooled.p75, mixed: BENCHMARK.pooled.p25, low: BENCHMARK.pooled.p10 });
-    expect(BANDS.overall).toEqual({ veryHigh: BENCHMARK.timed.overall.p90, high: BENCHMARK.timed.overall.p75, mixed: BENCHMARK.timed.overall.p25, low: BENCHMARK.timed.overall.p10 });
+  it("publishes the bands it published, proposes new ones from the rerun without applying them, and states the sentence from the distribution", () => {
+    // The published bands are the cut-offs of the 2.0.0 benchmark. A rerun of the benchmark does not move them.
+    expect(BANDS).toEqual({ area: { veryHigh: 62, high: 58, mixed: 50, low: 46 }, overall: { veryHigh: 57, high: 55, mixed: 52, low: 50 } });
+    // The proposal is the same rule applied to each coverage of the current benchmark.
+    for (const id of COVERAGE_ORDER) {
+      expect(PROPOSED_BANDS.area[id]).toEqual(cutoffsOf(BENCHMARK.pooledBy[id]));
+      expect(PROPOSED_BANDS.overall[id]).toEqual(cutoffsOf(BENCHMARK[id].overall));
+    }
     expect(BENCHMARK_SENTENCE).toBe(`Two charts picked at random score about ${BENCHMARK.timed.overall.median}, and eight in ten fall between ${BENCHMARK.timed.overall.p10} and ${BENCHMARK.timed.overall.p90}.`);
+    expect(benchmarkSentence("bothUntimed")).toBe(`Two charts picked at random score about ${BENCHMARK.bothUntimed.overall.median} on this evidence, and eight in ten fall between ${BENCHMARK.bothUntimed.overall.p10} and ${BENCHMARK.bothUntimed.overall.p90}.`);
     expect(bandOf(BENCHMARK.pooled.median)).toBe("Mixed");
     expect(overallBandOf(BENCHMARK.timed.overall.median)).toBe("Mixed");
     expect([bandOf(BANDS.area.veryHigh), bandOf(BANDS.area.high), bandOf(BANDS.area.low), bandOf(BANDS.area.low - 1)]).toEqual(["Very High", "High", "Low", "Very Low"]);

@@ -1,6 +1,6 @@
 import type { BodyId, Chart, PointId } from "@/lib/astro/types";
 import { dignityOf, type DignityKind } from "@/lib/astro/dignity";
-import { profectionAt, type Profection } from "@/lib/astro/profection";
+import { ascendantStatus, profectionAt, type AscendantStatus, type Profection } from "@/lib/astro/profection";
 import { LUMINARY_ORBS, NATAL_ORBS, POINT_NAMES, SIGNS, aspectBetween, ordinal, signIndex, signName, type AspectName } from "@/lib/astro/zodiac";
 import { formatDate } from "@/lib/format";
 import { conditionOf, pressing, type Condition } from "./context";
@@ -71,13 +71,23 @@ export interface TransitCondition {
   themeAspect: NatalTheme | null;
   /** The profection year in force on each date read (each exact pass), and whether this planet rules it. A period that crosses a birthday has two. */
   profections: (Profection & { date: string; rules: boolean })[];
-  /** The profection evidence as label lines, one for each year the dates fall in: "Annual Profection · Whole Sign · Capricorn · 10th House · Year Ruler Saturn". */
+  /**
+   * The profection evidence as label lines, one for each year the dates fall in: "Annual Profection · Whole Sign · Capricorn · 10th House · Year Ruler Saturn".
+   * When the Ascendant is uncertain the one line says the profection was not used (`PROFECTION_UNCERTAIN`); without a birth time there is none.
+   */
   profectionEvidence: string[];
+  /** Whether the Ascendant can be relied on for the profection year: a birth time, and a rising degree not within a degree of a sign boundary. */
+  ascendant: AscendantStatus;
+  /** The natal point behind `natalLink` (the point the transiting planet is already in aspect with); null without a link. Support from a period by that planet would count the same evidence twice. */
+  natalPoint: PointId | null;
   /** The timeline's tie-break only. Major and the calendar's order come from `rankTransit`. */
   weight: number;
 }
 
 export type NatalLink = "repeat" | "pattern" | "theme";
+
+/** The evidence line when the rising sign is too close to a sign boundary for the annual profection to be used. */
+export const PROFECTION_UNCERTAIN = "Annual Profection Not Used: The Rising Sign Is Too Close To A Sign Boundary To Be Sure";
 
 export const YEAR_LORD_WEIGHT = 1.5;
 export const FAMILIAR_WEIGHT = 1.25;
@@ -90,9 +100,9 @@ export const FAMILIAR_WEIGHT = 1.25;
  *     scale × point × aspect × closeness × planet
  *
  *  - `point`: what the transit touches. The Sun, the Moon and the Ascendant–Descendant axis count in
- *    full; Venus, Mars and the rulers of the 7th and 5th houses close behind. (The 5th-house ruler
- *    has a number here but is not yet among the targets the calendar reads: see
- *    `relationshipTargets` in lib/server/readings.ts.) The `c-` ids are the points of a composite chart.
+ *    full; Venus, Mars and the rulers of the 7th and 5th houses close behind. (The 5th-house ruler is
+ *    the traditional ruler of the natal Placidus 5th-house cusp; see `relationshipTargets` in
+ *    lib/server/readings.ts.) The `c-` ids are the points of a composite chart.
  *  - `aspect`: a conjunction counts most, then the square and the opposition, then the trine, then
  *    the sextile. An opposition to the Ascendant is a conjunction with the Descendant and is counted
  *    as one. Nothing here separates hard from easy: a supportive period can be Major.
@@ -109,11 +119,13 @@ export const FAMILIAR_WEIGHT = 1.25;
  *    different aspect; `natalTheme`, the planet already has a conjunction, square or opposition
  *    (within `themeOrb`) to another personal point in the birth chart, and now brings that theme
  *    forward through this one.
- *  - `support`: other relationship evidence at the peak. Either another period, made by a different
- *    planet, that is in range on this period's peak date and has a contact score of
- *    `supportMinContact` or more of its own (so one background contact cannot prop up another); or
- *    Jupiter or Saturn (not the planet making this transit) in the natal 5th or 7th house on the
- *    peak date. Counted once, however much there is.
+ *  - `support`: an independent contact that reinforces this one (`supportFor`). Another period, made
+ *    by a different planet, whose peak falls within `supportWindowDays` of this period's peak
+ *    (peak to peak), whose own contact score is `supportMinContact` or more (so one background
+ *    contact cannot prop up another), and that touches the same natal target or a target in the
+ *    same theme group (`themes`). Counted once, however many periods qualify. Jupiter or Saturn
+ *    passing through the 5th or 7th house is no longer a boost: it is a background line on the card
+ *    (`houseBackground` in lib/server/timing.ts) and does not change the rank.
  *  - `yearRuler`: the planet rules the profection year in force on the exact date. Added last. The
  *    Year Ruler label is shown whenever this is so, whether or not the period is Major.
  *
@@ -121,9 +133,22 @@ export const FAMILIAR_WEIGHT = 1.25;
  * contact that is already close and cannot make a wide one Major: all three together are 35 points.
  *
  * No piece of evidence is counted twice. Each boost is given once however much there is behind it.
- * The natal boosts exclude one another. A planet never supports its own period: its other periods
- * and its own house passage are left out of `support`, so Jupiter on the Descendant is not also
- * counted as Jupiter in the 7th house. The year ruler is counted in the Year Ruler boost only.
+ * The natal boosts exclude one another. A planet never supports its own period, and when the natal
+ * boost rests on the transiting planet's aspect to a natal planet X, X's own periods cannot support
+ * it either. The year ruler is counted in the Year Ruler boost only, and only with a reliable
+ * Ascendant (a birth time, and a rising degree not within a degree of a sign boundary): otherwise
+ * there is no Year Ruler label and no boost, for any date.
+ *
+ * Theme groups (`themes`): targets that are one relationship theme for the support rule. Two periods
+ * on the same target always count as the same theme.
+ *   partnership  Venus, the Ascendant–Descendant axis (and its two ends), the ruler of the 7th house;
+ *                in a composite chart the composite Venus and Ascendant
+ *   safety       the Moon (composite Moon)
+ *   pursuit      Mars
+ *   identity     the Sun (composite Sun)
+ *   romance      the ruler of the 5th house
+ *   direction    the composite Midheaven
+ * A target that is in no group is a theme of its own.
  *
  * What the starting numbers give (see tests/unit/transit-major.test.ts):
  *   Saturn square the Moon, exact                                90     Major
@@ -137,7 +162,7 @@ export const FAMILIAR_WEIGHT = 1.25;
  *   Saturn trine Venus, exact, year ruler, repeats a natal one   90.8   Major
  */
 export const TRANSIT_RANKING = {
-  version: "2026-11-30.1",
+  version: "2026-11-30.2",
   scale: 100,
   point: { sun: 1, moon: 1, axis: 1, asc: 1, dsc: 1, venus: 0.85, mars: 0.85, ruler: 0.85, ruler5: 0.85, "c-sun": 1, "c-moon": 1, "c-asc": 1, "c-mc": 1, "c-venus": 0.85, other: 0.6 } as Record<string, number>,
   aspect: { conjunction: 1, opposition: 0.9, square: 0.9, trine: 0.75, sextile: 0.55 } as Record<AspectName, number>,
@@ -147,6 +172,17 @@ export const TRANSIT_RANKING = {
   themeOrb: 5,
   /** The least contact score another period needs to count as supporting evidence. */
   supportMinContact: 50,
+  /** How near another period's peak must be to this one's, in days, peak to peak, to count as supporting evidence. */
+  supportWindowDays: 7,
+  /** Target ids grouped into relationship themes: see the note above. */
+  themes: {
+    partnership: ["venus", "axis", "asc", "dsc", "ruler", "c-venus", "c-asc"],
+    safety: ["moon", "c-moon"],
+    pursuit: ["mars"],
+    identity: ["sun", "c-sun"],
+    romance: ["ruler5"],
+    direction: ["c-mc"],
+  } as Record<string, string[]>,
   /** The threshold: a period is Major at this score or more. */
   major: 80,
 } as const;
@@ -178,6 +214,50 @@ export interface TransitEvidence {
   yearNote?: string;
   /** The point as it is said in a sentence, e.g. "your Moon". Defaults by `target`. */
   touches?: string;
+}
+
+/** The theme group a target belongs to, or the target itself when it is in none. */
+export function themeOf(target: string): string {
+  for (const [theme, ids] of Object.entries(TRANSIT_RANKING.themes)) if (ids.includes(target)) return theme;
+  return target;
+}
+
+/** What `supportFor` needs to know of a period: who makes it, what it touches, the day it peaks and its own contact score. */
+export interface SupportPeriod {
+  planet: string;
+  target: string;
+  /** YYYY-MM-DD */
+  peak: string;
+  /** `contactScore` of the period. */
+  contact: number;
+  /** How the period is said in a note, e.g. "Saturn square your Venus". */
+  label?: string;
+}
+
+/**
+ * The independent contacts that support a period, one short note for each. Another period supports
+ * this one when all of these hold:
+ *  - a different planet (a planet never supports itself), and not the natal planet this period's own
+ *    natal boost rests on (`natalPoint`): that is the same evidence again;
+ *  - its peak is within `supportWindowDays` of this one's, peak to peak;
+ *  - it touches the same natal target, or a target in the same theme group (`themeOf`);
+ *  - its own contact score is `supportMinContact` or more.
+ * An empty list means no boost; any number of notes earns it once.
+ */
+export function supportFor(period: Pick<SupportPeriod, "planet" | "target" | "peak"> & { natalPoint?: string | null }, others: SupportPeriod[]): string[] {
+  const R = TRANSIT_RANKING, DAY = 86_400_000;
+  const theme = themeOf(period.target);
+  const notes: string[] = [];
+  for (const o of others) {
+    if (o.planet === period.planet || o.planet === period.natalPoint) continue;
+    if (o.target !== period.target && themeOf(o.target) !== theme) continue;
+    if (o.contact < R.supportMinContact) continue;
+    const gap = Math.round((Date.parse(o.peak) - Date.parse(period.peak)) / DAY);
+    if (Math.abs(gap) > R.supportWindowDays) continue;
+    const when = gap === 0 ? "peaks the same day" : `peaks ${Math.abs(gap)} ${Math.abs(gap) === 1 ? "day" : "days"} ${gap < 0 ? "earlier" : "later"}`;
+    notes.push(`${o.label ?? `${POINT_NAMES[o.planet as BodyId] ?? o.planet} to ${o.target}`} ${when}`);
+  }
+  return notes;
 }
 
 export interface RankPart {
@@ -328,7 +408,13 @@ export const SKY: Record<"jupiter" | "saturn", Record<Exclude<DignityKind, "pere
 
 const ASPECT_WORD: Record<AspectName, string> = { conjunction: "conjunct", opposition: "opposite", square: "square", trine: "trine", sextile: "sextile" };
 
-/** The natal point behind a target id: "axis" is the Ascendant, "ruler" the ruler of the 7th house. Null for a point that is not in the birth chart. */
+/** The traditional ruler of the sign on the cusp of a house (the Placidus cusps of the birth chart). Null without a birth time. */
+export function houseRuler(chart: Chart, house: number): BodyId | null {
+  const cusp = chart.houses?.cusps[house - 1];
+  return cusp === undefined ? null : (SIGNS[signIndex(cusp)]!.ruler as BodyId);
+}
+
+/** The natal point behind a target id: "axis" is the Ascendant, "ruler" the ruler of the 7th house, "ruler5" the ruler of the 5th. Null for a point that is not in the birth chart. */
 function natalPoint(chart: Chart, target: { id: string; lon: number }): { id: PointId; lon: number } | null {
   if (target.id === "axis" || target.id === "asc") return chart.houses ? { id: "asc", lon: chart.houses.asc } : null;
   if (target.id === "dsc") return chart.houses ? { id: "dsc", lon: chart.houses.asc + 180 } : null;
@@ -336,6 +422,10 @@ function natalPoint(chart: Chart, target: { id: string; lon: number }): { id: Po
     if (!chart.houses) return null;
     const ruler = SIGNS[signIndex(chart.houses.asc + 180)]!.ruler as BodyId;
     return { id: ruler, lon: chart.bodies[ruler].lon };
+  }
+  if (target.id === "ruler5") {
+    const ruler = houseRuler(chart, 5);
+    return ruler ? { id: ruler, lon: chart.bodies[ruler].lon } : null;
   }
   if (target.id === "mc") return chart.houses ? { id: "mc", lon: chart.houses.mc } : null;
   if (target.id in chart.bodies && target.id !== "node") return { id: target.id as BodyId, lon: chart.bodies[target.id as BodyId].lon };
@@ -372,7 +462,7 @@ export function natalAspect(chart: Chart, planet: BodyId, target: { id: string; 
  * One transit, read through the birth chart.
  *
  * @param planet       the transiting planet.
- * @param target       the natal point it touches: a planet, "asc", "dsc", "axis" (the Ascendant) or "ruler" (the ruler of the 7th).
+ * @param target       the natal point it touches: a planet, "asc", "dsc", "axis" (the Ascendant), "ruler" (the ruler of the 7th) or "ruler5" (the ruler of the 5th).
  * @param opts.at      the dates the transit is exact (or its closest date when it is never exact), with the planet's longitude on each.
  * @param opts.aspect   the aspect the transit makes to the target; with it a natal aspect of the same kind is a repeat, without it (or of another kind) a pattern.
  * @param opts.birthDate the calendar date of birth, YYYY-MM-DD, for the profection year.
@@ -421,7 +511,7 @@ export function transitCondition(chart: Chart, planet: BodyId, target: { id: str
     const verb = themeAspect.aspect === "opposition" ? "already opposes" : themeAspect.aspect === "square" ? "already squares" : "is already conjunct";
     const point = natalPoint(chart, target);
     // Which point it reaches and why that point matters in this chart: its role here when it has one, else what it stands for.
-    const role = !point || !chart.houses || target.id === "axis" || target.id === "ruler" ? ""
+    const role = !point || !chart.houses || target.id === "axis" || target.id === "ruler" || target.id === "ruler5" ? ""
       : point.id === SIGNS[signIndex(chart.houses.asc + 180)]!.ruler ? `the ruler of ${whose} 7th house`
         : point.id === SIGNS[signIndex(chart.houses.asc)]!.ruler ? `the ruler of ${whose} chart` : "";
     const meaning = role || (TARGET_AREA[target.id]?.split(", ")[1] ?? "").replace(/\byour\b/g, whose).replace(/\byou\b/g, who);
@@ -438,7 +528,8 @@ export function transitCondition(chart: Chart, planet: BodyId, target: { id: str
     if (year) profections.push({ ...year, date: at.date, rules: year.lord === planet });
   }
   const years = profections.filter((y, i) => profections.findIndex((x) => x.from === y.from) === i);
-  const profectionEvidence = years.map((y) => `${years.length > 1 ? `${formatDate(y.from)} To ${formatDate(y.to)} · ` : ""}Annual Profection · Whole Sign · ${y.sign} · ${ordinal(y.house)} House · Year Ruler ${POINT_NAMES[y.lord]}`);
+  const ascendant = ascendantStatus(chart);
+  const profectionEvidence = ascendant === "uncertain" ? [PROFECTION_UNCERTAIN] : years.map((y) => `${years.length > 1 ? `${formatDate(y.from)} To ${formatDate(y.to)} · ` : ""}Annual Profection · Whole Sign · ${y.sign} · ${ordinal(y.house)} House · Year Ruler ${POINT_NAMES[y.lord]}`);
 
   let yearLord = "";
   for (const at of opts.at) {
@@ -463,7 +554,7 @@ export function transitCondition(chart: Chart, planet: BodyId, target: { id: str
   const natalLink: NatalLink | null = born ? (opts.aspect && opts.aspect === bornAspect ? "repeat" : "pattern") : themeAspect ? "theme" : null;
   const Owner = name ? `${name}’s` : "Your";
   const natalLabel = natalLink === "repeat" ? `Repeats ${Owner} Natal Aspect` : natalLink === "pattern" ? `Activates ${Owner} Natal ${pair} Pattern` : natalLink === "theme" ? `Activates ${Owner} Natal ${pair} Theme` : "";
-  return { condition, natal, brief, sky, familiar, theme, yearLord, natalLink, natalLabel, natalOrb: born?.orb ?? themeAspect?.orb ?? null, themeAspect, profections, profectionEvidence, weight };
+  return { condition, natal, brief, sky, familiar, theme, yearLord, natalLink, natalLabel, natalOrb: born?.orb ?? themeAspect?.orb ?? null, themeAspect, profections, profectionEvidence, ascendant, natalPoint: born?.point ?? themeAspect?.point ?? null, weight };
 }
 
 /** The lines that belong to one period, most significant first. The natal line is the same for every period of a planet, so it is shown once, apart. */

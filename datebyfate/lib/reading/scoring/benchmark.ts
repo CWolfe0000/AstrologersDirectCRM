@@ -1,6 +1,6 @@
 import type { Birth, Chart } from "@/lib/astro/types";
 import { scoresBetween, type EvidenceMode } from "./engine";
-import { AREA_ORDER, type AreaId, type Distribution } from "./settings";
+import { AREA_ORDER, COVERAGE_ORDER, type AreaId, type CoverageId, type Distribution } from "./settings";
 
 /**
  * The random-pair benchmark: what the engine gives for pairs of charts drawn at random. The score
@@ -32,40 +32,43 @@ export function randomBirth(random: () => number): Birth & { time: string } {
   };
 }
 
-export interface BenchmarkRun { overall: Distribution; areas: Record<AreaId, Distribution>; pooledAreas: Distribution }
-
-export interface BenchmarkResult {
-  pairs: number;
-  /** Both birth times known, the fuller evidence. */
-  timed: BenchmarkRun;
-  /** The same pairs with the second person's birth time removed, still on the fuller evidence. */
-  untimed: BenchmarkRun;
-  /** The same pairs, second birth time removed, on the common evidence set. */
-  common: BenchmarkRun;
+export interface BenchmarkRun {
+  overall: Distribution;
+  areas: Record<AreaId, Distribution>;
+  pooledAreas: Distribution;
+  /** On how many pairs each card could be scored (the Moon without a birth time often rules a card out). */
+  scored: Record<AreaId, number>;
 }
 
-/** @param cast turns a birth into a chart (the server's `chartFor`); passed in so this file needs no ephemeris itself. */
+export type BenchmarkResult = { pairs: number } & Record<CoverageId, BenchmarkRun>;
+
+/**
+ * @param cast turns a birth into a chart (the server's `chartFor`); passed in so this file needs no ephemeris itself.
+ *
+ * For every pair, by birth-data coverage: both timed; the second person untimed; both untimed (all
+ * three on the fuller evidence); and the second person untimed on the common evidence set.
+ */
 export function runBenchmark(random: () => number, cast: (birth: Birth) => Chart, pairs: number, score: (a: Chart, b: Chart, mode: EvidenceMode) => { overall: number; areas: { id: string; score: number; computed?: boolean }[] } = (a, b, mode) => scoresBetween(a, b, "Sam", { evidence: mode })): BenchmarkResult {
-  const runs: Record<"timed" | "untimed" | "common", { overall: number[]; areas: Record<AreaId, number[]> }> = {
-    timed: { overall: [], areas: empty() }, untimed: { overall: [], areas: empty() }, common: { overall: [], areas: empty() },
-  };
+  const runs = Object.fromEntries(COVERAGE_ORDER.map((id) => [id, { overall: [] as number[], areas: empty() }])) as Record<CoverageId, { overall: number[]; areas: Record<AreaId, number[]> }>;
   for (let i = 0; i < pairs; i++) {
     const a = randomBirth(random), b = randomBirth(random);
-    const ca = cast(a), cb = cast(b), cbUntimed = cast({ ...b, time: null });
-    const add = (key: keyof typeof runs, s: ReturnType<typeof score>) => {
+    const ca = cast(a), cb = cast(b), caUntimed = cast({ ...a, time: null }), cbUntimed = cast({ ...b, time: null });
+    const add = (key: CoverageId, s: ReturnType<typeof score>) => {
       runs[key].overall.push(s.overall);
       for (const area of s.areas) if (area.computed !== false) runs[key].areas[area.id as AreaId]?.push(area.score);
     };
     add("timed", score(ca, cb, "full"));
-    add("untimed", score(ca, cbUntimed, "full"));
+    add("oneUntimed", score(ca, cbUntimed, "full"));
+    add("bothUntimed", score(caUntimed, cbUntimed, "full"));
     add("common", score(ca, cbUntimed, "common"));
   }
-  const close = (r: (typeof runs)["timed"]): BenchmarkRun => ({
+  const close = (r: (typeof runs)[CoverageId]): BenchmarkRun => ({
     overall: distribution(r.overall),
     areas: Object.fromEntries(AREA_ORDER.map((id) => [id, distribution(r.areas[id].length ? r.areas[id] : [0])])) as Record<AreaId, Distribution>,
     pooledAreas: distribution(AREA_ORDER.flatMap((id) => r.areas[id])),
+    scored: Object.fromEntries(AREA_ORDER.map((id) => [id, r.areas[id].length])) as Record<AreaId, number>,
   });
-  return { pairs, timed: close(runs.timed), untimed: close(runs.untimed), common: close(runs.common) };
+  return { pairs, ...(Object.fromEntries(COVERAGE_ORDER.map((id) => [id, close(runs[id])])) as Record<CoverageId, BenchmarkRun>) };
 }
 
 function empty(): Record<AreaId, number[]> {

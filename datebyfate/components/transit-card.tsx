@@ -17,7 +17,10 @@ const span = (w: Window) => `${w.active ? "Under Way" : formatDate(w.start)} –
  * one-sentence lines: the profection year, a natal aspect the transit repeats or a natal theme it
  * brings forward (with its label as a chip), the planet's dignity in the sign it is passing
  * through, and for the year ruler the profection evidence. A Major period says why in one sentence
- * (`Window.rank.why`). The planet with the highest-ranked period comes first.
+ * (`Window.rank.why`). Jupiter or Saturn passing through the 5th or 7th house at the peak is said as
+ * a "Background" line and does not change the rank. When the Ascendant is too close to a sign
+ * boundary for the annual profection to be used, the evidence line says so. The planet with the
+ * highest-ranked period comes first.
  */
 export function TransitGroups({ windows }: { windows: Window[] }) {
   const heaviest = (planet: string) => Math.max(...windows.filter((w) => w.planet === planet).map((w) => w.rank?.score ?? 0));
@@ -53,11 +56,12 @@ export function TransitGroups({ windows }: { windows: Window[] }) {
                       {w.passes.length ? `Exact ${w.passes.map((p) => `${formatDate(p.date)}${p.retrograde ? " (retrograde, an inward pass)" : ""}`).join(", ")}.` : `Closest ${formatDate(w.peak)}${w.closest === undefined ? "" : `, ${w.closest.toFixed(1)}° from exact`}, not exact within the year.`}
                     </p>
                     {w.major && w.rank?.why && <p className="mt-1 text-sm text-ink-2">{w.rank.why}</p>}
-                    {w.condition && periodLines(w.condition).length > 0 && (
+                    {w.background?.map((line) => <p key={line} className="mt-1 text-[13.5px] text-ink-2">Background: {line}</p>)}
+                    {w.condition && (periodLines(w.condition).length > 0 || w.condition.ascendant === "uncertain") && (
                       <div className="mt-2 rounded-lg bg-canvas px-3 py-2">
                         <p className="heading text-[12px] font-semibold text-ink">In Your Chart</p>
                         {periodLines(w.condition).map((line) => <p key={line} className="mt-1 text-[13.5px] text-ink-2">{line}</p>)}
-                        {w.yearRuler && w.condition.profectionEvidence.map((line) => <p key={line} className="heading mt-1 text-[12px] font-medium text-muted">{line}</p>)}
+                        {(w.yearRuler || w.condition.ascendant === "uncertain") && w.condition.profectionEvidence.map((line) => <p key={line} className="heading mt-1 text-[12px] font-medium text-muted">{line}</p>)}
                       </div>
                     )}
                   </div>

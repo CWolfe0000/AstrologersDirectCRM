@@ -10,6 +10,7 @@ import { ensureOverrides } from "./overrides";
 import { housesFromRamc } from "./swiss";
 import { listPeople } from "./people";
 import { referenceSignatures, seeded } from "./reference";
+import { houseRuler } from "@/lib/reading/transit-condition";
 import { transitWindows, type Target } from "./timing";
 
 export interface Context {
@@ -46,6 +47,9 @@ export function relationshipTargets(chart: Chart): Target[] {
     // The ruler of the 7th house is our own addition: Forrest does not use house rulers as targets.
     const ruler = SIGNS[signIndex(chart.houses.asc + 180)]!.ruler;
     if (!["venus", "sun", "moon", "mars"].includes(ruler)) out.push({ id: "ruler", lon: chart.bodies[ruler].lon });
+    // The traditional ruler of the natal Placidus 5th-house cusp (romance and play). It is left out when that planet is already a target, so no period is listed twice.
+    const ruler5 = houseRuler(chart, 5);
+    if (ruler5 && !["venus", "sun", "moon", "mars"].includes(ruler5) && ruler5 !== ruler) out.push({ id: "ruler5", lon: chart.bodies[ruler5].lon });
   }
   out.push({ id: "mars", lon: chart.bodies.mars.lon });
   return out;

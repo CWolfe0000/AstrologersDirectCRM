@@ -9,7 +9,7 @@ import type { AspectName } from "@/lib/astro/zodiac";
  * tests/unit/scores.test.ts must be rerun, and `BENCHMARK` and `BANDS` below must be replaced with
  * what it reports (the test fails until they are).
  */
-export const SCORING_VERSION = "2.0.0-prototype";
+export const SCORING_VERSION = "2.1.0-prototype";
 
 export type AreaId = "identity" | "emotional" | "love" | "intellectual" | "physical" | "lasting";
 
@@ -94,11 +94,15 @@ export const SETTINGS = {
     { a: "moon", b: "uranus", area: "emotional", pts: [[0, -2], [0, 2], [0, 2], [0, -5], [0, -5]] },
     { a: "moon", b: "neptune", area: "emotional", pts: [[3, -3], [3, 0], [2, 0], [1, -4], [0, -4]] },
     { a: "moon", b: "pluto", area: "emotional", pts: [[3, -4], [3, 0], [2, 0], [0, -5], [0, -5]] },
+    // Restored in 2.1.0 at about half the size of the Moon–Venus entry: reassurance by conjunction, trine and sextile, overreach by opposition and square.
+    { a: "moon", b: "jupiter", area: "emotional", pts: [[4, 0], [3, 0], [2, 0], [1, -1], [0, -2]] },
     // Love Language: [affection given and received, effort]
     { a: "venus", b: "venus", area: "love", pts: [[7, 0], [6, 0], [4, 0], [2, -2], [0, -4]] },
     { a: "venus", b: "sun", area: "love", pts: [[7, 0], [5, 0], [4, 0], [2, -2], [0, -3]] },
     { a: "venus", b: "mercury", area: "love", pts: [[4, 0], [3, 0], [3, 0], [0, -1], [0, -2]] },
     { a: "venus", b: "jupiter", area: "love", pts: [[5, 0], [4, 0], [3, 0], [2, -1], [2, -2]] },
+    // Restored in 2.1.0 at about half the size of the Venus–Venus and Venus–Sun entries: tenderness by conjunction, trine and sextile, idealization by opposition and square.
+    { a: "venus", b: "neptune", area: "love", pts: [[4, 0], [3, 0], [2, 0], [1, -1], [0, -2]] },
     { a: "venus", b: "axis", area: "love", maxOrb: 4, pts: [[5, 0], [3, 0], [3, 0], [6, 0], [0, -2]], secondary: { area: "physical", pts: [[3, 0], [1, 0], [1, 0], [3, 0], [1, -1]] } },
     // Communication: [stimulation, conversational ease]
     { a: "mercury", b: "mercury", area: "intellectual", pts: [[0, 7], [0, 6], [0, 4], [3, -3], [2, -5]] },
@@ -112,6 +116,8 @@ export const SETTINGS = {
     { a: "mercury", b: "pluto", area: "intellectual", pts: [[3, -3], [3, 0], [2, 0], [2, -4], [2, -4]] },
     // Chemistry: [attraction, physical ease]
     { a: "venus", b: "mars", area: "physical", pts: [[8, 0], [5, 2], [4, 1], [6, -2], [5, -3]], secondary: { area: "love", pts: [[3, 0], [3, 0], [2, 0], [1, -1], [0, -2]] } },
+    // Restored in 2.1.0 at about half the size of the Venus–Mars entry: spark by conjunction, trine and sextile, differences in pacing by opposition and square.
+    { a: "venus", b: "uranus", area: "physical", pts: [[4, 0], [3, 0], [2, 0], [3, -1], [2, -2]] },
     { a: "sun", b: "mars", area: "physical", pts: [[5, -2], [4, 0], [3, 0], [4, -3], [3, -4]] },
     { a: "moon", b: "mars", area: "physical", pts: [[4, -3], [4, 0], [3, 0], [3, -4], [3, -4]], secondary: { area: "emotional", pts: [[0, -2], [0, 2], [0, 1], [0, -3], [0, -3]] } },
     { a: "mars", b: "mars", area: "physical", pts: [[4, -2], [4, 1], [3, 0], [2, -4], [2, -5]] },
@@ -225,7 +231,7 @@ export const SETTINGS = {
   },
 
   /**
-   * The Fated card: the Vertex and the lunar nodes by conjunction or opposition, and Pluto by
+   * The Fated card: the Vertex and the lunar nodes (the true node, `chart.bodies.node`, the same position the chart wheel draws) by conjunction or opposition, and Pluto by
    * conjunction, square or opposition, to the other person's Sun, Moon, Venus, Mars and
    * Ascendant–Descendant axis. Shown, never scored.
    */
@@ -233,8 +239,6 @@ export const SETTINGS = {
     orb: 2,
     plutoOrb: 2,
     targets: ["sun", "moon", "venus", "mars", "asc"] as ("sun" | "moon" | "venus" | "mars" | "asc")[],
-    /** The mean node, worked out from the birth moment (Meeus, "Astronomical Algorithms", ch. 47). */
-    node: "mean" as "mean" | "true",
   },
 
   /** An outer planet on the other person's Ascendant or Descendant leads the synthesis and carries no points. */
@@ -250,39 +254,75 @@ export { none as NO_POINTS };
 export interface Distribution { min: number; p10: number; p25: number; median: number; p75: number; p90: number; max: number }
 
 /**
- * The benchmark: what this version of the engine gives for pairs of charts drawn at random. The
- * numbers are produced by `runBenchmark` (benchmark.ts) and checked by tests/unit/scores.test.ts,
- * which fails when they no longer match what the engine gives. The interface and the method page
- * state their ranges from here.
- *
- * `timed`: 600 pairs, both birth times known, the fuller evidence of the pair page.
- * `untimed`: the same pairs with the second person's birth time removed.
- * `common`: the same pairs on the common evidence set used when a comparison mixes known and unknown birth times.
+ * What a pair's birth data cover, which decides how the Moon and the houses take part:
+ * - `timed`: both birth times known, the fuller evidence of the pair page.
+ * - `oneUntimed`: one birth time unknown, still on the fuller evidence the pair page uses.
+ * - `bothUntimed`: neither birth time known, on the fuller evidence.
+ * - `common`: one birth time unknown, on the common evidence set that a side-by-side comparison uses.
  */
-export const BENCHMARK: { version: string; pairs: number; seed: string; timed: Record<"overall" | AreaId, Distribution>; pooled: Distribution; untimed: Record<"overall", Distribution>; common: Record<"overall", Distribution> } = {
-  version: SCORING_VERSION,
-  pairs: 600,
-  seed: "datebyfate-scores-v2",
-  timed: {
-    overall: { min: 44, p10: 50, p25: 52, median: 53, p75: 55, p90: 57, max: 61 },
-    identity: { min: 36, p10: 46, p25: 49, median: 52, p75: 55, p90: 59, max: 69 },
-    emotional: { min: 24, p10: 42, p25: 47, median: 50, p75: 54, p90: 59, max: 70 },
-    love: { min: 39, p10: 48, p25: 52, median: 56, p75: 59, p90: 63, max: 80 },
-    intellectual: { min: 37, p10: 46, p25: 50, median: 54, p75: 58, p90: 62, max: 78 },
-    physical: { min: 41, p10: 49, p25: 51, median: 55, p75: 59, p90: 64, max: 77 },
-    lasting: { min: 39, p10: 48, p25: 51, median: 56, p75: 59, p90: 64, max: 83 },
-  },
-  pooled: { min: 24, p10: 46, p25: 50, median: 53, p75: 58, p90: 62, max: 83 },
-  untimed: { overall: { min: 45, p10: 50, p25: 51, median: 52, p75: 54, p90: 55, max: 59 } },
-  common: { overall: { min: 46, p10: 49, p25: 51, median: 52, p75: 53, p90: 55, max: 59 } },
-};
+export type CoverageId = "timed" | "oneUntimed" | "bothUntimed" | "common";
+export const COVERAGE_ORDER: readonly CoverageId[] = ["timed", "oneUntimed", "bothUntimed", "common"];
+export const COVERAGE_LABEL: Record<CoverageId, string> = { timed: "Both Birth Times Known", oneUntimed: "One Birth Time Unknown", bothUntimed: "Neither Birth Time Known", common: "Common Evidence" };
+
+type ByCard = Record<"overall" | AreaId, Distribution>;
 
 /**
- * Score bands, set from the benchmark: Very High is the highest tenth of random pairs, High the
- * rest of the highest quarter, Mixed the middle half, Low the rest of the lowest quarter and Very
- * Low the lowest tenth. `area` is for one card (the six cards pooled), `overall` for the overall number.
+ * The benchmark: what this version of the engine gives for pairs of charts drawn at random, by
+ * birth-data coverage (`CoverageId`). The numbers are produced by `runBenchmark` (benchmark.ts) and
+ * checked by tests/unit/scores.test.ts, which fails when they no longer match what the engine gives.
+ * The interface and the method page state their ranges from here.
+ *
+ * `timed`, `oneUntimed`, `bothUntimed` and `common` each give the overall number and each card (a
+ * card is counted only on the pairs where it could be scored: without birth times the Moon seldom
+ * holds across the whole day, so Emotional Compatibility is often not scored). `pooled` is the six
+ * cards together on `timed`, and `pooledBy` the same for every coverage. `scored` is how many of the
+ * pairs each card could be scored on.
+ */
+export const BENCHMARK: {
+  version: string;
+  pairs: number;
+  seed: string;
+  timed: ByCard;
+  oneUntimed: ByCard;
+  bothUntimed: ByCard;
+  common: ByCard;
+  pooled: Distribution;
+  pooledBy: Record<CoverageId, Distribution>;
+  scored: Record<CoverageId, Record<AreaId, number>>;
+} = /*BM*/{ version: SCORING_VERSION, pairs: 600, seed: "datebyfate-scores-v2",
+  timed: { overall: { min: 44, p10: 50, p25: 52, median: 54, p75: 56, p90: 57, max: 61 }, identity: { min: 36, p10: 46, p25: 49, median: 52, p75: 55, p90: 59, max: 69 }, emotional: { min: 24, p10: 42, p25: 47, median: 50, p75: 55, p90: 59, max: 70 }, love: { min: 39, p10: 48, p25: 52, median: 56, p75: 60, p90: 64, max: 80 }, intellectual: { min: 37, p10: 46, p25: 50, median: 54, p75: 58, p90: 62, max: 78 }, physical: { min: 41, p10: 49, p25: 52, median: 56, p75: 60, p90: 64, max: 81 }, lasting: { min: 39, p10: 48, p25: 51, median: 56, p75: 60, p90: 64, max: 83 } },
+  oneUntimed: { overall: { min: 45, p10: 50, p25: 51, median: 53, p75: 54, p90: 56, max: 60 }, identity: { min: 38, p10: 45, p25: 48, median: 50, p75: 53, p90: 56, max: 64 }, emotional: { min: 32, p10: 44, p25: 47, median: 50, p75: 53, p90: 55, max: 63 }, love: { min: 38, p10: 48, p25: 51, median: 55, p75: 59, p90: 63, max: 76 }, intellectual: { min: 37, p10: 46, p25: 49, median: 53, p75: 57, p90: 61, max: 74 }, physical: { min: 42, p10: 49, p25: 51, median: 55, p75: 59, p90: 63, max: 76 }, lasting: { min: 40, p10: 48, p25: 50, median: 54, p75: 57, p90: 62, max: 76 } },
+  bothUntimed: { overall: { min: 46, p10: 50, p25: 51, median: 52, p75: 54, p90: 55, max: 61 }, identity: { min: 39, p10: 46, p25: 48, median: 50, p75: 52, p90: 54, max: 59 }, emotional: { min: 47, p10: 49, p25: 49, median: 50, p75: 51, p90: 51, max: 52 }, love: { min: 38, p10: 48, p25: 51, median: 54, p75: 58, p90: 61, max: 76 }, intellectual: { min: 37, p10: 46, p25: 49, median: 53, p75: 56, p90: 61, max: 71 }, physical: { min: 40, p10: 48, p25: 51, median: 54, p75: 57, p90: 61, max: 73 }, lasting: { min: 40, p10: 48, p25: 50, median: 52, p75: 55, p90: 58, max: 69 } },
+  common: { overall: { min: 46, p10: 49, p25: 51, median: 52, p75: 54, p90: 55, max: 59 }, identity: { min: 38, p10: 45, p25: 48, median: 50, p75: 52, p90: 55, max: 64 }, emotional: { min: 39, p10: 46, p25: 48, median: 50, p75: 52, p90: 54, max: 60 }, love: { min: 39, p10: 48, p25: 51, median: 55, p75: 58, p90: 62, max: 76 }, intellectual: { min: 37, p10: 46, p25: 49, median: 53, p75: 57, p90: 61, max: 74 }, physical: { min: 40, p10: 48, p25: 51, median: 54, p75: 58, p90: 62, max: 73 }, lasting: { min: 40, p10: 48, p25: 50, median: 53, p75: 56, p90: 60, max: 76 } },
+  pooled: { min: 24, p10: 46, p25: 50, median: 54, p75: 58, p90: 63, max: 83 },
+  pooledBy: { timed: { min: 24, p10: 46, p25: 50, median: 54, p75: 58, p90: 63, max: 83 }, oneUntimed: { min: 32, p10: 46, p25: 49, median: 53, p75: 56, p90: 61, max: 76 }, bothUntimed: { min: 37, p10: 47, p25: 49, median: 52, p75: 56, p90: 59, max: 76 }, common: { min: 37, p10: 47, p25: 49, median: 52, p75: 56, p90: 60, max: 76 } },
+  scored: { timed: { identity: 600, emotional: 600, love: 600, intellectual: 600, physical: 600, lasting: 600 }, oneUntimed: { identity: 600, emotional: 548, love: 600, intellectual: 600, physical: 600, lasting: 600 }, bothUntimed: { identity: 600, emotional: 132, love: 600, intellectual: 600, physical: 600, lasting: 600 }, common: { identity: 600, emotional: 537, love: 600, intellectual: 600, physical: 600, lasting: 600 } },
+}/*END*/;
+
+/**
+ * Score bands as PUBLISHED: Very High is the highest tenth of random pairs, High the rest of the
+ * highest quarter, Mixed the middle half, Low the rest of the lowest quarter and Very Low the lowest
+ * tenth. `area` is for one card (the six cards pooled), `overall` for the overall number.
+ *
+ * These are the cut-offs set from the version 2.0.0 benchmark (both birth times known). They are NOT
+ * recalculated from `BENCHMARK` when the benchmark is rerun: the owner decides when the published
+ * bands change. `PROPOSED_BANDS` below is what the same rule gives for each coverage on the current
+ * benchmark, for her review.
  */
 export const BANDS = {
-  area: { veryHigh: BENCHMARK.pooled.p90, high: BENCHMARK.pooled.p75, mixed: BENCHMARK.pooled.p25, low: BENCHMARK.pooled.p10 },
-  overall: { veryHigh: BENCHMARK.timed.overall.p90, high: BENCHMARK.timed.overall.p75, mixed: BENCHMARK.timed.overall.p25, low: BENCHMARK.timed.overall.p10 },
+  area: { veryHigh: 62, high: 58, mixed: 50, low: 46 },
+  overall: { veryHigh: 57, high: 55, mixed: 52, low: 50 },
 };
+
+export interface BandCutoffs { veryHigh: number; high: number; mixed: number; low: number }
+/** The band rule applied to a distribution: Very High from its p90, High from p75, Mixed from p25, Low from p10. */
+export const cutoffsOf = (d: Distribution): BandCutoffs => ({ veryHigh: d.p90, high: d.p75, mixed: d.p25, low: d.p10 });
+
+/**
+ * PROPOSED, NOT IN USE: the same band rule applied to each coverage of the current benchmark. Nothing
+ * reads this except the benchmark test and the report to the owner; `BANDS` is what members see.
+ */
+export const PROPOSED_BANDS: { area: Record<CoverageId, BandCutoffs>; overall: Record<CoverageId, BandCutoffs> } = /*PB*/{
+  area: { timed: { veryHigh: 63, high: 58, mixed: 50, low: 46 }, oneUntimed: { veryHigh: 61, high: 56, mixed: 49, low: 46 }, bothUntimed: { veryHigh: 59, high: 56, mixed: 49, low: 47 }, common: { veryHigh: 60, high: 56, mixed: 49, low: 47 } },
+  overall: { timed: { veryHigh: 57, high: 56, mixed: 52, low: 50 }, oneUntimed: { veryHigh: 56, high: 54, mixed: 51, low: 50 }, bothUntimed: { veryHigh: 55, high: 54, mixed: 51, low: 50 }, common: { veryHigh: 55, high: 54, mixed: 51, low: 49 } },
+}/*END*/;

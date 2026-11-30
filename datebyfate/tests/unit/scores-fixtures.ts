@@ -1,4 +1,4 @@
-import type { BodyId, Chart } from "@/lib/astro/types";
+import type { BodyId, Chart, ChartMoon } from "@/lib/astro/types";
 
 /**
  * Synthetic charts for the scoring tests. Nobody's birth data: every longitude and cusp below was
@@ -103,7 +103,30 @@ export function rotate(c: Chart, k: number): Chart {
   };
 }
 
-/** The same chart with no birth time: no houses, no angles, no Vertex, and a Moon that could be half a day's travel either way. */
-export function untimed(c: Chart): Chart {
-  return { ...c, houses: null, extra: c.extra ? { chiron: c.extra.chiron, juno: c.extra.juno } : undefined };
+/**
+ * The same chart with no birth time: no houses, no angles, no Vertex, and a Moon that is known only as
+ * an interval, the way `chartFor` gives it, over a local birth day. `span` is how far the Moon
+ * travelled before and after its listed position that day (a real day is about 13° in all). The
+ * interval is the whole day, so it is also `moon.day`.
+ */
+export function untimed(c: Chart, span: [number, number] = [-6.5, 6.5]): Chart {
+  const lon = c.bodies.moon.lon;
+  const from = (lon + span[0] + 360) % 360, to = (lon + span[1] + 360) % 360;
+  const sign = (x: number) => Math.floor(x / 30) % 12;
+  const possible = sign(from) === sign(to) ? [sign(from)] : [sign(from), sign(to)];
+  const moon: ChartMoon = { source: possible.length === 1 ? "calculated" : "uncertain", sign: possible.length === 1 ? possible[0]! : null, possible, from, to, day: { from, to }, fromUtc: "", toUtc: "" };
+  return { ...c, houses: null, moonSignCertain: possible.length === 1, moon, extra: c.extra ? { chiron: c.extra.chiron, juno: c.extra.juno } : undefined };
+}
+
+/**
+ * An untimed chart whose member selected one of the two Moon signs of the day: the Moon is then
+ * known to lie in `narrow` (the sign's part of the day, inside the whole-day interval `span`), and
+ * the whole day is kept as `moon.day`, which is what every comparable score reads.
+ */
+export function selectedMoon(c: Chart, narrow: [number, number], span: [number, number] = [-6.5, 6.5]): Chart {
+  const whole = untimed(c, span);
+  const lon = c.bodies.moon.lon;
+  const from = (lon + narrow[0] + 360) % 360, to = (lon + narrow[1] + 360) % 360;
+  const sign = Math.floor(from / 30) % 12;
+  return { ...whole, moonSignCertain: false, moon: { ...whole.moon!, source: "selected", sign, possible: [sign, (sign + 1) % 12], from, to } };
 }

@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { BodyId, Chart } from "@/lib/astro/types";
-import { TRANSIT_RANKING, closenessOf, contactScore, natalTheme, periodLines, leadLine, rankTransit, transitCondition, type TransitEvidence } from "@/lib/reading/transit-condition";
-import { MOVERS, transitWindows } from "@/lib/server/timing";
+import { ascendantStatus } from "@/lib/astro/profection";
+import { ARRIVES, TRANSIT_EASY_LINE } from "@/lib/reading/forecast";
+import { PROFECTION_UNCERTAIN, TRANSIT_RANKING, closenessOf, contactScore, houseRuler, natalTheme, periodLines, leadLine, rankTransit, supportFor, themeOf, transitCondition, type SupportPeriod, type TransitEvidence } from "@/lib/reading/transit-condition";
+import { relationshipTargets } from "@/lib/server/readings";
+import { bodiesAt } from "@/lib/server/swiss";
+import { MOVERS, orbFor, transitWindows, type Window } from "@/lib/server/timing";
 
 /**
  * Major is a threshold on a period's rank: the contact on its own evidence (the point, the aspect,
@@ -35,7 +39,7 @@ const ORDINARY = "2027-06-01";
 const SATURN_YEAR = "1999-06-01";
 /** Age 8, the Sagittarius year: Jupiter's. */
 const JUPITER_YEAR = "1998-06-01";
-const orbOf = (planet: string) => MOVERS.find((m) => m.id === planet)!.orb;
+const orbOf = (planet: string, aspect?: string) => orbFor(MOVERS.find((m) => m.id === planet)!, aspect === "sextile" ? 60 : 0);
 const exact = (planet: string, target: string, aspect: TransitEvidence["aspect"], more: Partial<TransitEvidence> = {}): TransitEvidence => ({ planet, target, aspect, exact: true, closest: 0, orb: orbOf(planet), ...more });
 const T = TRANSIT_RANKING.major;
 
@@ -53,6 +57,13 @@ describe("the ranking settings", () => {
     expect(R.aspect.square).toBeGreaterThan(R.aspect.trine);
     expect(R.aspect.trine).toBeGreaterThan(R.aspect.sextile);
     for (const p of ["saturn", "uranus", "neptune", "pluto"]) expect(R.planet[p]).toBe(1);
+    // The support rule is configurable: a seven-day peak-to-peak window, and named theme groups.
+    expect(R.supportWindowDays).toBe(7);
+    expect(R.themes.partnership).toEqual(expect.arrayContaining(["venus", "axis", "ruler"]));
+    expect(R.themes.safety).toContain("moon");
+    expect(R.themes.pursuit).toContain("mars");
+    // Provisional until the synthetic cases are rerun: Major at 80 and Year Ruler at +15.
+    expect([R.major, R.boosts.yearRuler]).toEqual([80, 15]);
     expect(R.planet.jupiter).toBeLessThan(1);
     // Supporting evidence is the smaller boost, and the Year Ruler alone cannot make a period Major.
     expect(R.boosts.support).toBeLessThan(Math.min(R.boosts.natalRepeat, R.boosts.natalTheme));
@@ -80,7 +91,7 @@ describe("Major: a period ranked on its own evidence", () => {
     expect(r.score).toBeGreaterThan(0);
     expect(r.parts).toHaveLength(1);
     // The boosts are added, not multiplied: every one of them together cannot make a wide contact Major.
-    expect(rankTransit({ ...wide, natal: "repeat", support: ["Jupiter is in your 7th house"], yearRuler: true }).major).toBe(false);
+    expect(rankTransit({ ...wide, natal: "repeat", support: ["Jupiter square your Venus peaks 2 days later"], yearRuler: true }).major).toBe(false);
     // The closer it gets, the higher it ranks; an exact pass counts in full.
     expect(contactScore({ ...wide, closest: 1 })).toBeGreaterThan(contactScore(wide));
     expect(contactScore({ ...wide, closest: 0.2 })).toBeLessThan(contactScore({ ...wide, exact: true }));
@@ -134,7 +145,7 @@ describe("Major: a period ranked on its own evidence", () => {
       expect(themed.score).toBeGreaterThan(control.score);
     }
     // And in a chart with no Neptune theme, a tight Neptune–Venus contact can still be Major on other, independent evidence.
-    const backed = rankTransit(exact("neptune", "venus", "square", { natal: c.natalLink, support: ["Saturn is in your 7th house"] }));
+    const backed = rankTransit(exact("neptune", "venus", "square", { natal: c.natalLink, support: ["Saturn square your Venus peaks 2 days later"] }));
     expect(backed.score).toBe(84.5);
     expect(backed.major).toBe(true);
     expect(backed.why).toBe("Major: an exact square to your Venus, and other relationship timing supports it.");
@@ -218,7 +229,7 @@ describe("Major: a period ranked on its own evidence", () => {
 
   it("every rank shows its working: parts that sum to the score, labels in Title Case, one sentence of reason", () => {
     const all = [
-      rankTransit(exact("pluto", "sun", "opposition", { natal: "theme", support: ["Jupiter is in your 5th house"], yearRuler: false })),
+      rankTransit(exact("pluto", "sun", "opposition", { natal: "theme", support: ["Jupiter conjunct your Moon peaks the same day"], yearRuler: false })),
       rankTransit(exact("saturn", "ruler", "conjunction", { natal: "repeat", support: ["x"], yearRuler: true })),
       rankTransit({ planet: "uranus", target: "moon", aspect: "square", exact: false, closest: 0.4, orb: 3, natal: "pattern", natalLabel: "Activates Your Natal Moon–Uranus Pattern", natalOrb: 3.2 }),
     ];
@@ -253,9 +264,11 @@ describe("the calendar's periods, ranked", () => {
     for (const w of windows) {
       expect(w.rank).toBeDefined();
       expect(w.major).toBe(w.rank!.score >= T);
-      expect(w.closest).toBeLessThanOrEqual(orbOf(w.planet));
+      // A sextile is given a degree less than the planet's orb for the other aspects.
+      const orb = orbOf(w.planet, /sextile/.test(w.basis) ? "sextile" : undefined);
+      expect(w.closest).toBeLessThanOrEqual(orb);
       // An exact pass counts in full; a period that only approaches is scaled by how close it gets.
-      expect(w.rank!.factors.closeness).toBeCloseTo(w.passes.length ? 1 : 1 - w.closest! / orbOf(w.planet));
+      expect(w.rank!.factors.closeness).toBeCloseTo(w.passes.length ? 1 : 1 - w.closest! / orb);
       expect(w.rank!.why === "").toBe(!w.major);
     }
     // Wide background contacts stay on the list, low in rank.
@@ -363,5 +376,286 @@ describe("what a transit activates in the birth chart", () => {
     expect([...seen].some((b) => /, or tip into /.test(b))).toBe(true);
     expect([...seen]).toContain("Your Libra Neptune works under strain: watch for wishful seeing as this transit brings your Moon–Neptune theme forward.");
     expect([...seen]).toContain("Sam’s Leo Pluto can help Sam face what surfaces honestly as this transit brings Sam’s Moon–Pluto theme forward.");
+  });
+});
+
+/** The slow planet's longitude on a date, for building a chart that makes an exact aspect on that date. */
+const skyOn = (date: string, planet: BodyId) => bodiesAt(Date.parse(`${date}T12:00:00Z`), [planet])[planet].lon;
+const wrap = (l: number) => ((l % 360) + 360) % 360;
+const FROM = Date.UTC(2027, 0, 1);
+const EXACT_ON = "2027-03-15";
+const find = (ws: Window[], basis: RegExp) => ws.filter((w) => basis.test(w.basis));
+const supported = (w: Window) => w.rank!.parts.some((p) => p.label === "Supporting Evidence");
+
+describe("supporting evidence: an independent contact that reinforces the same target or theme", () => {
+  const me: SupportPeriod & { natalPoint?: string } = { planet: "neptune", target: "venus", peak: "2027-03-10", contact: 76.5 };
+  const other = (over: Partial<SupportPeriod>): SupportPeriod => ({ planet: "saturn", target: "venus", peak: "2027-03-15", contact: 63.75, label: "Saturn trine your Venus", ...over });
+  const notes = (o: SupportPeriod[], more: { natalPoint?: string | null } = {}) => supportFor({ ...me, ...more }, o);
+
+  it("boosts for a different planet's period on the same target within seven days, peak to peak, and says so", () => {
+    expect(notes([other({})])).toEqual(["Saturn trine your Venus peaks 5 days later"]);
+    expect(notes([other({ peak: "2027-03-03" })])).toEqual(["Saturn trine your Venus peaks 7 days earlier"]);
+    expect(notes([other({ peak: "2027-03-10" })])).toEqual(["Saturn trine your Venus peaks the same day"]);
+    const r = rankTransit({ planet: "neptune", target: "venus", aspect: "square", exact: true, closest: 0, orb: 2, support: notes([other({})]) });
+    expect(r.score).toBe(76.5 + TRANSIT_RANKING.boosts.support);
+    expect(r.parts.map((p) => p.label)).toEqual(["Contact", "Supporting Evidence"]);
+  });
+
+  it("gives no boost when the same contact peaks eight or more days away", () => {
+    expect(notes([other({ peak: "2027-03-17" })])).toHaveLength(1); // 7 days: 10 March to 17 March
+    expect(notes([other({ peak: "2027-03-18" })])).toEqual([]); // 8 days
+    expect(notes([other({ peak: "2027-03-19" })])).toEqual([]);
+    expect(notes([other({ peak: "2027-03-02" })])).toEqual([]); // 8 days before
+    expect(notes([other({ peak: "2027-03-03" })])).toHaveLength(1);
+  });
+
+  it("gives no boost for an unrelated target", () => {
+    expect(notes([other({ target: "moon" })])).toEqual([]); // safety, not partnership
+    expect(notes([other({ target: "mars" })])).toEqual([]); // pursuit
+    expect(notes([other({ target: "sun" })])).toEqual([]); // identity
+    expect(notes([other({ target: "ruler5" })])).toEqual([]); // romance is its own theme
+  });
+
+  it("does count a different target in the same theme, and nothing from a weak contact", () => {
+    for (const target of ["axis", "ruler", "asc", "dsc"]) expect(notes([other({ target })]), target).toHaveLength(1);
+    expect(themeOf("venus")).toBe(themeOf("axis"));
+    expect(themeOf("moon")).not.toBe(themeOf("venus"));
+    expect(themeOf("mars")).not.toBe(themeOf("moon"));
+    expect(themeOf("somewhere")).toBe("somewhere");
+    // Its own contact must reach supportMinContact.
+    expect(notes([other({ contact: 49.99 })])).toEqual([]);
+    expect(notes([other({ contact: 50 })])).toHaveLength(1);
+  });
+
+  it("never lets a planet support itself, or count the evidence behind a natal boost twice", () => {
+    expect(notes([other({ planet: "neptune" })])).toEqual([]);
+    // Neptune's period rests on a natal Neptune–Saturn contact: Saturn's period cannot also be its support.
+    expect(notes([other({})], { natalPoint: "saturn" })).toEqual([]);
+    expect(notes([other({}), other({ planet: "pluto", label: "Pluto sextile your Venus" })], { natalPoint: "saturn" })).toEqual(["Pluto sextile your Venus peaks 5 days later"]);
+  });
+
+  it("is applied once, however many periods qualify", () => {
+    const many = [other({}), other({ planet: "pluto", target: "axis" }), other({ planet: "uranus", peak: "2027-03-10" })];
+    expect(notes(many)).toHaveLength(3);
+    const r = rankTransit({ planet: "neptune", target: "venus", aspect: "square", exact: true, closest: 0, orb: 2, support: notes(many) });
+    expect(r.score).toBe(76.5 + TRANSIT_RANKING.boosts.support);
+    expect(r.parts.filter((p) => p.label === "Supporting Evidence")).toHaveLength(1);
+  });
+
+  describe("in the calendar", () => {
+    /** Saturn exactly trine a Venus built to be so on EXACT_ON; Jupiter exact on the other target `jupiterOn` days later. */
+    const build = (jupiter: { target: string; lon: number }[], saturnTarget = { id: "venus", lon: wrap(skyOn(EXACT_ON, "saturn") - 120) }) =>
+      transitWindows([saturnTarget, ...jupiter.map((t) => ({ id: t.target, lon: t.lon }))], FROM, 365, { chart: plain, birthDate: BORN }, FROM);
+    const saturnVenus = (ws: Window[]) => find(ws, /^Saturn trine your Venus/)[0]!;
+
+    it("an independent contact on a target in the same theme, peaking the same week, boosts both; the same contact twelve days off does not", () => {
+      const near = build([{ target: "axis", lon: skyOn(EXACT_ON, "jupiter") }]);
+      const jupiterAxis = find(near, /^Jupiter conjunct your Ascendant/)[0]!;
+      expect(jupiterAxis.passes.length).toBeGreaterThan(0);
+      expect(supported(saturnVenus(near))).toBe(true);
+      expect(saturnVenus(near).rank!.parts.find((p) => p.label === "Supporting Evidence")!.note).toMatch(/^Jupiter conjunct your Ascendant–Descendant axis peaks (the same day|1 day (earlier|later))$/);
+      expect(supported(jupiterAxis)).toBe(true);
+      const far = build([{ target: "axis", lon: skyOn("2027-03-27", "jupiter") }]);
+      expect(Math.abs(Date.parse(find(far, /^Jupiter conjunct your Ascendant/)[0]!.peak) - Date.parse(saturnVenus(far).peak)) / 86_400_000).toBeGreaterThanOrEqual(8);
+      expect(supported(saturnVenus(far))).toBe(false);
+      expect(supported(find(far, /^Jupiter conjunct your Ascendant/)[0]!)).toBe(false);
+    });
+
+    it("an independent contact on an unrelated target, in the same week, does not boost", () => {
+      const ws = build([{ target: "moon", lon: skyOn(EXACT_ON, "jupiter") }]);
+      expect(find(ws, /^Jupiter conjunct your Moon/)[0]!.passes.length).toBeGreaterThan(0);
+      expect(supported(saturnVenus(ws))).toBe(false);
+    });
+
+    it("another period by the same planet does not boost, however close", () => {
+      const ws = build([{ target: "mars", lon: skyOn(EXACT_ON, "saturn") }]);
+      expect(find(ws, /^Saturn conjunct your Mars/)[0]!.passes.length).toBeGreaterThan(0);
+      expect(supported(saturnVenus(ws))).toBe(false);
+      expect(supported(find(ws, /^Saturn conjunct your Mars/)[0]!)).toBe(false);
+    });
+  });
+});
+
+describe("Jupiter or Saturn in the 5th or 7th house is background, not a boost", () => {
+  // The same chart with the 5th house cut short, so that Jupiter (in Leo, 130° to 160°) is in the 5th house in one and the 4th in the other. The rulers and the angles are the same.
+  const cut: Chart = { ...plain, houses: { ...plain.houses!, cusps: plain.houses!.cusps.map((c, i) => (i === 4 ? lon(5, 15) : i === 5 ? lon(5, 28) : c)) } };
+  const targets = [{ id: "sun", lon: plain.bodies.sun.lon }, { id: "venus", lon: plain.bodies.venus.lon }, { id: "axis", lon: plain.houses!.asc }, { id: "moon", lon: plain.bodies.moon.lon }, { id: "mars", lon: plain.bodies.mars.lon }];
+  const from = Date.UTC(2026, 11, 1);
+  const inFifth = transitWindows(targets, from, 365, { chart: plain, birthDate: BORN }, from);
+  const inFourth = transitWindows(targets, from, 365, { chart: cut, birthDate: BORN }, from);
+
+  it("says so on the card and leaves the rank alone", () => {
+    expect(inFifth.length).toBe(inFourth.length);
+    const withLine = inFifth.filter((w) => w.background!.length);
+    expect(withLine.length).toBeGreaterThan(3);
+    for (const w of withLine) {
+      expect(w.planet).not.toBe("jupiter");
+      expect(w.background).toContain("Jupiter is moving through your 5th house.");
+    }
+    for (const w of inFourth) expect(w.background!.some((l) => /Jupiter/.test(l))).toBe(false);
+    // Same periods, same rank, same Major: only the background differs.
+    for (const w of inFifth) {
+      const twin = inFourth.find((x) => x.basis === w.basis && x.start === w.start)!;
+      expect(twin.rank!.score).toBe(w.rank!.score);
+      expect(twin.rank!.parts).toEqual(w.rank!.parts);
+      expect(twin.major).toBe(w.major);
+    }
+    // No period is boosted for the house passage: any support it has is a named period.
+    for (const w of inFifth) for (const p of w.rank!.parts.filter((x) => x.label === "Supporting Evidence")) expect(p.note).toMatch(/ peaks /);
+    // The planet making the period never appears as its own background.
+    expect(inFifth.filter((w) => w.planet === "jupiter").every((w) => !w.background!.some((l) => /Jupiter/.test(l)))).toBe(true);
+  });
+
+  it("covers Saturn in the 7th house", () => {
+    const ws = transitWindows(targets, Date.UTC(2010, 5, 1), 365, { chart: plain, birthDate: BORN }, Date.UTC(2010, 5, 1));
+    const lines = new Set(ws.flatMap((w) => w.background!));
+    expect(lines).toContain("Saturn is moving through your 7th house.");
+    for (const w of ws.filter((x) => x.planet === "saturn")) expect(w.background!.some((l) => /Saturn/.test(l))).toBe(false);
+  });
+
+  it("has none without a birth time", () => {
+    const ws = transitWindows(targets, from, 365, { chart: { ...plain, houses: null }, birthDate: BORN }, from);
+    for (const w of ws) expect(w.background).toEqual([]);
+    for (const w of transitWindows(targets, from, 365)) expect(w.background).toEqual([]);
+  });
+});
+
+describe("trines and sextiles from Jupiter through Pluto", () => {
+  it("gives a sextile an orb no wider than the trine's orb less a degree", () => {
+    for (const m of MOVERS) {
+      expect(m.angles).toEqual(expect.arrayContaining([60, 120]));
+      expect(orbFor(m, 60)).toBeLessThanOrEqual(m.orb - 1);
+      expect(orbFor(m, 120)).toBe(m.orb);
+    }
+    expect(MOVERS.map((m) => [m.id, orbFor(m, 120), orbFor(m, 60)])).toEqual([["jupiter", 5, 4], ["saturn", 3.5, 2.5], ["uranus", 3, 2], ["neptune", 2, 1], ["pluto", 2, 1]]);
+  });
+
+  it("puts Saturn trine Venus and Jupiter sextile Mars on the Calendar for a constructed chart", () => {
+    const venus = wrap(skyOn(EXACT_ON, "saturn") - 120), mars = wrap(skyOn(EXACT_ON, "jupiter") - 60);
+    const chart = move(plain, { venus, mars });
+    const ws = transitWindows([{ id: "venus", lon: venus }, { id: "mars", lon: mars }], FROM, 365, { chart, birthDate: BORN }, FROM);
+    const st = find(ws, /^Saturn trine your Venus/)[0]!, jm = find(ws, /^Jupiter sextile your Mars/)[0]!;
+    for (const w of [st, jm]) {
+      expect(w.passes.map((p) => p.date)).toContain(EXACT_ON);
+      expect(w.rank!.factors.closeness).toBe(1);
+    }
+    expect(st.rank!.contact).toBe(63.75);
+    expect(jm.rank!.contact).toBe(35.06);
+    expect(st.touches).toBe("trine your Venus");
+    expect(jm.touches).toBe("sextile your Mars");
+    // Their own wording: the easy line for Saturn, Jupiter's line by any aspect, and how each arrives.
+    expect(st.body).toBe(`${TRANSIT_EASY_LINE.saturn!.venus} ${ARRIVES[120]}`);
+    expect(jm.body).toBe(`Go after something you have been holding back from. ${ARRIVES[60]}`);
+    // The sextile is read within its narrower orb: nothing in its period is wider than 4° from exact.
+    expect(jm.closest).toBe(0);
+  });
+
+  it("puts Neptune and Pluto trines and sextiles on the Calendar", () => {
+    const sun = wrap(skyOn(EXACT_ON, "neptune") - 120), moon = wrap(skyOn(EXACT_ON, "pluto") + 60);
+    const venus = wrap(skyOn(EXACT_ON, "uranus") - 120), mars = wrap(skyOn(EXACT_ON, "saturn") + 60);
+    const chart = move(plain, { sun, moon, venus, mars });
+    const ws = transitWindows([{ id: "sun", lon: sun }, { id: "moon", lon: moon }, { id: "venus", lon: venus }, { id: "mars", lon: mars }], FROM, 365, { chart, birthDate: BORN }, FROM);
+    for (const [re, planet, target, aspect] of [[/^Neptune trine your Sun/, "neptune", "sun", 120], [/^Pluto sextile your Moon/, "pluto", "moon", 60], [/^Uranus trine your Venus/, "uranus", "venus", 120], [/^Saturn sextile your Mars/, "saturn", "mars", 60]] as const) {
+      const w = find(ws, re)[0]!;
+      expect(w, String(re)).toBeDefined();
+      expect(w.planet).toBe(planet);
+      expect(w.passes.map((p) => p.date)).toContain(EXACT_ON);
+      expect(w.body).toBe(`${TRANSIT_EASY_LINE[planet]![target]} ${ARRIVES[aspect]}`);
+      // The orb the period is read within: the planet's own for a trine, a degree less for a sextile.
+      expect(w.rank!.factors.aspect).toBe(aspect === 120 ? 0.75 : 0.55);
+    }
+  });
+
+  it("has wording for every planet, target and easy aspect, and for the sextile", () => {
+    expect(ARRIVES[60]).toMatch(/^By sextile: /);
+    for (const planet of ["saturn", "uranus", "neptune", "pluto"])
+      for (const target of ["sun", "moon", "venus", "mars", "axis", "ruler", "ruler5"]) {
+        const line = TRANSIT_EASY_LINE[planet]![target]!;
+        expect(line, `${planet} ${target}`).toMatch(/^[A-Z].*[.]$/);
+        expect(line).not.toMatch(/dangerous|alarm|intimidat|always|never|will /i);
+        expect(line.split(/(?<=[.!?])\s/).length).toBeLessThanOrEqual(2);
+      }
+  });
+});
+
+describe("the ruler of the 5th house as a target", () => {
+  // Leo rising: the 5th house cusp is in Sagittarius (Jupiter), the 7th in Aquarius (Saturn).
+  const leo: Chart = { ...plain, houses: houses(4) };
+
+  it("is the traditional ruler of the Placidus 5th-house cusp, with a birth time only", () => {
+    expect(houseRuler(leo, 5)).toBe("jupiter");
+    expect(houseRuler(plain, 5)).toBe("sun"); // Aries rising: Leo on the 5th
+    expect(houseRuler({ ...plain, houses: null }, 5)).toBeNull();
+    const ids = relationshipTargets(leo).map((t) => t.id);
+    expect(ids).toContain("ruler5");
+    expect(relationshipTargets(leo).find((t) => t.id === "ruler5")!.lon).toBe(leo.bodies.jupiter.lon);
+    expect(ids).toContain("ruler");
+    expect(relationshipTargets({ ...leo, houses: null }).map((t) => t.id)).not.toContain("ruler5");
+    // When that planet is already a target (here the Sun), it is not listed twice.
+    expect(relationshipTargets(plain).map((t) => t.id)).not.toContain("ruler5");
+    for (const chart of [plain, leo, { ...leo, houses: houses(2) }]) {
+      const all = relationshipTargets(chart);
+      expect(new Set(all.map((t) => t.id)).size).toBe(all.length);
+    }
+  });
+
+  it("is read as a target: its label, its wording and its rank", () => {
+    const t = relationshipTargets(leo).find((x) => x.id === "ruler5")!;
+    const ws = transitWindows([t], FROM, 365, { chart: leo, birthDate: BORN }, FROM);
+    expect(ws.length).toBeGreaterThan(0);
+    for (const w of ws) {
+      expect(w.basis).toMatch(/the ruler of your 5th house, the planet that stands for your romances and your play$/);
+      expect(w.touches).toMatch(/the ruler of your 5th house$/);
+      expect(w.body).not.toMatch(/It works on/);
+      expect(w.rank!.factors.point).toBe(0.85);
+      expect(w.rank!.why === "" || /the ruler of your 5th house/.test(w.rank!.why)).toBe(true);
+    }
+    const venus = wrap(skyOn(EXACT_ON, "saturn") - 90);
+    const exact = transitWindows([{ id: "ruler5", lon: venus }], FROM, 365, { chart: leo, birthDate: BORN }, FROM).find((w) => /^Saturn square/.test(w.basis))!;
+    expect(exact.rank!.contact).toBe(76.5);
+    expect(exact.body).toBe("You decide what you want from romance, and whether you are willing to put real effort into it. By square: through friction and effort.");
+  });
+});
+
+describe("the Year Ruler needs a reliable Ascendant", () => {
+  const near = (asc: number): Chart => ({ ...plain, houses: { ...plain.houses!, asc } });
+  const moon = { id: "moon", lon: plain.bodies.moon.lon };
+  const at = (date: string) => [{ date, lon: moon.lon + 87 }];
+
+  it("is uncertain within a degree of a sign boundary, and not without a birth time", () => {
+    expect([lon(0, 15), lon(0, 1), lon(5, 29)].map((l) => ascendantStatus(near(l)))).toEqual(["reliable", "reliable", "reliable"]);
+    expect([lon(0, 0.5), lon(0, 29.5), lon(11, 29.9), lon(3, 0)].map((l) => ascendantStatus(near(l)))).toEqual(["uncertain", "uncertain", "uncertain", "uncertain"]);
+    expect(ascendantStatus({ ...plain, houses: null })).toBe("none");
+  });
+
+  it("gives no Year Ruler label or boost for any date, and says why", () => {
+    // Saturn's year in a chart with a sound Ascendant; the same chart with the Ascendant at 29.5° Aries.
+    const sound = transitCondition(plain, "saturn", moon, { at: at(SATURN_YEAR), birthDate: BORN });
+    expect(sound.yearLord).not.toBe("");
+    expect(sound.ascendant).toBe("reliable");
+    const shaky = near(lon(0, 29.5));
+    const c = transitCondition(shaky, "saturn", moon, { at: at(SATURN_YEAR), birthDate: BORN });
+    expect([c.yearLord, c.profections, c.ascendant]).toEqual(["", [], "uncertain"]);
+    expect(c.profectionEvidence).toEqual(["Annual Profection Not Used: The Rising Sign Is Too Close To A Sign Boundary To Be Sure"]);
+    expect(c.profectionEvidence[0]).toBe(PROFECTION_UNCERTAIN);
+    for (const word of PROFECTION_UNCERTAIN.split(/[ :]+/)) expect(word).toMatch(/^[A-Z]/);
+    for (const date of [SATURN_YEAR, JUPITER_YEAR, ORDINARY, "2026-12-01"]) expect(transitCondition(shaky, "jupiter", moon, { at: at(date), birthDate: BORN }).yearLord).toBe("");
+    // Without a birth time there is no evidence line at all.
+    const untimed = transitCondition({ ...plain, houses: null }, "saturn", { id: "sun", lon: plain.bodies.sun.lon }, { at: at(SATURN_YEAR), birthDate: BORN });
+    expect([untimed.ascendant, untimed.profectionEvidence]).toEqual(["none", []]);
+  });
+
+  it("leaves the calendar without a Year Ruler period or part", () => {
+    const targets = [{ id: "sun", lon: plain.bodies.sun.lon }, { id: "venus", lon: plain.bodies.venus.lon }, { id: "axis", lon: plain.houses!.asc }, { id: "moon", lon: plain.bodies.moon.lon }, { id: "mars", lon: plain.bodies.mars.lon }];
+    // Born in 1982 the same chart has Year Ruler periods (see above); with the Ascendant at 29.5° it has none.
+    const from = Date.UTC(2026, 0, 1);
+    expect(transitWindows(targets, from, 365, { chart: plain, birthDate: "1982-02-05" }, from).some((w) => w.yearRuler)).toBe(true);
+    const ws = transitWindows(targets, from, 365, { chart: near(lon(0, 29.5)), birthDate: "1982-02-05" }, from);
+    expect(ws.length).toBeGreaterThan(5);
+    for (const w of ws) {
+      expect(w.yearRuler).toBe(false);
+      expect(w.rank!.parts.some((p) => p.label === "Year Ruler")).toBe(false);
+      expect(w.condition!.profectionEvidence).toEqual([PROFECTION_UNCERTAIN]);
+    }
   });
 });

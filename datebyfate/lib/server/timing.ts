@@ -2,10 +2,10 @@ import "server-only";
 import type { BodyId, Chart } from "@/lib/astro/types";
 import { eclipticToRA, separation } from "@/lib/astro/spherical";
 import { POINT_NAMES, SIGNS, aspectBetween, houseOf, ordinal, signIndex, type AspectName, type Orbs } from "@/lib/astro/zodiac";
-import { ARRIVES, FUNCTION, TRANSIT_LINE, HOUSE_TRANSIT, LIFE_CYCLE, PROGRESSED_MOON_HOUSE, PROGRESSED_MOON_SIGN, PROGRESSED_OTHER, PROGRESSED_VENUS, TRANSIT, TRIGGER } from "@/lib/reading/forecast";
+import { ARRIVES, FUNCTION, TRANSIT_EASY_LINE, TRANSIT_LINE, HOUSE_TRANSIT, LIFE_CYCLE, PROGRESSED_MOON_HOUSE, PROGRESSED_MOON_SIGN, PROGRESSED_OTHER, PROGRESSED_VENUS, TRANSIT, TRIGGER } from "@/lib/reading/forecast";
 import type { Insight } from "@/lib/reading/own";
 import { TARGET_AREA } from "@/lib/reading/text";
-import { TRANSIT_RANKING, contactScore, rankTransit, transitReader, type TransitCondition, type TransitEvidence, type TransitRank } from "@/lib/reading/transit-condition";
+import { contactScore, rankTransit, supportFor, transitReader, type SupportPeriod, type TransitCondition, type TransitEvidence, type TransitRank } from "@/lib/reading/transit-condition";
 import { bodiesAt, housesFromRamc } from "./swiss";
 
 export interface Target {
@@ -32,6 +32,12 @@ export interface Window {
   peak: string;
   /** The dates it is exact, and whether the planet is retrograde then (an inward, private pass). */
   passes: { date: string; retrograde: boolean }[];
+  /**
+   * Background lines for the card: Jupiter or Saturn (not the transiting planet) passing through the
+   * natal 5th or 7th house at the peak, e.g. "Jupiter is moving through your 7th house." They inform
+   * the reading and never change the rank. Empty without a birth time.
+   */
+  background?: string[];
   /** Already under way today. */
   active: boolean;
   /** Still within range at the end of the period looked at. */
@@ -72,16 +78,22 @@ export interface NatalFrame {
   name?: string | null;
 }
 
-/** Forrest's working orbs (The Changing Sky, ch. 11): the slower the planet, the narrower. */
+/**
+ * Forrest's working orbs (The Changing Sky, ch. 11): the slower the planet, the narrower. `orb`
+ * serves the conjunction, square, trine and opposition; a sextile is given `orb - 1` (`orbFor`), so a
+ * sextile is never wider than the trine's orb less a degree.
+ */
 export const MOVERS: { id: BodyId; orb: number; angles: number[] }[] = [
-  { id: "jupiter", orb: 5, angles: [0, 90, 120, 180] },
-  { id: "saturn", orb: 3.5, angles: [0, 90, 180] },
-  { id: "uranus", orb: 3, angles: [0, 90, 180] },
-  { id: "neptune", orb: 2, angles: [0, 90, 180] },
-  { id: "pluto", orb: 2, angles: [0, 90, 180] },
+  { id: "jupiter", orb: 5, angles: [0, 60, 90, 120, 180] },
+  { id: "saturn", orb: 3.5, angles: [0, 60, 90, 120, 180] },
+  { id: "uranus", orb: 3, angles: [0, 60, 90, 120, 180] },
+  { id: "neptune", orb: 2, angles: [0, 60, 90, 120, 180] },
+  { id: "pluto", orb: 2, angles: [0, 60, 90, 120, 180] },
 ];
-const ASPECT_WORD: Record<number, string> = { 0: "conjunct", 90: "square", 120: "trine", 180: "opposite" };
-const ASPECT_NAME: Record<number, AspectName> = { 0: "conjunction", 90: "square", 120: "trine", 180: "opposition" };
+/** The orb a planet is given for an aspect by transit, in degrees. */
+export const orbFor = (m: { orb: number }, angle: number): number => (angle === 60 ? m.orb - 1 : m.orb);
+const ASPECT_WORD: Record<number, string> = { 0: "conjunct", 60: "sextile", 90: "square", 120: "trine", 180: "opposite" };
+const ASPECT_NAME: Record<number, AspectName> = { 0: "conjunction", 60: "sextile", 90: "square", 120: "trine", 180: "opposition" };
 /** Targets that stand for a whole axis: a planet opposite the point is conjunct the other end. */
 const AXES = new Set(["axis", "c-asc", "c-mc"]);
 const DAY = 86_400_000;
@@ -93,8 +105,9 @@ const DAY = 86_400_000;
  * Every period carries its `rank` (`rankTransit`, by the numbers in `TRANSIT_RANKING`) and is
  * Major when the rank reaches the threshold. With `natal` (the birth chart the targets come from)
  * each period also carries its `condition`, and the rank takes in what only the birth chart can
- * say: a natal theme the transit activates, Jupiter or Saturn in the 5th or 7th house at the peak,
- * and the year ruler. Periods that start on the same day are ordered by rank. `nowMs` is the
+ * say: a natal theme the transit activates, an independent contact that supports it (`supportFor`)
+ * and the year ruler (with a reliable Ascendant only). Jupiter or Saturn in the 5th or 7th house at
+ * the peak is a background line (`Window.background`) and does not change the rank. Periods that start on the same day are ordered by rank. `nowMs` is the
  * moment `Window.now` is measured at; it is separate from `fromMs` because Today looks a few days back.
  */
 export function transitWindows(targets: Target[], fromMs = Date.now(), days = 365, natal?: NatalFrame, nowMs = Date.now()): Window[] {
@@ -109,11 +122,12 @@ export function transitWindows(targets: Target[], fromMs = Date.now(), days = 36
   for (const m of MOVERS)
     for (const target of targets)
       for (const angle of m.angles) {
+        const maxOrb = orbFor(m, angle);
         const orbAt = (d: number) => Math.abs(separation(sky[d]![m.id].lon, target.lon) - angle);
         let start = -1, peak = -1, best = 99;
         for (let d = 0; d <= days + 1; d++) {
           const orb = d <= days ? orbAt(d) : 99;
-          if (orb <= m.orb) {
+          if (orb <= maxOrb) {
             if (start < 0) (start = d), (best = 99);
             if (orb < best) (best = orb), (peak = d);
           } else if (start >= 0) {
@@ -139,20 +153,20 @@ export function transitWindows(targets: Target[], fromMs = Date.now(), days = 36
                 aspect: onAxis && angle === 180 ? "conjunction" : ASPECT_NAME[angle]!,
                 exact: passes.length > 0,
                 closest: best,
-                orb: m.orb,
+                orb: maxOrb,
                 natal: condition?.natalLink ?? null,
                 natalLabel: condition?.natalLabel,
                 natalOrb: condition?.natalOrb,
                 yearRuler: !!condition?.yearLord,
                 yearNote: condition?.profectionEvidence.join("; "),
-                touches: target.id === "axis" && angle !== 90 ? (angle === 0 ? "your Ascendant" : "your Descendant") : TARGET_AREA[target.id]!.split(",")[0],
+                touches: target.id === "axis" && (angle === 0 || angle === 180) ? (angle === 0 ? "your Ascendant" : "your Descendant") : TARGET_AREA[target.id]!.split(",")[0],
               },
             });
             out.push({
               planet: m.id,
               title: t.name,
               theme: t.theme,
-              body: `${TRANSIT_LINE[m.id]?.[target.id] ?? `It works on ${FUNCTION[target.id] ?? "this part of your life"}.`} ${ARRIVES[angle]}`,
+              body: `${((angle === 60 || angle === 120) && TRANSIT_EASY_LINE[m.id]?.[target.id]) || TRANSIT_LINE[m.id]?.[target.id] || `It works on ${FUNCTION[target.id] ?? "this part of your life"}.`} ${ARRIVES[angle]}`,
               touches: `${ASPECT_WORD[angle]} ${TARGET_AREA[target.id]!.split(",")[0]}`,
               trap: t.trap,
               basis: `${POINT_NAMES[m.id]} ${ASPECT_WORD[angle]} ${TARGET_AREA[target.id]}`,
@@ -165,6 +179,7 @@ export function transitWindows(targets: Target[], fromMs = Date.now(), days = 36
               closest: best,
               ...(now ? { now } : {}),
               major: false,
+              background: [],
               yearRuler: !!condition?.yearLord,
               ...(condition ? { condition } : {}),
             });
@@ -172,19 +187,17 @@ export function transitWindows(targets: Target[], fromMs = Date.now(), days = 36
           }
         }
       }
-  // Supporting evidence needs every period in hand: another planet's period in range on this one's peak, or Jupiter or Saturn in the natal 5th or 7th house then.
+  // Supporting evidence needs every period in hand: an independent contact by another planet, peaking within `supportWindowDays` on the same target or theme.
+  const contacts: SupportPeriod[] = out.map((w, j) => ({ planet: w.planet, target: found[j]!.evidence.target, peak: w.peak, contact: contactScore(found[j]!.evidence), label: w.basis.split(",")[0] }));
+  // Jupiter or Saturn in the natal 5th or 7th house at the peak is background: said on the card, never ranked.
   const cusps = natal?.chart.houses?.cusps;
   out.forEach((w, i) => {
     const { evidence, peak } = found[i]!;
-    const support: string[] = [];
-    out.forEach((other, j) => {
-      if (other.planet === w.planet || other.start > w.peak || other.end < w.peak) return;
-      if (contactScore(found[j]!.evidence) >= TRANSIT_RANKING.supportMinContact) support.push(`${other.basis.split(",")[0]} is in range`);
-    });
+    const support = supportFor({ planet: w.planet, target: evidence.target, peak: w.peak, natalPoint: w.condition?.natalPoint }, contacts.filter((_, j) => j !== i));
     if (cusps)
       for (const p of ["jupiter", "saturn"] as const) {
         const house = houseOf(sky[peak]![p].lon, cusps);
-        if (p !== w.planet && (house === 5 || house === 7)) support.push(`${POINT_NAMES[p]} is in your ${ordinal(house)} house`);
+        if (p !== w.planet && (house === 5 || house === 7)) w.background!.push(`${POINT_NAMES[p]} is moving through your ${ordinal(house)} house.`);
       }
     w.rank = rankTransit({ ...evidence, support });
     w.major = w.rank.major;

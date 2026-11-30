@@ -147,6 +147,7 @@ export default async function Today() {
                   </p>
                   <p className="mt-1 text-[14px] text-ink-2"><span className="font-medium text-ink">{w.title}.</span> {w.body.split(/(?<=[.?!])\s/)[0]}</p>
                   {w.condition && <p className="mt-1 text-[13.5px] text-ink-2"><span className="font-medium text-ink">In your chart.</span> {leadLine(w.condition)}</p>}
+                  {w.background?.map((line) => <p key={line} className="mt-1 text-[13.5px] text-ink-2">Background: {line}</p>)}
                 </li>
               ))}
             </ul>

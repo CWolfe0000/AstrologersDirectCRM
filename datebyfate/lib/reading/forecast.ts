@@ -52,6 +52,7 @@ export const TRANSIT_LINE: Record<string, Record<string, string>> = {
     mars: "Go after something you have been holding back from.",
     axis: "New people come in, or life with the person you have gets wider.",
     ruler: "An opening comes through a partner, or toward one.",
+    ruler5: "An opening comes through romance, play or something you do for the joy of it.",
   },
   saturn: {
     sun: "You see what you have outgrown in how you think of yourself.",
@@ -60,6 +61,7 @@ export const TRANSIT_LINE: Record<string, Record<string, string>> = {
     mars: "You decide whether what you want is worth the effort, and find the patience to do it properly.",
     axis: "A relationship gets defined: made real, or shown to be finished.",
     ruler: "A partner, or the question of one, asks for a grown-up answer.",
+    ruler5: "You decide what you want from romance, and whether you are willing to put real effort into it.",
   },
   uranus: {
     sun: "The parts of your life that are not really yours start to chafe.",
@@ -68,6 +70,7 @@ export const TRANSIT_LINE: Record<string, Record<string, string>> = {
     mars: "You want to act for yourself and stop asking permission.",
     axis: "How you present yourself, or the shape of a partnership, has to be reinvented.",
     ruler: "The kind of partner you want, or the terms you want them on, is changing.",
+    ruler5: "What delights you, and how you flirt and play, is changing.",
   },
   neptune: {
     sun: "Your sense of direction softens, and what once drove you matters less.",
@@ -76,6 +79,7 @@ export const TRANSIT_LINE: Record<string, Record<string, string>> = {
     mars: "Your drive ebbs, and you want what you do to mean something.",
     axis: "It is hard to see a partner, or yourself with them, clearly.",
     ruler: "Your picture of a partner blurs.",
+    ruler5: "Romance takes on a dreamy tone, and it is easy to fill in what you hope for.",
   },
   pluto: {
     sun: "An old question about who you are and what your life is for comes back.",
@@ -84,6 +88,52 @@ export const TRANSIT_LINE: Record<string, Record<string, string>> = {
     mars: "Anger or desire you have buried comes up with force.",
     axis: "A relationship, or the way you meet the world, changes at the root.",
     ruler: "Power and trust with a partner come into question.",
+    ruler5: "The pull of attraction runs deeper, and the way you pursue pleasure and romance shows its patterns.",
+  },
+};
+
+/**
+ * What the slow planets bring to each point of your chart by trine or sextile. Jupiter reads as it
+ * does by any aspect (`TRANSIT_LINE`); for Saturn, Uranus, Neptune and Pluto the line says what an
+ * easy contact makes possible, so that a trine is not read as a squeeze. The aspect still only
+ * says how it arrives (`ARRIVES`): an easy contact asks to be used.
+ */
+export const TRANSIT_EASY_LINE: Record<string, Record<string, string>> = {
+  saturn: {
+    sun: "You can see yourself plainly and commit to a direction, and steady effort adds up.",
+    moon: "You can say what you need in order to feel safe and ask for it, and being dependable comes easily.",
+    venus: "A relationship can be made more solid now: say what you want from it and keep your word.",
+    mars: "You can put effort into what you want and pace it well, so that it lasts.",
+    axis: "You can give a partnership, or the question of one, clear terms, and a good one steadies.",
+    ruler: "A partner, or the question of one, gets a grown-up answer, and it can come without a fight.",
+    ruler5: "You can give romance and play real time and attention, and what you build there holds.",
+  },
+  uranus: {
+    sun: "You can step into a more individual version of yourself, and it fits without upheaval.",
+    moon: "You can ask for the emotional room you need, and the people close to you can take it in.",
+    venus: "What you want in love can change in a way that feels like relief, and trying something new goes well.",
+    mars: "You can act for yourself and try a new approach, and you have the nerve to follow it up.",
+    axis: "How you present yourself, or the shape of a partnership, can be freshened without breaking it.",
+    ruler: "You can change the terms with a partner, or look for a different kind of partner, and it comes as an opening.",
+    ruler5: "A new way to flirt, play or be romantic opens up, and it is worth trying.",
+  },
+  neptune: {
+    sun: "You can let your sense of purpose soften and take in something larger than your own plans.",
+    moon: "A gentler, more intuitive tone comes into your emotional life. Rest in it, and check what you sense against what is said.",
+    venus: "Tenderness and imagination come easily, and love can feel close to sacred. Keep what you see tied to what is actually there.",
+    mars: "You can act from feeling and from meaning rather than from force, and give of yourself without being drained.",
+    axis: "You can see a partner, or yourself with one, with more compassion, and a partnership can deepen quietly.",
+    ruler: "Your picture of a partner softens in a good way, and there is room for them as they are.",
+    ruler5: "Romance has a dreamlike, creative tone, and play and art can carry it. Enjoy it, and look again before you decide what it means.",
+  },
+  pluto: {
+    sun: "You can look straight at what your life is for and take on a deeper sense of your own power, without a crisis to force it.",
+    moon: "You can feel what you had put away without being flooded by it, and what comes up can be worked with.",
+    venus: "Closeness can go deeper, and you can be honest about what you want and what you fear in love.",
+    mars: "Desire and anger carry more force, and you can use it on purpose, in the service of what you want.",
+    axis: "A relationship, or the way you meet the world, can change at the root with steadiness instead of shock.",
+    ruler: "Trust and power with a partner can be talked about openly, and the relationship can be stronger for it.",
+    ruler5: "The pull of attraction runs deeper, and you can follow it with your eyes open.",
   },
 };
 
@@ -95,6 +145,7 @@ export const FUNCTION: Record<string, string> = {
   mars: "your will, courage and desire",
   axis: "how you meet the world and who you choose as a partner",
   ruler: "the planet that stands for your partners",
+  ruler5: "the planet that stands for your romances and your play",
   "c-sun": "what this relationship is for",
   "c-moon": "the emotional life of this relationship",
   "c-venus": "the affection between you",
@@ -105,6 +156,7 @@ export const FUNCTION: Record<string, string> = {
 /** How it arrives. The aspect does not make a period good or bad. */
 export const ARRIVES: Record<number, string> = {
   0: "By conjunction: the two fuse.",
+  60: "By sextile: an opening that stays shut unless you move toward it.",
   90: "By square: through friction and effort.",
   120: "By trine: it flows, so act on it and do not coast.",
   180: "By opposition: through another person or outside circumstances.",

@@ -1,12 +1,13 @@
 import type { BodyId, Chart, PointId } from "@/lib/astro/types";
 import { midpoint, separation } from "@/lib/astro/spherical";
+import { aspectAcross, type Arc } from "@/lib/astro/moon-day";
 import { NATAL_ORBS, POINT_NAMES, SIGNS, aspectBetween, elementOf, houseOf, ordinal, signIndex, signName, type AspectName, type Orbs } from "@/lib/astro/zodiac";
 import { conditionOf } from "../context";
 import { relationOf } from "../elements";
 import { JUNO_SIGN } from "../extra-points";
 import { difficultAspects, gifts } from "../triggers";
-import { AREA_ORDER, AREA_TITLES, ASPECT_ORDER, BANDS, BENCHMARK, FACETS, SCORING_VERSION, SETTINGS, type AreaId, type ByAspect, type ContactRule, type Pts, type RuleTarget } from "./settings";
-import { ANGLE_THEME, AREA_ABOUT, COMPOSITE_TEXT, CONTACT_TEXT, ELEMENT_FEEL, JUNO_TEXT, OVERLAY_TEXT, SECONDARY_TEXT, type Voice } from "./text";
+import { AREA_ORDER, AREA_TITLES, ASPECT_ORDER, BANDS, BENCHMARK, FACETS, SCORING_VERSION, SETTINGS, type AreaId, type CoverageId, type ByAspect, type ContactRule, type Pts, type RuleTarget } from "./settings";
+import { ANGLE_THEME, AREA_ABOUT, COMPOSITE_TEXT, CONTACT_NOTE, CONTACT_TEXT, ELEMENT_FEEL, JUNO_TEXT, OVERLAY_TEXT, SECONDARY_TEXT, type Voice } from "./text";
 
 /**
  * Compatibility scores between two charts, version 2 (settings.ts holds every number).
@@ -110,6 +111,8 @@ export interface AreaScore {
 export type EvidenceMode = "full" | "common";
 
 export interface Coverage {
+  /** Which benchmark this pair is read against (settings.ts, `BENCHMARK`). */
+  id: CoverageId;
   evidence: EvidenceMode;
   /** "Full Evidence" or "Common Evidence". */
   label: string;
@@ -136,7 +139,17 @@ export interface Scores {
   areas: AreaScore[];
   coverage: Coverage;
   notes: string[];
+  /**
+   * "comparable": the Moon of a chart without a birth time is read across the whole local birth day
+   * (every score in a comparison, every ring, every table). "selected": a conditional reading in
+   * which a member's selected Moon sign narrows that day to the sign's part of it; it is shown on the
+   * pair page only, labelled `CONDITIONAL_LABEL`, and is never the comparable score.
+   */
+  moonBasis: MoonBasis;
 }
+
+export type MoonBasis = "comparable" | "selected";
+export const CONDITIONAL_LABEL = "Conditional On The Selected Moon Sign";
 
 /* ---------- Small helpers ---------- */
 
@@ -162,8 +175,14 @@ const byAspect = (pts: ByAspect, aspect: AspectName): Pts => pts[ASPECT_ORDER.in
 export const bandOf = (score: number) => (score >= BANDS.area.veryHigh ? "Very High" : score >= BANDS.area.high ? "High" : score >= BANDS.area.mixed ? "Mixed" : score >= BANDS.area.low ? "Low" : "Very Low");
 export const overallBandOf = (score: number) => (score >= BANDS.overall.veryHigh ? "Very High" : score >= BANDS.overall.high ? "High" : score >= BANDS.overall.mixed ? "Mixed" : score >= BANDS.overall.low ? "Low" : "Very Low");
 
-/** "Two charts picked at random score about 52, and eight in ten fall between 46 and 58." */
+/** "Two charts picked at random score about 52, and eight in ten fall between 46 and 58." For two charts with both birth times. */
 export const BENCHMARK_SENTENCE = `Two charts picked at random score about ${BENCHMARK.timed.overall.median}, and eight in ten fall between ${BENCHMARK.timed.overall.p10} and ${BENCHMARK.timed.overall.p90}.`;
+
+/** The same sentence for the birth-data coverage of a pair: without birth times random pairs bunch more closely. */
+export const benchmarkSentence = (id: CoverageId) => {
+  const d = BENCHMARK[id].overall;
+  return `Two charts picked at random score about ${d.median} on this evidence, and eight in ten fall between ${d.p10} and ${d.p90}.`;
+};
 
 /**
  * Which evidence a side-by-side comparison should use: the fuller evidence only when every chart
@@ -178,17 +197,24 @@ interface Side {
   chart: Chart;
   /** The birth time is known, so the Moon is exact. True even on the common evidence set, where the houses are put aside. */
   timed: boolean;
+  /** Without a birth time, the stretch of the zodiac the Moon may occupy (null when the chart carries none: the Moon is then left out). */
+  moonArc: Arc | null;
+  /** Whether that stretch is the whole local birth day, or the selected sign's part of it. */
+  moonAcross: "day" | "selected";
   name: string | null;
   poss: string;
   Poss: string;
   subj: string;
 }
 
-function sideOf(chart: Chart, who: "you" | "them", name: string, mode: EvidenceMode): Side {
+function sideOf(chart: Chart, who: "you" | "them", name: string, mode: EvidenceMode, basis: MoonBasis): Side {
   const timed = !!chart.houses;
+  const narrowed = basis === "selected" && chart.moon?.source === "selected";
+  const moonArc: Arc | null = timed || !chart.moon ? null : narrowed ? { from: chart.moon.from, to: chart.moon.to } : chart.moon.day ?? { from: chart.moon.from, to: chart.moon.to };
+  const moonAcross: Side["moonAcross"] = narrowed ? "selected" : "day";
   // The common evidence set: no houses, angles or Vertex for anyone.
   const used: Chart = mode === "common" ? { ...chart, houses: null, extra: chart.extra ? { chiron: chart.extra.chiron, juno: chart.extra.juno } : undefined } : chart;
-  return who === "you" ? { who, chart: used, timed, name: null, poss: "your", Poss: "Your", subj: "you" } : { who, chart: used, timed, name, poss: `${name}’s`, Poss: `${name}’s`, subj: name };
+  return who === "you" ? { who, chart: used, timed, moonArc, moonAcross, name: null, poss: "your", Poss: "Your", subj: "you" } : { who, chart: used, timed, moonArc, moonAcross, name, poss: `${name}’s`, Poss: `${name}’s`, subj: name };
 }
 
 const voice = (s: Side): Voice => (s.who === "you" ? { subj: "you", poss: "your", s: (v) => v, are: "are" } : { subj: s.subj, poss: s.poss, s: (v) => `${v}s`, are: "is" });
@@ -197,8 +223,10 @@ interface Resolved {
   /** The point as evidence. */
   id: string;
   lon: number;
-  /** How far the Moon can be from this longitude on a day with no birth time. */
-  spread: number;
+  /** Where the point may be: its longitude, or for the Moon without a birth time the stretch it covers. */
+  arc: Arc | number;
+  /** For such a Moon, what the stretch is: the whole local day, or the selected sign’s part of it. */
+  across: Side["moonAcross"] | null;
   name: string;
   sign: string | null;
   house: number | null;
@@ -210,39 +238,42 @@ const SEVENTH_RULERS = new Set<BodyId>(["mercury", "mars", "jupiter"]);
 
 function resolve(s: Side, target: RuleTarget): Resolved | null {
   const h = s.chart.houses;
-  if (target === "axis") return h ? { id: "asc", lon: h.asc, spread: 0, name: "Ascendant", sign: signName(h.asc), house: 1, suffix: "" } : null;
+  if (target === "axis") return h ? { id: "asc", lon: h.asc, arc: h.asc, across: null, name: "Ascendant", sign: signName(h.asc), house: 1, suffix: "" } : null;
   if (target === "ruler7") {
     if (!h) return null;
     const ruler = SIGNS[signIndex(h.asc + 180)]!.ruler as BodyId;
     // The Sun, Moon and Venus have their own rule, and Saturn to Saturn is shared by an age group.
     if (!SEVENTH_RULERS.has(ruler)) return null;
     const lon = s.chart.bodies[ruler].lon;
-    return { id: ruler, lon, spread: 0, name: POINT_NAMES[ruler], sign: signName(lon), house: houseOf(lon, h.cusps), suffix: `, the ruler of ${s.poss} Descendant` };
+    return { id: ruler, lon, arc: lon, across: null, name: POINT_NAMES[ruler], sign: signName(lon), house: houseOf(lon, h.cusps), suffix: `, the ruler of ${s.poss} Descendant` };
   }
   const body = s.chart.bodies[target];
   const untimedMoon = target === "moon" && !s.timed;
+  // Without a birth time the Moon is read over the actual local birth day (or the selected sign's part of it), never from noon.
+  if (untimedMoon && !s.moonArc) return null;
+  const signKnown = !untimedMoon || s.chart.moonSignCertain || (s.moonAcross === "selected" && s.chart.moon?.sign != null);
   return {
     id: target,
     lon: body.lon,
-    // Cast for noon, the Moon can be half a day's travel either way.
-    spread: untimedMoon ? Math.abs(body.speed || 13.2) / 2 : 0,
+    arc: untimedMoon ? s.moonArc! : body.lon,
+    across: untimedMoon ? s.moonAcross : null,
     name: POINT_NAMES[target],
-    sign: untimedMoon && !s.chart.moonSignCertain ? null : signName(body.lon),
+    sign: signKnown ? signName(body.lon) : null,
     house: h ? houseOf(body.lon, h.cusps) : null,
     suffix: "",
   };
 }
 
 /**
- * The aspect between two points, if one holds. With an uncertain Moon the contact has to stay
- * within the cutoff wherever the Moon was that day, and it is weighed at its widest.
+ * The aspect between two points, if one holds. A Moon without a birth time is an interval of
+ * degrees (the actual local birth day): the contact counts only if the same aspect is within the
+ * cutoff at every position in it, and it is weighed at its widest orb there.
  */
-function contactBetween(a: Resolved, b: Resolved, cutoffs: Orbs): { name: AspectName; orb: number; conditional: boolean } | null {
-  const asp = aspectBetween(a.lon, b.lon, cutoffs);
-  if (!asp) return null;
-  const spread = a.spread + b.spread;
-  if (asp.orb + spread > cutoffs[asp.name]) return null;
-  return { name: asp.name, orb: asp.orb + spread, conditional: spread > 0 };
+function contactBetween(a: Resolved, b: Resolved, cutoffs: Orbs): { name: AspectName; orb: number; across: Side["moonAcross"] | null } | null {
+  const found = aspectAcross(a.arc, b.arc, cutoffs);
+  if (!found) return null;
+  const across = a.across === "selected" || b.across === "selected" ? "selected" : a.across ?? b.across;
+  return { name: found.name, orb: found.maxOrb, across };
 }
 
 const point = (s: Side, r: Resolved, name = r.name, sign = r.sign): EvidencePoint => ({ owner: s.who, point: r.id, name, sign, house: r.house });
@@ -306,6 +337,9 @@ const TRIGGER_KINDS: { name: AspectName; angle: number; limit: number }[] = [
 /** On one end of a difficult natal aspect, these meet it with care; any other planet there sets it off, as in triggers.ts. */
 const GENTLE = new Set<PointId>(["moon", "venus", "jupiter"]);
 
+/** Juno counts by conjunction or opposition only, within `SETTINGS.juno.orb`. */
+const JUNO_ORBS: Orbs = { conjunction: SETTINGS.juno.orb, opposition: SETTINGS.juno.orb, square: -1, trine: -1, sextile: -1 };
+
 const COMPOSITE_PLANETS: BodyId[] = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus"];
 
 /**
@@ -314,9 +348,10 @@ const COMPOSITE_PLANETS: BodyId[] = ["sun", "moon", "mercury", "venus", "mars", 
  *   (a side-by-side comparison in which not everyone has a birth time: no houses, angles, overlays
  *   or Vertex for anyone, and the Moon only where a contact holds through the whole day).
  */
-export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evidence?: EvidenceMode } = {}): Scores {
+export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evidence?: EvidenceMode; moon?: MoonBasis } = {}): Scores {
   const mode: EvidenceMode = opts.evidence ?? "full";
-  const Y = sideOf(you, "you", name, mode), T = sideOf(them, "them", name, mode);
+  const basis: MoonBasis = opts.moon ?? "comparable";
+  const Y = sideOf(you, "you", name, mode, basis), T = sideOf(them, "them", name, mode, basis);
   const sides: [Side, Side][] = [[Y, T], [T, Y]];
   const factors: Factor[] = [];
   const caps: Record<AreaId, string[]> = { identity: [], emotional: [], love: [], intellectual: [], physical: [], lasting: [] };
@@ -342,7 +377,7 @@ export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evi
       const bName = dsc ? "Descendant" : rb.name, bSign = dsc ? signName(rb.lon + 180) : rb.sign;
       const second = axis && asp.name === "square" ? `square ${B.poss} Ascendant–Descendant axis` : `${dsc ? "conjunct" : WORD[asp.name]} ${B.poss} ${bName}${bSign && !(axis && asp.name !== "conjunction" && !dsc) ? ` in ${bSign}` : ""}${rb.suffix}`;
       const title = `${named(A, ra, true)} ${second}`;
-      const orbText = asp.conditional ? `at most ${deg(asp.orb)} from exact whatever the birth time that day` : `${deg(asp.orb)} from exact`;
+      const orbText = asp.across === "selected" ? `at most ${deg(asp.orb)} from exact across the selected Moon sign’s part of the day` : asp.across ? `at most ${deg(asp.orb)} from exact whatever the birth time that day` : `${deg(asp.orb)} from exact`;
       const house = axis && (asp.name === "conjunction" || dsc) && B.chart.houses ? houseOf(ra.lon, B.chart.houses.cusps) : null;
       if (axis && (asp.name === "conjunction" || dsc)) onAngle.add(`${A.who}:${ra.id}:${dsc ? 7 : 1}`);
       const add = (area: AreaId, pts: Pts, role: Factor["role"], text: { plus: string; minus: string }, extra: string) => {
@@ -365,7 +400,9 @@ export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evi
         });
       };
       const overlayAside = house ? ` It falls in ${B.poss} ${ordinal(house)} house; the house overlay and the conjunction are one contribution, counted here.` : "";
-      add(rule.area, byAspect(rule.pts, asp.name), "primary", CONTACT_TEXT[ruleKey(rule)]!, elementAside(asp.name, ra, rb) + overlayAside);
+      const context = CONTACT_NOTE[ruleKey(rule)];
+      const contextAside = context ? ` ${asp.name === "square" || asp.name === "opposition" ? context.hard : context.soft}` : "";
+      add(rule.area, byAspect(rule.pts, asp.name), "primary", CONTACT_TEXT[ruleKey(rule)]!, elementAside(asp.name, ra, rb) + overlayAside + contextAside);
       if (rule.secondary)
         add(rule.secondary.area, byAspect(rule.secondary.pts, asp.name), "adjustment", SECONDARY_TEXT[`${ruleKey(rule)}|${rule.secondary.area}`]!, ` Its main contribution is on ${AREA_TITLES[rule.area]}; here it counts for what it measures on this card, within the cap for such second uses.`);
     }
@@ -568,10 +605,11 @@ export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evi
       for (const target of j.targets) {
         const rb = resolve(B, target);
         if (!rb) continue;
-        const sep = separation(juno.lon, rb.lon);
-        const conj = sep <= 90;
-        const orb = (conj ? sep : 180 - sep) + rb.spread;
-        if (orb > j.orb) continue;
+        // A conjunction or an opposition, within 2° at every position the point may occupy.
+        const held = aspectAcross(juno.lon, rb.arc, JUNO_ORBS);
+        if (!held) continue;
+        const conj = held.name === "conjunction";
+        const orb = held.maxOrb;
         const axis = target === "axis";
         const bName = axis ? (conj ? "Ascendant" : "Descendant") : rb.name;
         const bSign = axis && !conj ? signName(rb.lon + 180) : rb.sign;
@@ -616,7 +654,7 @@ export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evi
 
   /* --- The cards --- */
   const moonsExact = Y.timed && T.timed;
-  const usableMoon = (s: Side) => s.timed || s.chart.moonSignCertain;
+  const usableMoon = (s: Side) => s.timed || s.chart.moonSignCertain || (s.moonAcross === "selected" && s.chart.moon?.sign != null);
   const areas: AreaScore[] = AREA_ORDER.map((id) => {
     const own = factors.filter((f) => f.area === id).sort((p, q) => Math.abs(q.support) + Math.abs(q.effort) - (Math.abs(p.support) + Math.abs(p.effort)) || p.label.localeCompare(q.label));
     const sum = (xs: Factor[], of: (f: Factor) => number) => xs.reduce((t, f) => t + tenths(of(f)), 0) / 10;
@@ -704,6 +742,7 @@ export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evi
   /* --- Coverage --- */
   const houses = !!Y.chart.houses && !!T.chart.houses;
   const coverage: Coverage = {
+    id: mode === "common" ? "common" : Y.timed && T.timed ? "timed" : !Y.timed && !T.timed ? "bothUntimed" : "oneUntimed",
     evidence: mode,
     label: mode === "common" ? "Common Evidence" : "Full Evidence",
     yourBirthTime: Y.timed,
@@ -727,5 +766,11 @@ export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evi
   if (mode === "common") notes.push("These scores use the common evidence set, so that everyone in the comparison is scored on the same footing. Each person’s own page uses the fuller evidence where a birth time allows it, so a number there can differ from the one here.");
   else if (!houses) notes.push("Without both birth times the relationship axis, the houses and the composite Moon are left out, and a Moon without a birth time counts only where a contact holds through the whole day, so these scores rest on less evidence.");
 
-  return { version: SCORING_VERSION, overall, band: overallBandOf(overall), synthesis, strongest, friction, changed, prominent, areas, coverage, notes };
+  if (basis === "selected") {
+    const who = [Y, T].filter((x) => x.moonAcross === "selected" && x.moonArc && !x.timed).map((x) => (x.who === "you" ? "your" : x.poss));
+    coverage.summary = `${CONDITIONAL_LABEL}: ${who.join(" and ")} Moon is read across the selected sign’s part of the birth day, which is shorter than the whole day, so more Moon contacts can hold. It holds only if the selected sign is right, and it is not the comparable score. ${coverage.summary}`;
+    notes.unshift(`${CONDITIONAL_LABEL}. This reading is true only if the selected Moon sign is right. The comparable score, which is the one used in every comparison, reads the Moon across the whole day.`);
+  }
+
+  return { version: SCORING_VERSION, overall, band: overallBandOf(overall), synthesis, strongest, friction, changed, prominent, areas, coverage, notes, moonBasis: basis };
 }

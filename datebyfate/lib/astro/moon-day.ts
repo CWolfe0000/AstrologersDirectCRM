@@ -101,6 +101,7 @@ export function moonOfDay(day: MoonDay, chosen: MoonSpan | null): ChartMoon {
     possible,
     from: across.fromLon,
     to: across.toLon,
+    day: { from: first.fromLon, to: final.toLon },
     fromUtc: new Date(across.fromMs).toISOString(),
     toUtc: new Date(across.toMs).toISOString(),
     ...(ingress === null ? {} : { ingress: new Date(ingress).toISOString() }),

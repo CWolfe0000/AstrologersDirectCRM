@@ -731,6 +731,7 @@ export const TARGET_AREA: Record<string, string> = {
   sun: "your Sun, your sense of who you are",
   axis: "your Ascendant–Descendant axis, the line of partnership in your chart",
   ruler: "the ruler of your 7th house, the planet that stands for your partners",
+  ruler5: "the ruler of your 5th house, the planet that stands for your romances and your play",
   "c-sun": "the relationship’s Sun, its core identity",
   "c-moon": "the relationship’s Moon, its emotional life",
   "c-venus": "the relationship’s Venus, its affection",

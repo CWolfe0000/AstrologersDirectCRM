@@ -1,6 +1,6 @@
 import type { BodyId, Chart } from "@/lib/astro/types";
 import { separation } from "@/lib/astro/spherical";
-import { POINT_NAMES, norm360, type AspectName } from "@/lib/astro/zodiac";
+import { POINT_NAMES, type AspectName } from "@/lib/astro/zodiac";
 import { SETTINGS } from "./settings";
 import { POINT_FUNCTION } from "./text";
 
@@ -11,8 +11,8 @@ import { POINT_FUNCTION } from "./text";
  * North Node on the other's Sun, Moon, Venus, Mars or Ascendant–Descendant axis (conjunction or
  * opposition within 2°), and one person's Pluto on the same points (conjunction, square or
  * opposition within 2°). An axis is counted once: a planet on the South Node is also opposite the
- * North Node, and it is listed as the first. The nodes are mean nodes, worked out from the birth
- * moment. The Vertex and the Ascendant need a birth time, and so does a Moon contact this close.
+ * North Node, and it is listed as the first. The nodes are the true nodes, the same position the chart
+ * wheel draws. The Vertex and the Ascendant need a birth time, and so does a Moon contact this close.
  *
  * Nothing here is part of the compatibility scores: the card describes, it does not add or subtract.
  */
@@ -48,19 +48,10 @@ export interface Fated {
 export const FATED_SUBTITLE = "Why this connection may feel familiar, striking, or significant.";
 
 /**
- * The mean lunar node (the mean ascending node of the Moon's orbit) for a moment, in degrees of
- * ecliptic longitude: Meeus, "Astronomical Algorithms", ch. 47.
+ * The North Node used on this card: the true node, `chart.bodies.node`, the very position the chart
+ * wheel draws. There is no separate node calculation in the scoring path.
  */
-export function meanNode(ms: number): number {
-  const t = (ms / 86400000 + 2440587.5 - 2451545) / 36525;
-  return norm360(125.0445479 - 1934.1362891 * t + 0.0020754 * t * t + (t * t * t) / 467441 - (t * t * t * t) / 60616000);
-}
-
-/** The North Node used on this card: the mean node for the chart's moment, or the chart's stored node when it has no moment. */
-export function nodeOf(chart: Chart): number {
-  const ms = Date.parse(chart.utc);
-  return SETTINGS.fated.node === "mean" && !Number.isNaN(ms) ? meanNode(ms) : chart.bodies.node.lon;
-}
+export const nodeOf = (chart: Chart): number => chart.bodies.node.lon;
 
 const WORD: Record<AspectName, string> = { conjunction: "Conjunct", opposition: "Opposite", square: "Square", trine: "Trine", sextile: "Sextile" };
 

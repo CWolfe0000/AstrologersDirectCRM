@@ -26,12 +26,14 @@ export const CONTACT_TEXT: Record<string, { plus: string; minus: string }> = {
   "moon-venus": { plus: "care given in a form the other takes as affection", minus: "comfort and affection offered in forms that do not quite match" },
   "moon-uranus": { plus: "room to feel without being crowded", minus: "closeness that comes and goes, which the Moon person can feel as uncertainty" },
   "moon-neptune": { plus: "tenderness and an unspoken sensitivity to each other’s moods", minus: "uncertainty about what is actually being offered, felt most by the Moon person" },
+  "moon-jupiter": { plus: "reassurance and generosity around feelings, felt most by the Moon person", minus: "overreach, where comfort or optimism runs ahead of what is followed through, felt most by the Moon person" },
   "moon-pluto": { plus: "emotional depth and loyalty", minus: "feelings that run intense, where trust and privacy need care" },
   "moon-mars": { plus: "desire that answers feeling, and feeling that is met with energy", minus: "quick reactions when feelings are stirred" },
   "venus-venus": { plus: "the same idea of what affection looks like", minus: "different tastes in how affection is shown" },
   "venus-sun": { plus: "one person’s affection goes straight to who the other is", minus: "liking and being liked take some adjusting" },
   "venus-mercury": { plus: "affection that is easily put into words", minus: "words and affection that miss each other at times" },
   "venus-jupiter": { plus: "generosity and encouragement in love", minus: "promising or indulging more than can be kept up" },
+  "venus-neptune": { plus: "tenderness and a gentle, romantic sensitivity to each other", minus: "idealization, where the picture of the person runs ahead of the person and has to be checked against how things are" },
   "venus-axis": { plus: "one person’s way of loving is what the other looks for in a partner", minus: "one person’s way of loving sits across the other’s approach to partnership" },
   "mercury-mercury": { plus: "thinking and talking in step", minus: "different speeds and styles of thinking, so points have to be restated" },
   "mercury-moon": { plus: "what one of you feels, the other can put into words", minus: "explanations offered where comfort was wanted" },
@@ -46,6 +48,7 @@ export const CONTACT_TEXT: Record<string, { plus: string; minus: string }> = {
   "sun-mars": { plus: "energy and desire directed at who the other is", minus: "two wills that compete" },
   "mars-mars": { plus: "matched drive and stamina", minus: "two drives that push at different speeds or in different directions" },
   "mars-axis": { plus: "one person’s drive meets the other directly, in person and in partnership", minus: "pushing against the other’s way of approaching things" },
+  "venus-uranus": { plus: "spark, novelty and a sense of freshness in attraction", minus: "differences in pacing, where closeness and independence run at different speeds" },
   "venus-pluto": { plus: "intensity and a strong pull", minus: "intensity that needs care around trust and who sets the pace" },
   "mars-pluto": { plus: "intensity and a strong pull", minus: "intensity that needs care around trust and who sets the pace" },
   "saturn-moon": { plus: "follow-through, consistency and shared responsibility around emotional needs", minus: "emotional effort, because the Moon person can feel measured or be left waiting for reassurance" },
@@ -53,6 +56,25 @@ export const CONTACT_TEXT: Record<string, { plus: string; minus: string }> = {
   "saturn-venus": { plus: "affection backed by commitments that are kept", minus: "affection under pressure, where warmth can feel tested or delayed" },
   "saturn-axis": { plus: "a structural tie to the partnership itself, in which commitments are defined and kept", minus: "partnership that can feel like duty or restriction at times" },
   "saturn-ruler7": { plus: "seriousness lent to the other person’s approach to partnership", minus: "the planet that steers the other person’s partnerships meets caution or delay" },
+};
+
+/**
+ * A sentence of context added to the card note of a contact that is read by its kind of aspect:
+ * `soft` for a conjunction, trine or sextile, `hard` for a square or opposition. Keyed like CONTACT_TEXT.
+ */
+export const CONTACT_NOTE: Record<string, { soft: string; hard: string }> = {
+  "moon-jupiter": {
+    soft: "Read in context: Jupiter enlarges and encourages what the Moon person feels, so this contact leans toward reassurance. It is counted at a modest size, in proportion to its orb.",
+    hard: "Read in context: by square or opposition Jupiter enlarges what the Moon person feels past what is needed, so this contact leans toward overreach, where comfort or optimism runs ahead of what is followed through. It is a tendency, counted at a modest size in proportion to its orb.",
+  },
+  "venus-uranus": {
+    soft: "Read in context: Uranus brings novelty and surprise to what the Venus person finds attractive, so this contact leans toward spark. It is counted at a modest size, in proportion to its orb.",
+    hard: "Read in context: by square or opposition Uranus pulls toward independence just where Venus looks for closeness, so this contact leans toward differences in pacing, with closeness and freedom running at different speeds. It is a tendency, counted at a modest size in proportion to its orb.",
+  },
+  "venus-neptune": {
+    soft: "Read in context: Neptune softens what the Venus person gives and receives, so this contact leans toward tenderness. It is counted at a modest size, in proportion to its orb.",
+    hard: "Read in context: by square or opposition Neptune can blur the line between a person and the picture of them, so this contact leans toward idealization, where what is felt has to be checked against how things are. It is a tendency, counted at a modest size in proportion to its orb.",
+  },
 };
 
 /** The same contact where it is counted a second time, on another card, for what it measures there. Keyed "<rule>|<card>". */
