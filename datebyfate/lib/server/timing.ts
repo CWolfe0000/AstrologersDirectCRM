@@ -5,6 +5,7 @@ import { POINT_NAMES, SIGNS, aspectBetween, houseOf, ordinal, signIndex, type Or
 import { ARRIVES, FUNCTION, TRANSIT_LINE, HOUSE_TRANSIT, LIFE_CYCLE, PROGRESSED_MOON_HOUSE, PROGRESSED_MOON_SIGN, PROGRESSED_OTHER, PROGRESSED_VENUS, TRANSIT, TRIGGER } from "@/lib/reading/forecast";
 import type { Insight } from "@/lib/reading/own";
 import { TARGET_AREA } from "@/lib/reading/text";
+import { MAJOR_WEIGHT, transitReader, type TransitCondition } from "@/lib/reading/transit-condition";
 import { bodiesAt, housesFromRamc } from "./swiss";
 
 export interface Target {
@@ -35,8 +36,27 @@ export interface Window {
   active: boolean;
   /** Still within range at the end of the period looked at. */
   ongoing: boolean;
-  /** Saturn, Uranus, Neptune or Pluto on the Sun, Moon or an angle: the periods everything else is read in the light of. */
+  /**
+   * Saturn, Uranus, Neptune or Pluto on the Sun, Moon or an angle: the periods everything else is
+   * read in the light of. Also any period made by the planet that rules the profection year it is
+   * exact in (a weight of `MAJOR_WEIGHT` or more), when the windows are read through a birth chart.
+   */
   major: boolean;
+  /**
+   * The transit read through the birth chart: the planet's natal condition, its dignity in the
+   * sign it is passing through, a natal aspect it repeats, and the profection year. Set only when
+   * `transitWindows` is given the chart (never for a composite chart).
+   */
+  condition?: TransitCondition;
+}
+
+/** The birth chart a set of transits is read through, with the calendar date of birth for the profection year. */
+export interface NatalFrame {
+  chart: Chart;
+  /** YYYY-MM-DD */
+  birthDate: string;
+  /** The chart's owner by name; leave out for the member. */
+  name?: string | null;
 }
 
 /** Forrest's working orbs (The Changing Sky, ch. 11): the slower the planet, the narrower. */
@@ -54,8 +74,14 @@ const DAY = 86_400_000;
 /**
  * Periods in the coming year when a slow planet is working on a relationship point. The
  * retrograde passes of one transit fall inside one period, as one process.
+ *
+ * With `natal` (the birth chart the targets come from) each period also carries its `condition`,
+ * and a period weighted to `MAJOR_WEIGHT` or more is marked Major. Periods that start on the same
+ * day are ordered Major first, then by weight.
  */
-export function transitWindows(targets: Target[], fromMs = Date.now(), days = 365): Window[] {
+export function transitWindows(targets: Target[], fromMs = Date.now(), days = 365, natal?: NatalFrame): Window[] {
+  const read = natal ? transitReader(natal.chart, natal) : null;
+  const weight = (w: Window) => w.condition?.weight ?? 1;
   const t0 = Math.floor(fromMs / DAY) * DAY + DAY / 2;
   const sky = Array.from({ length: days + 1 }, (_, d) => bodiesAt(t0 + d * DAY, MOVERS.map((m) => m.id)));
   const date = (d: number) => new Date(t0 + d * DAY).toISOString().slice(0, 10);
@@ -79,6 +105,9 @@ export function transitWindows(targets: Target[], fromMs = Date.now(), days = 36
               if (o < 0.15 && (k === 0 || orbAt(k - 1) >= o) && (k === days || orbAt(k + 1) > o)) passes.push({ date: date(k), retrograde: sky[k]![m.id].speed < 0 });
             }
             const t = TRANSIT[m.id]!;
+            // Read through the birth chart on the exact dates, or on the closest one when it is never exact.
+            const at = (passes.length ? passes.map((p) => p.date) : [date(peak)]).map((iso) => ({ date: iso, lon: sky[Math.round((Date.parse(iso + "T12:00:00Z") - t0) / DAY)]![m.id].lon }));
+            const condition = read?.(m.id, target, at);
             out.push({
               planet: m.id,
               title: t.name,
@@ -93,13 +122,14 @@ export function transitWindows(targets: Target[], fromMs = Date.now(), days = 36
               passes,
               active: start === 0,
               ongoing: end === days,
-              major: m.id !== "jupiter" && MAJOR_TARGETS.has(target.id),
+              major: (m.id !== "jupiter" && MAJOR_TARGETS.has(target.id)) || (condition?.weight ?? 1) >= MAJOR_WEIGHT,
+              ...(condition ? { condition } : {}),
             });
             start = -1;
           }
         }
       }
-  return out.sort((a, b) => a.start.localeCompare(b.start) || Number(b.major) - Number(a.major) || a.end.localeCompare(b.end));
+  return out.sort((a, b) => a.start.localeCompare(b.start) || Number(b.major) - Number(a.major) || weight(b) - weight(a) || a.end.localeCompare(b.end));
 }
 
 export interface HousePassage extends Insight {

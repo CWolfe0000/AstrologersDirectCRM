@@ -1,5 +1,6 @@
 import type { BodyId, Chart, ExtraId } from "@/lib/astro/types";
 import { dignityMeaning, dignityOf, mutualReception, type Dignity } from "@/lib/astro/dignity";
+import { inSect, sectOf } from "@/lib/astro/sect";
 import { separation } from "@/lib/astro/spherical";
 import { extraAspect } from "@/lib/astro/wheel";
 import { EXTRA_ORBS, LUMINARY_ORBS, NATAL_ORBS, POINT_NAMES, SIGNS, VERTEX_ORB, aspectBetween, signIndex, signName, type AspectName } from "@/lib/astro/zodiac";
@@ -88,6 +89,27 @@ const KIND_WEIGHT: Record<AspectName, number> = { conjunction: 1, opposition: 1,
  */
 export const DIGNITY_WEIGHT = { domicile: 0.6, exaltation: 0.5, detriment: 0.6, fall: 0.5, detrimentAndFall: 0.8, reception: 0.3 } as const;
 
+/**
+ * How much sect counts in a planet's overall condition (`conditionOf`), on the same scale.
+ * DateByFate's own number. Jupiter and Saturn in a day chart, and Venus and Mars in a night chart,
+ * get 0.3 of support; out of sect they get 0.3 of pressure. That is half a domicile or a detriment
+ * and the same as a mutual reception: sect is one more factor, it never decides a planet's
+ * condition alone (it stays below `NOTABLE`), and a dignity or one close aspect outweighs it.
+ */
+export const SECT_WEIGHT = 0.3;
+/** The planets whose condition sect is weighed into: the two that give most and the two that press most. */
+const SECT_PLANETS = new Set<BodyId>(["jupiter", "saturn", "venus", "mars"]);
+
+/**
+ * Whether an aspect between two planets is read as pressure. A square or opposition always is. A
+ * conjunction is when a hard planet meets a soft one, except with Mercury, and except the Sun with
+ * Venus or Jupiter, the easiest conjunction there is.
+ */
+export function pressing(point: BodyId, other: BodyId, cls: "conjunction" | "hard" | "flowing"): boolean {
+  const sunEasy = (point === "sun" && (other === "venus" || other === "jupiter")) || (other === "sun" && (point === "venus" || point === "jupiter"));
+  return cls === "hard" || (cls === "conjunction" && !sunEasy && point !== "mercury" && other !== "mercury" && SOFT.has(point) !== SOFT.has(other));
+}
+
 /** The dignity of a planet in a chart. Without a birth time the Moon's sign can be uncertain: it is then left out. */
 export function planetDignity(chart: Chart, planet: BodyId): PlanetDignity | null {
   if (planet === "node" || (planet === "moon" && !chart.moonSignCertain)) return null;
@@ -155,9 +177,7 @@ export function aspectsTo(chart: Chart, point: BodyId): AspectContext {
       const asp = aspectBetween(chart.bodies[point].lon, chart.bodies[other].lon, orbs);
       if (!asp) continue;
       const label = `${asp.name} ${POINT_NAMES[other]}`;
-      // Sun with Venus or Jupiter is the easiest conjunction there is; it is never read as pressure.
-      const sunEasy = (point === "sun" && (other === "venus" || other === "jupiter")) || (other === "sun" && (point === "venus" || point === "jupiter"));
-      const hard = asp.cls === "hard" || (asp.cls === "conjunction" && !sunEasy && point !== "mercury" && other !== "mercury" && SOFT.has(point) !== SOFT.has(other));
+      const hard = pressing(point, other, asp.cls);
       (hard ? out.hard : out.flowing).push(label);
       const roles = [other === rulers.chart ? "ruler of the chart" : "", other === rulers.sun && other !== "sun" ? "ruler of the Sun sign" : "", angleOf(chart, other) ? "on an angle" : ""].filter(Boolean);
       const closeness = 1 - 0.75 * (asp.orb / orbs[asp.name]);
@@ -362,11 +382,16 @@ export function weigh(reading: Reading, ctx: AspectContext, where = "your chart"
   return { ...base, lean: [dignityLine(dig), cap(lean), close].filter(Boolean).join(" "), basis: unaspected ? "no close aspects from the other planets" : basis, dignity };
 }
 
-/** How a planet works in its own chart: its essential dignity and the aspects it receives, in one sentence. */
+/** How a planet works in its own chart: its essential dignity, its sect and the aspects it receives, in one sentence. */
 export interface Condition {
   /** Null for Uranus, Neptune and Pluto, and for a Moon whose sign is uncertain. */
   dignity: PlanetDignity | null;
-  /** From `tiltOf`: aspects and dignity together. */
+  /**
+   * For Jupiter, Saturn, Venus and Mars in a chart with a birth time: whether the planet is in a
+   * chart of its own sect (Jupiter and Saturn by day, Venus and Mars by night). Null otherwise.
+   */
+  inSect: boolean | null;
+  /** Aspects, dignity and sect together. */
   tilt: Tilt;
   /** Tipped toward working well, by enough to count. */
   strong: boolean;
@@ -383,8 +408,8 @@ export const NOTABLE = 0.5;
 const RECEIVED: Record<AspectName, string> = { conjunction: "joined", opposition: "opposed", square: "squared", trine: "trined", sextile: "sextiled" };
 
 /**
- * The natal condition of a planet: its essential dignity and the weighted aspects it receives in
- * its own chart, as one sentence. Used wherever a planet is touched from outside (a contact from
+ * The natal condition of a planet: its essential dignity, the weighted aspects it receives in its
+ * own chart and, for Jupiter, Saturn, Venus and Mars, its sect (`SECT_WEIGHT`), as one sentence. Used wherever a planet is touched from outside (a contact from
  * another person's chart), so that the contact is read through the state the planet is in.
  *
  * @param opts.name    the chart's owner by name; leave out for the member ("Your …").
@@ -397,7 +422,9 @@ export function conditionOf(chart: Chart, planet: BodyId, opts: { name?: string 
   const ctx = aspectsTo(chart, planet);
   const dignity = ctx.dignity ?? null;
   const dig = named(dignity) ? dignity : null;
-  const { pressure, support } = weightsOf(ctx);
+  const sect = SECT_PLANETS.has(planet) ? inSect(chart, planet) : null;
+  const weighed = weightsOf(ctx);
+  const pressure = weighed.pressure + (sect === false ? SECT_WEIGHT : 0), support = weighed.support + (sect === true ? SECT_WEIGHT : 0);
   const tilt = tiltFrom(pressure, support);
   const strained = tilt === "heavy-pressure" || (tilt === "light-pressure" && pressure >= NOTABLE);
   const strong = tilt === "support" && support >= NOTABLE;
@@ -416,14 +443,19 @@ export function conditionOf(chart: Chart, planet: BodyId, opts: { name?: string 
   // "but" when the sign and the leading aspects pull opposite ways.
   const against = at !== "balanced" && at !== "none" && d.pressure !== d.support && (at === "support") === d.pressure > d.support;
 
-  if (!place && !aspects) return { dignity, tilt, strong, strained, basis, sentence: `${subject} makes no close aspect in ${owner} own chart, so nothing there tips it either way.` };
+  if (!place && !aspects && sect === null) return { dignity, inSect: sect, tilt, strong, strained, basis, sentence: `${subject} makes no close aspect in ${owner} own chart, so nothing there tips it either way.` };
+  // Sect, in plain words: which kind of chart this is, and what that does to this planet.
+  const kind = sectOf(chart)?.sect;
+  const sectClause = sect === null ? "" : `${POINT_NAMES[planet]} ${sect ? "works more constructively" : "is harder to work with"} in a ${kind} chart such as ${opts.name ? `${opts.name}’s` : "yours"}`;
+  // "although" when the sect pulls against where the planet ends up on the whole.
+  const sectAgainst = sect !== null && (sect ? tilt === "heavy-pressure" || tilt === "light-pressure" : tilt === "support");
   const how =
     tilt === "heavy-pressure" ? "under strain"
       : tilt === "light-pressure" ? (strained ? "under some strain" : "under slight strain")
         : tilt === "support" ? (support >= HEAVY ? "at its best" : strong ? "well" : "with slight support")
           : "unevenly, well at some times and under strain at others";
-  const state = place && aspects ? `is ${place}, ${against ? "but" : "and"} is ${aspects}` : place ? `is ${place}, with no close aspect in ${owner} own chart` : `is ${aspects}`;
-  return { dignity, tilt, strong, strained, basis, sentence: `${subject} ${state}, so it works ${how}.` };
+  const state = place && aspects ? `is ${place}, ${against ? "but" : "and"} is ${aspects}` : place ? `is ${place}, with no close aspect in ${owner} own chart` : aspects ? `is ${aspects}` : `makes no close aspect in ${owner} own chart`;
+  return { dignity, inSect: sect, tilt, strong, strained, basis, sentence: !sectClause ? `${subject} ${state}, so it works ${how}.` : sectAgainst ? `${subject} ${state}, and although ${sectClause}, it works ${how}.` : `${subject} ${state}, and ${sectClause}, so it works ${how}.` };
 }
 
 /** How a chart ruler in each sign colours the way a person comes across. */

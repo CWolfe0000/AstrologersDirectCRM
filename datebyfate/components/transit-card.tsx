@@ -3,6 +3,7 @@ import { POINT_NAMES } from "@/lib/astro/zodiac";
 import { PLANET_GLYPHS } from "@/lib/astro/wheel";
 import { GlyphMark } from "@/components/chart/glyphs";
 import { formatDate } from "@/lib/format";
+import { periodLines } from "@/lib/reading/transit-condition";
 import type { Window } from "@/lib/server/timing";
 
 const span = (w: Window) => `${w.active ? "Under Way" : formatDate(w.start)} – ${w.ongoing ? "Beyond A Year" : formatDate(w.end)}`;
@@ -10,9 +11,16 @@ const span = (w: Window) => `${w.active ? "Under Way" : formatDate(w.start)} –
 /**
  * The calendar, one card per planet: what that planet brings and its trap are said once, and each
  * period it makes is listed underneath with what it touches, how it arrives and its dates.
+ *
+ * When the periods have been read through the birth chart (`Window.condition`), the planet's natal
+ * condition is said once under the card's heading, and each period gets an "In Your Chart" block of
+ * one-sentence lines: the profection year, a natal aspect the transit repeats, and the planet's
+ * dignity in the sign it is passing through. The planet with the heaviest period comes first.
  */
 export function TransitGroups({ windows }: { windows: Window[] }) {
-  const planets = [...new Set(windows.map((w) => w.planet))];
+  const heaviest = (planet: string) => Math.max(...windows.filter((w) => w.planet === planet).map((w) => w.condition?.weight ?? 1));
+  // A stable sort: planets of equal weight stay in the order their first period starts.
+  const planets = [...new Set(windows.map((w) => w.planet))].sort((a, b) => heaviest(b) - heaviest(a));
   return (
     <div className="grid gap-4">
       {planets.map((planet) => {
@@ -26,6 +34,7 @@ export function TransitGroups({ windows }: { windows: Window[] }) {
             </div>
             <p className="mt-2.5 text-ink-2">{first.theme}</p>
             <p className="mt-2 text-ink-2"><span className="font-semibold">The trap.</span> {first.trap}</p>
+            {first.condition && <p className="mt-2 text-ink-2"><span className="font-semibold">In your chart.</span> {first.condition.natal}</p>}
             <ul className="mt-4 divide-y divide-line border-t border-line">
               {mine.map((w) => (
                 <li key={w.basis + w.start} className="grid gap-x-6 gap-y-1 py-3 sm:grid-cols-[15rem_1fr]">
@@ -39,6 +48,12 @@ export function TransitGroups({ windows }: { windows: Window[] }) {
                     <p className="mt-1 text-sm text-muted">
                       {w.passes.length ? `Exact ${w.passes.map((p) => `${formatDate(p.date)}${p.retrograde ? " (retrograde, an inward pass)" : ""}`).join(", ")}.` : `Closest ${formatDate(w.peak)}, not exact within the year.`}
                     </p>
+                    {w.condition && periodLines(w.condition).length > 0 && (
+                      <div className="mt-2 rounded-lg bg-canvas px-3 py-2">
+                        <p className="heading text-[12px] font-semibold text-ink">In Your Chart</p>
+                        {periodLines(w.condition).map((line) => <p key={line} className="mt-1 text-[13.5px] text-ink-2">{line}</p>)}
+                      </div>
+                    )}
                   </div>
                 </li>
               ))}

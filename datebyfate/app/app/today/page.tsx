@@ -8,6 +8,7 @@ import { formatDate, plural, titleCase } from "@/lib/format";
 import { STATUS_LABEL, statusOf, type Status } from "@/lib/people";
 import { planetaryDayAt } from "@/lib/reading/hours";
 import { scoresBetween } from "@/lib/reading/scores";
+import { leadLine } from "@/lib/reading/transit-condition";
 import { requireUser } from "@/lib/server/auth";
 import { loadContext, relationshipTargets } from "@/lib/server/readings";
 import { bodiesAt } from "@/lib/server/swiss";
@@ -56,7 +57,7 @@ export default async function Today() {
   const highest = ranked[0], lowest = ranked[ranked.length - 1];
 
   /* This week in your chart: the calendar's own periods, swept from a few days back. */
-  const week = thisWeek(transitWindows(relationshipTargets(self.chart), now - BEHIND * DAY, 365 + BEHIND), today, AHEAD);
+  const week = thisWeek(transitWindows(relationshipTargets(self.chart), now - BEHIND * DAY, 365 + BEHIND, { chart: self.chart, birthDate: self.birth.date }), today, AHEAD);
   const weekShown = user.premium ? week : week.slice(0, 1);
 
   /* Next romance window: the timeline's months, from this month on. */
@@ -140,6 +141,7 @@ export default async function Today() {
                     {kind === "exact" ? `Exact ${formatDate(date)}${retrograde ? ", Retrograde" : ""}` : `Closest ${formatDate(date)}`} · In Range {w.start <= today ? "Now" : `From ${formatDate(w.start)}`}, {w.ongoing ? "Beyond A Year" : `Until ${formatDate(w.end)}`}
                   </p>
                   <p className="mt-1 text-[14px] text-ink-2"><span className="font-medium text-ink">{w.title}.</span> {w.body.split(/(?<=[.?!])\s/)[0]}</p>
+                  {w.condition && <p className="mt-1 text-[13.5px] text-ink-2"><span className="font-medium text-ink">In your chart.</span> {leadLine(w.condition)}</p>}
                 </li>
               ))}
             </ul>

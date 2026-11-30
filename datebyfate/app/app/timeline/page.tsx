@@ -5,6 +5,7 @@ import { Locked, Section } from "@/components/reading";
 import { TimelineScroll } from "@/components/timeline-scroll";
 import { formatDate, plural } from "@/lib/format";
 import { KIND_LABEL, type JournalEntry } from "@/lib/journal";
+import { periodLines, type TransitCondition } from "@/lib/reading/transit-condition";
 import { requireUser } from "@/lib/server/auth";
 import { journalFor } from "@/lib/server/journal";
 import { loadContext } from "@/lib/server/readings";
@@ -46,8 +47,8 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
   const year = from && /^\d{4}$/.test(from) ? Math.min(Math.max(Number(from), birthYear), Math.min(birthYear + 110, 2390)) : null;
   const start = year ? new Date(Date.UTC(year, 0, 1)) : new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - BACK, 1));
   const range = { from: start, months: MONTHS };
-  const timeline = timelineFor(person.chart, Date.parse(person.chart.utc), range);
-  const own = other ? timelineFor(self.chart, Date.parse(self.chart.utc), range) : null;
+  const timeline = timelineFor(person.chart, Date.parse(person.chart.utc), { ...range, birthDate: person.birth.date, name: other ? person.name : null });
+  const own = other ? timelineFor(self.chart, Date.parse(self.chart.utc), { ...range, birthDate: self.birth.date }) : null;
   const shared = own ? timeline.months.filter((m, i) => m.strength && own.months[i]!.strength) : [];
   // The member's journal: all of it on their own timeline, and on someone else's the entries about that person.
   const journal = (await journalFor(user.id, others)).filter((e) => (!other || e.personId === person.id) && e.date >= timeline.from.toISOString().slice(0, 10) && e.date < timeline.to.toISOString().slice(0, 10));
@@ -72,6 +73,7 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
   };
   const startYear = start.getUTCFullYear();
   const whose = other ? `${person.name}’s` : "your";
+  const Whose = other ? `${person.name}’s` : "Your";
   const byTechnique = (["transit", "progression", "solar-arc"] as Technique[]).map((t) => ({ technique: t, events: timeline.events.filter((e) => e.technique === t) }));
   const years = [...new Set(timeline.months.map((m) => m.start.getUTCFullYear()))].map((y) => ({ year: y, months: timeline.months.filter((m) => m.start.getUTCFullYear() === y).length }));
 
@@ -145,7 +147,7 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
       <Section title={other ? `${person.name}’s Romance Windows` : "Your Romance Windows"} intro={`${plural(timeline.windows.length, "window")} between ${monthYear(timeline.months[0]!.start)} and ${monthYear(timeline.months[MONTHS - 1]!.start)}. Each window is a run of months in which a strong transit to the relationship points peaks with a progression or solar arc behind it. It marks a period that favours love; what happens in it is up to the people involved.`}>
         {timeline.windows.length === 0 && <p className="card text-ink-2">No strong transit meets a progression or solar arc about love in this range. Look earlier or later, or read the contacts one at a time.</p>}
         {user.premium ? (
-          <div className="grid gap-4 lg:grid-cols-2">{timeline.windows.map((w) => <WindowCard key={w.from.toISOString()} window={w} />)}</div>
+          <div className="grid gap-4 lg:grid-cols-2">{timeline.windows.map((w) => <WindowCard key={w.from.toISOString()} window={w} whose={Whose} />)}</div>
         ) : timeline.windows.length > 0 || timeline.events.length > 0 ? (
           <Locked title={`${plural(timeline.windows.length, "romance window")} and ${plural(timeline.events.length, "contact")} in this timeline`}>
             <p>Subscribe to see the dates of each window, which techniques converge in it and what each factor is about, with every transit, progression and solar arc drawn on the timeline.</p>
@@ -161,7 +163,7 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
         <Section key={technique} title={TECHNIQUE_NAMES[technique]} intro={INTRO[technique]}>
           {events.length === 0 ? <p className="card text-ink-2">Nothing by this technique reaches {whose} relationship points in this range.</p> : (
             <ul className="card divide-y divide-line">
-              {events.map((e) => <EventItem key={e.id} event={e} />)}
+              {events.map((e) => <EventItem key={e.id} event={e} whose={Whose} />)}
             </ul>
           )}
         </Section>
@@ -281,7 +283,17 @@ function monthRuns(months: Date[]) {
   return runs.map(([a, b]) => span(a, b));
 }
 
-function WindowCard({ window: w }: { window: RomanceWindow }) {
+/** A transit read through the birth chart: one-sentence lines, the period's own first and the planet's natal condition last. */
+function InChart({ condition, whose }: { condition: TransitCondition; whose: string }) {
+  return (
+    <div className="mt-2 rounded-lg bg-canvas px-3 py-2">
+      <p className="heading text-[12px] font-semibold text-ink">In {whose} Chart</p>
+      {[...periodLines(condition), condition.natal].map((line) => <p key={line} className="mt-1 text-[13.5px] text-ink-2">{line}</p>)}
+    </div>
+  );
+}
+
+function WindowCard({ window: w, whose }: { window: RomanceWindow; whose: string }) {
   const factors = [...w.factors].sort((a, b) => b.romance - a.romance || a.from.getTime() - b.from.getTime());
   return (
     <article className="card">
@@ -300,6 +312,7 @@ function WindowCard({ window: w }: { window: RomanceWindow }) {
               {f.romance === 2 && <RomanceChip romance={2} />}
             </p>
             <p className="mt-1 text-[14px] text-ink-2">{f.body}</p>
+            {f.condition && <InChart condition={f.condition} whose={whose} />}
           </li>
         ))}
       </ul>
@@ -307,7 +320,7 @@ function WindowCard({ window: w }: { window: RomanceWindow }) {
   );
 }
 
-function EventItem({ event: e }: { event: TimelineEvent }) {
+function EventItem({ event: e, whose }: { event: TimelineEvent; whose: string }) {
   const point = e.from.getTime() === e.to.getTime();
   return (
     <li id={anchor(e)} className="grid scroll-mt-20 gap-x-6 gap-y-0.5 py-3 sm:grid-cols-[11rem_1fr]">
@@ -318,6 +331,7 @@ function EventItem({ event: e }: { event: TimelineEvent }) {
       <div className="min-w-0">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1"><span className="heading font-semibold text-ink">{e.title}</span><RomanceChip romance={e.romance} /></p>
         <p className="mt-1 text-ink-2">{e.body}</p>
+        {e.condition && <InChart condition={e.condition} whose={whose} />}
       </div>
     </li>
   );

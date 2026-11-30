@@ -44,7 +44,7 @@ export default async function You({ searchParams }: { searchParams: Promise<{ ta
   const tab = TABS.some((t) => t.id === raw) ? raw! : "pattern";
   const self = ctx.self;
   const pattern = ownPattern(self.chart);
-  const windows = tab === "pattern" ? ownTiming(self.chart) : [];
+  const windows = tab === "pattern" ? ownTiming(self.chart, self.birth.date) : [];
   // T-squares, grand trines and the like are drawn on the wheel; a stellium already has its own card.
   const figures = detectPatterns(self.chart).filter((f) => f.kind !== "stellium");
   return (

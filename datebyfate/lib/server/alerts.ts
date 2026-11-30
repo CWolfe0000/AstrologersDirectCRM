@@ -41,7 +41,8 @@ const announced = (e: TimelineEvent) => e.technique === "transit" && (e.romance 
 /**
  * The alerts that fall due from `from` up to, but not including, `to`: each romance window whose
  * first month starts in that span, and each exact date in it of a transit that is a romance factor
- * or touches the Sun, the Moon or the Ascendant–Descendant axis. In date order.
+ * or touches the Sun, the Moon or the Ascendant–Descendant axis. In date order. A transit read
+ * through the birth chart (`TimelineEvent.condition`) adds the sentence on the planet's natal condition.
  *
  * A window that starts in the first month of the timeline may have begun before it, so it is not
  * counted as opening: give a timeline that starts at least a month before `from` (as `runAlerts` does).
@@ -55,7 +56,7 @@ export function alertsFor(timeline: Pick<Timeline, "windows" | "events"> & { fro
   }
   for (const e of timeline.events) {
     if (!announced(e)) continue;
-    for (const exact of e.exact) if (within(exact, span.from, span.to)) out.push({ kind: "transit", title: `${e.title} Is Exact`, when: exact, body: e.body });
+    for (const exact of e.exact) if (within(exact, span.from, span.to)) out.push({ kind: "transit", title: `${e.title} Is Exact`, when: exact, body: e.condition ? `${e.body} ${e.condition.natal}` : e.body });
   }
   return out.sort((a, b) => a.when.getTime() - b.when.getTime() || (a.kind === b.kind ? a.title.localeCompare(b.title) : a.kind === "window" ? -1 : 1));
 }
@@ -110,7 +111,7 @@ export async function alertMember(member: AlertMember, now: Date): Promise<Alert
   const start = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth() - 1, 1));
   const months = (to.getUTCFullYear() - start.getUTCFullYear()) * 12 + to.getUTCMonth() - start.getUTCMonth() + 2;
   const chart = chartFor(self.birth);
-  const alerts = alertsFor(timelineFor(chart, Date.parse(chart.utc), { from: start, months }), { from, to });
+  const alerts = alertsFor(timelineFor(chart, Date.parse(chart.utc), { from: start, months, birthDate: self.birth.date }), { from, to });
   if (!alerts.length) return "quiet";
 
   // Claim the span before sending: if two runs overlap, only one of them gets the row.

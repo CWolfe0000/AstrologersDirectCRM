@@ -1,0 +1,20 @@
+import { it } from "vitest";
+import { chartFor } from "@/lib/server/charts";
+import { relationshipTargets } from "@/lib/server/readings";
+import { transitWindows } from "@/lib/server/timing";
+import { timelineFor } from "@/lib/server/timeline";
+import { alertsFor } from "@/lib/server/alerts";
+import { sectOf } from "@/lib/astro/sect";
+it("prints", () => {
+  const birth = { date: "1990-06-15", time: "14:30", place: "London", lat: 51.5074, lon: -0.1278, tz: "Europe/London" };
+  const chart = chartFor(birth);
+  console.log(sectOf(chart));
+  const t = Date.now();
+  const ws = transitWindows(relationshipTargets(chart), Date.UTC(2026, 10, 30), 365, { chart, birthDate: birth.date });
+  for (const w of ws) console.log(w.planet, w.touches, w.start, w.major, w.condition?.weight, "\n  N:", w.condition?.natal, "\n  S:", w.condition?.sky, "\n  F:", w.condition?.familiar, "\n  Y:", w.condition?.yearLord);
+  const t1 = Date.now();
+  const tl = timelineFor(chart, Date.parse(chart.utc), { from: new Date(Date.UTC(2025, 10, 1)), months: 60, birthDate: birth.date, name: "Sam" });
+  console.log("ms", t1 - t, Date.now() - t1, tl.events.filter((e) => e.condition).length);
+  for (const e of tl.events.filter((e) => e.condition && (e.condition.yearLord || e.condition.familiar)).slice(0, 6)) console.log(e.title, e.condition);
+  console.log(alertsFor(tl, { from: new Date(Date.UTC(2026, 0, 1)), to: new Date(Date.UTC(2026, 5, 1)) }).slice(0, 2));
+});

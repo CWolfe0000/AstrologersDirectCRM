@@ -51,7 +51,11 @@ export function relationshipTargets(chart: Chart): Target[] {
   return out;
 }
 
-export const ownTiming = (chart: Chart) => transitWindows(relationshipTargets(chart));
+/**
+ * The member's own periods for the coming year. With the calendar date of birth each period is
+ * also read through the birth chart (the planet's natal condition, sect and profection year).
+ */
+export const ownTiming = (chart: Chart, birthDate?: string) => transitWindows(relationshipTargets(chart), undefined, undefined, birthDate ? { chart, birthDate } : undefined);
 
 /**
  * Houses of the composite chart: cast from the midpoint of the two Midheavens, for the place the

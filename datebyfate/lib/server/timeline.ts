@@ -3,6 +3,7 @@ import type { BodyId, Chart, PointId } from "@/lib/astro/types";
 import { delta, norm } from "@/lib/astro/spherical";
 import { POINT_NAMES, SIGNS, houseOf, ordinal, signIndex, type AspectName } from "@/lib/astro/zodiac";
 import { ARRIVES, FUNCTION, HOUSE_TRANSIT, PROGRESSED_MOON_HOUSE, PROGRESSED_OTHER, PROGRESSED_VENUS, TRANSIT_LINE } from "@/lib/reading/forecast";
+import { transitReader, type TransitCondition } from "@/lib/reading/transit-condition";
 import { bodiesAt } from "./swiss";
 import { MOVERS } from "./timing";
 
@@ -19,6 +20,12 @@ import { MOVERS } from "./timing";
  * romance window is a run of months in which romance factors from at least two of the three
  * techniques are active at once) are DateByFate's own method. They are not taken from a book,
  * and nothing here predicts an event.
+ *
+ * Each transit to a natal point is also read through the birth chart (`TimelineEvent.condition`,
+ * from lib/reading/transit-condition.ts): the planet's natal condition, its dignity in the sign it
+ * is passing through, a natal aspect it repeats, and the profection year. Its weight only breaks
+ * ties in the order of events. It does not enter `romanceOf` or the convergence rule, so it never
+ * changes which months are romance windows.
  */
 
 export type Technique = "transit" | "progression" | "solar-arc";
@@ -44,6 +51,8 @@ export interface TimelineEvent {
   /** Already under way when the range starts, or still going when it ends. */
   openStart: boolean;
   openEnd: boolean;
+  /** A transit to a natal point, read through the birth chart. Not set for a passage through a house, a progression or a solar arc. */
+  condition?: TransitCondition;
 }
 
 export interface RomanceWindow {
@@ -371,7 +380,19 @@ const grid = (from: number, to: number, step: number) => {
  * months starting with the month of `opts.from`, and the romance windows where they converge.
  * `birthUtcMs` is the birth instant (for a chart without a birth time, the local noon it was cast for).
  */
-export function timelineFor(chart: Chart, birthUtcMs: number, opts: { from: Date; months: number }): Timeline {
+/** The longitude of a moving point at a moment, by linear interpolation between samples. */
+function lonAt(t: number[], lon: number[], ms: number) {
+  let i = 1;
+  while (i < t.length - 1 && t[i]! < ms) i++;
+  const a = t[i - 1]!, b = t[i]!;
+  return norm(lon[i - 1]! + clamp01((ms - a) / (b - a)) * delta(lon[i - 1]!, lon[i]!));
+}
+
+/**
+ * @param opts.birthDate the calendar date of birth (YYYY-MM-DD), for the profection year; by default the UTC date of `birthUtcMs`.
+ * @param opts.name      the chart's owner by name, for the lines that read a transit through the chart; leave out for the member.
+ */
+export function timelineFor(chart: Chart, birthUtcMs: number, opts: { from: Date; months: number; birthDate?: string; name?: string | null }): Timeline {
   const start = monthStart(opts.from);
   const end = monthStart(opts.from, opts.months);
   const timed = !!chart.houses;
@@ -387,9 +408,10 @@ export function timelineFor(chart: Chart, birthUtcMs: number, opts: { from: Date
   const basic = targets.filter((t) => ["sun", "moon", "venus", "mars", "asc"].includes(t.id));
 
   const events: TimelineEvent[] = [];
-  const push = (technique: Technique, mover: string, target: string, aspect: EventAspect, run: Run, romance: 0 | 1 | 2, title: string, body: string, weak = false) => {
+  const read = transitReader(chart, { birthDate: opts.birthDate ?? new Date(birthUtcMs).toISOString().slice(0, 10), name: opts.name });
+  const push = (technique: Technique, mover: string, target: string, aspect: EventAspect, run: Run, romance: 0 | 1 | 2, title: string, body: string, weak = false, condition?: TransitCondition) => {
     const from = new Date(run.from), to = new Date(Math.max(run.from, run.to));
-    events.push({ id: `${technique}:${mover}:${aspect}:${target}:${from.toISOString().slice(0, 10)}`, technique, title, from, to, exact: run.exact.map((ms) => new Date(Math.min(Math.max(ms, run.from), to.getTime()))), mover, target, aspect, romance, body, weak, openStart: run.openStart, openEnd: run.openEnd });
+    events.push({ id: `${technique}:${mover}:${aspect}:${target}:${from.toISOString().slice(0, 10)}`, technique, title, from, to, exact: run.exact.map((ms) => new Date(Math.min(Math.max(ms, run.from), to.getTime()))), mover, target, aspect, romance, body, weak, openStart: run.openStart, openEnd: run.openEnd, ...(condition ? { condition } : {}) });
   };
   /** Every aspect of one moving point to one natal point. */
   const contacts = (technique: Technique, t: number[], lon: number[], moverId: PointId, target: NatalTarget, orb: number, moverRules?: number[]) => {
@@ -401,7 +423,10 @@ export function timelineFor(chart: Chart, birthUtcMs: number, opts: { from: Date
           const romance = romanceOf(technique, n.mover, n.target, n.aspect, { mover: moverRules, target: target.rules });
           const title = `${TECHNIQUE_PREFIX[technique]}${POINT_NAMES[n.mover]} ${ASPECT_WORD[n.aspect]} Your ${POINT_NAMES[n.target]}`;
           const body = technique === "transit" ? transitBody(n.mover, n.target, n.aspect, target.rules) : technique === "progression" ? progressedBody(n.mover, n.target, n.aspect) : solarArcBody(n.mover, n.target, n.aspect, moverRules, weak);
-          push(technique, n.mover, n.target, n.aspect, run, romance, title, body, weak);
+          // A transit is read through the birth chart on its exact dates, or at the middle of its span when it is never exact.
+          const when = run.exact.length ? run.exact : [(run.from + run.to) / 2];
+          const condition = technique === "transit" ? read(n.mover as BodyId, { id: n.target, lon: target.lon }, when.map((ms) => ({ date: new Date(ms).toISOString().slice(0, 10), lon: lonAt(t, lon, ms) }))) : undefined;
+          push(technique, n.mover, n.target, n.aspect, run, romance, title, body, weak, condition);
         }
   };
 
@@ -470,7 +495,7 @@ export function timelineFor(chart: Chart, birthUtcMs: number, opts: { from: Date
   const venus = basic.find((t) => t.id === "venus")!;
   for (const mover of [...SOLAR_ARC_BODIES, "asc", "mc"] as PointId[]) if (timed || !["moon", "asc", "mc"].includes(mover)) direct(mover, venus);
 
-  events.sort((a, b) => a.from.getTime() - b.from.getTime() || b.romance - a.romance || a.id.localeCompare(b.id));
+  events.sort((a, b) => a.from.getTime() - b.from.getTime() || b.romance - a.romance || (b.condition?.weight ?? 1) - (a.condition?.weight ?? 1) || a.id.localeCompare(b.id));
 
   // Month by month, and the windows where at least two techniques carry a romance factor at once.
   const months: TimelineMonth[] = [];
