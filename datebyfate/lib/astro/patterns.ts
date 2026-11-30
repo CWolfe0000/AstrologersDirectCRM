@@ -12,6 +12,7 @@
  * with (lib/astro/wheel.ts), so every edge of a drawn figure lies on a line that is on the wheel.
  */
 import type { BodyId, Chart } from "./types";
+import { moonSignKnown } from "@/lib/astro/moon-day";
 import { separation } from "./spherical";
 import { LUMINARY_ORBS, NATAL_ORBS, POINT_NAMES, SIGNS, aspectBetween, norm360, signIndex, type AspectName, type Element } from "./zodiac";
 
@@ -213,7 +214,7 @@ export function detectPatterns(chart: Chart, options: PatternOptions = {}): Patt
   const stelliums: Pattern[] = [];
   const bySign = new Map<number, BodyId[]>();
   for (const id of PLANETS) {
-    if (id === "moon" && !chart.moonSignCertain) continue;
+    if (id === "moon" && !moonSignKnown(chart)) continue;
     const s = signIndex(lon(id));
     bySign.set(s, [...(bySign.get(s) ?? []), id]);
   }

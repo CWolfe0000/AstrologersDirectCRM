@@ -1,4 +1,5 @@
 import type { BodyId, Chart } from "@/lib/astro/types";
+import { moonSignKnown } from "@/lib/astro/moon-day";
 import { POINT_NAMES, SIGNS, houseOf, ordinal, signIndex } from "@/lib/astro/zodiac";
 import type { Insight } from "./own";
 import { HOUSE_AREA } from "./text";
@@ -20,7 +21,7 @@ export interface Stellium {
 export function stelliumOf(chart: Chart): Stellium | null {
   const bySign = new Map<number, BodyId[]>();
   for (const id of PERSONAL) {
-    if (id === "moon" && !chart.moonSignCertain) continue;
+    if (id === "moon" && !moonSignKnown(chart)) continue;
     const s = signIndex(chart.bodies[id].lon);
     bySign.set(s, [...(bySign.get(s) ?? []), id]);
   }
@@ -51,7 +52,7 @@ export function stelliumBetween(owner: Chart, other: Chart, ownerName: string | 
   const name = SIGNS[s.sign]!.name;
   const Owner = ownerName ? `${ownerName}’s` : "Your";
   const otherPoss = otherName ? `${otherName}’s` : "your";
-  const shared = PERSONAL.filter((id) => (id !== "moon" || other.moonSignCertain) && signIndex(other.bodies[id].lon) === s.sign);
+  const shared = PERSONAL.filter((id) => (id !== "moon" || moonSignKnown(other)) && signIndex(other.bodies[id].lon) === s.sign);
   const house = other.houses ? houseOf(owner.bodies[s.planets[0]!].lon, other.houses.cusps) : null;
   const lands = house ? ` It falls in ${otherPoss} ${ordinal(house)} house, so most of what ${ownerName ?? "you"} ${ownerName ? "is" : "are"} arrives in one part of ${otherName ? "their" : "your"} life: ${HOUSE_AREA[house - 1]}.` : "";
   const speaks = shared.length

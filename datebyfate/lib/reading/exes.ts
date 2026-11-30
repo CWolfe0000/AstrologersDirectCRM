@@ -1,4 +1,5 @@
 import type { AspectClass, BodyId, Chart, PointId } from "@/lib/astro/types";
+import { moonSignKnown } from "@/lib/astro/moon-day";
 import { BODIES } from "@/lib/astro/types";
 import { POINT_NAMES, SIGNS, SYNASTRY_ORBS, aspectBetween, elementOf, houseOf, ordinal, signIndex } from "@/lib/astro/zodiac";
 import { natalContactKeys } from "./triggers";
@@ -32,7 +33,7 @@ export function signaturesOf(you: Chart, them: Subject): Set<string> {
   const out = new Set<string>();
   const t = them.chart.bodies;
   for (const id of PERSONAL) {
-    if (id === "moon" && !them.chart.moonSignCertain) continue;
+    if (id === "moon" && !moonSignKnown(them.chart)) continue;
     out.add(`sign|${id}|${signIndex(t[id].lon)}`);
     out.add(`element|${id}|${elementOf(t[id].lon)}`);
     if (you.houses) {
@@ -106,7 +107,7 @@ function evaluable(key: string, s: Subject) {
   const [kind, a, b] = key.split("|");
   if (kind === "contact") return b !== "moon" || s.hasTime;
   if (a !== "moon") return true;
-  return kind === "house" ? s.hasTime : s.chart.moonSignCertain;
+  return kind === "house" ? s.hasTime : moonSignKnown(s.chart);
 }
 
 /** P(X ≥ k) for X ~ Binomial(n, p). */

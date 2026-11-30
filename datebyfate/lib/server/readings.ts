@@ -22,7 +22,7 @@ export interface Context {
 export const loadContext = cache(async (userId: string): Promise<Context> => {
   // The owner's edits to the reading library, applied before any reading is built. Never throws.
   await ensureOverrides();
-  const people = (await listPeople(userId)).map((p) => ({ ...p, chart: chartFor(p.birth) }));
+  const people = (await listPeople(userId)).map((p) => ({ ...p, chart: chartFor(p.birth, p.moonChoice) }));
   return { self: people.find((p) => p.kind === "self") ?? null, exes: people.filter((p) => p.kind === "ex"), matches: people.filter((p) => p.kind === "match") };
 });
 

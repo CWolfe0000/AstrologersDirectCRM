@@ -1,4 +1,5 @@
 import type { BodyId, Chart, PointId } from "@/lib/astro/types";
+import { moonSignKnown } from "@/lib/astro/moon-day";
 import { POINT_NAMES, SIGNS, elementOf, signIndex, type AspectName, type Element } from "@/lib/astro/zodiac";
 import type { Insight } from "./own";
 import { ELEMENT_PEOPLE } from "./text";
@@ -83,7 +84,7 @@ export function elementBalance(chart: Chart): ElementBalance {
   const ascRuler = chart.houses ? (SIGNS[signIndex(chart.houses.asc)]!.ruler as BodyId) : null;
   for (const [id, weight] of WEIGHTS) {
     if (id === "asc" && !chart.houses) continue;
-    if (id === "moon" && !chart.moonSignCertain) continue;
+    if (id === "moon" && !moonSignKnown(chart)) continue;
     const el = elementOf(id === "asc" ? chart.houses!.asc : chart.bodies[id as BodyId].lon);
     const rules = [id === ascRuler ? "rules your rising sign" : "", id === sunRuler && id !== "sun" ? "rules your Sun sign" : ""].filter(Boolean);
     totals[el] += weight + rules.length * RULER_BOOST;
@@ -93,7 +94,7 @@ export function elementBalance(chart: Chart): ElementBalance {
   const shares = Object.fromEntries(ELEMENTS.map((e) => [e, totals[e] / sum])) as Record<Element, number>;
   const ranked = [...ELEMENTS].sort((a, b) => totals[b] - totals[a]);
   const strong = ranked.filter((e) => totals[e] > 0 && totals[ranked[0]!] - totals[e] <= 1).slice(0, 2);
-  const accented = ascRuler && (ascRuler !== "moon" || chart.moonSignCertain) ? { element: elementOf(chart.bodies[ascRuler].lon), ruler: ascRuler } : null;
+  const accented = ascRuler && (ascRuler !== "moon" || moonSignKnown(chart)) ? { element: elementOf(chart.bodies[ascRuler].lon), ruler: ascRuler } : null;
   if (accented && !strong.includes(accented.element)) strong.push(accented.element);
   return { shares, strong, excess: ELEMENTS.filter((e) => shares[e] >= 0.5), lacking: ELEMENTS.filter((e) => shares[e] < 0.08 && !strong.includes(e)), points, accented };
 }

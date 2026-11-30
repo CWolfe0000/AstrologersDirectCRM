@@ -109,7 +109,7 @@ export async function alertMember(member: AlertMember, now: Date): Promise<Alert
   // after, because a window is judged by the transits that are exact up to a month either side.
   const start = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth() - 1, 1));
   const months = (to.getUTCFullYear() - start.getUTCFullYear()) * 12 + to.getUTCMonth() - start.getUTCMonth() + 2;
-  const chart = chartFor(self.birth);
+  const chart = chartFor(self.birth, self.moonChoice);
   const alerts = alertsFor(timelineFor(chart, Date.parse(chart.utc), { from: start, months, birthDate: self.birth.date }), { from, to });
   if (!alerts.length) return "quiet";
 

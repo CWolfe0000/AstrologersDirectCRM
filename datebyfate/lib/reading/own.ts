@@ -1,4 +1,5 @@
 import type { BodyId, Chart, ExtraId } from "@/lib/astro/types";
+import { moonSignKnown } from "@/lib/astro/moon-day";
 import { LUMINARY_ORBS, NATAL_ORBS, TIGHT_ORBS, POINT_NAMES, SIGNS, aspectBetween, houseOf, ordinal, signIndex, signName, type AspectName } from "@/lib/astro/zodiac";
 import { delta } from "@/lib/astro/spherical";
 import { SIGN_MANNER, aspectsTo, dignityBasis, weigh, type Reading } from "./context";
@@ -131,7 +132,7 @@ export function ownPattern(chart: Chart): OwnPattern {
   };
   const core: Insight[] = [
     placed("Who You Are In Love", SUN_LOVE[signIndex(b.sun.lon)]!, "sun"),
-    placed("What Your Heart Needs", MOON_LOVE[signIndex(b.moon.lon)]!, "moon", chart.moonSignCertain ? "" : " (uncertain without a birth time)"),
+    placed("What Your Heart Needs", MOON_LOVE[signIndex(b.moon.lon)]!, "moon", moonSignKnown(chart) ? (chart.moon?.source === "selected" ? " (the Moon sign you selected; birth time unknown)" : "") : " (uncertain without a birth time)"),
     placed("How You Love", VENUS_LOVE[signIndex(b.venus.lon)]!, "venus"),
     placed("What You Go After", MARS_LOVE[signIndex(b.mars.lon)]!, "mars"),
   ];
@@ -151,7 +152,8 @@ export function ownPattern(chart: Chart): OwnPattern {
       glyph: { planet: "asc", sign: signIndex(h.asc) },
     });
   }
-  if (!chart.moonSignCertain) notes.push("The Moon changed sign on the day you were born, so your Moon sign depends on your birth time. The reading above uses noon.");
+  if (!moonSignKnown(chart)) notes.push("The Moon changed sign on the day you were born, so your Moon sign depends on your birth time. Until a sign is chosen on your details page, the reading above uses noon.");
+  else if (chart.moon?.source === "selected") notes.push("Your birth time is unknown and the Moon changed sign that day. The reading uses the Moon sign you selected; aspects to the Moon are left out unless they hold for that whole part of the day.");
 
   const drawnTo: Insight[] = [];
   if (h) {
@@ -223,7 +225,7 @@ export type Placement = { point: string; sign: string };
 
 /** The headline placements, for the strip above a reading. */
 export function placementsOf(chart: Chart): Placement[] {
-  const out = (["sun", "moon", "venus", "mars"] as const).map((id) => ({ point: POINT_NAMES[id], sign: signName(chart.bodies[id].lon) + (id === "moon" && !chart.moonSignCertain ? "?" : "") }));
+  const out = (["sun", "moon", "venus", "mars"] as const).map((id) => ({ point: POINT_NAMES[id], sign: signName(chart.bodies[id].lon) + (id === "moon" && !moonSignKnown(chart) ? "?" : "") }));
   if (chart.houses) out.push({ point: "Rising", sign: signName(chart.houses.asc) });
   return out;
 }
