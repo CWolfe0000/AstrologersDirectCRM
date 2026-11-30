@@ -354,7 +354,7 @@ const COMPOSITE_PLANETS: BodyId[] = ["sun", "moon", "mercury", "venus", "mars", 
  *   (a side-by-side comparison in which not everyone has a birth time: no houses, angles, overlays
  *   or Vertex for anyone, and the Moon only where a contact holds through the whole day).
  */
-export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evidence?: EvidenceMode; moon?: MoonBasis; contacts?: ContactRule[]; single?: boolean; saturnMoon?: boolean } = {}): Scores {
+export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evidence?: EvidenceMode; moon?: MoonBasis; contacts?: ContactRule[]; single?: boolean; saturnMoon?: boolean; hardOuter?: boolean } = {}): Scores {
   const mode: EvidenceMode = opts.evidence ?? "full";
   const basis: MoonBasis = opts.moon ?? "comparable";
   const Y = sideOf(you, "you", name, mode, basis), T = sideOf(them, "them", name, mode, basis);
@@ -672,6 +672,32 @@ export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evi
       for (let i = factors.length - 1; i >= 0; i--) {
         const x = factors[i]!;
         if (x === soft || (x.role === "adjustment" && (x.layer === "synastry" || x.layer === "natal-activation") && x.b && [`${x.a.owner}:${x.a.point}`, `${x.b.owner}:${x.b.point}`].sort().join("~") === key && (x.aspect === "opposition" || x.aspect === "square"))) factors.splice(i, 1);
+      }
+    }
+  }
+
+  /* TEST ONLY (opts.hardOuter): every square or opposition involving Saturn, Uranus, Neptune or Pluto is one positive contribution on its primary card, crediting what the planet can bring (structure, change, depth): +2 base, +4 when an independent supportive contact (conjunction, trine or sextile, with a support of at least the same-target mitigation minimum) reaches the same point from the outer planet's owner's Sun, Moon, Venus or Jupiter, times the usual orb taper, once. No mitigation line, no second use and no activation charge for the same contact; the pressure is described in the reading. All other aspects keep their table value. An opposition to the Ascendant is the Descendant conjunction and keeps its table value. */
+  if (opts.hardOuter) {
+    const OUTER = new Set<string>(["saturn", "uranus", "neptune", "pluto"]);
+    const GIVERS = new Set<string>(SETTINGS.mitigation.planets);
+    const keyOf = (x: Factor) => [`${x.a.owner}:${x.a.point}`, `${x.b!.owner}:${x.b!.point}`].sort().join("~");
+    const prims = factors.filter((x) => x.layer === "synastry" && x.role === "primary" && x.b);
+    for (const f of prims) {
+      if (f.aspect !== "opposition" && f.aspect !== "square") continue;
+      const aOuter = OUTER.has(f.a.point), bOuter = OUTER.has(f.b!.point);
+      if (!aOuter && !bOuter) continue;
+      if (f.aspect === "opposition" && (f.a.point === "asc" || f.b!.point === "asc")) continue;
+      const outer = aOuter ? f.a : f.b!, target = aOuter ? f.b! : f.a;
+      const soft = prims.find((g) => g !== f && (g.aspect === "conjunction" || g.aspect === "trine" || g.aspect === "sextile") && g.support >= SETTINGS.mitigation.minSupport && ((g.a.owner === outer.owner && GIVERS.has(g.a.point) && g.a.point !== outer.point && g.b!.owner === target.owner && g.b!.point === target.point) || (g.b!.owner === outer.owner && GIVERS.has(g.b!.point) && g.b!.point !== outer.point && g.a.owner === target.owner && g.a.point === target.point)));
+      const base = soft ? 4 : 2;
+      const v = r1(base * taper(f.orb ?? 0, f.raw?.cutoff ?? SETTINGS.orbs[f.aspect]));
+      const key = keyOf(f);
+      f.support = v; f.effort = 0; f.effortAfter = undefined; f.points = v; f.facet = [v, 0];
+      f.note = `${f.note} TEST: scored once as +${v} (${base} at exactness${soft ? `, because ${soft.title} is independent support for the same point` : ", with no independent support for the same point"}, with the orb weight); the pressure is described in the reading and is not scored.`;
+      for (let i = factors.length - 1; i >= 0; i--) {
+        const x = factors[i]!;
+        if (x === f || !x.b) { if (x.mitigates === f.title) factors.splice(i, 1); continue; }
+        if (x.mitigates === f.title || (x.role === "adjustment" && (x.layer === "synastry" || x.layer === "natal-activation") && (x.aspect === "opposition" || x.aspect === "square") && keyOf(x) === key)) factors.splice(i, 1);
       }
     }
   }
