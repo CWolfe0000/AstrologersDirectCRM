@@ -206,22 +206,25 @@ export function moonAspectAcross(chart: Chart, other: Arc | number, orbs: Orbs):
 /* ---------- What the form shows ---------- */
 
 /**
- * A short, relationship-focused line for each Moon sign, to help someone choose between two signs
- * when they only remember roughly when the birth was. Sentence case: this is running text.
+ * What each Moon sign needs in love, to help someone choose between two signs when they only
+ * remember roughly when the birth was. These are the same definitions the readings use: the themes
+ * follow Steven and Jodie Forrest, "Skymates", Volume 1 (the Moon by sign), stated plainly and at
+ * full strength, with the wording our own. Written about "the heart" so one line serves the
+ * member's own form and a partner's. Sentence case: this is running text.
  */
 export const MOON_SIGN_ABOUT: string[] = [
-  "Tends to feel close through directness: quick, honest reactions, room to act on impulse, and a partner who can meet strong feeling head-on.",
-  "Tends to feel safe with steadiness: physical affection, familiar routines, and a partner whose care shows up the same way week after week.",
-  "Tends to feel close through talk: being asked and answered, and a partner who stays curious and keeps things light when feelings run high.",
-  "Tends to feel safe when looked after and allowed to look after: a sense of home with someone, remembered details, and reassurance given without having to ask.",
-  "Tends to feel loved when warmly noticed: open affection, generosity, and a partner who is visibly glad to be with them.",
-  "Tends to show and recognise care in practical things: help that is actually useful, attention to detail, and a partner who does what they said they would.",
-  "Tends to feel settled when things are fair and considerate between two people: decisions talked through together and an easy, pleasant atmosphere.",
-  "Tends to feel safe with depth: complete honesty, confidences kept, and a partner who stays present through intense feeling.",
-  "Tends to feel close through shared freedom: honesty, humour, room to roam, and a partner who is also a companion in adventure.",
-  "Tends to feel cared for through reliability: commitments kept, mutual respect, and feelings shown more in what is done than in what is said.",
-  "Tends to feel close through friendship: being accepted as they are, room to think for themselves, and a partner who gives them space.",
-  "Tends to feel safe with gentleness: kindness, a partner who senses a mood without needing it explained, and quiet time together away from the world.",
+  "The heart trusts whoever meets its fire without flinching. Anger shown directly is an act of trust, loyalty is instinctive, and the feelings need adventure to stay well.",
+  "The heart is fed by touch, creature comforts and unhurried quiet. The need to touch and be touched is high, and animals, plants and nature at home steady it.",
+  "Communication is the core need, light banter included: talk itself is what makes this heart feel connected. Fresh shared experiences feed the bond, and a busy, slightly chaotic household feels like home.",
+  "The tender core is deeply hidden, often behind a quite different outward manner, and takes a long time to reach. This heart nurtures by nature and needs a warm, enclosing home to settle in.",
+  "The heart needs applause and is shy about asking for it. It needs a partner in the front row, visibly enjoying what it creates, and a home to be proud of.",
+  "A constant discontent runs through this heart, and it is either petty worry or the drive that builds a life with care. Closeness depends on free-flowing talk, trust shows as shared self-doubt, and home is run as a tight ship.",
+  "The heart needs courtesy, gentleness and beauty around it, and treats intimacy as an art. A crude or careless remark puts it off at once, and even the state of a room changes how it feels.",
+  "The heart hungers for honesty that keeps deepening, and without it every relationship is unsatisfying. It goes down into itself and turns distant at intervals, and needs a partner who respects that rhythm and is fully present on its return.",
+  "The heart needs not to need. It has to feel that a partner is freely chosen, keeps its practical self-sufficiency, and wants a colourful, unconventional home life.",
+  "The inner weather is solitude, which is not loneliness. This heart needs time alone and large projects of its own, an orderly home, and a partner content to be loved without being strictly needed.",
+  "The heart needs breathing room, and short separations heal it. It has to know who it is apart from everyone’s expectations before it commits, and needs a partner whose own idea of a relationship is unconventional.",
+  "The heart wants a merging of spirits, in quiet and in physical love, and home has to be a sanctuary. It brings great gentleness, and has to ask for what it wants and lead a partner into depth.",
 ];
 
 export interface MoonOption {

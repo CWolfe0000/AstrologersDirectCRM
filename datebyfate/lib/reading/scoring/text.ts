@@ -84,24 +84,35 @@ export const COMPOSITE_TEXT: Record<string, { plus: string; minus: string }> = {
   "moon-saturn": { plus: "emotional steadiness as a pair", minus: "reserve where warmth is wanted" },
 };
 
-/** What a house overlay means for the house owner, who experiences it. Keyed "<planet>-<house>". {H} is the house owner, {G} the planet's owner. */
-export const OVERLAY_TEXT: Record<string, string> = {
-  "sun-1": "{H} {feel} seen and energised in {G} company",
-  "sun-7": "{H} {meet} {G} as a partner, not a passing acquaintance",
-  "moon-4": "{H} {feel} at home with {G}",
-  "moon-7": "{H} {feel} looked after in partnership",
-  "venus-5": "{H} {experience} {Gp} affection as courtship, romance and play",
-  "venus-7": "{H} {experience} {Gp} affection as partnership",
-  "venus-11": "{H} {experience} {Gp} affection as friendship first",
-  "saturn-5": "romance and play can carry a weight of expectation for {H}",
-  "mercury-3": "everyday talk with {G} comes easily to {H}",
-  "mercury-9": "{H} {are} drawn into bigger ideas and plans by {G}",
-  "mars-1": "{H} {are} physically stirred and pushed into action by {G}",
-  "mars-5": "{H} {experience} {Gp} desire as play and pursuit",
-  "mars-8": "{H} {experience} {Gp} desire as intense and private",
-  "venus-8": "{H} {experience} {Gp} affection as close and private",
-  "saturn-7": "{H} {experience} the relationship as a serious commitment",
-  "saturn-4": "{H} {experience} {G} as a steadying presence at home and in private life",
+/** How a sentence names one of the two people: the member ("you") or the other person by name. */
+export interface Voice {
+  /** "you" / "Sam", as subject and as object. */
+  subj: string;
+  /** "your" / "Sam’s" */
+  poss: string;
+  /** The verb form that goes with the subject: "feel" / "feels". */
+  s: (verb: string) => string;
+  are: string;
+}
+
+/** What a house overlay means for the house owner (`h`), who experiences it; `g` owns the planet. Keyed "<planet>-<house>". */
+export const OVERLAY_TEXT: Record<string, (h: Voice, g: Voice) => string> = {
+  "sun-1": (h, g) => `${h.subj} ${h.s("feel")} seen and energised in ${g.poss} company`,
+  "sun-7": (h, g) => `${h.subj} ${h.s("meet")} ${g.subj} as a partner, not a passing acquaintance`,
+  "moon-4": (h, g) => `${h.subj} ${h.s("feel")} at home with ${g.subj}`,
+  "moon-7": (h, g) => `${h.subj} ${h.s("feel")} looked after by ${g.subj} in partnership`,
+  "venus-5": (h, g) => `${h.subj} ${h.s("experience")} ${g.poss} affection as courtship, romance and play`,
+  "venus-7": (h, g) => `${h.subj} ${h.s("experience")} ${g.poss} affection as partnership`,
+  "venus-11": (h, g) => `${h.subj} ${h.s("experience")} ${g.poss} affection as friendship first`,
+  "saturn-5": (h, g) => `romance and play with ${g.subj} can carry a weight of expectation for ${h.subj}`,
+  "mercury-3": (h, g) => `everyday talk with ${g.subj} comes easily to ${h.subj}`,
+  "mercury-9": (h, g) => `${h.subj} ${h.are} drawn into bigger ideas and plans by ${g.subj}`,
+  "mars-1": (h, g) => `${h.subj} ${h.are} physically stirred and pushed into action by ${g.subj}`,
+  "mars-5": (h, g) => `${h.subj} ${h.s("experience")} ${g.poss} desire as play and pursuit`,
+  "mars-8": (h, g) => `${h.subj} ${h.s("experience")} ${g.poss} desire as intense and private`,
+  "venus-8": (h, g) => `${h.subj} ${h.s("experience")} ${g.poss} affection as close and private`,
+  "saturn-7": (h, g) => `${h.subj} ${h.s("experience")} the relationship with ${g.subj} as a serious commitment`,
+  "saturn-4": (h, g) => `${h.subj} ${h.s("experience")} ${g.subj} as a steadying presence at home and in private life`,
 };
 
 /** The expectation Juno brings out, by what it touches. */

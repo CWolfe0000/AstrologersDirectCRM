@@ -68,7 +68,9 @@ describe("the separation and divorce dates", () => {
     expect(entries.map((e) => [e.kind, e.date, e.title])).toEqual([["divorced", "2020-11-20", "Divorce From Robin Finalized"], ["separated", "2019-03-02", "Separated From Robin"]]);
     expect(KIND_LABEL.separated).toBe("Separated");
     expect(KIND_LABEL.divorced).toBe("Divorce Finalized");
-    expect(KIND_GROUPS.find((g) => g.id === "endings")!.kinds).toEqual(expect.arrayContaining(["separated", "divorced"]));
+    expect(KIND_GROUPS.find((g) => g.id === "endings")!.kinds).toContain("separated");
+    // A finalized divorce is counted by itself, not with the endings.
+    expect(KIND_GROUPS.find((g) => g.id === "divorces")!.kinds).toEqual(["divorced"]);
     // A record that carries the dates but does not meet the condition shows neither.
     for (const other of [{ ...person, married: false }, { ...person, married: null }, { ...person, kind: "match", status: "current" }] as Person[]) {
       expect(relationshipFacts(other).some((f) => f.startsWith("Separated") || f.startsWith("Divorce"))).toBe(false);
