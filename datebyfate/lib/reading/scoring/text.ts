@@ -21,6 +21,8 @@ export const AREA_ABOUT: Record<AreaId, string> = {
 export const CONTACT_TEXT: Record<string, { plus: string; minus: string }> = {
   "sun-sun": { plus: "each of you recognises the other’s basic nature", minus: "two centres of gravity that pull in different directions" },
   "sun-moon": { plus: "one person’s character is what settles the other", minus: "what one of you is aiming for unsettles what the other needs in order to feel secure" },
+  "moon-axis": { plus: "one person’s feelings and needs meet the other’s way of meeting the world, and are met with ease", minus: "one person’s moods cut across the other’s manner" },
+  "axis-axis": { plus: "the two ways of meeting people and starting out sit comfortably together", minus: "the two ways of meeting people pull against each other" },
   "sun-axis": { plus: "one person’s character meets the other’s way of approaching life and partnership directly", minus: "one person’s direction cuts across the other’s way of meeting people" },
   "moon-moon": { plus: "a shared emotional rhythm, in which each of you recognises what the other needs", minus: "needs that arrive at different times and in different forms" },
   "moon-venus": { plus: "care given in a form the other takes as affection", minus: "comfort and affection offered in forms that do not quite match" },

@@ -49,7 +49,7 @@ export type RuleTarget = "sun" | "moon" | "mercury" | "venus" | "mars" | "jupite
 
 export interface ContactRule {
   /** The two points. Read in both directions; a pair of the same planet is read once. */
-  a: Exclude<RuleTarget, "axis" | "ruler7">;
+  a: Exclude<RuleTarget, "ruler7">;
   b: RuleTarget;
   /** The card where this contact has its primary, full contribution. */
   area: AreaId;

@@ -354,7 +354,7 @@ const COMPOSITE_PLANETS: BodyId[] = ["sun", "moon", "mercury", "venus", "mars", 
  *   (a side-by-side comparison in which not everyone has a birth time: no houses, angles, overlays
  *   or Vertex for anyone, and the Moon only where a contact holds through the whole day).
  */
-export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evidence?: EvidenceMode; moon?: MoonBasis } = {}): Scores {
+export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evidence?: EvidenceMode; moon?: MoonBasis; contacts?: ContactRule[] } = {}): Scores {
   const mode: EvidenceMode = opts.evidence ?? "full";
   const basis: MoonBasis = opts.moon ?? "comparable";
   const Y = sideOf(you, "you", name, mode, basis), T = sideOf(them, "them", name, mode, basis);
@@ -367,7 +367,7 @@ export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evi
 
   /* --- Synastry: each contact once, on its own card, and on a second card where the rule says so --- */
   const ruleKey = (r: ContactRule) => `${r.a}-${r.b}`;
-  for (const rule of SETTINGS.contacts)
+  for (const rule of opts.contacts ?? SETTINGS.contacts)
     for (const [A, B] of sides) {
       // The same planet in both charts is one contact, not two.
       if (rule.a === rule.b && A.who === "them") continue;
