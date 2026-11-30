@@ -1,14 +1,16 @@
 import type { BodyId, Chart, ExtraId } from "@/lib/astro/types";
+import { dignityMeaning, dignityOf, mutualReception, type Dignity } from "@/lib/astro/dignity";
 import { separation } from "@/lib/astro/spherical";
 import { extraAspect } from "@/lib/astro/wheel";
-import { EXTRA_ORBS, LUMINARY_ORBS, NATAL_ORBS, POINT_NAMES, SIGNS, VERTEX_ORB, aspectBetween, signIndex, type AspectName } from "@/lib/astro/zodiac";
+import { EXTRA_ORBS, LUMINARY_ORBS, NATAL_ORBS, POINT_NAMES, SIGNS, VERTEX_ORB, aspectBetween, signIndex, signName, type AspectName } from "@/lib/astro/zodiac";
 
 /**
  * A placement is never read alone, and it is never watered down. Every reading of a planet by sign
  * or house has a core (what the placement is and needs, at the strength the source gives it) and
  * several expressions: distinct forms the same placement takes in real lives, ordered from the most
  * constructive to the hardest. All of them are shown. The aspects the planet actually makes in the
- * chart say which way it leans.
+ * chart say which way it leans, together with the planet's essential dignity: how well it functions
+ * in the sign it is in (lib/astro/dignity.ts).
  */
 
 export interface Reading {
@@ -44,6 +46,21 @@ export interface AspectContext {
   detail?: AspectDetail[];
   pressure?: number;
   support?: number;
+  /**
+   * The planet's essential dignity, set by `aspectsTo` (non-enumerable, like the three above).
+   * `pressure` and `support` are the aspects alone; `weightsOf` adds the dignity to them, and
+   * `tiltOf` reads the two together.
+   */
+  dignity?: PlanetDignity;
+}
+
+/** A planet's essential dignity in one chart, with the planet it is in mutual reception with, if any. */
+export interface PlanetDignity extends Dignity {
+  planet: BodyId;
+  /** The sign the planet is in, by name. */
+  sign: string;
+  /** In a sign that planet rules, while that planet is in a sign this one rules. */
+  reception: BodyId | null;
 }
 
 const PLANETS: BodyId[] = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"];
@@ -60,6 +77,37 @@ const PRESS_WEIGHT: Partial<Record<BodyId, number>> = { saturn: 1.5, pluto: 1.5,
 const SUPPORT_WEIGHT: Partial<Record<BodyId, number>> = { jupiter: 1.5, venus: 1.4, sun: 1.2, moon: 1.2, saturn: 1, mars: 0.9, neptune: 0.9, pluto: 0.9, uranus: 0.8, mercury: 0.6 };
 /** A sextile is the weakest of the five aspects. */
 const KIND_WEIGHT: Record<AspectName, number> = { conjunction: 1, opposition: 1, square: 1, trine: 1, sextile: 0.7 };
+/**
+ * How much essential dignity counts, on the same scale as the aspects. DateByFate's own numbers. A
+ * planet in the sign it rules gets 0.6 of support and in its exaltation 0.5; in its detriment 0.6
+ * of pressure, in its fall 0.5, and in both at once (Mercury in Pisces) 0.8. For comparison an
+ * exact square from Mars is 1.3, a 6° square from Saturn 0.66 and a wide sextile about 0.2. So
+ * dignity by itself tips a planet lightly (it never reaches `HEAVY` alone), it outweighs a single
+ * wide aspect, and one close aspect from a heavy planet outweighs it. Mutual reception by domicile
+ * adds 0.3 of support: it helps a planet without cancelling a detriment.
+ */
+export const DIGNITY_WEIGHT = { domicile: 0.6, exaltation: 0.5, detriment: 0.6, fall: 0.5, detrimentAndFall: 0.8, reception: 0.3 } as const;
+
+/** The dignity of a planet in a chart. Without a birth time the Moon's sign can be uncertain: it is then left out. */
+export function planetDignity(chart: Chart, planet: BodyId): PlanetDignity | null {
+  if (planet === "node" || (planet === "moon" && !chart.moonSignCertain)) return null;
+  const lon = chart.bodies[planet].lon;
+  const d = dignityOf(planet, lon);
+  if (!d.kind) return null;
+  const lons: Partial<Record<BodyId, number>> = {};
+  for (const id of PLANETS) if (id !== "moon" || chart.moonSignCertain) lons[id] = chart.bodies[id].lon;
+  return { ...d, planet, sign: signName(lon), reception: mutualReception(lons, planet) };
+}
+
+/** What a planet's dignity adds to each side of the weighing. */
+function dignityWeights(d: PlanetDignity | undefined | null): { pressure: number; support: number } {
+  if (!d) return { pressure: 0, support: 0 };
+  const W = DIGNITY_WEIGHT;
+  const pressure = d.kind === "detriment" ? (d.both ? W.detrimentAndFall : W.detriment) : d.kind === "fall" ? W.fall : 0;
+  const support = (d.kind === "domicile" ? W.domicile : d.kind === "exaltation" ? W.exaltation : 0) + (d.reception ? W.reception : 0);
+  return { pressure, support };
+}
+
 /** The other planet's standing in this chart. */
 const RULES_CHART = 1.3, RULES_SUN = 1.15, ANGULAR = 1.25;
 /** A planet this close to an angle is angular. */
@@ -119,7 +167,7 @@ export function aspectsTo(chart: Chart, point: BodyId): AspectContext {
     }
   detail.sort((a, b) => b.weight - a.weight);
   const sum = (hard: boolean) => detail.filter((d) => d.hard === hard).reduce((t, d) => t + d.weight, 0);
-  Object.defineProperties(out, { detail: { value: detail }, pressure: { value: sum(true) }, support: { value: sum(false) } });
+  Object.defineProperties(out, { detail: { value: detail }, pressure: { value: sum(true) }, support: { value: sum(false) }, dignity: { value: planetDignity(chart, point) ?? undefined } });
   return out;
 }
 
@@ -193,13 +241,26 @@ export const HEAVY = 1;
 export const DOMINANT = 1.6;
 
 export type Tilt = "none" | "light-pressure" | "heavy-pressure" | "balanced" | "support";
-/** Which way a planet's aspects tip it. */
-export function tiltOf(ctx: AspectContext): Tilt {
-  const { pressure, support } = totals(ctx);
+function tiltFrom(pressure: number, support: number): Tilt {
   if (!pressure && !support) return "none";
   if (support >= pressure * DOMINANT) return "support";
   if (pressure >= support * DOMINANT) return pressure >= HEAVY ? "heavy-pressure" : "light-pressure";
   return "balanced";
+}
+/** The summed weight on each side: the aspects a planet receives and its essential dignity together. */
+export function weightsOf(ctx: AspectContext): { pressure: number; support: number } {
+  const t = totals(ctx), d = dignityWeights(ctx.dignity);
+  return { pressure: t.pressure + d.pressure, support: t.support + d.support };
+}
+/** Which way a planet is tipped by its aspects and its essential dignity together. */
+export function tiltOf(ctx: AspectContext): Tilt {
+  const { pressure, support } = weightsOf(ctx);
+  return tiltFrom(pressure, support);
+}
+/** Which way the aspects alone tip it, leaving dignity out. */
+export function aspectTiltOf(ctx: AspectContext): Tilt {
+  const { pressure, support } = totals(ctx);
+  return tiltFrom(pressure, support);
 }
 
 /** A context built by hand has only labels: each then counts the same. */
@@ -220,14 +281,43 @@ const degrees = (orb: number) => (Number.isNaN(orb) ? "" : `, ${orb.toFixed(1)}�
 /** "Saturn (square, 1.2° from exact; ruler of the chart)" */
 export const aspectPhrase = (d: AspectDetail) => `${the(d.other)} (${d.aspect}${degrees(d.orb)}${d.roles.length ? `; ${d.roles.join(" and ")}` : ""})`;
 
-export interface Weighed { body: string; expressions: string[]; lean: string; basis: string }
+export interface Weighed {
+  body: string;
+  expressions: string[];
+  lean: string;
+  basis: string;
+  /** The planet's dignity as it goes in a basis line, e.g. "in detriment"; "" when it has none worth naming. */
+  dignity: string;
+}
+
+const The = (id: BodyId) => (id === "sun" || id === "moon" ? `The ${POINT_NAMES[id]}` : POINT_NAMES[id]);
+/** A dignity worth naming: anything but peregrine, or a mutual reception. */
+const named = (d: PlanetDignity | undefined | null): d is PlanetDignity => !!d && ((!!d.kind && d.kind !== "peregrine") || !!d.reception);
+/** "in detriment", "in domicile, in mutual reception with Saturn" */
+export const dignityBasis = (d: PlanetDignity | undefined | null): string =>
+  named(d) ? [d.kind !== "peregrine" ? d.label.toLowerCase() : "", d.reception ? `in mutual reception with ${the(d.reception)}` : ""].filter(Boolean).join(", ") : "";
+/** One or two sentences on a planet's dignity: the sign, what the planet does there, and any mutual reception. */
+function dignityLine(d: PlanetDignity): string {
+  const reception = d.reception ? `in mutual reception with ${the(d.reception)}, each in a sign the other rules, which strengthens it` : "";
+  if (d.kind === "peregrine") return `${The(d.planet)} is in ${d.sign} and ${reception}.`;
+  return `${The(d.planet)} is ${d.phrase}: there it ${dignityMeaning(d.planet, d)}.${reception ? ` It is ${reception}.` : ""}`;
+}
+/** What a tilt means for the expressions listed. Each follows "so its sign is what counts: " or "Taken with its sign, ". */
+const verdict = (tilt: Tilt, support: number): string =>
+  tilt === "heavy-pressure" ? "the last expressions listed are the likelier ones until that is worked with"
+    : tilt === "light-pressure" ? "it tips slightly toward the later expressions listed, mostly under strain"
+      : tilt === "support" ? (support >= HEAVY ? "the first expressions listed are the likelier ones" : "the first expressions listed are favoured, without much force")
+        : "the whole range of expressions is to be expected";
 
 /**
- * One reading with all its expressions, and which way the planet's aspects lean it. The lean names
- * the planet that counts most on each side, says what that planet does, and says which end of the
- * listed expressions it favours.
+ * One reading with all its expressions, and which way the planet leans. The lean names the planet's
+ * essential dignity when it has one (and says what the planet does in that sign), then the planet
+ * that counts most on each side by aspect and what it does, and says which end of the listed
+ * expressions the two together favour.
+ *
+ * @param subject what the aspect sentence is about: "this" for a placement, or e.g. "your chart ruler, Mars,".
  */
-export function weigh(reading: Reading, ctx: AspectContext, where = "your chart"): Weighed {
+export function weigh(reading: Reading, ctx: AspectContext, where = "your chart", subject = "this"): Weighed {
   const { hard, flowing } = ctx;
   const base = { body: reading.core, expressions: reading.expressions };
   const { detail, support } = totals(ctx);
@@ -235,21 +325,104 @@ export function weigh(reading: Reading, ctx: AspectContext, where = "your chart"
   const p = press[0], s = help[0];
   const also = (rest: AspectDetail[], verb: string) => (rest.length ? `, with ${rest.slice(0, 2).map((d) => `${the(d.other)} (${d.aspect})`).join(" and ")} ${verb}` : "");
   const basis = [hard.length ? `under pressure from ${hard.join(", ")}` : "", flowing.length ? `supported by ${flowing.join(", ")}` : ""].filter(Boolean).join("; ");
-  const tilt = tiltOf(ctx);
+  const dig = named(ctx.dignity) ? ctx.dignity : null;
+  const dignity = dignityBasis(dig);
+  // The aspects are worded on their own, then the dignity is set beside them.
+  const tilt = aspectTiltOf(ctx);
+  const unaspected = tilt === "none" || (!p && !s);
   let lean: string;
-  if (tilt === "none" || (!p && !s)) return { ...base, lean: `Nothing in ${where} aspects this closely, so no expression is favoured.`, basis: "no close aspects from the other planets" };
-  if (tilt === "heavy-pressure" && p)
-    lean = `In ${where} this is pressed hard by ${aspectPhrase(p)}, which ${PRESSES[p.other]}${also(press.slice(1), "adding to it")}. The last expressions listed are the likelier ones until that pressure is worked with${s ? `, and the ${s.aspect} from ${the(s.other)} is the help at hand` : ""}.`;
+  if (unaspected) lean = `Nothing in ${where} aspects this closely, so no expression is favoured.`;
+  else if (tilt === "heavy-pressure" && p)
+    lean = `In ${where} ${subject} is pressed hard by ${aspectPhrase(p)}, which ${PRESSES[p.other]}${also(press.slice(1), "adding to it")}. The last expressions listed are the likelier ones until that pressure is worked with${s ? `, and the ${s.aspect} from ${the(s.other)} is the help at hand` : ""}.`;
   else if (tilt === "light-pressure" && p)
-    lean = `In ${where} this is under light pressure from ${aspectPhrase(p)}, which ${PRESSES[p.other]}${also(press.slice(1), "adding a little")}. That tips it only slightly toward the later expressions listed, and mostly under strain.`;
+    lean = `In ${where} ${subject} is under light pressure from ${aspectPhrase(p)}, which ${PRESSES[p.other]}${also(press.slice(1), "adding a little")}. That tips it only slightly toward the later expressions listed, and mostly under strain.`;
   else if (tilt === "balanced" && p && s)
-    lean = `In ${where} this is pressed by ${aspectPhrase(p)}, which ${PRESSES[p.other]}, and supported about as strongly by ${aspectPhrase(s)}, which ${SUPPORTS[s.other]}. Expect the whole range of expressions, with ${the(s.other)} as the way through the harder ones.`;
+    lean = `In ${where} ${subject} is pressed by ${aspectPhrase(p)}, which ${PRESSES[p.other]}, and supported about as strongly by ${aspectPhrase(s)}, which ${SUPPORTS[s.other]}. Expect the whole range of expressions, with ${the(s.other)} as the way through the harder ones.`;
   else {
     const strong = support >= HEAVY;
     const snag = !p ? "" : p.weight >= HEAVY ? `, though ${aspectPhrase(p)} is close enough that the later ones show under strain` : `; the ${p.aspect} from ${the(p.other)} counts for little beside that`;
-    lean = `In ${where} this is ${strong ? "well" : "lightly"} supported by ${aspectPhrase(s!)}, which ${SUPPORTS[s!.other]}${also(help.slice(1), "helping too")}. ${strong ? "The first expressions listed are the likelier ones" : "That favours the first expressions listed, without much force"}${snag}.`;
+    lean = `In ${where} ${subject} is ${strong ? "well" : "lightly"} supported by ${aspectPhrase(s!)}, which ${SUPPORTS[s!.other]}${also(help.slice(1), "helping too")}. ${strong ? "The first expressions listed are the likelier ones" : "That favours the first expressions listed, without much force"}${snag}.`;
   }
-  return { ...base, lean, basis };
+  if (!dig) return { ...base, lean, basis: unaspected ? "no close aspects from the other planets" : basis, dignity };
+
+  // With a dignity: say it first, then say what it does to the picture the aspects give.
+  const all = weightsOf(ctx);
+  const combined = tiltFrom(all.pressure, all.support);
+  const d = dignityWeights(dig);
+  const weak = d.pressure > d.support;
+  const cap = (t: string) => t[0]!.toUpperCase() + t.slice(1);
+  let close: string;
+  if (unaspected) {
+    lean = `Nothing in ${where} aspects it closely, so its sign is what counts: ${verdict(combined, all.support)}.`;
+    close = "";
+  } else if (combined !== tilt) close = `Taken with its sign, ${verdict(combined, all.support)}.`;
+  else if (tilt === "balanced") close = `Its sign leans that range a little toward the ${weak ? "harder" : "easier"} end.`;
+  else if ((tilt === "support") === !weak) close = "Its sign adds to that.";
+  else close = weak ? "Its sign works against that without outweighing it." : "Its sign helps it bear that without outweighing it.";
+  return { ...base, lean: [dignityLine(dig), cap(lean), close].filter(Boolean).join(" "), basis: unaspected ? "no close aspects from the other planets" : basis, dignity };
+}
+
+/** How a planet works in its own chart: its essential dignity and the aspects it receives, in one sentence. */
+export interface Condition {
+  /** Null for Uranus, Neptune and Pluto, and for a Moon whose sign is uncertain. */
+  dignity: PlanetDignity | null;
+  /** From `tiltOf`: aspects and dignity together. */
+  tilt: Tilt;
+  /** Tipped toward working well, by enough to count. */
+  strong: boolean;
+  /** Tipped toward working under strain, by enough to count. */
+  strained: boolean;
+  /** e.g. "Sam’s Moon is in Capricorn, the sign of its detriment, and is squared by Sam’s own Pluto (2.1° from exact), so it works under strain." */
+  sentence: string;
+  /** For a basis line: "Sam’s Moon in detriment"; "" when the planet has no dignity worth naming. */
+  basis: string;
+}
+
+/** Below this a tilt is too slight to call a planet strong or strained: a wide aspect from Mercury does not do it; a detriment or a fall does. */
+export const NOTABLE = 0.5;
+const RECEIVED: Record<AspectName, string> = { conjunction: "joined", opposition: "opposed", square: "squared", trine: "trined", sextile: "sextiled" };
+
+/**
+ * The natal condition of a planet: its essential dignity and the weighted aspects it receives in
+ * its own chart, as one sentence. Used wherever a planet is touched from outside (a contact from
+ * another person's chart), so that the contact is read through the state the planet is in.
+ *
+ * @param opts.name    the chart's owner by name; leave out for the member ("Your …").
+ * @param opts.subject what to call the planet, in place of "Your Moon" / "Sam’s Moon", e.g. "The ruler of your Ascendant, Mars,".
+ */
+export function conditionOf(chart: Chart, planet: BodyId, opts: { name?: string | null; subject?: string } = {}): Condition {
+  const owner = opts.name ? `${opts.name}’s` : "your";
+  const Owner = opts.name ? `${opts.name}’s` : "Your";
+  const subject = opts.subject ?? `${Owner} ${POINT_NAMES[planet]}`;
+  const ctx = aspectsTo(chart, planet);
+  const dignity = ctx.dignity ?? null;
+  const dig = named(dignity) ? dignity : null;
+  const { pressure, support } = weightsOf(ctx);
+  const tilt = tiltFrom(pressure, support);
+  const strained = tilt === "heavy-pressure" || (tilt === "light-pressure" && pressure >= NOTABLE);
+  const strong = tilt === "support" && support >= NOTABLE;
+  const basis = dig ? `${owner} ${POINT_NAMES[planet]} ${dignityBasis(dig)}` : "";
+
+  const detail = ctx.detail ?? [];
+  const press = detail.filter((d) => d.hard), help = detail.filter((d) => !d.hard);
+  const by = (d: AspectDetail) => `${RECEIVED[d.aspect]} by ${owner} own ${POINT_NAMES[d.other]} (${d.orb.toFixed(1)}° from exact)`;
+  // The heaviest aspect on the side that leads, and a second one when it also counts.
+  const lead = (xs: AspectDetail[]) => [xs[0]!, ...(xs[1] && xs[1].weight >= NOTABLE ? [xs[1]] : [])].map(by).join(" and ");
+  const at = aspectTiltOf(ctx);
+  const aspects = at === "none" ? "" : at === "balanced" ? `${by(press[0]!)} and ${by(help[0]!)}` : at === "support" ? lead(help) : lead(press);
+  const d = dignityWeights(dig);
+  const place = dig ? (dig.kind === "peregrine" ? `in ${dig.sign}` : dig.phrase) + (dig.reception ? `, in mutual reception with ${owner} ${POINT_NAMES[dig.reception]}` : "") : "";
+  // "but" when the sign and the leading aspects pull opposite ways.
+  const against = at !== "balanced" && at !== "none" && d.pressure !== d.support && (at === "support") === d.pressure > d.support;
+
+  if (!place && !aspects) return { dignity, tilt, strong, strained, basis, sentence: `${subject} makes no close aspect in ${owner} own chart, so nothing there tips it either way.` };
+  const how =
+    tilt === "heavy-pressure" ? "under strain"
+      : tilt === "light-pressure" ? (strained ? "under some strain" : "under slight strain")
+        : tilt === "support" ? (support >= HEAVY ? "at its best" : strong ? "well" : "with slight support")
+          : "unevenly, well at some times and under strain at others";
+  const state = place && aspects ? `is ${place}, ${against ? "but" : "and"} is ${aspects}` : place ? `is ${place}, with no close aspect in ${owner} own chart` : `is ${aspects}`;
+  return { dignity, tilt, strong, strained, basis, sentence: `${subject} ${state}, so it works ${how}.` };
 }
 
 /** How a chart ruler in each sign colours the way a person comes across. */
