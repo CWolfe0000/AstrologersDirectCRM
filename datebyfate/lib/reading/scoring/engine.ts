@@ -77,6 +77,8 @@ export interface Factor {
   note: string;
   /** For a contact: its points on the card's two facets (settings.ts, `FACETS`). */
   facet?: [number, number];
+  /** For a contact: the points before any orb weight, and the orb cutoff, so another weighting can be tried without recounting. */
+  raw?: { support: number; effort: number; cutoff: number };
   /** On the line that records same-target mitigation: the title of the Saturn contact whose strain it softens. */
   mitigates?: string;
 }
@@ -134,6 +136,8 @@ export interface Scores {
   synthesis: string;
   strongest: Factor | null;
   friction: Factor | null;
+  /** Every natal-pattern activation found, including those not charged because the contact is already scored on its card: Chart Fit reads them as each person's own experience. */
+  activations: Factor[];
   /** The adjustments that moved a card the most. */
   changed: Factor[];
   /** Angle contacts by outer planets: they lead the synthesis and carry no points. */
@@ -399,6 +403,7 @@ export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evi
           supports: support ? text.plus : "", strains: effort ? text.minus : "",
           note: parts + extra,
           facet: [first, secondFacet],
+          raw: { support: r1(pts[0] + Math.max(0, pts[1])), effort: r1(Math.min(0, pts[1])), cutoff: cutoffs[asp.name] },
         });
       };
       const overlayAside = house ? ` It falls in ${B.poss} ${ordinal(house)} house; the house overlay and the conjunction are one contribution, counted here.` : "";
@@ -654,6 +659,8 @@ export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evi
   }
   prominent.sort((p, q) => Number(q.established) - Number(p.established) || p.orb - q.orb || p.title.localeCompare(q.title));
 
+  const activations = factors.filter((f) => f.layer === "natal-activation" && f.b).map((f) => ({ ...f }));
+
   /* --- Counting a contact once ---
    * One contact between the two charts is scored in full on one card. Anywhere else it can leave at most
    * one capped adjustment (a second use, or an activation of a natal pattern, whichever is larger), and a
@@ -811,5 +818,5 @@ export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evi
     notes.unshift(`${CONDITIONAL_LABEL}. This reading is true only if the selected Moon sign is right. The comparable score, which is the one used in every comparison, reads the Moon across the whole day.`);
   }
 
-  return { version: SCORING_VERSION, overall, band: overallBandOf(overall), synthesis, strongest, friction, changed, prominent, areas, coverage, notes, moonBasis: basis };
+  return { version: SCORING_VERSION, overall, band: overallBandOf(overall), synthesis, strongest, friction, activations, changed, prominent, areas, coverage, notes, moonBasis: basis };
 }
