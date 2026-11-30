@@ -21,7 +21,8 @@ export const CHART_FIT = {
   minCards: 4,
 };
 
-export interface FitOptions { direction: boolean; natal: boolean; overlay: boolean; composite: boolean; smooth: boolean }
+/** `composite`: off, pooled with direct contacts (it can displace one in the top three), or only corroboration behind them (it never displaces a direct contact). */
+export interface FitOptions { direction: boolean; natal: boolean; overlay: boolean; composite: boolean | "behind"; smooth: boolean }
 export const FIT_STEPS: { key: string; label: string; options: FitOptions }[] = [
   { key: "mirrored", label: "Starting Prototype (Both Directions Read Alike)", options: { direction: false, natal: false, overlay: false, composite: false, smooth: false } },
   { key: "direction", label: "Direction Fixed", options: { direction: true, natal: false, overlay: false, composite: false, smooth: false } },
@@ -109,9 +110,20 @@ export function chartFitOf(scores: Scores, o: FitOptions = FIT_ALL): ChartFit {
       }
     };
     if (o.overlay) layers("overlay");
-    if (o.composite) layers("composite");
+    let behind: Record<Who, { s: number; e: number }> = { you: { s: 0, e: 0 }, them: { s: 0, e: 0 } };
+    if (o.composite === true) layers("composite");
+    if (o.composite === "behind") {
+      // Composite evidence adds a capped share on top of the direct contacts and is never one of the three counted.
+      const keep = { S: { you: [...S.you], them: [...S.them] }, E: { you: [...E.you], them: [...E.them] } };
+      layers("composite");
+      for (const who of ["you", "them"] as const) {
+        behind[who] = { s: S[who].slice(keep.S[who].length).reduce((m, e) => Math.max(m, e.strength), 0), e: E[who].slice(keep.E[who].length).reduce((m, e) => Math.max(m, e.strength), 0) };
+        S[who] = keep.S[who]; E[who] = keep.E[who];
+      }
+    }
     const side = (who: Who): FitSide => {
-      const s = combine(S[who]), e = combine(E[who]);
+      const base = combine(S[who]), eb = combine(E[who]);
+      const s = { ...base, value: 1 - (1 - base.value) * (1 - behind[who].s) }, e = { ...eb, value: 1 - (1 - eb.value) * (1 - behind[who].e) };
       return { value: 50 + 50 * s.value - 50 * e.value - 25 * s.value * e.value, support: s.value, effort: e.value, topSupport: s.top, topEffort: e.top };
     };
     const you = side("you"), them = side("them");
@@ -120,7 +132,17 @@ export function chartFitOf(scores: Scores, o: FitOptions = FIT_ALL): ChartFit {
   const have = (id: AreaId) => cards.some((c) => c.id === id);
   const evidenced = cards.filter((c) => !c.sparse);
   const limited = cards.length < CHART_FIT.minCards || !have("emotional") || !have("intellectual") || evidenced.length < 2;
-  const w = cards.reduce((t, c) => t + CHART_FIT.weights[c.id], 0);
-  const unrounded = Math.exp(cards.reduce((t, c) => t + CHART_FIT.weights[c.id] * Math.log(c.value + CHART_FIT.offset), 0) / w) - CHART_FIT.offset;
+  const unrounded = aggregate(cards, "geometric");
   return { version: CHART_FIT.version, overall: limited ? null : Math.round(unrounded), unrounded, limited, cards, coverage: scores.coverage.label };
+}
+
+export type Aggregation = "geometric" | "geometricNoSparse" | "weakness";
+/** A card is a well-supported weakness when it is below 50 on real evidence: at least two qualifying contacts, so a sparse card never triggers this. */
+export const wellSupportedWeakness = (c: FitCard) => !c.sparse && c.contacts >= 2 && c.value < 50;
+/** Combine the cards, on identical inputs: the weighted geometric mean (unrounded), with or without sparse cards, or with extra weight on a well-supported weakness in Emotional Compatibility or Communication. */
+export function aggregate(cards: FitCard[], mode: Aggregation, extra = 1.5): number {
+  const used = mode === "geometricNoSparse" ? cards.filter((c) => !c.sparse) : cards;
+  const wt = (c: FitCard) => CHART_FIT.weights[c.id] * (mode === "weakness" && (c.id === "emotional" || c.id === "intellectual") && wellSupportedWeakness(c) ? extra : 1);
+  const w = used.reduce((t, c) => t + wt(c), 0);
+  return Math.exp(used.reduce((t, c) => t + wt(c) * Math.log(c.value + CHART_FIT.offset), 0) / w) - CHART_FIT.offset;
 }

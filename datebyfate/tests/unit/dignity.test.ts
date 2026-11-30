@@ -121,7 +121,7 @@ describe("a contact between two charts", () => {
       // The hard form is optional: it is shown only when the chart gives a specific reason.
       expect([1, 2]).toContain(i.expressions!.length);
       expect(i.expressions![0]).toMatch(/^At Its Best: \S/);
-      if (i.expressions!.length === 2) expect(i.expressions![1]).toMatch(/^When This Gets Hard: \S/);
+      if (i.expressions!.length === 2) expect(i.expressions![1]).toMatch(/^(When This Gets Hard|When You Feel Unsure): \S/);
       for (const text of [i.body, i.lean!, i.basis, ...i.expressions!]) expect(text).not.toMatch(/[{}]|undefined|NaN|null|\s{2,}|\.\./);
       expect(i.body).toMatch(/^Chris’s \w+ is (conjunct|opposite|square|trine|sextile) your \w+\. What meets here is /);
       // The lean speaks of both people's planets.

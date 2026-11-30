@@ -111,10 +111,13 @@ export function coupleReport(you: Chart, them: Chart, name: string): CoupleRepor
       const hardReason = kind === "challenging" || (mine.strained && theirs.strained);
       const moons = yid === "moon" && tid === "moon" && asp.name === "conjunction";
       const same = signName(ylon) === signName(tlon);
+      // The Moon conjunction is the rapport. The member's own hard natal aspects to that Moon are the vulnerability, and only they open a second box.
+      const felt = moons ? (["saturn", "neptune", "pluto", "uranus", "mars"] as const).flatMap((b) => { const x = aspectBetween(you.bodies.moon.lon, you.bodies[b].lon, COUPLE_ORBS); return x && (x.name === "opposition" || x.name === "square") && x.orb <= 4 ? [{ b, orb: x.orb }] : []; }).sort((p, q) => p.orb - q.orb).slice(0, 2) : [];
+      const unsure = moons && mine.strained && felt.length ? `When You Feel Unsure: You and ${name} may understand each other’s feelings easily. When your ${felt.map((x) => `Moon–${POINT_NAMES[x.b]}`).join(" and ")} sensitivity is stirred, you may still worry about where you stand or hesitate to ask for reassurance. The emotional familiarity between you can help here. You might say, “I’m feeling a little unsure today. Can you tell me how you’re feeling about us?”` : null;
       lists[kind].push({
         title: moons ? "You Recognize Each Other’s Feelings" : `${name}’s ${POINT_NAMES[tid]} ${up(WORD[asp.name])} Your ${POINT_NAMES[yid]}`,
         body: moons ? `With ${same ? `both Moons in ${signName(ylon)} and` : "your Moons"} about ${asp.orb.toFixed(1)}° apart, you may recognize when the other person needs tenderness or reassurance. This is one of the ways you can help each other feel understood.` : note ? `${text.what} ${note}` : text.what,
-        expressions: hardReason ? [text.best, text.hard] : [text.best],
+        expressions: moons && unsure ? [text.best, unsure] : hardReason ? [text.best, text.hard] : [text.best],
         cases: true,
         // In the order of the title: their point, then yours, then which case that makes likelier.
         lean: `${theirs.sentence} ${mine.sentence} ${verdict.sentence}`,
