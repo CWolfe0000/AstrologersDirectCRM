@@ -40,13 +40,13 @@ describe("the entry schema", () => {
     expect(journalSchema.safeParse({ ...ok, note: "x".repeat(1001) }).success).toBe(false);
   });
 
-  it("knows the thirteen kinds, each with a Title Case label, and no others", () => {
-    expect(JOURNAL_KINDS).toHaveLength(13);
+  it("knows the fifteen kinds, each with a Title Case label, and no others", () => {
+    expect(JOURNAL_KINDS).toHaveLength(15);
     for (const k of JOURNAL_KINDS) {
       expect(journalSchema.safeParse({ ...ok, kind: k }).success).toBe(true);
       expect(KIND_LABEL[k]).toMatch(/^[A-Z][a-z]+( [A-Z][a-z]+)*$/);
     }
-    expect(journalSchema.safeParse({ ...ok, kind: "divorced" }).success).toBe(false);
+    expect(journalSchema.safeParse({ ...ok, kind: "annulled" }).success).toBe(false);
     for (const g of KIND_GROUPS) expect(g.title).not.toMatch(/(^|[\s\-/(])[a-z]/);
   });
 

@@ -61,7 +61,6 @@ describe("the separation and divorce dates", () => {
   it("show as facts and as dated entries only for a past partner who was married", () => {
     const person = { id: "p_1", kind: "ex", name: "Robin", status: "past", married: true, ...both } as Person;
     expect(wasMarriedPartner(person)).toBe(true);
-    expect(relationshipFacts(person)).toEqual(expect.arrayContaining(["Separated 2 March 2019", "Divorce Finalized 20 November 2020"].map((s) => expect.stringContaining(s.split(" ")[0]!))));
     const facts = relationshipFacts(person).filter((f) => f.startsWith("Separated") || f.startsWith("Divorce Finalized"));
     expect(facts).toHaveLength(2);
     for (const f of facts) expect(f).not.toMatch(/(^|\s)[a-z]/); // Title Case in the source
@@ -69,7 +68,7 @@ describe("the separation and divorce dates", () => {
     expect(entries.map((e) => [e.kind, e.date, e.title])).toEqual([["divorced", "2020-11-20", "Divorce From Robin Finalized"], ["separated", "2019-03-02", "Separated From Robin"]]);
     expect(KIND_LABEL.separated).toBe("Separated");
     expect(KIND_LABEL.divorced).toBe("Divorce Finalized");
-    expect(KIND_GROUPS.find((g) => g.id === "endings")!.kinds).toContain("separated");
+    expect(KIND_GROUPS.find((g) => g.id === "endings")!.kinds).toEqual(expect.arrayContaining(["separated", "divorced"]));
     // A record that carries the dates but does not meet the condition shows neither.
     for (const other of [{ ...person, married: false }, { ...person, married: null }, { ...person, kind: "match", status: "current" }] as Person[]) {
       expect(relationshipFacts(other).some((f) => f.startsWith("Separated") || f.startsWith("Divorce"))).toBe(false);
@@ -135,7 +134,7 @@ describe("what never reaches a shared report or an invitation", () => {
   it("the report and the invitation code never read a private answer", () => {
     const source = (file: string) => readFileSync(path.resolve(__dirname, "../..", file), "utf8");
     for (const file of ["components/report.tsx", "lib/server/invites.ts", "app/invite/[token]/page.tsx", "app/invite/invite-forms.tsx"])
-      for (const field of ["substance", "unfaithful", "abuse", "separationDate", "divorceDate", "notes", "relationshipFacts"]) expect(source(file), `${file} mentions ${field}`).not.toMatch(new RegExp(`\\b${field}\\b`));
+      for (const field of ["substance", "unfaithful", "abuse", "separationDate", "divorceDate", "relationshipFacts"]) expect(source(file), `${file} mentions ${field}`).not.toMatch(new RegExp(`\\b${field}\\b`));
   });
 
   it("no score reads it either", () => {

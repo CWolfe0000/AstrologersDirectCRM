@@ -162,7 +162,7 @@ export const KIND_GROUPS: KindGroup[] = [
   { id: "commitments", title: "Commitments", noun: "commitments", kinds: ["moved-in", "engaged", "married", "child"] },
   { id: "good", title: "Good Periods", noun: "good periods", kinds: ["good"] },
   { id: "hard", title: "Hard Periods", noun: "hard periods", kinds: ["hard"] },
-  { id: "endings", title: "Fights, Breaks And Endings", noun: "fights, breaks and endings", kinds: ["fight", "break", "separated", "ended"] },
+  { id: "endings", title: "Fights, Breaks And Endings", noun: "fights, breaks and endings", kinds: ["fight", "break", "separated", "divorced", "ended"] },
 ];
 
 export interface Coincidence {

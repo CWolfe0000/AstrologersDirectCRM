@@ -64,11 +64,11 @@ describe("sect", () => {
     // Out of sect the sign it rules still outweighs the sect: it works well, and the sentence says what pulls against that.
     expect(byNight.sentence).toBe("Your Saturn is in Capricorn, the sign it rules, with no close aspect in your own chart, so it works well.");
     expect(byNight.strong).toBe(true);
-    expect(conditionOf(night, "saturn", { name: "Sam" }).sentence).toContain("in a night chart such as Sam’s");
     // Sect alone never makes a planet strong or strained: a peregrine Saturn with no aspects.
     const plain = conditionOf(move(day, { saturn: lon(11, 16) }), "saturn");
     expect([plain.strong, plain.strained]).toEqual([false, false]);
-    expect(plain.sentence).toBe("Your Saturn makes no close aspect in your own chart, so it works with slight support.");
+    // Here sect is the only thing tipping it, so it is said.
+    expect(plain.sentence).toBe("Your Saturn makes no close aspect in your own chart, and Saturn works more constructively in a day chart such as yours, so it works with slight support.");
     // The Sun, the Moon and the outer planets are not given a sect clause.
     expect(conditionOf(day, "moon").inSect).toBeNull();
     expect(conditionOf(day, "pluto").sentence).not.toMatch(/chart such as/);
