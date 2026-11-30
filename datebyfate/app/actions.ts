@@ -14,6 +14,7 @@ import { ownPattern, placementsOf, type OwnPattern, type Placement } from "@/lib
 import { consumeResetToken, createSession, destroySession, hashPassword, issueResetToken, passwordProblem, rateLimit, requireUser, verifyPassword } from "@/lib/server/auth";
 import { billingConfigured, cancelSubscriptionNow, checkoutUrl, portalUrl } from "@/lib/server/billing";
 import { chartFor } from "@/lib/server/charts";
+import { revalidateMoonChoice } from "@/lib/server/moon-day";
 import { newId } from "@/lib/server/crypto";
 import { db, schema } from "@/lib/server/db";
 import { env } from "@/lib/server/env";
@@ -133,7 +134,9 @@ async function savePersonFrom(kind: PersonKind, form: FormData): Promise<FormSta
   const parsed = personFromForm(form);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check the details." };
   try {
-    return await savePerson(user.id, kind, parsed.data, String(form.get("id") ?? "") || undefined);
+    // A selected Moon sign is only kept when it is one of the two the Moon was in on that local birth day.
+    const data = { ...parsed.data, moonChoice: revalidateMoonChoice(parsed.data.birth, parsed.data.moonChoice) };
+    return await savePerson(user.id, kind, data, String(form.get("id") ?? "") || undefined);
   } catch (e) {
     return { error: (e as Error).message };
   }

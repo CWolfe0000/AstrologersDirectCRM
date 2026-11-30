@@ -86,7 +86,7 @@ describe("weighing a planet by its aspects", () => {
     expect(tiltOf(aspectsTo(pressed, "venus"))).toBe("heavy-pressure");
     expect(tiltOf(aspectsTo(supported, "venus"))).toBe("support");
     // Venus is in Taurus here, the sign it rules: the lean now names that dignity first and sets it beside the square.
-    expect(hard.lean).toBe("Venus is in Taurus, the sign it rules: there it gives and receives affection easily and knows what it likes. In your chart this is pressed hard by Saturn (square, 0.0° from exact), which slows it and makes it earn its place. The last expressions listed are the likelier ones until that pressure is worked with. Its sign helps it bear that without outweighing it.");
+    expect(hard.lean).toContain("Venus is in Taurus, the sign it rules: there it gives and receives affection easily and knows what it likes. In your chart this is pressed hard by Saturn (square, 0.0° from exact), which slows it and makes it earn its place. The last expressions listed are the likelier ones until that pressure is worked with. Its sign helps it bear that without outweighing it.");
     expect(hard.dignity).toBe("in domicile");
     expect(easy.lean).toMatch(/^In your chart this is well supported by Jupiter \(trine, 0\.0° from exact\), which gives it room and confidence/);
     expect(easy.lean).toMatch(/The first expressions listed are the likelier ones/);

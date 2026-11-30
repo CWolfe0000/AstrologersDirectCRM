@@ -67,11 +67,9 @@ export default async function Account({ searchParams }: { searchParams: Promise<
           <>
             <p className="mt-2 font-medium">{alertsOn ? `Alerts are on. They go to ${user.email}.` : "Alerts are off."}</p>
             <AlertsForm on={alertsOn} />
-            <p className="mt-5 text-ink-2">You can also put your romance windows and the exact dates of your romance transits for the next 12 months into your own calendar.</p>
-            <a href="/api/calendar" className="btn-ghost mt-3">Add To My Calendar</a>
           </>
         ) : (
-          <p className="mt-2 text-ink-2">Email alerts and the calendar export come with a subscription.</p>
+          <p className="mt-2 text-ink-2">Email alerts come with a subscription.</p>
         )}
       </section>
 

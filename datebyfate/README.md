@@ -44,7 +44,7 @@ npm run test:e2e                           # full walk-through in a browser (nee
 5. **Birthplaces.** The built-in list has about 7,300 cities. Set `GEONAMES_USERNAME` (free account) to search every town.
 6. **Hosting.** On Vercel set the project's root directory to `datebyfate`; `npm run vercel-build` downloads the ephemeris files and migrates the production database.
 
-## Alerts And Calendar Export
+## Email Alerts
 
 Subscribers can turn on Email Alerts on the account page. Once a day Vercel Cron (`vercel.json`, 06:00 UTC) calls `GET /api/cron/alerts`, which sends each of them one plain-text digest when a romance window opens, or a transit to the Sun, Moon or Ascendant axis or one that counts toward romance is exact, in the next seven days. A member gets at most one digest in seven days and no item twice (`users.alertedThrough`); the rules are in `lib/server/alerts.ts`.
 
@@ -53,7 +53,6 @@ Subscribers can turn on Email Alerts on the account page. Once a day Vercel Cron
 - `APP_URL` is used for the links in the email.
 - Run it by hand: `curl -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/cron/alerts"`. The answer counts the members looked at: `{"members":3,"sent":1,"quiet":1,"skipped":1,"failed":0}`.
 
-`GET /api/calendar` (signed in, subscribers) downloads `datebyfate.ics`: all-day events for the romance windows and the exact dates of romance transits in the next 12 months. `?who=<person id>` gives the calendar of someone in the member's People list. `lib/ics.ts` writes the iCalendar text.
 
 ## Where things are
 

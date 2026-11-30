@@ -83,7 +83,6 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
         <Link href={href(person.id, startYear - 4)} className="btn-ghost">Earlier</Link>
         {year !== null && <Link href={href(person.id, null)} className="btn-ghost">Today</Link>}
         <Link href={href(person.id, startYear + 4)} className="btn-ghost">Later</Link>
-        {user.premium && <a href={other ? `/api/calendar?who=${person.id}` : "/api/calendar"} className="btn-ghost">Add To My Calendar</a>}
         <Link href="/app/journal#add" className="btn-primary">Add To Journal</Link>
       </PageHeader>
 
@@ -288,7 +287,7 @@ function InChart({ condition, whose }: { condition: TransitCondition; whose: str
   return (
     <div className="mt-2 rounded-lg bg-canvas px-3 py-2">
       <p className="heading text-[12px] font-semibold text-ink">In {whose} Chart</p>
-      {[...periodLines(condition), condition.natal].map((line) => <p key={line} className="mt-1 text-[13.5px] text-ink-2">{line}</p>)}
+      {[...periodLines(condition), condition.brief].map((line) => <p key={line} className="mt-1 text-[13.5px] text-ink-2">{line}</p>)}
     </div>
   );
 }

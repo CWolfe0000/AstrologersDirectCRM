@@ -27,6 +27,45 @@ export interface ExtraPoints {
   vertex?: { lon: number };
 }
 
+/**
+ * A Moon sign the member chose for someone whose birth time is unknown, on a day the Moon changed
+ * sign. Kept apart from the recorded birth details. `date` and `tz` are the birth date and zone the
+ * choice was made for: when either changes, the choice no longer applies until it is made again.
+ */
+export interface MoonChoice {
+  /** 0 Aries … 11 Pisces, or null for "I’m Not Sure". */
+  sign: number | null;
+  date: string;
+  tz: string;
+}
+
+/**
+ * What is known about the Moon in a birth chart.
+ * - "calculated": the sign follows from the birth data (a known time, or a day the Moon spent in one sign).
+ * - "selected": no birth time, the Moon changed sign that day, and the member chose one of the two signs.
+ * - "uncertain": no birth time, the Moon changed sign that day, and nothing is chosen.
+ */
+export interface ChartMoon {
+  source: "calculated" | "selected" | "uncertain";
+  /** The sign to read at sign level (0 Aries … 11 Pisces); null when uncertain. */
+  sign: number | null;
+  /** Every sign the Moon was in during the local birth day, in order of occurrence. */
+  possible: number[];
+  /**
+   * The Moon's longitude at the start and the end of the time compatible with what is known: one
+   * point with a birth time, the whole local day without one, the chosen sign's part of the day
+   * with a selected sign. The Moon only moves forward, so the interval runs from `from` to `to`
+   * (and may pass 360°). Anything that depends on the Moon's degree has to hold across all of it.
+   */
+  from: number;
+  to: number;
+  /** The instants (ISO) that bound that time. */
+  fromUtc: string;
+  toUtc: string;
+  /** The instant (ISO, to the second) the Moon changed sign during the local birth day, when it did. */
+  ingress?: string;
+}
+
 export interface Chart {
   /** Longitude and daily speed of each body. */
   bodies: Record<BodyId, { lon: number; speed: number }>;
@@ -34,6 +73,13 @@ export interface Chart {
   houses: { cusps: number[]; asc: number; mc: number } | null;
   /** True when the Moon stays in one sign for the whole birth day (always true with a known time). */
   moonSignCertain: boolean;
+  /**
+   * The Moon's sign, where it comes from and the interval of degrees it may occupy. Present on birth
+   * charts (lib/server/charts.ts); absent on the composite and the sky today. A selected sign does
+   * NOT make `moonSignCertain` true: that flag keeps gating everything that reads the Moon's degree
+   * (aspects, orbs, scores). For sign-level reading use `moonSignKnown` / `moonSignOf` (lib/astro/moon-day.ts).
+   */
+  moon?: ChartMoon;
   /**
    * Chiron, Juno and (with a birth time) the Vertex. Kept apart from `bodies` so that everything
    * that walks the ten planets and the node is unchanged. Absent on charts that are not a birth

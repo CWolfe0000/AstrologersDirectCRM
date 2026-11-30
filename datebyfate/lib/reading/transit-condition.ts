@@ -36,6 +36,8 @@ export interface TransitCondition {
   /** The planet's natal condition, as `conditionOf` gives it. */
   condition: Condition;
   natal: string;
+  /** The natal condition in one short sentence, for places that list many transits (the Timeline). */
+  brief: string;
   /** "" when the planet is not Jupiter or Saturn, or is peregrine in the sign it is passing through. */
   sky: string;
   /** "" when the planet and the point are not in aspect in the birth chart. */
@@ -177,7 +179,11 @@ export function transitCondition(chart: Chart, planet: BodyId, target: { id: str
     break;
   }
 
-  return { condition, natal, sky, familiar, yearLord, weight };
+  const subjectP = `${name ? `${name}’s` : "Your"} ${P}`;
+  const brief = condition.strong ? `${subjectP} works well in ${whose} own chart, so it is a resource here.`
+    : condition.strained ? `${subjectP} works under strain in ${whose} own chart, so this transit can bring its familiar difficulty.`
+      : `${subjectP} works unevenly in ${whose} own chart: a resource at its best, a familiar difficulty under strain.`;
+  return { condition, natal, brief, sky, familiar, yearLord, weight };
 }
 
 /** The lines that belong to one period, most significant first. The natal line is the same for every period of a planet, so it is shown once, apart. */

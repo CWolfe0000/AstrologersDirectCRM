@@ -1,14 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Birth } from "@/lib/astro/types";
+import type { Birth, MoonChoice as SavedMoonChoice } from "@/lib/astro/types";
+import { MoonChoice } from "./moon-choice";
 import { PlacePicker, type Place } from "./place-picker";
 
 /**
  * Date, time and place of birth. Renders plain form fields (date, time,
  * timeUnknown, place, lat, lon, tz) and reports the current value upward.
+ *
+ * With `moon` set (the member's own details and the partner form), a birth with no time also shows
+ * the Moon sign for that local day, or the choice between two (field `moonSign`, components/moon-choice.tsx).
+ * `moon.initial` is the choice already saved for this person, if any.
  */
-export function BirthFields({ initial, who, onChange }: { initial?: Birth | null; who: "you" | "them"; onChange?: (b: Birth | null) => void }) {
+export function BirthFields({ initial, who, onChange, moon }: { initial?: Birth | null; who: "you" | "them"; onChange?: (b: Birth | null) => void; moon?: { initial?: SavedMoonChoice | null } }) {
   const [date, setDate] = useState(initial?.date ?? "");
   const [time, setTime] = useState(initial?.time ?? "");
   const [unknown, setUnknown] = useState(initial ? !initial.time : false);
@@ -46,6 +51,7 @@ export function BirthFields({ initial, who, onChange }: { initial?: Birth | null
             : "That’s fine, most people don’t know. We’ll leave out their Moon contacts and rising sign and use everything else."}
         </p>
       )}
+      {unknown && moon && <MoonChoice date={date} tz={place?.tz ?? null} who={who} initial={moon.initial} />}
     </div>
   );
 }

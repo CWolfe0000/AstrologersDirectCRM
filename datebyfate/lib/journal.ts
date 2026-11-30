@@ -9,12 +9,12 @@ import type { PointId } from "./astro/types";
  * no ephemeris): lib/server/journal.ts stores the entries and reads the chart of each day.
  */
 
-export const JOURNAL_KINDS = ["met", "began", "moved-in", "engaged", "married", "child", "good", "hard", "fight", "break", "reunion", "ended", "other"] as const;
+export const JOURNAL_KINDS = ["met", "began", "moved-in", "engaged", "married", "child", "good", "hard", "fight", "break", "reunion", "separated", "divorced", "ended", "other"] as const;
 export type JournalKind = (typeof JOURNAL_KINDS)[number];
 
 export const KIND_LABEL: Record<JournalKind, string> = {
   met: "Met", began: "Began", "moved-in": "Moved In", engaged: "Engaged", married: "Married", child: "Child", good: "Good Period",
-  hard: "Hard Period", fight: "Fight", break: "Break", reunion: "Reunion", ended: "Ended", other: "Other",
+  hard: "Hard Period", fight: "Fight", break: "Break", reunion: "Reunion", separated: "Separated", divorced: "Divorce Finalized", ended: "Ended", other: "Other",
 };
 
 export const MAX_ENTRIES = 500;
@@ -67,15 +67,19 @@ export function journalFromForm(form: FormData) {
 
 /* ---------- Stored entries and the dates already on People records ---------- */
 
-type DatedPerson = { id: string; kind: string; name: string; metDate?: string | null; startDate?: string | null; endDate?: string | null; movedInDate?: string | null; marriedDate?: string | null };
+type DatedPerson = { id: string; kind: string; name: string; married?: boolean | null; metDate?: string | null; startDate?: string | null; endDate?: string | null; movedInDate?: string | null; marriedDate?: string | null; separationDate?: string | null; divorceDate?: string | null };
 
-const DERIVED: [keyof Pick<DatedPerson, "metDate" | "startDate" | "endDate" | "movedInDate" | "marriedDate">, JournalKind, (name: string) => string][] = [
+const DERIVED: [keyof Pick<DatedPerson, "metDate" | "startDate" | "endDate" | "movedInDate" | "marriedDate" | "separationDate" | "divorceDate">, JournalKind, (name: string) => string][] = [
   ["metDate", "met", (n) => `Met ${n}`],
   ["startDate", "began", (n) => `Began With ${n}`],
   ["movedInDate", "moved-in", (n) => `Moved In With ${n}`],
   ["marriedDate", "married", (n) => `Married ${n}`],
+  ["separationDate", "separated", (n) => `Separated From ${n}`],
+  ["divorceDate", "divorced", (n) => `Divorce From ${n} Finalized`],
   ["endDate", "ended", (n) => `Ended With ${n}`],
 ];
+/** The separation and divorce dates only count for a past partner the member was married to. */
+const MARRIED_PAST_ONLY = new Set<string>(["separationDate", "divorceDate"]);
 
 /** The id of a derived entry: stable, and never the id of a stored one (those start "j_"). */
 export const derivedId = (personId: string, kind: JournalKind) => `p-${personId}-${kind}`;
@@ -91,6 +95,7 @@ export function mergeEntries(stored: (JournalData & { id: string })[], people: D
   for (const p of people) {
     if (p.kind === "self") continue;
     for (const [field, kind, title] of DERIVED) {
+      if (MARRIED_PAST_ONLY.has(field) && !(p.kind === "ex" && p.married === true)) continue;
       const date = p[field];
       if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || taken.has(`${date}|${kind}`)) continue;
       taken.add(`${date}|${kind}`);
@@ -157,7 +162,7 @@ export const KIND_GROUPS: KindGroup[] = [
   { id: "commitments", title: "Commitments", noun: "commitments", kinds: ["moved-in", "engaged", "married", "child"] },
   { id: "good", title: "Good Periods", noun: "good periods", kinds: ["good"] },
   { id: "hard", title: "Hard Periods", noun: "hard periods", kinds: ["hard"] },
-  { id: "endings", title: "Fights, Breaks And Endings", noun: "fights, breaks and endings", kinds: ["fight", "break", "ended"] },
+  { id: "endings", title: "Fights, Breaks And Endings", noun: "fights, breaks and endings", kinds: ["fight", "break", "separated", "ended"] },
 ];
 
 export interface Coincidence {

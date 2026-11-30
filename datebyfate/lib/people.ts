@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Birth } from "./astro/types";
+import type { Birth, MoonChoice } from "./astro/types";
 
 export type PersonKind = "self" | "ex" | "match";
 
@@ -9,6 +9,9 @@ export type Status = "current" | "past" | "new";
 export type Unfaithful = "no" | "me" | "them" | "both" | "unsure";
 export type Abuse = "no" | "toward-me" | "toward-them" | "both" | "unsure";
 export const UNFAITHFUL_LABEL: Record<Unfaithful, string> = { no: "No", me: "I Was", them: "They Were", both: "Both Of Us", unsure: "Not Sure" };
+/** Whether alcohol or other substance use caused problems in the relationship. Private, user-reported context. */
+export type Substance = "yes" | "no" | "unsure" | "prefer-not";
+export const SUBSTANCE_LABEL: Record<Substance, string> = { yes: "Yes", no: "No", unsure: "Not Sure", "prefer-not": "Prefer Not To Say" };
 export const ABUSE_LABEL: Record<Abuse, string> = { no: "No", "toward-me": "Yes, Toward Me", "toward-them": "Yes, Toward Them", both: "Yes, Both Ways", unsure: "Not Sure" };
 
 export interface PersonData {
@@ -32,16 +35,34 @@ export interface PersonData {
   /** The day you moved in together and the day you married, when the answer to each was yes and the date is remembered. */
   movedInDate?: string | null;
   marriedDate?: string | null;
+  /**
+   * For a past partner the member was married to: the day they separated and the day the divorce was
+   * finalized. Optional and independent of each other and of `endDate`, which stays its own field.
+   * Saved only while the status is past partner and the answer to "Were You Married?" is yes.
+   */
+  separationDate?: string | null;
+  divorceDate?: string | null;
   /** Whether you broke up and got back together at least once. */
   onOff?: boolean | null;
   /** Whether either of you was unfaithful. */
   unfaithful?: Unfaithful | null;
   /** Whether there was abuse of any kind, and toward whom. */
   abuse?: Abuse | null;
+  /**
+   * Whether alcohol or other substance use caused problems. Unanswered by default. Private,
+   * user-reported context: never an input to a chart-derived score, never on a shared report or an invitation.
+   */
+  substance?: Substance | null;
   /** Anything else worth remembering, in the member's own words. */
   notes?: string | null;
   /** Where the two of you first met in person: the relationship’s chart is cast for this place. */
   met?: Home | null;
+  /**
+   * The Moon sign the member selected for a birth with no recorded time, on a day the Moon changed
+   * sign. Kept apart from `birth`; dropped when a birth time is known, and it stops applying when the
+   * birth date or zone changes (lib/astro/moon-day.ts).
+   */
+  moonChoice?: MoonChoice | null;
   /** The member only: where they live now, for planetary hours. */
   home?: Home | null;
 }
@@ -104,31 +125,51 @@ export const personSchema = z
     ending: z.enum(["me", "them", "mutual"]).nullish(),
     movedInDate: pastDate,
     marriedDate: pastDate,
+    separationDate: pastDate,
+    divorceDate: pastDate,
     onOff: yesNo,
     unfaithful: z.enum(["no", "me", "them", "both", "unsure"]).nullish(),
     abuse: z.enum(["no", "toward-me", "toward-them", "both", "unsure"]).nullish(),
+    substance: z.enum(["yes", "no", "unsure", "prefer-not"]).nullish(),
+    moonChoice: z.object({ sign: z.number().int().min(0).max(11).nullable(), date: z.string(), tz: z.string() }).nullish(),
     notes: z.string().trim().max(1000, "Keep the note under 1,000 characters.").nullish(),
     met: birthSchema.pick({ place: true, lat: true, lon: true, tz: true }).nullish(),
   })
   .refine((p) => !p.startDate || !p.endDate || p.endDate >= p.startDate, { message: "The end date is before the date it began.", path: ["endDate"] })
   .refine((p) => !p.metDate || !p.startDate || p.startDate >= p.metDate, { message: "The date it began is before the date you met.", path: ["startDate"] });
 
-/** Reads the fields of the person form (components/person-form.tsx). */
+/**
+ * The Moon choice of a birth form (field `moonSign`: "" for nothing chosen, "unsure", or a sign
+ * number 0–11), tied to the birth date and zone it was made for. Null with a known birth time.
+ * Whether the sign is really one of that day's two is checked on the server (lib/server/moon-day.ts).
+ */
+export function moonChoiceFromForm(form: FormData, birth: { date: string; time: string | null; tz: string }): MoonChoice | null {
+  const raw = String(form.get("moonSign") ?? "");
+  if (birth.time || !raw) return null;
+  if (raw === "unsure") return { sign: null, date: birth.date, tz: birth.tz };
+  return /^(\d|1[01])$/.test(raw) ? { sign: Number(raw), date: birth.date, tz: birth.tz } : null;
+}
+
+/** Reads the fields of the person form (components/forms.tsx). */
 export function personFromForm(form: FormData) {
   const date = (k: string) => (form.get(k) ? String(form.get(k)) : null);
   const yn = (k: string) => (form.get(k) === "yes" ? true : form.get(k) === "no" ? false : null);
   const yearOf = (d: string | null) => (d ? Number(d.slice(0, 4)) : null);
   const time = String(form.get("time") ?? "");
+  const birth = {
+    date: String(form.get("date") ?? ""),
+    time: form.get("timeUnknown") || !time ? null : time,
+    place: String(form.get("place") ?? ""),
+    lat: Number(form.get("lat") ?? NaN),
+    lon: Number(form.get("lon") ?? NaN),
+    tz: String(form.get("tz") ?? ""),
+  };
+  // The separation and divorce dates belong to a past partner the member was married to, and to nobody else.
+  const wasMarried = form.get("status") === "past" && yn("married") === true;
   return personSchema.safeParse({
     name: String(form.get("name") ?? ""),
-    birth: {
-      date: String(form.get("date") ?? ""),
-      time: form.get("timeUnknown") || !time ? null : time,
-      place: String(form.get("place") ?? ""),
-      lat: Number(form.get("lat") ?? NaN),
-      lon: Number(form.get("lon") ?? NaN),
-      tz: String(form.get("tz") ?? ""),
-    },
+    birth,
+    moonChoice: moonChoiceFromForm(form, birth),
     status: form.get("status") || null,
     metDate: date("metDate"),
     startDate: date("startDate"),
@@ -143,9 +184,12 @@ export function personFromForm(form: FormData) {
     // A date is kept only when the answer to its question is yes.
     movedInDate: yn("livedTogether") ? date("movedInDate") : null,
     marriedDate: yn("married") ? date("marriedDate") : null,
+    separationDate: wasMarried ? date("separationDate") : null,
+    divorceDate: wasMarried ? date("divorceDate") : null,
     onOff: yn("onOff"),
     unfaithful: form.get("unfaithful") || null,
     abuse: form.get("abuse") || null,
+    substance: form.get("substance") || null,
     notes: form.get("notes") ? String(form.get("notes")) : null,
     met: form.get("metPlace") ? { place: String(form.get("metPlace")), lat: Number(form.get("metLat")), lon: Number(form.get("metLon")), tz: String(form.get("metTz")) } : null,
   });

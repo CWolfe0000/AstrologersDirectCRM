@@ -230,6 +230,8 @@ export interface ExFacts {
   onOff?: boolean | null;
   unfaithful?: "no" | "me" | "them" | "both" | "unsure" | null;
   abuse?: "no" | "toward-me" | "toward-them" | "both" | "unsure" | null;
+  /** Private, user-reported: counted plainly for the member only, never scored and never shared. */
+  substance?: "yes" | "no" | "unsure" | "prefer-not" | null;
 }
 
 /** Patterns that need no astrology: ages, lengths, endings. */
@@ -298,6 +300,12 @@ export function plainFacts(yourBirthDate: string, exes: ExFacts[]): string[] {
     const toMe = abuse.filter((e) => e.abuse === "toward-me" || e.abuse === "both").length;
     const toThem = abuse.filter((e) => e.abuse === "toward-them" || e.abuse === "both").length;
     out.push(toMe + toThem === 0 ? `There was no abuse in any of the ${abuse.length} you answered for.` : `There was abuse in ${abuse.filter((e) => e.abuse !== "no").length} of ${abuse.length}: toward you in ${toMe}, toward them in ${toThem}.`);
+  }
+  // Counted only among the relationships answered yes or no: "not sure" and "prefer not to say" are left out.
+  const substance = exes.filter((e) => e.substance === "yes" || e.substance === "no");
+  if (substance.length >= 2) {
+    const yes = substance.filter((e) => e.substance === "yes").length;
+    out.push(yes === 0 ? `Alcohol or other substance use caused no problems in any of the ${substance.length} you answered for.` : `Alcohol or other substance use caused problems in ${yes} of ${substance.length}.`);
   }
   const endings = exes.filter((e) => e.ending);
   if (endings.length >= 2) {

@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
 import type { FormState } from "@/app/actions";
-import type { Birth } from "@/lib/astro/types";
+import type { Birth, MoonChoice } from "@/lib/astro/types";
 import type { Person, Status } from "@/lib/people";
 import { BirthFields } from "./birth-fields";
 import { PlacePicker, type Place } from "./place-picker";
@@ -58,7 +58,7 @@ export const stashBirth = (b: Birth) => {
 };
 
 /** Your own birth details. */
-export function SelfForm({ action, initial, name: savedName, submit }: { action: Action; initial?: Birth | null; name?: string; submit: string }) {
+export function SelfForm({ action, initial, name: savedName, submit, moonChoice }: { action: Action; initial?: Birth | null; name?: string; submit: string; /** The Moon sign already selected for a birth with no time (the saved record's `moonChoice`). */ moonChoice?: MoonChoice | null }) {
   const [state, formAction] = useActionState(action, undefined);
   const [name, setName] = useState(savedName ?? "");
   const [prefill, setPrefill] = useState<Birth | null | undefined>(initial ?? undefined);
@@ -81,7 +81,7 @@ export function SelfForm({ action, initial, name: savedName, submit }: { action:
           <p className="mt-1.5 text-sm text-muted">How DateByFate addresses you, and the name an invited partner sees.</p>
         </div>
       )}
-      <BirthFields who="you" initial={prefill} />
+      <BirthFields who="you" initial={prefill} moon={{ initial: moonChoice }} />
       <Notice state={state} />
       <Submit>{submit}</Submit>
     </form>
@@ -118,7 +118,8 @@ export function PersonForm({ action, status: firstStatus, initial, submit }: { a
     metDate: initial?.metDate ?? "", startDate: initial?.startDate ?? "", endDate: initial?.endDate ?? "", ending: initial?.ending ?? "",
     stayedFriends: yn(initial?.stayedFriends), children: yn(initial?.children), livedTogether: yn(initial?.livedTogether), married: yn(initial?.married),
     movedInDate: initial?.movedInDate ?? "", marriedDate: initial?.marriedDate ?? "", onOff: yn(initial?.onOff),
-    unfaithful: (initial?.unfaithful ?? "") as string, abuse: (initial?.abuse ?? "") as string, notes: initial?.notes ?? "",
+    separationDate: initial?.separationDate ?? "", divorceDate: initial?.divorceDate ?? "",
+    unfaithful: (initial?.unfaithful ?? "") as string, abuse: (initial?.abuse ?? "") as string, substance: (initial?.substance ?? "") as string, notes: initial?.notes ?? "",
   });
   const pick = (k: keyof typeof extra) => (v: string) => setExtra((x) => ({ ...x, [k]: v }));
   const [met, setMet] = useState<Place | null>(initial?.met ?? null);
@@ -126,7 +127,7 @@ export function PersonForm({ action, status: firstStatus, initial, submit }: { a
   const today = new Date().toISOString().slice(0, 10);
   const past = status === "past";
   const YES_NO: [string, string][] = [["yes", "Yes"], ["no", "No"]];
-  const dateField = (n: "metDate" | "startDate" | "endDate" | "movedInDate" | "marriedDate", label: string) => (
+  const dateField = (n: "metDate" | "startDate" | "endDate" | "movedInDate" | "marriedDate" | "separationDate" | "divorceDate", label: string) => (
     <div key={n}>
       <label className="label" htmlFor={n}>{label}</label>
       <input id={n} name={n} type="date" min="1940-01-01" max={today} className="input" value={extra[n]} onChange={set(n)} />
@@ -148,7 +149,7 @@ export function PersonForm({ action, status: firstStatus, initial, submit }: { a
         <input id="person-name" name="name" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} className="input" autoComplete="off" aria-describedby="person-name-hint" />
         <p id="person-name-hint" className="mt-1.5 text-sm text-muted">Only you see this. A nickname or initial is enough.</p>
       </div>
-      <BirthFields who="them" initial={initial?.birth} />
+      <BirthFields who="them" initial={initial?.birth} moon={{ initial: initial?.moonChoice }} />
       <div className="border-t border-line pt-5">
         <PlacePicker value={met} onChange={setMet} label="Where You First Met In Person (Optional)" />
         <p className="-mt-1 text-sm text-muted">The chart of the relationship itself is cast for this place. Leave it empty if you are not sure.</p>
@@ -179,6 +180,13 @@ export function PersonForm({ action, status: firstStatus, initial, submit }: { a
             {extra.livedTogether === "yes" && <div className="sm:w-1/2">{dateField("movedInDate", "Day You Moved In (If You Remember)")}</div>}
             <Pick name="married" question={past ? "Were You Married?" : "Are You Married?"} options={[["yes", "Yes"], ["no", "No, Not Applicable"]]} value={extra.married} onChange={pick("married")} />
             {extra.married === "yes" && <div className="sm:w-1/2">{dateField("marriedDate", "Date Of Marriage (If You Remember)")}</div>}
+            {/* Only for a past partner you were married to. Either may be left blank; the day it ended stays its own field above. */}
+            {past && extra.married === "yes" && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                {dateField("separationDate", "Date Of Separation")}
+                {dateField("divorceDate", "Date Divorce Was Finalized")}
+              </div>
+            )}
             <Pick name="children" question="Do You Have Children Together?" options={YES_NO} value={extra.children} onChange={pick("children")} />
           </fieldset>
         )}
@@ -192,6 +200,7 @@ export function PersonForm({ action, status: firstStatus, initial, submit }: { a
             {!past && (extra.abuse === "toward-me" || extra.abuse === "both") && (
               <p className="rounded-lg bg-warn-50 px-4 py-3 text-[13px] text-ink-2">If you are not safe, please talk to someone you trust or a local support service. Nothing in a chart is a reason to stay.</p>
             )}
+            <Pick name="substance" question={past ? "Did Alcohol Or Other Substance Use Cause Problems In This Relationship?" : "Has Alcohol Or Other Substance Use Caused Problems In This Relationship?"} hint="Private to you. It is never used in a score and never appears on a shared report or an invitation." options={[["yes", "Yes"], ["no", "No"], ["unsure", "Not Sure"], ["prefer-not", "Prefer Not To Say"]]} value={extra.substance} onChange={pick("substance")} />
           </fieldset>
         )}
 

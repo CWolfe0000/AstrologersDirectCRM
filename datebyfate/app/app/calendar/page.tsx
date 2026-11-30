@@ -26,7 +26,6 @@ export default async function Timing() {
   return (
     <div>
       <PageHeader title="Calendar" subtitle="What is working on the relationship side of your chart over the next 12 months. Each period is a question put to you, with a task and a trap. None of it says what will happen.">
-        {user.premium && <a href="/api/calendar" className="btn-ghost">Add To My Calendar</a>}
       </PageHeader>
       <div className="grid gap-5 xl:grid-cols-[minmax(0,520px)_1fr]">
         <div className="card self-start">

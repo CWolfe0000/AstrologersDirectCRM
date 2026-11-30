@@ -1,7 +1,6 @@
 import "server-only";
 import { and, eq, isNull } from "drizzle-orm";
 import { formatDate } from "@/lib/format";
-import type { IcsEvent } from "@/lib/ics";
 import { isPremium } from "./auth";
 import { chartFor } from "./charts";
 import { db, schema } from "./db";
@@ -164,32 +163,3 @@ export async function setAlertsEnabled(userId: string, on: boolean) {
   await db().update(schema.users).set({ alertsEmail: on }).where(eq(schema.users.id, userId));
 }
 
-/**
- * The calendar export: an all-day event across each romance window, and one on each exact date of a
- * transit that counts toward romance. Nothing that ended before `from`. `key` (the person's id) keeps
- * the UIDs of two people's calendars apart; `name` is put in front of each summary for someone other
- * than the member.
- */
-export function calendarEvents(timeline: Pick<Timeline, "windows" | "events">, opts: { key: string; from: Date; name?: string }): IcsEvent[] {
-  const today = Date.UTC(opts.from.getUTCFullYear(), opts.from.getUTCMonth(), opts.from.getUTCDate());
-  const label = (summary: string) => (opts.name ? `${opts.name}: ${summary}` : summary);
-  const out: IcsEvent[] = [];
-  for (const w of timeline.windows) {
-    if (w.to.getTime() < today) continue;
-    out.push({
-      uid: `window:${w.from.toISOString().slice(0, 7)}:${opts.key}@datebyfate`,
-      start: w.from,
-      end: w.to,
-      summary: label(`Romance Window (${STRENGTH_NAME[w.strength]})`),
-      description: [w.summary, ...w.factors.map((f) => `${f.title}. ${f.body}`)].join("\n\n"),
-    });
-  }
-  for (const e of timeline.events) {
-    if (e.technique !== "transit" || e.romance < 1) continue;
-    for (const exact of e.exact) {
-      if (exact.getTime() < today) continue;
-      out.push({ uid: `transit:${e.mover}:${e.aspect}:${e.target}:${exact.toISOString().slice(0, 10)}:${opts.key}@datebyfate`, start: exact, summary: label(`${e.title} (Exact)`), description: e.body });
-    }
-  }
-  return out.sort((a, b) => a.start.getTime() - b.start.getTime() || a.uid.localeCompare(b.uid));
-}

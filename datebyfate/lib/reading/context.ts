@@ -53,6 +53,8 @@ export interface AspectContext {
    * `tiltOf` reads the two together.
    */
   dignity?: PlanetDignity;
+  /** For Jupiter, Saturn, Venus and Mars in a chart with a birth time: whether the planet is of the chart's sect. */
+  sect?: { inSect: boolean; kind: "day" | "night" };
 }
 
 /** A planet's essential dignity in one chart, with the planet it is in mutual reception with, if any. */
@@ -187,7 +189,9 @@ export function aspectsTo(chart: Chart, point: BodyId): AspectContext {
     }
   detail.sort((a, b) => b.weight - a.weight);
   const sum = (hard: boolean) => detail.filter((d) => d.hard === hard).reduce((t, d) => t + d.weight, 0);
-  Object.defineProperties(out, { detail: { value: detail }, pressure: { value: sum(true) }, support: { value: sum(false) }, dignity: { value: planetDignity(chart, point) ?? undefined } });
+  const ofSect = SECT_PLANETS.has(point) ? inSect(chart, point) : null;
+  const kind = sectOf(chart)?.sect;
+  Object.defineProperties(out, { detail: { value: detail }, pressure: { value: sum(true) }, support: { value: sum(false) }, dignity: { value: planetDignity(chart, point) ?? undefined }, sect: { value: ofSect === null || !kind ? undefined : { inSect: ofSect, kind } } });
   return out;
 }
 
@@ -270,7 +274,9 @@ function tiltFrom(pressure: number, support: number): Tilt {
 /** The summed weight on each side: the aspects a planet receives and its essential dignity together. */
 export function weightsOf(ctx: AspectContext): { pressure: number; support: number } {
   const t = totals(ctx), d = dignityWeights(ctx.dignity);
-  return { pressure: t.pressure + d.pressure, support: t.support + d.support };
+  // Sect counts in every reading of the planet, natal placements included.
+  const sectPressure = ctx.sect && !ctx.sect.inSect ? SECT_WEIGHT : 0, sectSupport = ctx.sect?.inSect ? SECT_WEIGHT : 0;
+  return { pressure: t.pressure + d.pressure + sectPressure, support: t.support + d.support + sectSupport };
 }
 /** Which way a planet is tipped by its aspects and its essential dignity together. */
 export function tiltOf(ctx: AspectContext): Tilt {
@@ -329,6 +335,16 @@ const verdict = (tilt: Tilt, support: number): string =>
       : tilt === "support" ? (support >= HEAVY ? "the first expressions listed are the likelier ones" : "the first expressions listed are favoured, without much force")
         : "the whole range of expressions is to be expected";
 
+/** One reading with all its expressions, weighed by the planet's aspects, dignity and sect. */
+export function weigh(reading: Reading, ctx: AspectContext, where = "your chart", subject = "this"): Weighed {
+  const out = weighCore(reading, ctx, where, subject);
+  // Sect is said in a person's own chart, never for the chart of a relationship.
+  if (!ctx.sect || !ctx.detail || /relationship/.test(where)) return out;
+  const planet = ctx.dignity ? POINT_NAMES[ctx.dignity.planet] : "This planet";
+  const line = ctx.sect.inSect ? `${planet} works more constructively in a ${ctx.sect.kind} chart such as this one.` : `${planet} is harder to work with in a ${ctx.sect.kind} chart such as this one.`;
+  return { ...out, lean: `${out.lean} ${line}`, basis: `${out.basis}; ${ctx.sect.inSect ? "in sect" : "out of sect"}` };
+}
+
 /**
  * One reading with all its expressions, and which way the planet leans. The lean names the planet's
  * essential dignity when it has one (and says what the planet does in that sign), then the planet
@@ -337,7 +353,7 @@ const verdict = (tilt: Tilt, support: number): string =>
  *
  * @param subject what the aspect sentence is about: "this" for a placement, or e.g. "your chart ruler, Mars,".
  */
-export function weigh(reading: Reading, ctx: AspectContext, where = "your chart", subject = "this"): Weighed {
+function weighCore(reading: Reading, ctx: AspectContext, where = "your chart", subject = "this"): Weighed {
   const { hard, flowing } = ctx;
   const base = { body: reading.core, expressions: reading.expressions };
   const { detail, support } = totals(ctx);
@@ -423,8 +439,8 @@ export function conditionOf(chart: Chart, planet: BodyId, opts: { name?: string 
   const dignity = ctx.dignity ?? null;
   const dig = named(dignity) ? dignity : null;
   const sect = SECT_PLANETS.has(planet) ? inSect(chart, planet) : null;
-  const weighed = weightsOf(ctx);
-  const pressure = weighed.pressure + (sect === false ? SECT_WEIGHT : 0), support = weighed.support + (sect === true ? SECT_WEIGHT : 0);
+  // weightsOf already counts sect.
+  const { pressure, support } = weightsOf(ctx);
   const tilt = tiltFrom(pressure, support);
   const strained = tilt === "heavy-pressure" || (tilt === "light-pressure" && pressure >= NOTABLE);
   const strong = tilt === "support" && support >= NOTABLE;
