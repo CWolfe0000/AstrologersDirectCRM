@@ -141,7 +141,7 @@ const friction = (aspect: AspectName) => `Worked with, the friction of ${aspect 
 
 /** The two labels, written into the text so that each form stands alone in a list. */
 export const BEST = "At Its Best: ";
-export const HARDEST = "At Its Most Challenging: ";
+export const HARDEST = "When This Gets Hard: ";
 
 /**
  * One contact as the couple report gives it: what it is, then its best case and its most

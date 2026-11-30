@@ -42,7 +42,7 @@ export function InsightCard({ insight, tag, open = false, variant = "card", id, 
       <p className="mt-2.5 text-ink-2">{insight.body}</p>
       {forms > 0 && insight.cases && (
         <div className="mt-3">
-          <h4 className="text-[13px] font-medium text-accent">Best Case And Challenging Case</h4>
+          <h4 className="text-[13px] font-medium text-accent">{forms > 1 ? "Best Case And When This Gets Hard" : "Best Case"}</h4>
           <ul className="mt-2 space-y-2 text-ink-2">
             {insight.expressions!.map((e) => {
               // Each form carries its own label ("At Its Best: …"), so it also stands alone in plain text.

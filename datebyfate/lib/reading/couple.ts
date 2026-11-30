@@ -1,5 +1,5 @@
 import type { BodyId, Chart, PointId } from "@/lib/astro/types";
-import { COUPLE_ORBS, POINT_NAMES, SIGNS, aspectBetween, houseOf, ordinal, signIndex, type AspectName } from "@/lib/astro/zodiac";
+import { COUPLE_ORBS, POINT_NAMES, SIGNS, aspectBetween, houseOf, ordinal, signIndex, signName, type AspectName } from "@/lib/astro/zodiac";
 import { conditionOf, the, type Condition } from "./context";
 import { elementNote } from "./elements";
 import { extraContacts } from "./extra-points";
@@ -63,7 +63,13 @@ function likelierCase(mine: Condition, theirs: Condition, yid: PointId, tid: Poi
   if (mine.strong && theirs.strong) return { likelier: "best", sentence: "Both work well in their own charts, so the best case is the likelier one from both sides." };
   const strained = mine.strained ? you : theirs.strained ? they : null;
   const strong = mine.strong ? you : theirs.strong ? they : null;
+  const side = (x: { side: string }) => (x.side === "your" ? "Your" : x.side[0]!.toUpperCase() + x.side.slice(1));
+  if (strained && strong && kind !== "challenging") return { likelier: "best", sentence: `${side(strained)} natal condition explains how this contact is received there: it can speak directly to the need that condition describes, and ${strong.point}, working well in its own chart, steadies it.` };
   if (strained && strong) return { likelier: "both", sentence: `So the challenging form is the likelier one from ${strained.side} side, and ${strong.point}, working well in its own chart, is what steadies it.` };
+  if (strained && kind !== "challenging") {
+    // A contact that is not hard is not called the harder one because of a placement: the natal condition explains how it is received.
+    return { likelier: "best", sentence: `${strained.side === "your" ? "Your" : strained.side[0]!.toUpperCase() + strained.side.slice(1)} natal condition explains how this contact is received there: it can speak directly to the need that condition describes.` };
+  }
   if (strained) {
     const other = strained === you ? they : you;
     return { likelier: "challenging", sentence: `So the challenging form is the likelier one from ${strained.side} side, and ${other.point} neither adds to that nor steadies it.` };
@@ -101,10 +107,14 @@ export function coupleReport(you: Chart, them: Chart, name: string): CoupleRepor
       // Each end of the contact as it stands in its own chart: its dignity and the aspects it receives there.
       const mine = endCondition(you, yid, null), theirs = endCondition(them, tid, name);
       const verdict = likelierCase(mine, theirs, yid, tid, name, asp.name, kind);
+      // The hard form is shown only when the chart gives a specific reason: a hard aspect, or both ends under natal strain.
+      const hardReason = kind === "challenging" || (mine.strained && theirs.strained);
+      const moons = yid === "moon" && tid === "moon" && asp.name === "conjunction";
+      const same = signName(ylon) === signName(tlon);
       lists[kind].push({
-        title: `${name}’s ${POINT_NAMES[tid]} ${up(WORD[asp.name])} Your ${POINT_NAMES[yid]}`,
-        body: note ? `${text.what} ${note}` : text.what,
-        expressions: [text.best, text.hard],
+        title: moons ? "You Recognize Each Other’s Feelings" : `${name}’s ${POINT_NAMES[tid]} ${up(WORD[asp.name])} Your ${POINT_NAMES[yid]}`,
+        body: moons ? `With ${same ? `both Moons in ${signName(ylon)} and` : "your Moons"} about ${asp.orb.toFixed(1)}° apart, you may recognize when the other person needs tenderness or reassurance. This is one of the ways you can help each other feel understood.` : note ? `${text.what} ${note}` : text.what,
+        expressions: hardReason ? [text.best, text.hard] : [text.best],
         cases: true,
         // In the order of the title: their point, then yours, then which case that makes likelier.
         lean: `${theirs.sentence} ${mine.sentence} ${verdict.sentence}`,

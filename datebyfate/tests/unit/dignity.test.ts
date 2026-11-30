@@ -118,10 +118,10 @@ describe("a contact between two charts", () => {
     expect(report.challenging.length).toBeGreaterThan(0);
     for (const i of all) {
       expect(i.cases).toBe(true);
-      expect(i.expressions).toHaveLength(2);
+      // The hard form is optional: it is shown only when the chart gives a specific reason.
+      expect([1, 2]).toContain(i.expressions!.length);
       expect(i.expressions![0]).toMatch(/^At Its Best: \S/);
-      expect(i.expressions![1]).toMatch(/^At Its Most Challenging: \S/);
-      expect(i.expressions![0]!.slice(13)).not.toBe(i.expressions![1]!.slice(26));
+      if (i.expressions!.length === 2) expect(i.expressions![1]).toMatch(/^When This Gets Hard: \S/);
       for (const text of [i.body, i.lean!, i.basis, ...i.expressions!]) expect(text).not.toMatch(/[{}]|undefined|NaN|null|\s{2,}|\.\./);
       expect(i.body).toMatch(/^Chris’s \w+ is (conjunct|opposite|square|trine|sextile) your \w+\. What meets here is /);
       // The lean speaks of both people's planets.
@@ -133,9 +133,9 @@ describe("a contact between two charts", () => {
   it("weighs the contact by the natal condition of both planets", () => {
     const card = all.find((i) => i.title === "Chris’s Moon Conjunct Your Neptune")!;
     expect(card.expressions![0]).toMatch(/^At Its Best: Undefended closeness and near-telepathic empathy/);
-    expect(card.expressions![1]).toMatch(/^At Its Most Challenging: The same closeness becomes too much merging/);
+    expect(card.expressions).toHaveLength(1);
     expect(card.lean).toMatch(/^Chris’s Moon is in Capricorn, the sign of its detriment, and is squared by Chris’s own Pluto \(2\.0° from exact\), so it works under strain\. Your Neptune is trined by your own Venus \(0\.0° from exact\) and your own Sun \(1\.0° from exact\), so it works at its best\./);
-    expect(card.lean).toMatch(/So the challenging form is the likelier one from Chris’s side, and your Neptune, working well in its own chart, is what steadies it\.$/);
+    expect(card.lean).toMatch(/Chris’s natal condition explains how this contact is received there: it can speak directly to the need that condition describes, and your Neptune, working well in its own chart, steadies it\.$/);
     expect(card.basis).toMatch(/^conjunction, 1\.0° from exact; Chris’s Moon in detriment$/);
   });
 });
