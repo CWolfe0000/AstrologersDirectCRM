@@ -13,7 +13,7 @@ import { GiftList, InsightCard, Locked, NoteList, ScoreCards, ScoreSummary, Sect
 import { Tabs } from "@/components/tabs";
 import { TransitGroups } from "@/components/transit-card";
 import { formatDate, oneIn, plural } from "@/lib/format";
-import { STATUS_LABEL, statusOf } from "@/lib/people";
+import { ABUSE_LABEL, STATUS_LABEL, UNFAITHFUL_LABEL, statusOf } from "@/lib/people";
 import { composite as readComposite } from "@/lib/reading/composite";
 import { coupleReport } from "@/lib/reading/couple";
 import { attunement } from "@/lib/reading/elements";
@@ -50,8 +50,11 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
     person.startDate && `Began ${formatDate(person.startDate)}`,
     person.endDate && `Ended ${formatDate(person.endDate)}`,
     person.ending && `Ended By ${person.ending === "me" ? "You" : person.ending === "them" ? "Them" : "Both Of You"}`,
-    person.livedTogether && "Lived Together",
-    person.married && "Married",
+    person.livedTogether && (person.movedInDate ? `Moved In ${formatDate(person.movedInDate)}` : "Lived Together"),
+    person.married && (person.marriedDate ? `Married ${formatDate(person.marriedDate)}` : "Married"),
+    person.onOff && "On And Off",
+    person.unfaithful && person.unfaithful !== "no" && person.unfaithful !== "unsure" && `Unfaithful: ${UNFAITHFUL_LABEL[person.unfaithful]}`,
+    person.abuse && person.abuse !== "no" && person.abuse !== "unsure" && `Abuse: ${ABUSE_LABEL[person.abuse].replace(/^Yes, /, "")}`,
     person.children && "Children Together",
     person.stayedFriends === true ? "Stayed Friends" : person.stayedFriends === false ? "Not In Touch As Friends" : null,
     person.met && `First Met In ${person.met.place}`,

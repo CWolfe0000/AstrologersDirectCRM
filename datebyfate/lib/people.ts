@@ -6,6 +6,11 @@ export type PersonKind = "self" | "ex" | "match";
 /** What someone is to the member now. A past partner is stored as kind "ex"; the other two as kind "match". */
 export type Status = "current" | "past" | "new";
 
+export type Unfaithful = "no" | "me" | "them" | "both" | "unsure";
+export type Abuse = "no" | "toward-me" | "toward-them" | "both" | "unsure";
+export const UNFAITHFUL_LABEL: Record<Unfaithful, string> = { no: "No", me: "I Was", them: "They Were", both: "Both Of Us", unsure: "Not Sure" };
+export const ABUSE_LABEL: Record<Abuse, string> = { no: "No", "toward-me": "Yes, Toward Me", "toward-them": "Yes, Toward Them", both: "Yes, Both Ways", unsure: "Not Sure" };
+
 export interface PersonData {
   name: string;
   birth: Birth;
@@ -24,6 +29,17 @@ export interface PersonData {
   married?: boolean | null;
   /** Who ended it. */
   ending?: "me" | "them" | "mutual" | null;
+  /** The day you moved in together and the day you married, when the answer to each was yes and the date is remembered. */
+  movedInDate?: string | null;
+  marriedDate?: string | null;
+  /** Whether you broke up and got back together at least once. */
+  onOff?: boolean | null;
+  /** Whether either of you was unfaithful. */
+  unfaithful?: Unfaithful | null;
+  /** Whether there was abuse of any kind, and toward whom. */
+  abuse?: Abuse | null;
+  /** Anything else worth remembering, in the member's own words. */
+  notes?: string | null;
   /** Where the two of you first met in person: the relationship’s chart is cast for this place. */
   met?: Home | null;
   /** The member only: where they live now, for planetary hours. */
@@ -86,6 +102,12 @@ export const personSchema = z
     livedTogether: yesNo,
     married: yesNo,
     ending: z.enum(["me", "them", "mutual"]).nullish(),
+    movedInDate: pastDate,
+    marriedDate: pastDate,
+    onOff: yesNo,
+    unfaithful: z.enum(["no", "me", "them", "both", "unsure"]).nullish(),
+    abuse: z.enum(["no", "toward-me", "toward-them", "both", "unsure"]).nullish(),
+    notes: z.string().trim().max(1000, "Keep the note under 1,000 characters.").nullish(),
     met: birthSchema.pick({ place: true, lat: true, lon: true, tz: true }).nullish(),
   })
   .refine((p) => !p.startDate || !p.endDate || p.endDate >= p.startDate, { message: "The end date is before the date it began.", path: ["endDate"] })
@@ -118,6 +140,13 @@ export function personFromForm(form: FormData) {
     livedTogether: yn("livedTogether"),
     married: yn("married"),
     ending: form.get("ending") || null,
+    // A date is kept only when the answer to its question is yes.
+    movedInDate: yn("livedTogether") ? date("movedInDate") : null,
+    marriedDate: yn("married") ? date("marriedDate") : null,
+    onOff: yn("onOff"),
+    unfaithful: form.get("unfaithful") || null,
+    abuse: form.get("abuse") || null,
+    notes: form.get("notes") ? String(form.get("notes")) : null,
     met: form.get("metPlace") ? { place: String(form.get("metPlace")), lat: Number(form.get("metLat")), lon: Number(form.get("metLon")), tz: String(form.get("metTz")) } : null,
   });
 }

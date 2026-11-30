@@ -89,6 +89,25 @@ export function SelfForm({ action, initial, name: savedName, submit }: { action:
 }
 
 
+/** One question answered by tapping an option. Tapping the chosen option again clears the answer. */
+function Pick({ name, question, hint, options, value, onChange }: { name: string; question: string; hint?: string; options: [string, string][]; value: string; onChange: (v: string) => void }) {
+  return (
+    <div role="radiogroup" aria-labelledby={`${name}-q`}>
+      <p id={`${name}-q`} className="label !mb-0">{question}</p>
+      {hint && <p className="text-[12.5px] text-muted">{hint}</p>}
+      <input type="hidden" name={name} value={value} />
+      <div className="mt-2 flex flex-wrap gap-2">
+        {options.map(([v, label]) => (
+          <button key={v} type="button" id={`${name}-${v}`} role="radio" aria-checked={value === v} onClick={() => onChange(value === v ? "" : v)}
+            className={`h-9 rounded-full border px-4 text-[13.5px] font-medium transition-colors ${value === v ? "border-accent bg-accent text-white" : "border-line-strong bg-white text-ink hover:bg-canvas"}`}>
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** A partner, past or current, or someone new. */
 export function PersonForm({ action, status: firstStatus, initial, submit }: { action: Action; status: Status; initial?: Person; submit: string }) {
   const [state, formAction] = useActionState(action, undefined);
@@ -98,13 +117,21 @@ export function PersonForm({ action, status: firstStatus, initial, submit }: { a
   const [extra, setExtra] = useState({
     metDate: initial?.metDate ?? "", startDate: initial?.startDate ?? "", endDate: initial?.endDate ?? "", ending: initial?.ending ?? "",
     stayedFriends: yn(initial?.stayedFriends), children: yn(initial?.children), livedTogether: yn(initial?.livedTogether), married: yn(initial?.married),
+    movedInDate: initial?.movedInDate ?? "", marriedDate: initial?.marriedDate ?? "", onOff: yn(initial?.onOff),
+    unfaithful: (initial?.unfaithful ?? "") as string, abuse: (initial?.abuse ?? "") as string, notes: initial?.notes ?? "",
   });
+  const pick = (k: keyof typeof extra) => (v: string) => setExtra((x) => ({ ...x, [k]: v }));
   const [met, setMet] = useState<Place | null>(initial?.met ?? null);
-  const set = (k: keyof typeof extra) => (e: React.ChangeEvent<HTMLSelectElement | HTMLInputElement>) => setExtra((x) => ({ ...x, [k]: e.target.value }));
+  const set = (k: keyof typeof extra) => (e: React.ChangeEvent<HTMLSelectElement | HTMLInputElement | HTMLTextAreaElement>) => setExtra((x) => ({ ...x, [k]: e.target.value }));
   const today = new Date().toISOString().slice(0, 10);
   const past = status === "past";
-  const dates: [("metDate" | "startDate" | "endDate"), string][] = [["metDate", "Day You Met"], ...(status === "new" ? [] : [["startDate", "Day It Began"] as ["startDate", string]]), ...(past ? [["endDate", "Day It Ended (If It Has)"] as ["endDate", string]] : [])];
-  const details: [("stayedFriends" | "livedTogether" | "married" | "children"), string][] = status === "new" ? [] : [...(past ? [["stayedFriends", "Did You Stay Friends"] as ["stayedFriends", string]] : []), ["livedTogether", past ? "Did You Live Together" : "Do You Live Together"], ["married", past ? "Were You Married" : "Are You Married"], ["children", "Children Together"]];
+  const YES_NO: [string, string][] = [["yes", "Yes"], ["no", "No"]];
+  const dateField = (n: "metDate" | "startDate" | "endDate" | "movedInDate" | "marriedDate", label: string) => (
+    <div key={n}>
+      <label className="label" htmlFor={n}>{label}</label>
+      <input id={n} name={n} type="date" min="1940-01-01" max={today} className="input" value={extra[n]} onChange={set(n)} />
+    </div>
+  );
   return (
     <form action={formAction} className="space-y-5">
       {initial && <input type="hidden" name="id" value={initial.id} />}
@@ -130,41 +157,57 @@ export function PersonForm({ action, status: firstStatus, initial, submit }: { a
         <input type="hidden" name="metLon" value={met?.lon ?? ""} />
         <input type="hidden" name="metTz" value={met?.tz ?? ""} />
       </div>
-      <fieldset className="space-y-4 border-t border-line pt-5">
-        <legend className="text-sm font-semibold">The Relationship</legend>
-        <p className="!mt-1 text-sm text-muted">All optional, and the closest date you remember is fine.</p>
-        <div className="grid gap-4 sm:grid-cols-3">
-          {dates.map(([n, label]) => (
-            <div key={n}>
-              <label className="label" htmlFor={n}>{label}</label>
-              <input id={n} name={n} type="date" min="1940-01-01" max={today} className="input" value={extra[n]} onChange={set(n)} />
-            </div>
-          ))}
+      <div className="space-y-6 border-t border-line pt-5">
+        <div>
+          <h3 className="text-[18px]">About The Relationship</h3>
+          <p className="mt-1 text-sm text-muted">Every question is optional. Answer what you know and skip the rest; the closest date you remember is fine. Only you see these answers, and they are stored encrypted.</p>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {past && (
-            <div>
-              <label className="label" htmlFor="ending">Who Ended It</label>
-              <select id="ending" name="ending" className="input" value={extra.ending} onChange={set("ending")}>
-                <option value="">Choose</option>
-                <option value="me">I Did</option>
-                <option value="them">They Did</option>
-                <option value="mutual">Both Of Us</option>
-              </select>
-            </div>
-          )}
-          {details.map(([n, label]) => (
-            <div key={n}>
-              <label className="label" htmlFor={n}>{label}</label>
-              <select id={n} name={n} className="input" value={extra[n]} onChange={set(n)}>
-                <option value="">Choose</option>
-                <option value="yes">Yes</option>
-                <option value="no">No</option>
-              </select>
-            </div>
-          ))}
+
+        <fieldset className="space-y-3">
+          <legend className="text-sm font-semibold">Key Dates</legend>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {dateField("metDate", "Day You Met")}
+            {status !== "new" && dateField("startDate", "Day It Began")}
+            {past && dateField("endDate", "Day It Ended")}
+          </div>
+        </fieldset>
+
+        {status !== "new" && (
+          <fieldset className="space-y-4">
+            <legend className="text-sm font-semibold">Living Together, Marriage And Children</legend>
+            <Pick name="livedTogether" question={past ? "Did You Live Together?" : "Do You Live Together?"} options={YES_NO} value={extra.livedTogether} onChange={pick("livedTogether")} />
+            {extra.livedTogether === "yes" && <div className="sm:w-1/2">{dateField("movedInDate", "Day You Moved In (If You Remember)")}</div>}
+            <Pick name="married" question={past ? "Were You Married?" : "Are You Married?"} options={[["yes", "Yes"], ["no", "No, Not Applicable"]]} value={extra.married} onChange={pick("married")} />
+            {extra.married === "yes" && <div className="sm:w-1/2">{dateField("marriedDate", "Date Of Marriage (If You Remember)")}</div>}
+            <Pick name="children" question="Do You Have Children Together?" options={YES_NO} value={extra.children} onChange={pick("children")} />
+          </fieldset>
+        )}
+
+        {status !== "new" && (
+          <fieldset className="space-y-4">
+            <legend className="text-sm font-semibold">How It {past ? "Went" : "Is Going"}</legend>
+            <Pick name="onOff" question={past ? "Did You Break Up And Get Back Together At Any Point?" : "Have You Broken Up And Got Back Together At Any Point?"} options={YES_NO} value={extra.onOff} onChange={pick("onOff")} />
+            <Pick name="unfaithful" question={past ? "Was Either Of You Unfaithful?" : "Has Either Of You Been Unfaithful?"} options={[["no", "No"], ["me", "I Was"], ["them", "They Were"], ["both", "Both Of Us"], ["unsure", "Not Sure"]]} value={extra.unfaithful} onChange={pick("unfaithful")} />
+            <Pick name="abuse" question={past ? "Was There Abuse Of Any Kind?" : "Is There Abuse Of Any Kind?"} hint="Physical, emotional, sexual or financial." options={[["no", "No"], ["toward-me", "Yes, Toward Me"], ["toward-them", "Yes, Toward Them"], ["both", "Yes, Both Ways"], ["unsure", "Not Sure"]]} value={extra.abuse} onChange={pick("abuse")} />
+            {!past && (extra.abuse === "toward-me" || extra.abuse === "both") && (
+              <p className="rounded-lg bg-warn-50 px-4 py-3 text-[13px] text-ink-2">If you are not safe, please talk to someone you trust or a local support service. Nothing in a chart is a reason to stay.</p>
+            )}
+          </fieldset>
+        )}
+
+        {past && (
+          <fieldset className="space-y-4">
+            <legend className="text-sm font-semibold">How It Ended</legend>
+            <Pick name="ending" question="Who Ended It?" options={[["me", "I Did"], ["them", "They Did"], ["mutual", "Both Of Us"]]} value={extra.ending} onChange={pick("ending")} />
+            <Pick name="stayedFriends" question="Did You Stay Friends?" options={YES_NO} value={extra.stayedFriends} onChange={pick("stayedFriends")} />
+          </fieldset>
+        )}
+
+        <div>
+          <label className="label" htmlFor="notes">Anything Else Worth Remembering (Optional)</label>
+          <textarea id="notes" name="notes" rows={3} maxLength={1000} className="input !h-auto py-2" value={extra.notes} onChange={set("notes")} />
         </div>
-      </fieldset>
+      </div>
       <Notice state={state} />
       <Submit>{submit}</Submit>
     </form>

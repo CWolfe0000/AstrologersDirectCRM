@@ -227,6 +227,9 @@ export interface ExFacts {
   children?: boolean | null;
   livedTogether?: boolean | null;
   married?: boolean | null;
+  onOff?: boolean | null;
+  unfaithful?: "no" | "me" | "them" | "both" | "unsure" | null;
+  abuse?: "no" | "toward-me" | "toward-them" | "both" | "unsure" | null;
 }
 
 /** Patterns that need no astrology: ages, lengths, endings. */
@@ -281,6 +284,21 @@ export function plainFacts(yourBirthDate: string, exes: ExFacts[]): string[] {
   count("married", "You married");
   count("children", "You had children with");
   count("stayedFriends", "You stayed friends with");
+  const onOff = exes.filter((e) => typeof e.onOff === "boolean");
+  if (onOff.length >= 2) out.push(`${onOff.filter((e) => e.onOff).length} of ${onOff.length} broke up and got back together at least once.`);
+  // Faithfulness and abuse are counted plainly: these are the repeats people most need to see.
+  const faith = exes.filter((e) => e.unfaithful && e.unfaithful !== "unsure");
+  if (faith.length >= 2) {
+    const me = faith.filter((e) => e.unfaithful === "me" || e.unfaithful === "both").length;
+    const them = faith.filter((e) => e.unfaithful === "them" || e.unfaithful === "both").length;
+    out.push(me + them === 0 ? `Nobody was unfaithful in any of the ${faith.length} you answered for.` : `Someone was unfaithful in ${faith.filter((e) => e.unfaithful !== "no").length} of ${faith.length}: you in ${me}, them in ${them}.`);
+  }
+  const abuse = exes.filter((e) => e.abuse && e.abuse !== "unsure");
+  if (abuse.length >= 2) {
+    const toMe = abuse.filter((e) => e.abuse === "toward-me" || e.abuse === "both").length;
+    const toThem = abuse.filter((e) => e.abuse === "toward-them" || e.abuse === "both").length;
+    out.push(toMe + toThem === 0 ? `There was no abuse in any of the ${abuse.length} you answered for.` : `There was abuse in ${abuse.filter((e) => e.abuse !== "no").length} of ${abuse.length}: toward you in ${toMe}, toward them in ${toThem}.`);
+  }
   const endings = exes.filter((e) => e.ending);
   if (endings.length >= 2) {
     const by = (k: string) => endings.filter((e) => e.ending === k).length;

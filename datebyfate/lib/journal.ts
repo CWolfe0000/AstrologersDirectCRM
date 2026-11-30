@@ -67,11 +67,13 @@ export function journalFromForm(form: FormData) {
 
 /* ---------- Stored entries and the dates already on People records ---------- */
 
-type DatedPerson = { id: string; kind: string; name: string; metDate?: string | null; startDate?: string | null; endDate?: string | null };
+type DatedPerson = { id: string; kind: string; name: string; metDate?: string | null; startDate?: string | null; endDate?: string | null; movedInDate?: string | null; marriedDate?: string | null };
 
-const DERIVED: [keyof Pick<DatedPerson, "metDate" | "startDate" | "endDate">, JournalKind, (name: string) => string][] = [
+const DERIVED: [keyof Pick<DatedPerson, "metDate" | "startDate" | "endDate" | "movedInDate" | "marriedDate">, JournalKind, (name: string) => string][] = [
   ["metDate", "met", (n) => `Met ${n}`],
   ["startDate", "began", (n) => `Began With ${n}`],
+  ["movedInDate", "moved-in", (n) => `Moved In With ${n}`],
+  ["marriedDate", "married", (n) => `Married ${n}`],
   ["endDate", "ended", (n) => `Ended With ${n}`],
 ];
 

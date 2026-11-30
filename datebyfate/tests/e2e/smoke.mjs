@@ -100,8 +100,11 @@ for (const ex of exes) {
   await page.fill("#metDate", ex.met);
   await page.fill("#startDate", ex.start);
   await page.fill("#endDate", ex.end);
-  await page.selectOption("#stayedFriends", ex.friends);
-  await page.selectOption("#ending", ex.ending);
+  await page.click(`#stayedFriends-${ex.friends}`);
+  await page.click(`#ending-${ex.ending === "me" ? "me" : "them"}`);
+  await page.click("#married-no");
+  await page.click(`#unfaithful-${ex.name === "Jo" ? "no" : "them"}`);
+  await page.click("#abuse-no");
   await page.getByRole("button", { name: "Add", exact: true }).click();
   await page.waitForURL(/\/app\/people\/p_/);
 }
@@ -115,6 +118,8 @@ assert.match(text, /A random group of 3 people born in the same years would show
 assert.match(text, /Every partner was older than you/i);
 assert.match(text, /They ended 2 of 3\./i);
 assert.match(text, /You stayed friends with 2 of 3\./i);
+assert.match(text, /Someone was unfaithful in 2 of 3: you in 0, them in 2\./i);
+assert.match(text, /There was no abuse in any of the 3 you answered for\./i);
 assert.match(text, /When your relationships begin/i);
 const hasRepeats = /repeats? found/i.test(text);
 if (hasRepeats) assert.match(text, /Subscribe to see what each one is/i); // free plan: locked
