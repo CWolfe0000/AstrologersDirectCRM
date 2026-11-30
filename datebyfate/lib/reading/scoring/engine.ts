@@ -303,9 +303,8 @@ const NATAL_AREA: Partial<Record<PointId, AreaId>> = { sun: "identity", moon: "e
 const TRIGGER_KINDS: { name: AspectName; angle: number; limit: number }[] = [
   { name: "conjunction", angle: 0, limit: 4 }, { name: "opposition", angle: 180, limit: 3 }, { name: "square", angle: 90, limit: 3 }, { name: "trine", angle: 120, limit: 3 }, { name: "sextile", angle: 60, limit: 2 },
 ];
-/** On one end of a difficult natal aspect, these meet it with care; the slower planets press on it. */
+/** On one end of a difficult natal aspect, these meet it with care; any other planet there sets it off, as in triggers.ts. */
 const GENTLE = new Set<PointId>(["moon", "venus", "jupiter"]);
-const PRESSING = new Set<PointId>(["mars", "saturn", "uranus", "neptune", "pluto"]);
 
 const COMPOSITE_PLANETS: BodyId[] = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus"];
 
@@ -421,7 +420,7 @@ export function scoresBetween(you: Chart, them: Chart, name: string, opts: { evi
       if (c) touches.push({ by, end, aspect: k.name, orb: k.orb, limit: k.limit, cls: c, tight: basis.endsWith("close"), pattern: basis.replace(/, (close|wide)$/, ""), key });
     };
     for (const d of difficultAspects(owner.chart, other.chart, owner.name, other.name)) {
-      for (const t of d.triggers) take(t.by, t.end, d.key, d.basis, (k) => (k !== "conjunction" ? "complicates" : GENTLE.has(t.by) ? "supports" : PRESSING.has(t.by) ? "complicates" : null));
+      for (const t of d.triggers) take(t.by, t.end, d.key, d.basis, (k) => (k === "conjunction" && GENTLE.has(t.by) ? "supports" : "complicates"));
       for (const t of d.eased) take(t.by, t.end, d.key, d.basis, () => "supports");
     }
     for (const g of gifts(owner.chart, other.chart, owner.name, other.name)) for (const t of g.broughtOut) take(t.by, t.end, g.key, g.basis, () => "bringsOut");
