@@ -98,7 +98,7 @@ const IN_SEVENTH_SHORT: Partial<Record<BodyId, string>> = {
   saturn: "seriousness about commitment, deepening with time",
   uranus: "independent partners and more freedom than most arrangements allow",
   neptune: "an idealizing, sensitive view of partners, where seeing clearly takes deliberate effort",
-  pluto: "depth in partnership, with questions of trust and power arising early",
+  pluto: "depth, with questions of trust and power arising early",
 };
 const RULER7_HOUSE = [
   "partnership is bound up with identity", "partnership is tied to security and what is valued", "partners are often met close to home, through conversation or study",
@@ -261,7 +261,10 @@ export function needsProfile(chart: Chart, name: string, you: boolean): NeedsPro
   {
     const ruler = h ? (SIGNS[signIndex(h.asc)]!.ruler as BodyId) : null;
     const pts = new Set<BodyId>([...PERSONAL.filter((p) => p !== "moon" || moonSignKnown(chart) || !!h), ...(ruler ? [ruler] : [])]);
-    const hard = closeAspects((x) => hardAspect(x) && (pts.has(x.x) || pts.has(x.y)), 3);
+    const reassurance = themes.some((t) => t.id === "reassurance" || t.id === "tenderness");
+    // An aspect that belongs to a recurring theme leads; otherwise the closest hard aspect does.
+    const inTheme = (x: NatalAspect) => reassurance && ((x.x === "moon" || x.y === "moon") && (x.x === "saturn" || x.y === "saturn" || x.x === "neptune" || x.y === "neptune"));
+    const hard = aspects.filter((x) => x.tight && hardAspect(x) && (pts.has(x.x) || pts.has(x.y))).sort((p, q) => Number(!inTheme(p)) - Number(!inTheme(q)) || p.orb - q.orb || p.key.localeCompare(q.key)).slice(0, 3);
     const why: string[] = [];
     let synthesis: string;
     if (!hard.length) synthesis = `No close hard aspect to a personal planet${ruler ? " or the chart ruler" : ""} stands out, so no single sensitivity leads.`;

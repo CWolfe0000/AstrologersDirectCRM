@@ -26,10 +26,11 @@ export function sharedThemes(you: Chart, them: Chart, name: string): SharedTheme
       const y = angleOf(you, p), t = angleOf(them, p);
       if (y && t) out.push({ kind: "both-angular", title: `${POINT_NAMES[p]} Is Angular In Both Charts`, evidence: `Yours is ${y.distance.toFixed(1)}° from your ${ANGLE_NAME[y.angle]}, ${name}’s is ${t.distance.toFixed(1)}° from ${name === "" ? "their" : `${name}’s`} ${ANGLE_NAME[t.angle]}.` });
     }
-    for (const [owner, other, who, whose] of [[you, them, "Your", `${name}’s`], [them, you, `${name}’s`, "your"]] as const) {
+    // owner: whose houses; other: whose planets. `who` is the planet owner, `whose` the house owner.
+    for (const [owner, other, who, whose] of [[you, them, `${name}’s`, "Your"], [them, you, "Your", `${name}’s`]] as const) {
       for (const p of PLANETS) {
         const h = houseOf(other.bodies[p].lon, owner.houses!.cusps);
-        if (h === 7 || h === 1) out.push({ kind: "in-the-others-seventh", title: `${who} ${POINT_NAMES[p]} Falls In ${whose === `${name}’s` ? whose : "Your"} ${h === 7 ? "7th" : "1st"} House`, evidence: `${who} ${POINT_NAMES[p]} in ${signName(other.bodies[p].lon)} lands in the ${h === 7 ? "partnership" : "self"} house of the other chart.` });
+        if (h === 7 || h === 1) out.push({ kind: "in-the-others-seventh", title: `${who} ${POINT_NAMES[p]} Falls In ${whose} ${h === 7 ? "7th" : "1st"} House`, evidence: `${who} ${POINT_NAMES[p]} in ${signName(other.bodies[p].lon)} lands in the ${h === 7 ? "partnership" : "self"} house of the other chart.` });
       }
     }
   }
