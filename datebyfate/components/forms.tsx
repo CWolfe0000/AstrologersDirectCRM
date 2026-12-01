@@ -5,6 +5,7 @@ import { useFormStatus } from "react-dom";
 import type { FormState } from "@/app/actions";
 import type { Birth, MoonChoice } from "@/lib/astro/types";
 import type { Person, Status } from "@/lib/people";
+import { PRONOUN_OPTIONS, type Pronouns } from "@/lib/pronouns";
 import { BirthFields } from "./birth-fields";
 import { PlacePicker, type Place } from "./place-picker";
 
@@ -37,6 +38,20 @@ export function PasswordField({ id, name, autoComplete, describedBy }: { id: str
       <button type="button" onClick={() => setShown((s) => !s)} aria-pressed={shown} aria-controls={id} aria-label={shown ? "Hide Password" : "Show Password"} className="absolute inset-y-0 right-0 px-3.5 text-sm font-medium text-muted hover:text-ink">
         {shown ? "Hide" : "Show"}
       </button>
+    </div>
+  );
+}
+
+/** Gender and pronouns for one person: how the readings about them are worded. */
+export function PronounsField({ id, who, value }: { id: string; who: "you" | "them"; value?: Pronouns | null }) {
+  return (
+    <div>
+      <label className="label" htmlFor={id}>Gender And Pronouns</label>
+      <select id={id} name="pronouns" required defaultValue={value ?? ""} className="input" aria-describedby={`${id}-hint`}>
+        <option value="" disabled>Choose One</option>
+        {PRONOUN_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+      </select>
+      <p id={`${id}-hint`} className="mt-1.5 text-sm text-muted">{who === "you" ? "Used to word the readings about you." : "Used to word the readings about them. Only you see this."}</p>
     </div>
   );
 }
@@ -75,7 +90,7 @@ export const stashBirth = (b: Birth) => {
 };
 
 /** Your own birth details. */
-export function SelfForm({ action, initial, name: savedName, submit, moonChoice }: { action: Action; initial?: Birth | null; name?: string; submit: string; /** The Moon sign already selected for a birth with no time (the saved record's `moonChoice`). */ moonChoice?: MoonChoice | null }) {
+export function SelfForm({ action, initial, name: savedName, submit, moonChoice, pronouns }: { action: Action; initial?: Birth | null; name?: string; submit: string; pronouns?: Pronouns | null; /** The Moon sign already selected for a birth with no time (the saved record's `moonChoice`). */ moonChoice?: MoonChoice | null }) {
   const [state, formAction] = useActionState(action, undefined);
   const [name, setName] = useState(savedName ?? "");
   const [prefill, setPrefill] = useState<Birth | null | undefined>(initial ?? undefined);
@@ -98,6 +113,7 @@ export function SelfForm({ action, initial, name: savedName, submit, moonChoice 
           <p className="mt-1.5 text-sm text-muted">How DateByFate addresses you, and the name an invited partner sees.</p>
         </div>
       )}
+      <PronounsField id="self-pronouns" who="you" value={pronouns} />
       <BirthFields who="you" initial={prefill} moon={{ initial: moonChoice }} />
       <Notice state={state} />
       <Submit>{submit}</Submit>
@@ -166,6 +182,7 @@ export function PersonForm({ action, status: firstStatus, initial, submit }: { a
         <input id="person-name" name="name" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} className="input" autoComplete="off" aria-describedby="person-name-hint" />
         <p id="person-name-hint" className="mt-1.5 text-sm text-muted">Only you see this. A nickname or initial is enough.</p>
       </div>
+      <PronounsField id="person-pronouns" who="them" value={initial?.pronouns} />
       <BirthFields who="them" initial={initial?.birth} moon={{ initial: initial?.moonChoice }} />
       <div className="border-t border-line pt-5">
         <PlacePicker value={met} onChange={setMet} label="Where You First Met In Person (Optional)" />

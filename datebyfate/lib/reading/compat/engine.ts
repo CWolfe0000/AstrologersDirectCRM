@@ -2,6 +2,7 @@ import type { BodyId, Chart } from "@/lib/astro/types";
 import { POINT_NAMES, SIGNS, aspectBetween, elementOf, houseOf, signIndex, signName, type AspectName, type Element, type Orbs } from "@/lib/astro/zodiac";
 import { ASPECT_WRITEUPS, type WriteupAspect } from "./aspect-writeups";
 import type { NeedRowId, NeedsProfile } from "./needs";
+import { pronounSet, type Pronouns } from "@/lib/pronouns";
 
 /**
  * The pair reading's Compatibility section: four descriptive conclusions, each chosen by explicit rules from chart
@@ -348,6 +349,8 @@ export interface CompatContext {
   needs?: { you: NeedsProfile; them: NeedsProfile };
   /** IANA time zones of the two birthplaces, to give the Moon's sign change in local time. */
   tz?: { you?: string; them?: string };
+  /** From each person's profile; "they" where none was chosen. */
+  pronouns?: { you?: Pronouns | null; them?: Pronouns | null };
 }
 
 const THEME_POINTS: Record<string, string[]> = { reassurance: ["moon", "venus", "saturn", "neptune"], tenderness: ["moon", "venus", "neptune"], depth: ["pluto", "moon", "venus"], space: ["uranus", "moon", "venus"], steadiness: ["saturn", "moon", "venus"] };
@@ -506,7 +509,7 @@ export function compatReading(you: Chart, them: Chart, name: string, compositeCh
     // Rulerships are stated once, whichever finding they came from.
     const rulerLines = [...new Set(lead.flatMap((e) => e.notes))];
     const bridge = ([[Y, T], [T, Y]] as const).flatMap(([V, M]) => (V.dsc === "venus" && M.asc === "mars" && vm.some((e) => (e.kind === "shared-sign" || e.kind === "aspect") && ((e.a?.owner === V.who && e.a.point === "venus" && e.b?.owner === M.who && e.b.point === "mars") || (e.b?.owner === V.who && e.b.point === "venus" && e.a?.owner === M.who && e.a.point === "mars")))
-      ? [`Because of those rulerships, ${M.name === "you" ? "your" : `${M.name}’s`} way of pursuing what is wanted can speak to the qualities ${V.name === "you" ? "you look" : `${V.name} looks`} for in a partner, and ${V.poss} way of giving affection can speak to how ${M.name === "you" ? "you pursue" : `${M.name} pursues`} what ${M.name === "you" ? "you want" : "they want"}.`] : []));
+      ? [`Because of those rulerships, ${M.name === "you" ? "your" : `${M.name}’s`} way of pursuing what is wanted can speak to the qualities ${V.name === "you" ? "you look" : `${V.name} looks`} for in a partner, and ${V.poss} way of giving affection can speak to how ${M.name === "you" ? "you pursue" : `${M.name} pursues`} what ${M.name === "you" ? "you want" : `${pronounSet(ctx.pronouns?.[M.who]).subj} ${pronounSet(ctx.pronouns?.[M.who]).s("want")}`}.`] : []));
     const synthesis = once([
       ...lead.map((e) => `${cap(low(e.title))}${e.kind === "aspect" && e.orb != null ? ` (about ${e.orb}°)` : ""}: ${e.text}`),
       ...rulerLines, ...bridge,

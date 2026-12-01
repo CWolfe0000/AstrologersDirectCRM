@@ -36,7 +36,9 @@ const shot = async (name, opts = {}) => {
 };
 const step = (name) => console.log("•", name);
 
-async function fillBirth({ date, time, city }) {
+async function fillBirth({ date, time, city, pronouns = "they" }) {
+  // The profile asks for gender and pronouns, which word the readings; a form that has the field needs it chosen.
+  if (await page.locator('select[name="pronouns"]').count()) await page.selectOption('select[name="pronouns"]', pronouns);
   await page.fill('input[name="date"]', date);
   if (time) await page.fill('input[name="time"]', time);
   else await page.check('input[name="timeUnknown"]');

@@ -16,6 +16,8 @@ export const ABUSE_LABEL: Record<Abuse, string> = { no: "No", "toward-me": "Yes,
 
 export interface PersonData {
   name: string;
+  /** She, he or they: how interpretations about this person are worded. Missing on older records, which are read as "they". */
+  pronouns?: "she" | "he" | "they" | null;
   birth: Birth;
   /** Missing on records saved before this was asked: a kind "ex" is past, anyone else is new. */
   status?: Status | null;
@@ -111,6 +113,7 @@ const yesNo = z.boolean().nullish();
 export const personSchema = z
   .object({
     name: z.string().trim().min(1, "Enter a name or nickname.").max(60),
+    pronouns: z.enum(["she", "he", "they"], { message: "Choose how to word the readings about this person." }),
     birth: birthSchema,
     status: z.enum(["current", "past", "new"]).nullish(),
     metDate: pastDate,
@@ -168,6 +171,7 @@ export function personFromForm(form: FormData) {
   const wasMarried = form.get("status") === "past" && yn("married") === true;
   return personSchema.safeParse({
     name: String(form.get("name") ?? ""),
+    pronouns: form.get("pronouns") || null,
     birth,
     moonChoice: moonChoiceFromForm(form, birth),
     status: form.get("status") || null,

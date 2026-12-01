@@ -19,11 +19,11 @@ export default async function PeopleReview() {
   if (!ctx.self) notFound();
   const self = ctx.self;
   const people = [...ctx.matches, ...ctx.exes];
-  const you = needsProfile(self.chart, "You", true);
+  const you = needsProfile(self.chart, "You", true, self.pronouns);
   const rows = people.map((p) => {
-    const needs = { you, them: needsProfile(p.chart, p.name, false) };
+    const needs = { you, them: needsProfile(p.chart, p.name, false, p.pronouns) };
     const comp = readComposite(self.chart, p.chart, compositeHouses(self, p), p.name);
-    return { p, reading: compatReading(self.chart, p.chart, p.name, comp.chart, { needs, tz: { you: self.birth.tz, them: p.birth.tz } }) };
+    return { p, reading: compatReading(self.chart, p.chart, p.name, comp.chart, { needs, tz: { you: self.birth.tz, them: p.birth.tz }, pronouns: { you: self.pronouns, them: p.pronouns } }) };
   });
   return (
     <div>

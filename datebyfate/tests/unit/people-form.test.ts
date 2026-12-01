@@ -8,7 +8,7 @@ import { relationshipFacts, wasMarriedPartner } from "@/lib/relationship-facts";
 import { chartsOf, sharedPair } from "@/lib/server/invites";
 
 /** Everyone here is invented. */
-const BASE: Record<string, string> = { name: "Robin", date: "1987-08-14", time: "", timeUnknown: "on", place: "Lakeside", lat: "41.9", lon: "-87.6", tz: "America/Chicago", status: "past" };
+const BASE: Record<string, string> = { name: "Robin", date: "1987-08-14", time: "", timeUnknown: "on", place: "Lakeside", lat: "41.9", lon: "-87.6", tz: "America/Chicago", status: "past", pronouns: "they" };
 const form = (fields: Record<string, string>) => {
   const f = new FormData();
   for (const [k, v] of Object.entries({ ...BASE, ...fields })) f.set(k, v);

@@ -47,6 +47,15 @@ describe("Saturn opposite Moon, synastry", () => {
     expect(evaluateSynastry(pair({ aspect: "trine" })).fired).toBe(false);
     expect(evaluateSynastry(pair({ moonReliable: false })).fired).toBe(false);
   });
+  it("words the sentences with the pronouns chosen on the profile", () => {
+    const he = evaluateSynastry(pair({ y: { name: "Person B", you: false, pronouns: "he" } })).text;
+    expect(he).toMatch(/something he can count on\. When he is already feeling exposed/);
+    const she = evaluateSynastry(pair({ y: { name: "Person B", you: false, pronouns: "she" } })).text;
+    expect(she).toMatch(/something she can count on\. When she is already feeling exposed/);
+    expect(evaluateNatal(natal(), { you: false, name: "Person B", pronouns: "she" }).text).toMatch(/help her feel cared for.*whether she’s done something wrong/);
+    expect(evaluateNatal(natal({ moonNeptuneHard: { orb: 2 }, moonSign: "Taurus" }), { you: false, name: "Person B", pronouns: "he" }).text).toMatch(/whose feelings he is carrying.*once he feels safe/);
+    expect(evaluateNatal(natal(), { you: false, name: "Person B" }).text).toMatch(/help them feel cared for.*whether they’ve done something wrong/);
+  });
   it("names who is doing what when Saturn belongs to the partner", () => {
     const r = evaluateSynastry(pair({ x: { name: "Person B", you: false }, y: { name: "you", you: true } }));
     expect(r.text).toMatch(/^You may experience Person B’s steadiness as something you can count on\. When you are already feeling exposed.*than Person B intends\./);

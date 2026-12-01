@@ -2,6 +2,7 @@ import type { BodyId, Chart } from "@/lib/astro/types";
 import { aspectBetween, signName, type AspectName } from "@/lib/astro/zodiac";
 import { aspectsOf } from "../../own";
 import { gatherEvidence } from "../engine";
+import type { Pronouns } from "@/lib/pronouns";
 import type { NatalFacts, SynastryFacts } from "./moon-saturn";
 
 /** DRAFT: the chart facts the Moon–Saturn rules read. Nothing here writes any words. */
@@ -27,7 +28,7 @@ export function natalFacts(chart: Chart): NatalFacts {
 }
 
 /** One set of facts for each hard Saturn–Moon contact between the two charts, in either direction. */
-export function synastryFacts(you: Chart, them: Chart, name: string): SynastryFacts[] {
+export function synastryFacts(you: Chart, them: Chart, name: string, pronouns: { you?: Pronouns | null; them?: Pronouns | null } = {}): SynastryFacts[] {
   const ev = gatherEvidence(you, them, name);
   const chartOf = { you, them };
   const out: SynastryFacts[] = [];
@@ -41,7 +42,7 @@ export function synastryFacts(you: Chart, them: Chart, name: string): SynastryFa
     const neptune = ev.some((g) => g.kind === "aspect" && (g.aspect === "square" || g.aspect === "opposition") && ((g.a?.owner === Y && g.a.point === "moon" && g.b?.point === "neptune") || (g.b?.owner === Y && g.b.point === "moon" && g.a?.point === "neptune")));
     const yFacts = natalFacts(chartOf[Y]);
     out.push({
-      x: { name: X === "you" ? "you" : name, you: X === "you" }, y: { name: Y === "you" ? "you" : name, you: Y === "you" },
+      x: { name: X === "you" ? "you" : name, you: X === "you", pronouns: pronouns[X] }, y: { name: Y === "you" ? "you" : name, you: Y === "you", pronouns: pronouns[Y] },
       aspect: e.aspect, orb: e.orb ?? 0, moonReliable: Y === "you" ? natalFacts(you).moonReliable : natalFacts(them).moonReliable,
       support, yHasNatalMoonSaturnHard: !!yFacts.moonSaturn && ["square", "opposition"].includes(yFacts.moonSaturn.aspect) && yFacts.moonSaturn.orb <= 4,
       neptuneHardToYMoon: neptune,

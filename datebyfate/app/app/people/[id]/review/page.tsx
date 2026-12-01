@@ -39,9 +39,9 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
   const person = [...ctx.exes, ...ctx.matches].find((p) => p.id === id);
   if (!person || !ctx.self) notFound();
   const self = ctx.self;
-  const needs = { you: needsProfile(self.chart, "You", true), them: needsProfile(person.chart, person.name, false) };
+  const needs = { you: needsProfile(self.chart, "You", true, self.pronouns), them: needsProfile(person.chart, person.name, false, person.pronouns) };
   const comp = readComposite(self.chart, person.chart, compositeHouses(self, person), person.name);
-  const reading = compatReading(self.chart, person.chart, person.name, comp.chart, { needs, tz: { you: self.birth.tz, them: person.birth.tz } });
+  const reading = compatReading(self.chart, person.chart, person.name, comp.chart, { needs, tz: { you: self.birth.tz, them: person.birth.tz }, pronouns: { you: self.pronouns, them: person.pronouns } });
   return (
     <div>
       <PageHeader title={`Review: ${person.name}`} subtitle="The new pair reading, in review. Members still see the current one.">

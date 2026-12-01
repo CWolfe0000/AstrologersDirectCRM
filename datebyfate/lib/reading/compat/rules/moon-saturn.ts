@@ -9,6 +9,8 @@
  * Source labels: "Owner draft" is text written by the owner; "Editorial synthesis" means the sentence is our adaptation of
  * natal notes to a contact between two people, because no source describes the synastry contact directly.
  */
+import { pronounSet, type Pronouns } from "@/lib/pronouns";
+
 export const MOON_SATURN_RULES_VERSION = "0.1.0-draft";
 
 export interface RuleSource { author: string; page: string; used: string; notUsed?: string }
@@ -84,37 +86,37 @@ export interface RuleResult { ruleId: string; fired: boolean; why: string; text:
 
 const cite = (p: RulePart) => p.sources.map((s) => `${s.author}, ${s.page}`);
 
-export function evaluateNatal(f: NatalFacts, voice: { you: boolean; name: string }): RuleResult {
+export function evaluateNatal(f: NatalFacts, voice: { you: boolean; name: string; pronouns?: Pronouns | null }): RuleResult {
   const hard = f.moonSaturn && (f.moonSaturn.aspect === "square" || f.moonSaturn.aspect === "opposition") && f.moonSaturn.orb <= 4;
   if (!f.moonReliable) return { ruleId: NATAL_RULE.id, fired: false, why: "The Moon's degree is not reliable (no birth time, and the Moon does not hold its sign across the day).", text: "", parts: [], modifiers: [] };
   if (!hard) return { ruleId: NATAL_RULE.id, fired: false, why: f.moonSaturn ? `Moon–Saturn is a ${f.moonSaturn.aspect} at ${f.moonSaturn.orb.toFixed(1)}°, which this rule does not cover (square or opposition within 4° only).` : "No Moon–Saturn aspect.", text: "", parts: [], modifiers: [] };
-  const y = voice.you, N = voice.name;
+  const y = voice.you, N = voice.name, P = pronounSet(voice.pronouns);
   const T: Record<string, string> = y ? {
     N1: "You may pick up on what someone else needs before saying what would help you feel cared for.",
     N2: "When a response feels cool or ambiguous, it can be easy to wonder whether you’ve done something wrong.",
     N3: "You take care seriously and show it by being there.",
     N4: "Clear, steady reassurance helps you feel safe enough to ask for care in return.",
   } : {
-    N1: `${N} may pick up on what someone else needs before saying what would help them feel cared for.`,
-    N2: `When a response feels cool or ambiguous, it can be easy for ${N} to wonder whether they’ve done something wrong.`,
+    N1: `${N} may pick up on what someone else needs before saying what would help ${P.obj} feel cared for.`,
+    N2: `When a response feels cool or ambiguous, it can be easy for ${N} to wonder whether ${P.subj}${P.have === "has" ? "’s" : "’ve"} done something wrong.`,
     N3: `${N} takes care seriously and shows it by being there.`,
     N4: `Clear, steady reassurance helps ${N} feel safe enough to ask for care in return.`,
   };
   const parts: PartTrace[] = NATAL_RULE.parts.map((p) => ({ id: p.id, included: true, reason: `${p.condition} Moon ${f.moonSaturn!.aspect} Saturn, ${f.moonSaturn!.orb.toFixed(1)}°.`, text: T[p.id]!, sources: cite(p), editorial: !!p.editorial }));
   const mods: RuleResult["modifiers"] = [];
   const mod = (id: string, applied: boolean, reason: string, text: string) => mods.push({ id, applied, reason, text: applied ? text : "" });
-  mod("MN1", !!f.moonNeptuneHard && f.moonNeptuneHard.orb <= 4, f.moonNeptuneHard ? `Moon–Neptune hard aspect at ${f.moonNeptuneHard.orb.toFixed(1)}°.` : "No close Moon–Neptune hard aspect.", y ? "Because your Moon also meets Neptune, it can be hard to tell whose feelings you are carrying, and checking in out loud can help." : `Because ${N}’s Moon also meets Neptune, it can be hard to tell whose feelings they are carrying, and checking in out loud can help.`);
+  mod("MN1", !!f.moonNeptuneHard && f.moonNeptuneHard.orb <= 4, f.moonNeptuneHard ? `Moon–Neptune hard aspect at ${f.moonNeptuneHard.orb.toFixed(1)}°.` : "No close Moon–Neptune hard aspect.", y ? "Because your Moon also meets Neptune, it can be hard to tell whose feelings you are carrying, and checking in out loud can help." : `Because ${N}’s Moon also meets Neptune, it can be hard to tell whose feelings ${P.subj} ${P.be} carrying, and checking in out loud can help.`);
   const sup = f.moonSupport.filter((s) => s.orb <= 5);
-  mod("MN2", sup.length > 0, sup.length ? `${sup.map((s) => `${s.from} ${s.aspect} Moon ${s.orb.toFixed(1)}°`).join("; ")}.` : "No trine or sextile to the Moon from the Sun, Venus or Jupiter.", y ? "Warmth tends to come easily to you, which gives you something to draw on when you feel unsure." : `Warmth tends to come easily to ${N}, which gives them something to draw on when they feel unsure.`);
-  mod("MN3", f.moonSign === "Cancer" || f.moonSign === "Taurus", f.moonSign ? `Moon in ${f.moonSign}.` : "Moon sign not strong by sign.", y ? "Your Moon is comfortable in its sign, so expression tends to come naturally once you feel safe." : `${N}’s Moon is comfortable in its sign, so expression tends to come naturally once they feel safe.`);
+  mod("MN2", sup.length > 0, sup.length ? `${sup.map((s) => `${s.from} ${s.aspect} Moon ${s.orb.toFixed(1)}°`).join("; ")}.` : "No trine or sextile to the Moon from the Sun, Venus or Jupiter.", y ? "Warmth tends to come easily to you, which gives you something to draw on when you feel unsure." : `Warmth tends to come easily to ${N}, which gives ${P.obj} something to draw on when ${P.subj} ${P.s("feel")} unsure.`);
+  mod("MN3", f.moonSign === "Cancer" || f.moonSign === "Taurus", f.moonSign ? `Moon in ${f.moonSign}.` : "Moon sign not strong by sign.", y ? "Your Moon is comfortable in its sign, so expression tends to come naturally once you feel safe." : `${N}’s Moon is comfortable in its sign, so expression tends to come naturally once ${P.subj} ${P.s("feel")} safe.`);
   const text = [...parts.map((p) => p.text), ...mods.filter((m) => m.applied).map((m) => m.text)].join(" ");
   return { ruleId: NATAL_RULE.id, fired: true, why: `Moon ${f.moonSaturn!.aspect} Saturn at ${f.moonSaturn!.orb.toFixed(1)}° (close), Moon degree reliable.`, text, parts, modifiers: mods };
 }
 
 export interface SynastryFacts {
   /** Saturn's owner (X) and the Moon's owner (Y), as display names ("you" for the member). */
-  x: { name: string; you: boolean };
-  y: { name: string; you: boolean };
+  x: { name: string; you: boolean; pronouns?: Pronouns | null };
+  y: { name: string; you: boolean; pronouns?: Pronouns | null };
   aspect: "square" | "opposition" | "conjunction" | "trine" | "sextile";
   orb: number;
   moonReliable: boolean;
@@ -128,7 +130,8 @@ const poss = (p: { name: string; you: boolean }) => (p.you ? "your" : `${p.name}
 const subj = (p: { name: string; you: boolean }) => (p.you ? "you" : p.name);
 const Subj = (p: { name: string; you: boolean }) => (p.you ? "You" : p.name);
 /** Pronouns follow the person's record where it states them; where it does not, "they". */
-const pron = (p: { you: boolean }) => (p.you ? "you" : "they");
+const pron = (p: { you: boolean; pronouns?: Pronouns | null }) => (p.you ? "you" : pronounSet(p.pronouns).subj);
+const beOf = (p: { you: boolean; pronouns?: Pronouns | null }) => (p.you ? "are" : pronounSet(p.pronouns).be);
 const verb = (p: { you: boolean }, base: string, third: string) => (p.you ? base : third);
 
 /** The sentence that follows the support: one per kind of support, adapted from the owner's write-ups. */
@@ -146,7 +149,7 @@ export function evaluateSynastry(f: SynastryFacts): RuleResult {
   const best = [...f.support].sort((a, b) => a.orb - b.orb)[0];
   const parts: PartTrace[] = [
     { id: "S1", included: true, reason: `${SYNASTRY_RULE.parts[0]!.condition} Saturn ${f.aspect} Moon at ${f.orb.toFixed(1)}°.`, text: `${Subj(Y)} may experience ${poss(X)} steadiness as something ${pron(Y)} can count on.`, sources: cite(SYNASTRY_RULE.parts[0]!), editorial: true },
-    { id: "S2", included: true, reason: SYNASTRY_RULE.parts[1]!.condition, text: `When ${pron(Y)} are already feeling exposed, advice or questions about what to do next may feel more evaluative than ${subj(X)} ${verb(X, "intend", "intends")}.`, sources: cite(SYNASTRY_RULE.parts[1]!), editorial: true },
+    { id: "S2", included: true, reason: SYNASTRY_RULE.parts[1]!.condition, text: `When ${pron(Y)} ${beOf(Y)} already feeling exposed, advice or questions about what to do next may feel more evaluative than ${subj(X)} ${verb(X, "intend", "intends")}.`, sources: cite(SYNASTRY_RULE.parts[1]!), editorial: true },
     best
       ? { id: "S3", included: true, reason: `Independent support reaches the same Moon: ${poss(X)} ${best.from} ${best.aspect} ${poss(Y)} Moon at ${best.orb.toFixed(1)}°.`, text: `${poss(X).replace(/^./, (c) => c.toUpperCase())} ${best.sign ? `${best.sign} ` : ""}${best.from} ${best.aspect === "conjunction" ? "conjunction" : best.aspect} helps explain why reassurance can also come naturally between ${subj(X)} and ${subj(Y)}. ${supportFollow(best, X, Y)}`.replace("Your Cancer Moon conjunction", "Your Cancer Moon conjunction"), sources: cite(SYNASTRY_RULE.parts[2]!), editorial: true }
       : { id: "S3", included: false, reason: `No conjunction, trine or sextile from ${poss(X)} Sun, Moon, Venus or Jupiter reaches ${poss(Y)} Moon, so the reassurance sentence is left out.`, text: "", sources: cite(SYNASTRY_RULE.parts[2]!), editorial: true },

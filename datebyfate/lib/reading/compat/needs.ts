@@ -2,6 +2,7 @@ import type { BodyId, Chart } from "@/lib/astro/types";
 import { POINT_NAMES, SIGNS, elementOf, houseOf, ordinal, signIndex, signName } from "@/lib/astro/zodiac";
 import { moonSignKnown } from "@/lib/astro/moon-day";
 import { aspectsOf, type NatalAspect } from "../own";
+import { pronounSet, type Pronouns } from "@/lib/pronouns";
 
 /**
  * Relationship Needs: what each person brings to a relationship, read from their own chart alone, so the same profile is
@@ -117,7 +118,7 @@ const rowTitles = (you: boolean): Record<NeedRowId, string> => (you ? Object.fro
 const PERSONAL: BodyId[] = ["sun", "moon", "mercury", "venus", "mars"];
 
 interface Voice { you: boolean; name: string; subj: string; poss: string; obj: string; Subj: string }
-const voice = (you: boolean, name: string): Voice => ({ you, name, subj: you ? "you" : name, Subj: you ? "You" : name, poss: you ? "your" : `${name}’s`, obj: you ? "you" : "them" });
+const voice = (you: boolean, name: string, pronouns?: Pronouns | null): Voice => ({ you, name, subj: you ? "you" : name, Subj: you ? "You" : name, poss: you ? "your" : `${name}’s`, obj: you ? "you" : pronounSet(pronouns).obj });
 /** Verb agreement for one voice: "you settle", "Sam settles". */
 const agree = (v: Voice, base: string, third: string) => (v.you ? base : third);
 const fill = (v: Voice, s: string) => s.replaceAll("{obj}", v.obj);
@@ -180,8 +181,8 @@ function themesOf(chart: Chart): NeedTheme[] {
 const sentenceList = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
 /** @param you true when this profile is the signed-in member's own; the voice changes, the findings do not. */
-export function needsProfile(chart: Chart, name: string, you: boolean): NeedsProfile {
-  const v = voice(you, name);
+export function needsProfile(chart: Chart, name: string, you: boolean, pronouns?: Pronouns | null): NeedsProfile {
+  const v = voice(you, name, pronouns);
   const ROW_TITLES = rowTitles(you);
   const b = chart.bodies, h = chart.houses;
   const themes = themesOf(chart);
