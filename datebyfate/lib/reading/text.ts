@@ -182,12 +182,12 @@ export const DYNAMICS: Record<string, Dynamic> = {
     flowing: "You are warm and generous, and people like being around you. You tend to be lucky in love and to draw partners who are good for you.",
   },
   "moon-saturn": {
-    name: "Self-Contained",
-    them: "They guard their feelings and find it hard to let anyone look after them. They can seem most distant when they most need someone.",
+    name: "Sensitive To Reassurance",
+    them: "Feeling secure can take effort for them. They may worry about where they stand or hesitate to ask for reassurance, and they notice quickly when care seems uncertain.",
     easyName: "The Steady One",
     themEasy: "They are emotionally steady and keep their head in a crisis.",
     conj: "hard",
-    hard: "You look after your own feelings first. You express them guardedly and find it hard to let anyone look after you, so people often do not know when you need them. You hold on to what is familiar and can be drawn to partners who feel familiar in the way family does. Risking showing that you need someone is the way through.",
+    hard: "Feeling secure can take effort for you. You may worry about where you stand, or hesitate to ask for the reassurance you want, and you notice quickly when care seems uncertain. Hearing that things are all right, and saying so when you feel unsure, is what helps.",
     flowing: "You are emotionally steady and dependable. You keep your head in a crisis, and partners come to rely on you.",
   },
   "moon-uranus": {
