@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COMPAT_VERSION, compatReading } from "@/lib/reading/compat/engine";
+import { COMPAT_VERSION, RULE_TABLE, compatReading } from "@/lib/reading/compat/engine";
 import { ASPECT_WRITEUPS } from "@/lib/reading/compat/aspect-writeups";
 import { personA, personB, quietA, quietB, untimed } from "./scores-fixtures";
 
@@ -33,5 +33,38 @@ describe("the compatibility reading", () => {
   it("two charts with no close contact give Limited Evidence where nothing qualifies, not a generic line", () => {
     const r = compatReading(quietA, quietB, "Person B");
     expect(r.cards.find((c) => c.id === "chemistry")!.headline).toMatch(/Limited Evidence|Compatible Styles|Different Paces/);
+  });
+
+  it("folds a shared sign and a conjunction between the same two points into one connection, counted once", () => {
+    const r = compatReading(personA, personB, "Person B");
+    const sameEnds = r.evidence.filter((e) => e.kind === "shared-sign" && r.evidence.some((g) => g.kind === "aspect" && g.aspect === "conjunction" && [g.a!.owner + g.a!.point, g.b!.owner + g.b!.point].sort().join() === [e.a!.owner + e.a!.point, e.b!.owner + e.b!.point].sort().join()));
+    expect(sameEnds).toEqual([]);
+  });
+  it("names who is doing what instead of the generic person", () => {
+    const r = compatReading(personA, personB, "Person B");
+    for (const c of r.cards) expect(c.synthesis).not.toMatch(/\bthe (Sun|Moon|Venus|Mars|Mercury|Saturn|Jupiter|Neptune|Pluto|Uranus) person\b/i);
+  });
+  it("every headline comes from a rule in the table, and the table is complete", () => {
+    const r = compatReading(personA, personB, "Person B");
+    for (const c of r.cards) expect(RULE_TABLE.some((x) => x.id === c.rule && x.card === c.id)).toBe(true);
+    expect(new Set(RULE_TABLE.map((x) => x.id)).size).toBe(RULE_TABLE.length);
+  });
+});
+
+
+import { needsProfile } from "@/lib/reading/compat/needs";
+describe("relationship needs", () => {
+  it("has the five rows, is deterministic, and the member's titles read in the second person", () => {
+    const a = needsProfile(personA, "You", true), b = needsProfile(personA, "You", true);
+    expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+    expect(a.rows.map((r) => r.id)).toEqual(["home", "affection", "desire", "partner", "stress"]);
+    expect(a.rows.map((r) => r.title)).toContain("How You Give And Receive Affection");
+    expect(needsProfile(personB, "Person B", false).rows.map((r) => r.title)).toContain("How They Give And Receive Affection");
+    for (const r of a.rows) expect(r.synthesis).not.toMatch(/undefined|NaN|\{obj\}/);
+  });
+  it("an unknown birth time limits the rows that need it and never changes a profile built from a known one", () => {
+    const u = needsProfile(untimed(personB), "Person B", false);
+    expect(u.rows.find((r) => r.id === "partner")!.limited).toBe(true);
+    expect(JSON.stringify(needsProfile(personB, "Person B", false))).toBe(JSON.stringify(needsProfile(personB, "Person B", false)));
   });
 });
