@@ -68,3 +68,23 @@ describe("relationship needs", () => {
     expect(JSON.stringify(needsProfile(personB, "Person B", false))).toBe(JSON.stringify(needsProfile(personB, "Person B", false)));
   });
 });
+
+import { chartFor } from "@/lib/server/charts";
+import { randomBirth } from "@/lib/reading/scoring/benchmark";
+import { seeded } from "@/lib/server/reference";
+describe("every kind of saved person can be read", () => {
+  it("never throws and always gives five needs rows and four conclusions, whether either birth time is known or not", () => {
+    const rnd = seeded("review-all-people");
+    for (let i = 0; i < 120; i++) {
+      const a = randomBirth(rnd), b = randomBirth(rnd);
+      for (const [x, y] of [[chartFor(a), chartFor(b)], [chartFor(a), chartFor({ ...b, time: null } as never)], [chartFor({ ...a, time: null } as never), chartFor({ ...b, time: null } as never)]]) {
+        const needs = { you: needsProfile(x, "You", true), them: needsProfile(y, "Person B", false) };
+        const r = compatReading(x, y, "Person B", null, { needs });
+        expect(needs.you.rows).toHaveLength(5);
+        expect(needs.them.rows).toHaveLength(5);
+        expect(r.cards).toHaveLength(4);
+        for (const c of r.cards) expect(c.headline.length).toBeGreaterThan(3);
+      }
+    }
+  });
+});

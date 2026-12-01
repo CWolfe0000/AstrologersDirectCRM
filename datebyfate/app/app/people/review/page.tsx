@@ -36,7 +36,7 @@ export default async function PeopleReview() {
           <tbody>
             {rows.map(({ p, reading }) => (
               <tr key={p.id} className="border-t border-line align-top">
-                <th scope="row" className="py-3 pr-4 font-medium"><Link href={`/app/people/${p.id}/review`} className="link !text-ink">{p.name}</Link></th>
+                <th scope="row" className="py-3 pr-4 font-medium"><Link href={`/app/people/${p.id}/review`} className="link !text-ink">{p.name}</Link>{!p.birth.time && <span className="block text-[11.5px] font-normal text-muted">Birth Time Unknown</span>}</th>
                 {reading.cards.map((c) => <td key={c.id} className="py-3 pr-4">{c.headline}{c.limited && !/Limited|Uncertain|Unavailable/.test(c.headline) ? <span className="block text-[11.5px] text-muted">Some Evidence Limited</span> : null}</td>)}
               </tr>
             ))}
