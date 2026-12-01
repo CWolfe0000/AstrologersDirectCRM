@@ -4,7 +4,7 @@ import { RESPONSE_JSON_SCHEMA } from "./schema";
 import { validateNeeds, type Validation } from "./validate";
 
 export const DEFAULT_MODEL = "gpt-5.5";
-export interface Generated { model: string; promptVersion: string; raw: unknown; validation: Validation; attempts: number }
+export interface Generated { model: string; promptVersion: string; raw: unknown; validation: Validation; attempts: number; /** What the first attempt got wrong, kept so the prompt can be tuned. */ firstProblems: Validation["problems"] }
 
 /** Calls the OpenAI Responses API with a structured-output schema. The key is read from OPENAI_API_KEY; in the sandbox the proxy supplies it. */
 async function callOpenAI(model: string, system: string, user: string): Promise<unknown> {
@@ -27,9 +27,10 @@ async function callOpenAI(model: string, system: string, user: string): Promise<
 /** Generates and validates; on a validation failure retries once with the problems listed. Never returns unvalidated text as ok. */
 export async function generateNeeds(input: NeedsInput, model = process.env.OPENAI_MODEL || DEFAULT_MODEL): Promise<Generated> {
   let user = userPrompt(input), raw = await callOpenAI(model, SYSTEM_PROMPT, user), validation = validateNeeds(input, raw), attempts = 1;
+  const firstProblems = validation.problems;
   if (!validation.ok) {
     user += `\n\nYour previous answer failed validation. Fix these problems and answer again:\n${validation.problems.map((p) => `- ${p.section} ${p.path}: ${p.message}`).join("\n")}`;
     raw = await callOpenAI(model, SYSTEM_PROMPT, user); validation = validateNeeds(input, raw); attempts = 2;
   }
-  return { model, promptVersion: PROMPT_VERSION, raw, validation, attempts };
+  return { model, promptVersion: PROMPT_VERSION, raw, validation, attempts, firstProblems };
 }
