@@ -78,6 +78,8 @@ export interface Chart {
   /** Houses and angles — only when the birth time is known. */
   houses: { cusps: number[]; asc: number; mc: number } | null;
   /** True when the Moon stays in one sign for the whole birth day (always true with a known time). */
+  /** Set only by the new review pages' evidence sets; absent in everything else, so nothing else changes. */
+  moonExact?: boolean;
   moonSignCertain: boolean;
   /**
    * The Moon's sign, where it comes from and the interval of degrees it may occupy. Present on birth

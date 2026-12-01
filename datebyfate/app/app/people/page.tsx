@@ -7,6 +7,7 @@ import { formatDate } from "@/lib/format";
 import { STATUS_LABEL, statusOf } from "@/lib/people";
 import { comparableEvidence, scoresBetween, toneOf } from "@/lib/reading/scores";
 import { requireUser } from "@/lib/server/auth";
+import { isAdmin } from "@/lib/server/overrides";
 import { loadContext } from "@/lib/server/readings";
 
 export const metadata: Metadata = { title: "People" };
@@ -20,6 +21,7 @@ export default async function People() {
   return (
     <div>
       <PageHeader title="People" subtitle="Everyone you have been with, are with, or have just met. Each one is read with your chart.">
+        {isAdmin(user) && <Link href="/app/people/review" className="btn-ghost">Review The New Previews</Link>}
         <Link href="/app/people/compare" className="btn-ghost">Compare Everyone</Link>
         <Link href="/app/people/new?kind=ex" className="btn-ghost">Add A Past Partner</Link>
         <Link href="/app/people/new?kind=current" className="btn-ghost">Add Your Current Partner</Link>
