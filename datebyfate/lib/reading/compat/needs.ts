@@ -201,7 +201,7 @@ export function needsProfile(chart: Chart, name: string, you: boolean): NeedsPro
       const i = signIndex(b.moon.lon);
       why.push(`Moon in ${SIGNS[i]!.name}${h ? `, ${ordinal(houseOf(b.moon.lon, h.cusps))} house` : ""}.`);
       synthesis = `${v.Subj} ${agree(v, "settle", "settles")} through ${MOON_HOME[i]}.`;
-      for (const a of closeAspects((x) => x.x === "moon" || x.y === "moon", 3)) why.push(`${a.label}, ${a.orb.toFixed(1)}° from exact: ${text(a)}`);
+      for (const a of closeAspects((x) => (x.x === "moon" || x.y === "moon") && !hardAspect(x), 3)) why.push(`${a.label}, ${a.orb.toFixed(1)}° from exact: ${text(a)}`);
     } else {
       const spans = chart.moon?.possible ?? [];
       why.push(`The Moon changed sign on the day of birth, so both possibilities are shown: ${spans.map((s) => SIGNS[s]!.name).join(" or ")}.`);
@@ -211,7 +211,8 @@ export function needsProfile(chart: Chart, name: string, you: boolean): NeedsPro
       const fourth = (["sun", "moon", "venus", "mars", "jupiter", "saturn"] as BodyId[]).filter((p) => houseOf(b[p].lon, h.cusps) === 4);
       why.push(`IC in ${signName(h.mc + 180)}${fourth.length ? `; ${sentenceList(fourth.map((p) => POINT_NAMES[p]))} in the 4th house` : ""}.`);
     }
-    const t = themeIds("tenderness", "reassurance", "steadiness");
+    // Each theme is told once, in the row it belongs to: steadiness here, tenderness and space under affection, depth under partner, reassurance under stress.
+    const t = themeIds("steadiness");
     if (known && t.length) synthesis += ` ${t.map((x) => x.sentence).join(" ")}`;
     rows.push({ id: "home", title: ROW_TITLES.home, synthesis, why: [...why, ...t.flatMap((x) => x.evidence.map((e) => `${x.title}: ${e}.`))], limited: !known, themes: t.map((x) => x.id) });
   }
@@ -222,8 +223,8 @@ export function needsProfile(chart: Chart, name: string, you: boolean): NeedsPro
     const why = [`Venus in ${SIGNS[vi]!.name}${h ? `, ${ordinal(houseOf(b.venus.lon, h.cusps))} house` : ""}.`];
     let synthesis = `${v.Subj} ${agree(v, "show", "shows")} care, and ${agree(v, "feel", "feels")} loved, through ${VENUS_CARE[vi]}.`;
     if (moonSignKnown(chart)) { why.push(`Moon in ${signName(b.moon.lon)}: ${v.poss} emotional needs sit alongside this (see ${ROW_TITLES.home}).`); }
-    for (const a of closeAspects((x) => x.x === "venus" || x.y === "venus", 3)) why.push(`${a.label}, ${a.orb.toFixed(1)}° from exact: ${text(a)}`);
-    const t = themeIds("tenderness", "space", "steadiness");
+    for (const a of closeAspects((x) => (x.x === "venus" || x.y === "venus") && !hardAspect(x), 3)) why.push(`${a.label}, ${a.orb.toFixed(1)}° from exact: ${text(a)}`);
+    const t = themeIds("tenderness", "space");
     if (t.length) synthesis += ` ${t.map((x) => x.sentence).join(" ")}`;
     rows.push({ id: "affection", title: ROW_TITLES.affection, synthesis, why: [...why, ...t.flatMap((x) => x.evidence.map((e) => `${x.title}: ${e}.`))], limited: false, themes: t.map((x) => x.id) });
   }
@@ -250,8 +251,8 @@ export function needsProfile(chart: Chart, name: string, you: boolean): NeedsPro
       let synthesis = `${v.Subj} ${agree(v, "are", "is")} drawn to ${fill(v, DESCENDANT_SEEKS[di]!)}, and ${agree(v, "expect", "expects")} that ${RULER7_HOUSE[rh - 1]}.`;
       for (const p of inSeventh) why.push(`${POINT_NAMES[p]} in the 7th house: ${IN_SEVENTH_SHORT[p]}.`);
       if (inSeventh.length) synthesis += ` With ${sentenceList(inSeventh.map((p) => POINT_NAMES[p]))} in the 7th house, partnership also carries ${sentenceList(inSeventh.map((p) => IN_SEVENTH_SHORT[p]!))}.`;
-      for (const a of closeAspects((x) => x.x === ruler || x.y === ruler, 2)) why.push(`${a.label}, ${a.orb.toFixed(1)}° from exact (aspect to the 7th-house ruler): ${text(a)}`);
-      const t = themeIds("depth", "steadiness", "space");
+      for (const a of closeAspects((x) => (x.x === ruler || x.y === ruler) && !hardAspect(x), 2)) why.push(`${a.label}, ${a.orb.toFixed(1)}° from exact (aspect to the 7th-house ruler): ${text(a)}`);
+      const t = themeIds("depth");
       if (t.length) synthesis += ` ${t.map((x) => x.sentence).join(" ")}`;
       rows.push({ id: "partner", title: ROW_TITLES.partner, synthesis, why: [...why, ...t.flatMap((x) => x.evidence.map((e) => `${x.title}: ${e}.`))], limited: false, themes: t.map((x) => x.id) });
     }
@@ -271,15 +272,32 @@ export function needsProfile(chart: Chart, name: string, you: boolean): NeedsPro
     else {
       const first = hard[0]!, planet = pts.has(first.x) ? first.x : first.y;
       const style = STRESS_STYLE[elementOf(b[planet].lon)]!;
-      synthesis = `${first.label}: ${text(first)} Under stress, with ${POINT_NAMES[planet]} in ${signName(b[planet].lon)}, this tends toward ${style}.`;
+      const firstSentence = (t: string) => t.slice(0, t.indexOf(". ") + 1 || t.length);
+      synthesis = `${first.label}: ${firstSentence(text(first))} Under stress, with ${POINT_NAMES[planet]} in ${signName(b[planet].lon)}, this tends toward ${style}.`;
       for (const a of hard) why.push(`${a.label}, ${a.orb.toFixed(1)}° from exact: ${text(a)}`);
       if (ruler && (first.x === ruler || first.y === ruler)) why.push(`${POINT_NAMES[ruler]} is the chart ruler (${signName(h!.asc)} rising).`);
     }
-    const t = themeIds("reassurance", "tenderness");
+    const t = themeIds("reassurance");
     if (t.length && hard.length) synthesis += ` ${t.map((x) => x.sentence).join(" ")}`;
     rows.push({ id: "stress", title: ROW_TITLES.stress, synthesis, why: [...why, ...t.flatMap((x) => x.evidence.map((e) => `${x.title}: ${e}.`))], limited: !moonSignKnown(chart) && !h, themes: t.map((x) => x.id) });
   }
 
+  // Each finding is shown once in the profile: a theme line that repeats a placement or aspect already listed is dropped.
+  const listed: string[] = [];
+  for (const r of rows) {
+    r.why = r.why.filter((line) => {
+      const theme = themes.find((t) => line.startsWith(`${t.title}: `));
+      if (theme) {
+        const ev = line.slice(theme.title.length + 2).replace(/\.$/, "");
+        const key = ev.replace(/,.*$/, "").trim();
+        if (listed.some((l) => l.startsWith(key))) return false;
+        listed.push(ev);
+        return true;
+      }
+      listed.push(line);
+      return true;
+    });
+  }
   trace.push(`Themes found: ${themes.map((t) => `${t.title} (${t.evidence.length} findings)`).join("; ") || "none"}.`);
   return { version: NEEDS_VERSION, name: you ? "You" : name, rows, themes, trace };
 }
