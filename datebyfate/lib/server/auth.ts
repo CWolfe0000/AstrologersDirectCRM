@@ -7,6 +7,7 @@ import { and, eq, gt, isNull } from "drizzle-orm";
 import { db, schema } from "./db";
 import { env } from "./env";
 import { newToken, sha256 } from "./crypto";
+import { emailTokenId } from "@/lib/email-token";
 
 export const SESSION_COOKIE = "dbf_session";
 const SESSION_DAYS = 30;
@@ -47,11 +48,7 @@ export async function verifyPassword(pw: string, hash: string | null) {
   return bcrypt.compare(pw, hash);
 }
 
-export function passwordProblem(pw: string): string | null {
-  if (typeof pw !== "string" || pw.length < 10) return "Use at least 10 characters.";
-  if (pw.length > 200) return "Use at most 200 characters.";
-  return null;
-}
+export { passwordProblem } from "@/lib/password-rules";
 
 export async function createSession(userId: string) {
   const { raw, hash } = newToken();
@@ -103,6 +100,30 @@ export async function issueResetToken(userId: string) {
   await db().update(schema.authTokens).set({ usedAt: new Date() }).where(and(eq(schema.authTokens.userId, userId), isNull(schema.authTokens.usedAt)));
   await db().insert(schema.authTokens).values({ id: hash, userId, kind: "reset", expiresAt: new Date(Date.now() + 2 * 3_600_000) });
   return raw;
+}
+
+/** The id of the session making this request, so that other devices can be signed out and this one kept. */
+export async function currentSessionId() {
+  const raw = (await cookies()).get(SESSION_COOKIE)?.value;
+  return raw ? sha256(raw) : null;
+}
+
+/** A single-use link for confirming a new email address. Earlier unused ones are cancelled. */
+export async function issueEmailToken(userId: string, newEmail: string) {
+  const { raw } = newToken();
+  await db().update(schema.authTokens).set({ usedAt: new Date() }).where(and(eq(schema.authTokens.userId, userId), eq(schema.authTokens.kind, "email"), isNull(schema.authTokens.usedAt)));
+  await db().insert(schema.authTokens).values({ id: emailTokenId(raw, newEmail), userId, kind: "email", expiresAt: new Date(Date.now() + 2 * 3_600_000) });
+  return raw;
+}
+
+export async function consumeEmailToken(raw: string, email: string) {
+  if (typeof raw !== "string" || raw.length < 20 || raw.length > 100) return null;
+  const [t] = await db()
+    .update(schema.authTokens)
+    .set({ usedAt: new Date() })
+    .where(and(eq(schema.authTokens.id, emailTokenId(raw, email)), eq(schema.authTokens.kind, "email"), isNull(schema.authTokens.usedAt), gt(schema.authTokens.expiresAt, new Date())))
+    .returning();
+  return t?.userId ?? null;
 }
 
 export async function consumeResetToken(raw: string) {

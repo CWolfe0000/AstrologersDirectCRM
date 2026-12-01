@@ -28,6 +28,19 @@ export function Notice({ state }: { state: FormState }) {
   );
 }
 
+/** A password box with a toggle that shows what is being typed. Hidden by default, and reset to hidden after each submit. */
+export function PasswordField({ id, name, autoComplete, describedBy }: { id: string; name: string; autoComplete: string; describedBy?: string }) {
+  const [shown, setShown] = useState(false);
+  return (
+    <div className="relative">
+      <input id={id} name={name} type={shown ? "text" : "password"} autoComplete={autoComplete} autoCapitalize="none" autoCorrect="off" spellCheck={false} required className="input pr-16" aria-describedby={describedBy} />
+      <button type="button" onClick={() => setShown((s) => !s)} aria-pressed={shown} aria-controls={id} aria-label={shown ? "Hide Password" : "Show Password"} className="absolute inset-y-0 right-0 px-3.5 text-sm font-medium text-muted hover:text-ink">
+        {shown ? "Hide" : "Show"}
+      </button>
+    </div>
+  );
+}
+
 /** A simple form of text fields bound to a server action (sign in, sign up, reset). */
 export function AuthForm({ action, fields, submit, hidden }: { action: Action; submit: string; hidden?: Record<string, string>; fields: { name: string; label: string; type: string; autoComplete: string; hint?: string }[] }) {
   const [state, formAction] = useActionState(action, undefined);
@@ -39,7 +52,11 @@ export function AuthForm({ action, fields, submit, hidden }: { action: Action; s
       {fields.map((f) => (
         <div key={f.name}>
           <label className="label" htmlFor={f.name}>{f.label}</label>
-          <input id={f.name} name={f.name} type={f.type} autoComplete={f.autoComplete} required className="input" aria-describedby={f.hint ? `${f.name}-hint` : undefined} {...(f.type === "password" ? {} : { value: values[f.name] ?? "", onChange: (e: React.ChangeEvent<HTMLInputElement>) => setValues((v) => ({ ...v, [f.name]: e.target.value })) })} />
+          {f.type === "password" ? (
+            <PasswordField id={f.name} name={f.name} autoComplete={f.autoComplete} describedBy={f.hint ? `${f.name}-hint` : undefined} />
+          ) : (
+            <input id={f.name} name={f.name} type={f.type} autoComplete={f.autoComplete} required className="input" aria-describedby={f.hint ? `${f.name}-hint` : undefined} value={values[f.name] ?? ""} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setValues((v) => ({ ...v, [f.name]: e.target.value }))} />
+          )}
           {f.hint && <p id={`${f.name}-hint`} className="mt-1.5 text-sm text-muted">{f.hint}</p>}
         </div>
       ))}

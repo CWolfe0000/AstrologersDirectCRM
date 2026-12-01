@@ -49,7 +49,7 @@ export const sessions = pgTable(
 export const authTokens = pgTable("auth_tokens", {
   id: text("id").primaryKey(),
   userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-  kind: text("kind", { enum: ["reset"] }).notNull(),
+  kind: text("kind", { enum: ["reset", "email"] }).notNull(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   usedAt: timestamp("used_at", { withTimezone: true }),
 });
