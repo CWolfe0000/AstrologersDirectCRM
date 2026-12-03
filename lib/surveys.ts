@@ -32,7 +32,7 @@ export const SURVEYS: Record<SurveyId, Survey> = {
     intro: "Three questions, under a minute.",
     minutes: 1,
     questions: [
-      { id: "ease", kind: "scale", text: "How easy was Astrologers Direct to use these past two weeks?", min: 1, max: 5, low: "Very hard", high: "Very easy" },
+      { id: "ease", kind: "scale", text: "How easy was AstrologersDirect to use these past two weeks?", min: 1, max: 5, low: "Very hard", high: "Very easy" },
       { id: "stuck", kind: "text", text: "What did you try to do that didn’t work, or took too long?", optional: true },
       { id: "next", kind: "text", text: "What one thing should we build or fix next?", optional: true },
     ],
@@ -43,7 +43,7 @@ export const SURVEYS: Record<SurveyId, Survey> = {
     intro: "About eight minutes. Your answers decide what we build next and what we charge.",
     minutes: 8,
     questions: [
-      { id: "disappointed", kind: "choice", text: "How would you feel if you could no longer use Astrologers Direct?", options: ["Very disappointed", "Somewhat disappointed", "Not disappointed"] },
+      { id: "disappointed", kind: "choice", text: "How would you feel if you could no longer use AstrologersDirect?", options: ["Very disappointed", "Somewhat disappointed", "Not disappointed"] },
       { id: "recommend", kind: "scale", text: "How likely are you to recommend it to another astrologer?", min: 0, max: 10, low: "Not at all", high: "Extremely" },
       { id: "used", kind: "multi", text: "Which features did you use?", options: ["Client records", "Charts", "Convergence Timeline", "Forecasts", "Rectification", "Horary or elections", "Booking page", "Payments", "Built-in calls", "Recording Studio", "Reading delivery", "Client portal and messages", "Intake forms", "Between Sessions work", "Share Cards"] },
       { id: "top", kind: "text", text: "Which three features matter most to you?" },

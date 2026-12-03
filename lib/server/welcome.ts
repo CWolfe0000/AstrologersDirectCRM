@@ -41,24 +41,24 @@ export function welcomeText(step: number, first: string, page?: { slug: string; 
   const b = page;
   if (step === 0)
     return {
-      subject: "Welcome to Astrologers Direct ✨",
-      body: `Hi ${first},\n\nWelcome! Here’s the quickest way to get going:\n\n1. Finish your setup: your profile, services and booking page take about ten minutes.\n2. Bring in your clients: import from Solar Fire or a spreadsheet.\n3. Share your booking page link in your social bios and email signature.\n\nPick up where you left off:\n${link("/app")}\n\nAstrologers Direct is in beta. If anything is confusing or broken, reply to this email: it comes straight to us.\n\n— The Astrologers Direct team`,
+      subject: "Welcome to AstrologersDirect ✨",
+      body: `Hi ${first},\n\nWelcome! Here’s the quickest way to get going:\n\n1. Finish your setup: your profile, services and booking page take about ten minutes.\n2. Bring in your clients: import from Solar Fire or a spreadsheet.\n3. Share your booking page link in your social bios and email signature.\n\nPick up where you left off:\n${link("/app")}\n\nAstrologersDirect is in beta. If anything is confusing or broken, reply to this email: it comes straight to us.\n\n— The AstrologersDirect team`,
     };
   if (step === 1) {
     return {
-      subject: "Bring Your Clients Into Astrologers Direct",
-      body: `Hi ${first},\n\nYour practice is set up; the next step is your clients.\n\nImport them from Solar Fire (an AAF file) or a spreadsheet, with their birth data and charts, and invite them all to their private portal in one go:\n${link("/app/clients?import=1")}\n\nOr add one client by hand:\n${link("/app/clients/new")}\n\n— The Astrologers Direct team`,
+      subject: "Bring Your Clients Into AstrologersDirect",
+      body: `Hi ${first},\n\nYour practice is set up; the next step is your clients.\n\nImport them from Solar Fire (an AAF file) or a spreadsheet, with their birth data and charts, and invite them all to their private portal in one go:\n${link("/app/clients?import=1")}\n\nOr add one client by hand:\n${link("/app/clients/new")}\n\n— The AstrologersDirect team`,
     };
   }
   if (step === 2) {
     return {
       subject: "Put Your Booking Link in Your Bio",
-      body: `Hi ${first},\n\nClients can book and pay for sessions straight from your page${b?.enabled ? "" : " once you turn it on"}.\n\n${b?.enabled ? `Your link: ${SHORT_URL || SITE_URL ? `${SHORT_URL || SITE_URL}/${b.slug}` : link(`/book/${b.slug}`)}\n\nPut it in your Instagram, TikTok or Linktree bio: that’s where most new clients will find you. Add it to your website and email signature too.` : `Turn it on in Settings › Booking Page:\n${link("/app/settings?section=booking")}`}\n\nShare Cards make an eye-catching post to go with it (today’s sky, or a client’s Big Three with their permission):\n${link("/app/share")}\n\n— The Astrologers Direct team`,
+      body: `Hi ${first},\n\nClients can book and pay for sessions straight from your page${b?.enabled ? "" : " once you turn it on"}.\n\n${b?.enabled ? `Your link: ${SHORT_URL || SITE_URL ? `${SHORT_URL || SITE_URL}/${b.slug}` : link(`/book/${b.slug}`)}\n\nPut it in your Instagram, TikTok or Linktree bio: that’s where most new clients will find you. Add it to your website and email signature too.` : `Turn it on in Settings › Booking Page:\n${link("/app/settings?section=booking")}`}\n\nShare Cards make an eye-catching post to go with it (today’s sky, or a client’s Big Three with their permission):\n${link("/app/share")}\n\n— The AstrologersDirect team`,
     };
   }
   return {
-    subject: "How’s Astrologers Direct Working for You?",
-    body: `Hi ${first},\n\nYou’ve had Astrologers Direct for about ten days. How is it going?\n\nWe’d love to hear one thing that works and one thing that doesn’t. Just reply to this email; every reply is read by a person.\n\nThank you for helping us build it.\n\n— The Astrologers Direct team`,
+    subject: "How’s AstrologersDirect Working for You?",
+    body: `Hi ${first},\n\nYou’ve had AstrologersDirect for about ten days. How is it going?\n\nWe’d love to hear one thing that works and one thing that doesn’t. Just reply to this email; every reply is read by a person.\n\nThank you for helping us build it.\n\n— The AstrologersDirect team`,
   };
 }
 

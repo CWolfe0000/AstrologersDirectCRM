@@ -34,7 +34,7 @@ function buttonLabel(url: string) {
     [/^\/app\/clients\/new/, "Add a Client"],
     [/^\/app\/share/, "Make a Share Card"],
     [/^\/app\/settings/, "Open Settings"],
-    [/^\/app/, "Open Astrologers Direct"],
+    [/^\/app/, "Open AstrologersDirect"],
   ];
   return rules.find(([re]) => re.test(path))?.[1] ?? "Open Link";
 }
@@ -69,7 +69,7 @@ export function emailHtml(subject: string, text: string) {
 <body style="margin:0;background:#F7F4F0;padding:24px 12px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#2B2530">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
-<tr><td style="padding:4px 8px 16px;font-family:Georgia,'Times New Roman',serif;font-size:20px;color:${ACCENT}">✦ Astrologers Direct</td></tr>
+<tr><td style="padding:4px 8px 16px;font-family:Georgia,'Times New Roman',serif;font-size:20px;color:${ACCENT}">✦ AstrologersDirect</td></tr>
 <tr><td style="background:#ffffff;border:1px solid #E8E2DC;border-radius:16px;padding:28px 28px 12px;font-size:15px;line-height:1.6">${body}</td></tr>
 <tr><td style="padding:16px 8px;font-size:12px;line-height:1.5;color:#8A8290">${small}<p style="margin:8px 0 0">${esc(LEGAL_NAME)} · ${esc(BUSINESS_ADDRESS_LINE)}</p></td></tr>
 </table></td></tr></table></body></html>`;

@@ -63,7 +63,7 @@ try {
   await v.getByText("Thank You. Your Request Is In.").waitFor();
   const { rows: [reqRow] } = await db.query("select email_consent_at from access_requests where email=$1", [applicant]);
   assert.ok(reqRow?.email_consent_at, "the news opt-in is recorded with the request");
-  assert.ok((await mail(applicant)).some((m) => m.subject === "We’ve Received Your Request for Astrologers Direct ✨"));
+  assert.ok((await mail(applicant)).some((m) => m.subject === "We’ve Received Your Request for AstrologersDirect ✨"));
   assert.ok((await mail(CONTACT)).some((m) => m.subject === "Beta Request: Iris Moon" && m.body.includes("Moonlit Charts")));
   // Asking twice doesn't duplicate.
   await call(v, "/api/public/access-request", { method: "POST", body: JSON.stringify({ name: "Iris Moon", email: applicant, practice: "", website: "", experience: "", about: "", emailConsent: true }) });
@@ -98,7 +98,7 @@ try {
   step("existing accounts and bots get no special treatment");
   const r1 = await call(v, "/api/public/access-request", { method: "POST", body: JSON.stringify({ name: "Admin", email: ADMIN, practice: "", website: "", experience: "", about: "", emailConsent: true }) });
   assert.equal(r1.status, 200, "same response whether or not an account exists");
-  assert.ok((await mail(ADMIN)).some((m) => m.subject === "You Already Have an Astrologers Direct Account"));
+  assert.ok((await mail(ADMIN)).some((m) => m.subject === "You Already Have an AstrologersDirect Account"));
   await call(v, "/api/public/access-request", { method: "POST", body: JSON.stringify({ name: "Bot", email: `bot-${stamp}@example.com`, practice: "", website: "", experience: "", about: "", company: "spam", emailConsent: true }) });
   assert.equal((await db.query("select count(*)::int n from access_requests where email=$1", [`bot-${stamp}@example.com`])).rows[0].n, 0);
 } finally {

@@ -14,6 +14,12 @@ export function pageBase() {
 /** Where "Join the Beta" goes: account sign-up on the app host. */
 export const SIGNUP_URL = `${APP_URL}/auth/signup`;
 
+/**
+ * Brand rule: the product is always written as one word, "AstrologersDirect"
+ * (logo, website, app, emails, sender name). The company's legal name is
+ * "Astrologers Direct, LLC" and appears only where a legal name belongs.
+ */
+export const BRAND = "AstrologersDirect";
 /** The company that runs AstrologersDirect. */
 export const LEGAL_NAME = "Astrologers Direct, LLC";
 
