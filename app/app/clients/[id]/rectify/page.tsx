@@ -65,7 +65,7 @@ const CIRCS: { id: string; label: string; planets: string }[] = [
   { id: "easy", label: "Easy, Smooth Birth", planets: "Jupiter, Venus" },
   { id: "large", label: "Large Baby", planets: "Jupiter" },
 ];
-type Hit = { event: number; circumstance?: string; technique: string; from: string; to: string; aspect: string; orb: number; points: number; hook?: boolean; passes?: number };
+type Hit = { event: number; circumstance?: string; technique: string; from: string; to: string; aspect: string; orb: number; points: number; hook?: boolean; passes?: number; again?: boolean };
 type Hook = { planets: string[]; aspects: { a: string; b: string; aspect: string; orb: number }[]; sensitive: { lon: number; label: string }[]; tightest: number };
 type MoonRow = { time: string; lon: number; sign: string; dwad: string; aspects: { planet: string; aspect: string; orb: number }[] };
 type Result = {
@@ -73,7 +73,7 @@ type Result = {
   notes: string[];
   curve: { time: string; score: number; asc: number; mc: number }[];
   top: { time: string; utc: string; asc: number; mc: number; score: number; hits: Hit[] }[];
-  weights: { impact: Record<string, { label: string; w: number }>; hookBonus: number; stackBonus: number; repeatBonus: number; transitWindows: Record<string, [number, number]>; techniques: Record<string, { label: string; w: number; orb: number }>; aspects: { name: string; w: number }[]; events: Record<string, { label: string; angles: Record<string, number> }> };
+  weights: { onceAgain: number; impact: Record<string, { label: string; w: number }>; hookBonus: number; stackBonus: number; repeatBonus: number; transitWindows: Record<string, [number, number]>; techniques: Record<string, { label: string; w: number; orb: number }>; aspects: { name: string; w: number }[]; events: Record<string, { label: string; angles: Record<string, number> }> };
 };
 const uid = () => Math.random().toString(36).slice(2, 10);
 const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
@@ -408,6 +408,9 @@ export default function RectifyPage() {
               <Card>
                 <CardHeader title="Best Candidates" description="Candidates closer than six minutes to a better one are left out." />
                 <CardBody className="pt-0">
+                  {picked.length === 0 && spans && spans.length > 1 && (
+                    <p className="mb-3 rounded-lg border border-[#E9D6A6] bg-[#FBF5E6] px-3 py-2 text-[12.5px] text-ink-3">No rising sign was chosen, so these times span {new Set(result.top.map((t) => signOf(t.asc).name)).size > 1 ? "different rising signs" : "the whole window"}. In our tests, judging the rising sign first (Step 2) cut the typical error from 39 to 27 minutes. If you know it, choose it and search again.</p>
+                  )}
                   <BTable
                     head={["#", "Time", "Ascendant", "Midheaven", "Score", "Hits", ""]}
                     rows={result.top.map((t, i) => [
@@ -457,6 +460,7 @@ export default function RectifyPage() {
                                 <li key={k}>
                                   {h.from} {h.aspect.charAt(0).toUpperCase() + h.aspect.slice(1)} Natal {h.to} <span className="text-muted">({h.orb.toFixed(2)}° Orb, {h.points.toFixed(2)} Points)</span>
                                   {h.hook && <span className="ml-1.5 rounded bg-accent-50 px-1 text-[11px] font-medium text-accent">Hook</span>}
+                                  {h.again && <span title="This direction happens once in a lifetime and times another event more closely, so it counts half here." className="ml-1.5 rounded bg-canvas-2 px-1 text-[11px] font-medium text-ink-3">Counted Elsewhere</span>}
                                   {h.passes && h.passes >= 2 ? <span className="ml-1.5 rounded bg-canvas-2 px-1 text-[11px] font-medium text-ink-3">{h.passes} Passes</span> : null}
                                 </li>
                               ))}
@@ -490,6 +494,7 @@ export default function RectifyPage() {
                         <BHead>Impact, Hooks and Agreement (After Carol Tebbs)</BHead>
                         <BTable head={["Impact", "Weight"]} rows={Object.values(result.weights.impact).map((m) => [m.label, `×${m.w}`])} />
                         <p>A contact involving a planet in a natal aspect hook counts up to {Math.round(result.weights.hookBonus * 100)}% more (the tighter the hook, the more). Each further family of techniques (directions, progressions, transits) that also shows an event adds {Math.round(result.weights.stackBonus * 100)}% of its best hit: Zipporah Dobyns’ rule that a right time shows each event in all three.</p>
+                        <p>Solar arcs, progressed angles and primary directions make each contact once in a lifetime, so a contact counts in full only for the event it fits most closely; for any other event it counts {Math.round(result.weights.onceAgain * 100)}%. A time can’t use one direction to explain two events years apart.</p>
                       </div>
                       <p>Points for a hit = technique weight × aspect weight × angle weight × (1 − orb ÷ maximum orb), times the hook bonus, so an exact hit scores in full and one at the edge of orb scores nothing. Each event counts its best hit plus a quarter of its second plus the agreement bonus, times its impact; a candidate’s score is the total over all events. Only conjunctions, oppositions and squares count. Weights are provisional; the hits listed above are the evidence to judge.</p>
                     </Breakdown>

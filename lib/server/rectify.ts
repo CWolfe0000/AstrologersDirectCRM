@@ -112,6 +112,13 @@ const ASPECTS = [
   { name: "square", angle: 90, w: 0.6 },
 ] as const;
 const NATAL: BodyId[] = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto", "node"];
+/**
+ * Directions that make each contact once in a lifetime (solar arcs, progressed
+ * angles, primary directions): a contact can only be the timing of one event, so
+ * beyond the event it fits best it counts this much less.
+ */
+const ONCE: Tech[] = ["sa-planet", "sa-angle", "prog-angle", "primary"];
+const ONCE_AGAIN = 0.5;
 const SLOW: BodyId[] = ["jupiter", "saturn", "uranus", "neptune", "pluto", "node"];
 const TECH = {
   transit: { label: "Transit", w: 1, orb: 1 },
@@ -190,6 +197,8 @@ export interface Hit {
   hook?: boolean;
   /** A slow transit's exact passes over the point in its window (2+ = retrograde loop). */
   passes?: number;
+  /** A once-in-a-lifetime direction that already times another event better, so it counts less here. */
+  again?: boolean;
 }
 
 export interface AspectHook {
@@ -500,6 +509,13 @@ export function rectify(birth: BirthData, events: RectifyEvent[], from: string, 
     // Each event scores its best hit plus a quarter of its second, plus a bonus for each further family
     // (directions, progressions, transits) that also shows it, all times its impact: explaining many hard
     // events tightly, in several techniques at once, beats many loose contacts. Each birth circumstance scores its best hit.
+    // Once-in-a-lifetime directions: full points for the event each fits best, ONCE_AGAIN for any other.
+    const claimed = new Set<string>();
+    for (const x of [...hits].sort((a, b) => b.points - a.points)) {
+      if (!ONCE.includes(x.technique)) continue;
+      const k = `${x.technique}|${x.from}|${x.to}|${x.aspect}`;
+      if (claimed.has(k)) { x.points = Math.round(x.points * ONCE_AGAIN * 100) / 100; x.again = true; } else claimed.add(k);
+    }
     let score = 0;
     events.forEach((ev, i) => {
       const own = hits.filter((x) => x.event === i).sort((a, b) => b.points - a.points);
@@ -538,6 +554,6 @@ export function rectify(birth: BirthData, events: RectifyEvent[], from: string, 
     notes,
     curve: candidates.map((c) => ({ time: c.time, score: c.score, asc: Math.round(c.asc * 100) / 100, mc: Math.round(c.mc * 100) / 100 })),
     top,
-    weights: { impact: IMPACT, defaultImpact: DEFAULT_IMPACT, hookBonus: HOOK_BONUS, stackBonus: STACK_BONUS, repeatBonus: REPEAT_BONUS, transitWindows: TRANSIT_WINDOW, circumstances: CIRCUMSTANCES, circumstanceOrb: CIRC_ORB, techniques: TECH, aspects: ASPECTS.map((a) => ({ name: a.name, w: a.w })), events: EVENT_TYPES },
+    weights: { onceAgain: ONCE_AGAIN, impact: IMPACT, defaultImpact: DEFAULT_IMPACT, hookBonus: HOOK_BONUS, stackBonus: STACK_BONUS, repeatBonus: REPEAT_BONUS, transitWindows: TRANSIT_WINDOW, circumstances: CIRCUMSTANCES, circumstanceOrb: CIRC_ORB, techniques: TECH, aspects: ASPECTS.map((a) => ({ name: a.name, w: a.w })), events: EVENT_TYPES },
   };
 }

@@ -12,6 +12,7 @@ export const CHANGELOG: Release[] = [
       "Triggers Now flags a fast transiting planet (the Moon through Mars) on an angle, on a point a slower contact is working on, or on a tight natal aspect.",
       "Progressed stations: when a progressed planet turns retrograde or direct, shown on the Multi-Wheel (marked S on the wheel) and in its own card.",
       "Life Map on every client profile: Saturn to Pluto crossing the natal angles, progressed and solar arc planets reaching them, and progressed stations, from birth to 100, one line each by age, with today marked.",
+      "Rectification: a solar arc, progressed angle or primary direction now counts in full only for the event it times best, so one direction can’t explain two events years apart. Results also suggest choosing the rising sign when none was chosen.",
       "Short links for your booking page at astrodirect.co, with a QR code and a Link in Bio card.",
     ],
   },
