@@ -174,12 +174,13 @@ assert.ok(life.events.some((e) => e.kind === "transit" && e.body === "saturn" &&
 assert.ok(life.events.every((e, i, a) => i === 0 || a[i - 1].dates[0] <= e.dates[0]), "in date order");
 await page.goto(BASE + "/app/clients/c1");
 await page.getByRole("heading", { name: "Life Map: Planets on the Angles" }).waitFor({ timeout: 30000 });
-await page.getByText(/Transiting Saturn conjunct Ascendant/).first().waitFor({ timeout: 30000 });
-const short = await page.locator('[aria-label="Life map"] li').count();
-await page.getByRole("button", { name: /Show the Whole Life/ }).click();
-assert.ok((await page.locator('[aria-label="Life map"] li').count()) > short, "the whole life is longer");
+await page.getByRole("listitem", { name: /Transiting Saturn conjunct Ascendant/ }).first().waitFor({ timeout: 30000 });
+// The whole life on one short list, youngest first; Jupiter and the progressed Moon (too frequent) are left out.
+assert.ok(!life.events.some((e) => (e.kind === "transit" && e.body === "jupiter") || (e.kind === "progressed" && e.body === "moon")));
+assert.ok(life.events.length < 50, `${life.events.length} events`);
+assert.match(await page.locator('[aria-label="Life map"] li').first().getAttribute("aria-label"), /^Age [0-4],/);
 await page.getByRole("button", { name: "Stations", exact: true }).click();
-await page.getByText("Progressed Saturn turns retrograde").waitFor();
+await page.getByRole("listitem", { name: /Progressed Saturn turns retrograde/ }).waitFor();
 await page.getByRole("button", { name: "All", exact: true }).click();
 if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/life-map.png`, fullPage: true });
 

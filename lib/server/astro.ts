@@ -162,13 +162,16 @@ export type LifeEvent = {
 
 /**
  * A whole life, birth to `years`: every conjunction to the four natal angles by
- * slow transit (Jupiter to Pluto, passes of one retrograde loop grouped), by
- * secondary progression and by solar arc; and every progressed station.
+ * slow transit (Saturn to Pluto, passes of one retrograde loop grouped), by
+ * secondary progression (not the Moon, which circles the chart every 27 years)
+ * and by solar arc; and every progressed station. Jupiter and the progressed
+ * Moon reach an angle every few years, so they're left out to keep the list
+ * to the rarer turning points.
  */
 export function lifeAngleEvents(birth: BirthData, s: Pick<ChartSettings, "zodiac" | "houseSystem">, years = 100): LifeEvent[] {
   const DAY = 86_400_000, YEAR = 365.2422 * DAY;
   const PLANETS: BodyId[] = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"];
-  const SLOW: BodyId[] = ["jupiter", "saturn", "uranus", "neptune", "pluto"];
+  const SLOW: BodyId[] = ["saturn", "uranus", "neptune", "pluto"];
   const utc = birthUtc(birth);
   const born = Date.parse(utc);
   const h = housesAt(utc, birth.lat, birth.lon, s.houseSystem as HouseSystem, s.zodiac);
@@ -197,7 +200,7 @@ export function lifeAngleEvents(birth: BirthData, s: Pick<ChartSettings, "zodiac
   // Secondary progressions: the sky a day after birth for each year of life.
   const progAt = new Map<number, ReturnType<typeof sky>>();
   const prog = (days: number) => { let p = progAt.get(days); if (!p) { p = sky(born + days * DAY, PLANETS); progAt.set(days, p); } return p; };
-  for (const b of PLANETS)
+  for (const b of PLANETS.filter((x) => x !== "moon"))
     for (const [name, lon] of angles)
       for (const d of crossings((x) => n180(prog(x)[b]!.lon - lon), 0, years, 0.25)) {
         if (d < 0.02) continue; // a natal planet on the angle isn't a progression
