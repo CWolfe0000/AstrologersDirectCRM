@@ -30,6 +30,7 @@ function buttonLabel(url: string) {
     [/^\/app\/consultations/, "Open the Session"],
     [/^\/app\/messages/, "Reply"],
     [/^\/app\/admin/, "Open Admin"],
+    [/^\/app\?suggest/, "Suggest a Feature"],
     [/^\/app\/clients\?import/, "Import Your Clients"],
     [/^\/app\/clients\/new/, "Add a Client"],
     [/^\/app\/share/, "Make a Share Card"],
@@ -58,6 +59,7 @@ export function emailHtml(subject: string, text: string) {
       // A link on its own line becomes a button (unsubscribe links stay small).
       if (/^https?:\/\/\S+$/.test(t) && !/unsubscribe/.test(t))
         return `<p style="margin:24px 0"><a href="${esc(t)}" style="display:inline-block;background:${ACCENT};color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 22px;border-radius:10px">${buttonLabel(t)}</a></p>`;
+      if (t.startsWith("P.S. ")) return `<p style="margin:0 0 16px;font-size:13px;color:#8A8290">${linkify(t)}</p>`;
       if (t === "—") return `<hr style="border:none;border-top:1px solid #E8E2DC;margin:28px 0 16px">`;
       return `<p style="margin:0 0 16px">${t
         .split("\n")
@@ -69,8 +71,13 @@ export function emailHtml(subject: string, text: string) {
 <body style="margin:0;background:#F7F4F0;padding:24px 12px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#2B2530">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
-<tr><td style="padding:4px 8px 16px;font-family:Georgia,'Times New Roman',serif;font-size:20px;color:${ACCENT}">✦ AstrologersDirect</td></tr>
-<tr><td style="background:#ffffff;border:1px solid #E8E2DC;border-radius:16px;padding:28px 28px 12px;font-size:15px;line-height:1.6">${body}</td></tr>
+<tr><td style="background:#2B2530;border-radius:16px 16px 0 0;padding:18px 28px 16px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+    <td style="font-family:Georgia,'Times New Roman',serif;font-size:21px;color:#F3DCE2">✦ AstrologersDirect</td>
+    <td align="right" style="font-size:13px;letter-spacing:6px;color:#C9A96E">· ✧ ⋆ ☾ ⋆ ✧ ·</td>
+  </tr></table>
+</td></tr>
+<tr><td style="background:#ffffff;border:1px solid #E8E2DC;border-top:none;border-radius:0 0 16px 16px;padding:28px 28px 12px;font-size:15px;line-height:1.6">${body}</td></tr>
 <tr><td style="padding:16px 8px;font-size:12px;line-height:1.5;color:#8A8290">${small}<p style="margin:8px 0 0">${esc(LEGAL_NAME)} · ${esc(BUSINESS_ADDRESS_LINE)}</p></td></tr>
 </table></td></tr></table></body></html>`;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bell, Plus, Search, HelpCircle, Menu, LogOut, Settings, User, BookOpen, Keyboard, Compass, MessageCircle, ExternalLink, Lightbulb, Sparkles } from "lucide-react";
@@ -22,6 +23,15 @@ import { useSuggestFeature } from "@/components/feedback/suggest-dialog";
 export function Topbar({ onMenu }: { onMenu: () => void }) {
   const router = useRouter();
   const suggest = useSuggestFeature();
+  // Links in emails (…/app?suggest=1) open Suggest a Feature straight away.
+  React.useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get("suggest") !== "1") return;
+    suggest.open();
+    q.delete("suggest");
+    window.history.replaceState(null, "", window.location.pathname + (q.toString() ? `?${q}` : ""));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const p = useStore((s) => s.practitioner);
   const notifications = useStore((s) => s.notifications);
   const mark = useStore((s) => s.markNotification);

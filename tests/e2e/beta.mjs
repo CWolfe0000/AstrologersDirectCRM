@@ -45,6 +45,7 @@ step("welcome email on day 0; day 2 nudges clients; a step already done is skipp
 let r = await cron();
 assert.ok(r.welcome >= 1, JSON.stringify(r));
 assert.ok((await mail(email)).some((m) => m.subject === "Welcome to AstrologersDirect ✨" && /Stop them:/.test(m.body)));
+assert.ok((await mail(email)).some((m) => m.subject === "Welcome to AstrologersDirect ✨" && /P\.S\. Today’s Moon is (the|a) [A-Za-z ]+ in [A-Z][a-z]+ /.test(m.body)), "today's Moon");
 await cron();
 assert.equal((await mail(email)).filter((m) => m.subject.startsWith("Welcome")).length, 1, "sent once");
 await db.query("update users set created_at = now() - interval '3 days' where email=$1", [email]);
@@ -53,10 +54,17 @@ assert.ok((await mail(email)).some((m) => m.subject === "Bring Your Clients Into
 await db.query("update users set created_at = now() - interval '11 days' where email=$1", [email]);
 await cron();
 const subjects = (await mail(email)).map((m) => m.subject);
-assert.ok(subjects.includes("How’s AstrologersDirect Working for You?"));
+assert.ok(subjects.includes("What Would You Love to See Next?"));
 assert.ok(!subjects.includes("Put Your Booking Link in Your Bio"), "the day-5 email isn't sent late");
 const { rows: [{ welcome_sent }] } = await db.query("select welcome_sent from users where email=$1", [email]);
 assert.equal(welcome_sent, 4);
+
+step("the feedback email's link opens Suggest a Feature in the app");
+assert.ok((await mail(email)).some((m) => m.subject === "What Would You Love to See Next?" && /\/app\?suggest=1/.test(m.body)));
+await page.goto(BASE + "/app?suggest=1");
+await page.getByRole("button", { name: "Send Suggestion" }).waitFor();
+assert.ok(!page.url().includes("suggest="), "the address is tidied");
+await page.keyboard.press("Escape");
 
 step("Getting Started: five steps; copying the page link ticks one");
 await page.goto(BASE + "/app");
