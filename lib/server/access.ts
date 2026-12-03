@@ -50,7 +50,7 @@ export async function requestAccess(input: z.infer<typeof accessRequestSchema>) 
   const [existing] = await db().select().from(schema.accessRequests).where(eq(schema.accessRequests.email, email));
   if (existing) return; // already received; no duplicates or repeat emails
   await db().insert(schema.accessRequests).values({ id: newId("req"), email, name: input.name, practice: input.practice, website: input.website, experience: input.experience, about: input.about, emailConsentAt: input.emailConsent ? new Date() : null });
-  await sendMail(email, "We’ve Received Your Request for AstrologersDirect ✨", `Hi ${first},\n\nThank you for your interest in the AstrologersDirect beta. We review every request personally and will email you as soon as there’s a place for you.\n\n— The AstrologersDirect team\n`);
+  await sendMail(email, "We’ve Received Your Request for AstrologersDirect", `Hi ${first},\n\nThank you for your interest in the AstrologersDirect beta. We review every request personally and will email you as soon as there’s a place for you.\n\n— The AstrologersDirect team\n`);
   if (env.contactEmail)
     await sendMail(
       env.contactEmail,
@@ -78,7 +78,7 @@ export async function decide(id: string, action: "approve" | "decline", adminEma
   await db().update(schema.accessRequests).set({ status: "approved", inviteHash: hash, decidedAt: new Date(), decidedBy: adminEmail }).where(eq(schema.accessRequests.id, id));
   await sendMail(
     r.email,
-    "You’re In: Welcome to the AstrologersDirect Beta ✨",
+    "You’re In: Welcome to the AstrologersDirect Beta",
     `Hi ${r.name.split(/\s+/)[0]},\n\nGood news: your place in the AstrologersDirect beta is ready.\n\nCreate your account here (this link is just for you):\n${link(`/auth/signup?invite=${raw}`)}\n\nThe beta is free. We’d love to hear what works for you and what doesn’t: just reply to any of our emails.\n\n— The AstrologersDirect team\n`,
     env.contactEmail ? { replyTo: env.contactEmail } : {},
   );

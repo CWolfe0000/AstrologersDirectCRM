@@ -63,7 +63,7 @@ try {
   await v.getByText("Thank You. Your Request Is In.").waitFor();
   const { rows: [reqRow] } = await db.query("select email_consent_at from access_requests where email=$1", [applicant]);
   assert.ok(reqRow?.email_consent_at, "the news opt-in is recorded with the request");
-  assert.ok((await mail(applicant)).some((m) => m.subject === "We’ve Received Your Request for AstrologersDirect ✨"));
+  assert.ok((await mail(applicant)).some((m) => m.subject === "We’ve Received Your Request for AstrologersDirect"));
   assert.ok((await mail(CONTACT)).some((m) => m.subject === "Beta Request: Iris Moon" && m.body.includes("Moonlit Charts")));
   // Asking twice doesn't duplicate.
   await call(v, "/api/public/access-request", { method: "POST", body: JSON.stringify({ name: "Iris Moon", email: applicant, practice: "", website: "", experience: "", about: "", emailConsent: true }) });
