@@ -18,7 +18,6 @@ export interface Trigger { contact: number; reason: string }
 
 /** Fast planets: a transit of one lasts hours (the Moon) to days (Sun through Mars). */
 export const FAST: BodyId[] = ["moon", "sun", "mercury", "venus", "mars"];
-const SLOW_SELF: BodyId[] = ["jupiter", "saturn", "uranus", "neptune", "pluto", "node", "southnode", "chiron", "ceres", "pallas", "juno", "vesta", "lilith"];
 const ANGLE: BodyId[] = ["asc", "mc"];
 /** Rings whose angles are real (the transiting sky borrows the inner chart's). */
 const hasAngles = (r: Ring) => r.kind !== "transits";
@@ -35,9 +34,6 @@ export function ringContacts(rings: Ring[], settings: ChartSettings, orb: number
       for (const a of computeAspects(inner.points, s, outer.points, { outerAngles: hasAngles(outer) })) {
         // The inner chart's own angles only when it has real ones.
         if (!hasAngles(inner) && ANGLE.includes(a.b)) continue;
-        // A slow body barely moves by progression or direction: "progressed Pluto on natal Pluto" is always true, so it isn't news.
-        const samePerson = inner.personId && inner.personId === outer.personId;
-        if (samePerson && a.a === a.b && SLOW_SELF.includes(a.a) && outer.kind !== "transits" && inner.kind !== "transits") continue;
         out.push({ from: { ring: j, id: a.a }, to: { ring: i, id: a.b }, type: a.type, orb: a.orb, applying: a.applying });
       }
     }

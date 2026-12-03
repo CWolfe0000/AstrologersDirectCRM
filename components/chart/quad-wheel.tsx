@@ -32,6 +32,8 @@ function spread(items: { key: string; lon: number }[], minSep: number) {
   return Object.fromEntries(sorted.map((s) => [s.key, norm(s.pos)])) as Record<string, number>;
 }
 const R_OUT = 292, R_ZOD = 256;
+/** Mean daily motion: a progressed planet moving under a tenth of it is stationary (S). */
+const MEAN: Partial<Record<string, number>> = { mercury: 1.38, venus: 1.2, mars: 0.524, jupiter: 0.083, saturn: 0.033, uranus: 0.0117, neptune: 0.006, pluto: 0.004, chiron: 0.02 };
 const GOLD = "#C9A04A";
 
 export function QuadWheel({ rings, contacts, triggers, selected, onSelect }: {
@@ -75,14 +77,16 @@ export function QuadWheel({ rings, contacts, triggers, selected, onSelect }: {
       const fill = color ?? pal.planet(b.id as BodyId, "inner");
       const d = degInSign(b.lon);
       const angle = b.id === "asc" || b.id === "mc";
+      const mean = MEAN[b.id];
+      const stationary = r.kind === "progressed" && !!mean && Math.abs(b.speed) < mean * 0.1;
       return (
         <g key={k} className="cursor-pointer" opacity={involved(k) ? 1 : 0.25} onMouseEnter={() => setHover(k)} onMouseLeave={() => setHover(null)} onClick={sel(k)} data-point={k} data-lit={lit.has(k) ? (gold.has(k) ? "trigger" : "contact") : undefined}>
-          <title>{`${r.label}: ${BODIES[b.id as BodyId].name} ${Math.floor(d)}°${String(Math.floor((d % 1) * 60)).padStart(2, "0")}′ ${SIGNS[Math.floor(norm(b.lon) / 30)]!.name}${b.speed < 0 ? " ℞" : ""}`}</title>
+          <title>{`${r.label}: ${BODIES[b.id as BodyId].name} ${Math.floor(d)}°${String(Math.floor((d % 1) * 60)).padStart(2, "0")}′ ${SIGNS[Math.floor(norm(b.lon) / 30)]!.name}${stationary ? " (stationary)" : b.speed < 0 ? " ℞" : ""}`}</title>
           <line x1={t1x} y1={t1y} x2={t2x} y2={t2y} stroke={fill} strokeWidth={1.6} />
           {lit.has(k) && <circle cx={gx} cy={gy} r={small ? 13.5 : 15} fill={gold.has(k) ? "#F7EBCF" : "#F3E4E8"} stroke={gold.has(k) ? GOLD : "#B98A97"} strokeWidth={focus === k ? 2.2 : 1.3} />}
           {!lit.has(k) && focus === k && <circle cx={gx} cy={gy} r={15} fill="#FFFFFF" stroke={fill} strokeWidth={1.5} />}
           <text x={gx} y={gy} textAnchor="middle" dominantBaseline="central" className={angle || b.id === "vertex" ? undefined : "glyph"} fontSize={angle ? 11 : small ? 19 : 23} fontWeight={angle ? 700 : undefined} fill={fill} fontFamily={angle ? "Inter Variable, Inter, sans-serif" : undefined}>{BODIES[b.id as BodyId].glyph}</text>
-          <text x={dx} y={dy} textAnchor="middle" dominantBaseline="central" fontSize={10.5} fontWeight={600} fill="#3B3740" fontFamily="Inter Variable, Inter, sans-serif">{Math.floor(d)}°{b.speed < 0 ? "℞" : ""}</text>
+          <text x={dx} y={dy} textAnchor="middle" dominantBaseline="central" fontSize={10.5} fontWeight={600} fill="#3B3740" fontFamily="Inter Variable, Inter, sans-serif">{Math.floor(d)}°{stationary ? "S" : b.speed < 0 ? "℞" : ""}</text>
         </g>
       );
     });

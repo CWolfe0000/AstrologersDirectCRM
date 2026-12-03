@@ -3,8 +3,9 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Pause, Play, Plus, Trash2, Waves, Zap } from "lucide-react";
-import { ASPECTS, BODIES, aspectVerb, composite, fmtOrb, getEngine, type AspectId, type BodyId, type ChartPoints, type ChartSettings } from "@/lib/astro";
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Pause, Play, Plus, RotateCcw, Trash2, Waves, Zap } from "lucide-react";
+import { api } from "@/lib/api";
+import { ASPECTS, BODIES, SIGNS, aspectVerb, composite, degInSign, fmtOrb, getEngine, type AspectId, type BodyId, type ChartPoints, type ChartSettings } from "@/lib/astro";
 import { findTriggers, pointKey, ringContacts, type Ring, type RingKind } from "@/lib/astro/quad";
 import { useStore, personName } from "@/lib/store";
 import { cn, TODAY } from "@/lib/utils";
@@ -42,6 +43,17 @@ const MAJOR: AspectId[] = ["conjunction", "opposition", "square", "trine", "sext
 type Spec = { kind: RingKind; a?: string; b?: string };
 type Step = "hour" | "day" | "week" | "month" | "year";
 const cache = new Map<string, Promise<ChartPoints>>();
+type Station = { body: BodyId; turns: "retrograde" | "direct"; date: string; lon: number };
+const stationCache = new Map<string, Promise<Station[]>>();
+const YEAR = 365.2422 * 86_400_000;
+/** "in 1 year, 3 months" / "2 years ago" / "this month". */
+function fromNow(date: string, now: string) {
+  const months = Math.round((Date.parse(date) - Date.parse(now.slice(0, 10))) / (YEAR / 12));
+  if (months === 0) return "this month";
+  const a = Math.abs(months), y = Math.floor(a / 12), m = a % 12;
+  const txt = [y ? `${y} year${y === 1 ? "" : "s"}` : "", m ? `${m} month${m === 1 ? "" : "s"}` : ""].filter(Boolean).join(", ");
+  return months > 0 ? `in ${txt}` : `${txt} ago`;
+}
 
 /** "natal.c1~transits~composite.c1.c2" ⇄ specs, so a view can be linked to. */
 const encode = (specs: Spec[]) => specs.map((s) => [s.kind, s.a, s.b].filter(Boolean).join(".")).join("~");
@@ -178,6 +190,26 @@ function MultiWheelView() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated, premium, specs, moment, settings, tz, people]);
 
+  // Progressed stations for each person with a progressions ring (fetched once per person).
+  const progressedPeople = [...new Set(specs.filter((s) => s.kind === "progressed" && s.a).map((s) => s.a!))];
+  const [stations, setStations] = React.useState<Record<string, Station[]>>({});
+  React.useEffect(() => {
+    if (!hydrated || !premium) return;
+    for (const id of progressedPeople) {
+      const p = personOf(id);
+      if (!p?.birth || stations[id]) continue;
+      const k = JSON.stringify([id, p.birth, settings.zodiac]);
+      let req = stationCache.get(k);
+      if (!req) {
+        req = api<{ stations: Station[] }>("/api/v1/astro/stations", { body: { birth: p.birth, settings: { zodiac: settings.zodiac, houseSystem: settings.houseSystem } } }).then((r) => r.stations);
+        stationCache.set(k, req);
+        req.catch(() => stationCache.delete(k));
+      }
+      void req.then((list) => setStations((x) => ({ ...x, [id]: list })), () => {});
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated, premium, progressedPeople.join(","), settings.zodiac]);
+
   // Playing: step once the current moment has been drawn.
   React.useEffect(() => {
     if (!playing || data?.moment !== moment) return;
@@ -292,6 +324,40 @@ function MultiWheelView() {
         </Card>
 
         <div className="space-y-5">
+          {progressedPeople.map((id) => {
+            const all = stations[id];
+            // Turning points within ten years before and thirty after the date on screen.
+            const list = (all ?? []).filter((st) => { const d = (Date.parse(st.date) - Date.parse(moment.slice(0, 10))) / YEAR; return d > -10 && d < 30; });
+            return (
+              <Card key={id}>
+                <CardHeader title={`Progressed Stations${manyPeople ? ` · ${firstName(id)}` : ""}`} description="When a progressed planet turns retrograde or direct. A slow planet stays near its station for years, and the turn is a major turning point." />
+                <CardBody className="pt-0">
+                  {!all ? (
+                    <p className="text-[13px] text-muted">Working out the stations…</p>
+                  ) : list.length === 0 ? (
+                    <p className="text-[13px] text-muted">No progressed planet turns in the ten years before or thirty after this date.</p>
+                  ) : (
+                    <ul className="space-y-1.5" aria-label="Progressed stations">
+                      {list.map((st) => {
+                        const away = Math.abs(Date.parse(st.date) - Date.parse(moment.slice(0, 10))) / YEAR;
+                        const near = away < 2;
+                        const d = degInSign(st.lon);
+                        return (
+                          <li key={`${st.body}${st.date}`} className={cn("flex items-start gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px]", near ? "border border-[#E9D6A6] bg-[#FBF5E6]" : "")}>
+                            <RotateCcw className={cn("mt-0.5 size-3.5 shrink-0", st.turns === "direct" && "-scale-x-100", near ? "text-[#A4801F]" : "text-muted")} />
+                            <span className="min-w-0 flex-1">
+                              <span className={cn("font-medium", near ? "text-ink" : "text-ink-3")}>Progressed {BODIES[st.body].name} turns {st.turns}</span>
+                              <span className="block text-muted">{new Date(`${st.date}T12:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", year: "numeric" })} · {fromNow(st.date, moment)} · {Math.floor(d)}°{String(Math.floor((d % 1) * 60)).padStart(2, "0")}′ {SIGNS[Math.floor(st.lon / 30)]!.name}</span>
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </CardBody>
+              </Card>
+            );
+          })}
           <Card>
             <CardHeader title="Triggers Now" description="A fast transiting planet (the Moon through Mars) on an angle, on a point a slower contact is working on, or on a tight aspect in the inner chart." />
             <CardBody className="pt-0">

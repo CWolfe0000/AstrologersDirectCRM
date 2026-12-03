@@ -131,7 +131,6 @@ await page.getByRole("button", { name: "Natal, Progressions, Solar Arcs + Transi
 assert.equal(await page.getByLabel("Ring 4 chart type").inputValue(), "transits");
 await page.getByRole("list", { name: "Close contacts" }).getByText(/Solar Arc /).first().waitFor({ timeout: 30000 });
 assert.ok(new URL(page.url()).searchParams.get("rings").startsWith("natal.c1~progressed.c1~solar-arc.c1~transits"), "the view is in the address");
-assert.equal(await page.getByText(/Progressed (Jupiter|Saturn|Uranus|Neptune|Pluto) ☌ conjunct Natal (Jupiter|Saturn|Uranus|Neptune|Pluto)/).count(), 0, "no slow progressed planet on its own natal place");
 // Points with a close contact are ringed on the wheel.
 assert.ok((await page.locator("[data-lit]").count()) > 0);
 // A second person and a composite ring.
@@ -150,10 +149,39 @@ for (let i = 0; i < 48 && !found; i++) {
 assert.ok(found, "a fast-planet trigger within two days");
 assert.ok((await page.locator('[data-lit="trigger"]').count()) > 0, "the trigger is shown in gold on the wheel");
 if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/multiwheel.png`, fullPage: true });
+// Progressed stations: Saturn stationed retrograde about April 10, 1988 at 2°33′ Capricorn, 27 days after Amelia's
+// birth (Mar 14, 1988), so her progressed Saturn turns retrograde 27 years into her life, in 2015.
+const st = await page.evaluate(async () => (await fetch("/api/v1/astro/stations", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ birth: { date: "1988-03-14", time: "07:42", timeAccuracy: "exact", place: "Portland", lat: 45.52, lon: -122.68, tz: "America/Los_Angeles" }, settings: { zodiac: "tropical", houseSystem: "placidus" } }) })).json());
+const sat = st.stations.find((x) => x.body === "saturn" && x.turns === "retrograde");
+assert.ok(sat && sat.date >= "2015-01-01" && sat.date <= "2016-03-01" && Math.abs(sat.lon - 272.5) < 0.5, JSON.stringify(sat));
+console.log("   progressed Saturn turns retrograde", sat.date);
+await page.getByRole("button", { name: "Natal, Progressions, Solar Arcs + Transits" }).click();
+await page.getByRole("heading", { name: "Progressed Stations" }).waitFor();
+// Her nearest station (Saturn, 2015) is more than ten years before this date, so the card says so.
+await page.getByText("No progressed planet turns in the ten years before or thirty after this date.").waitFor({ timeout: 30000 });
+await page.getByLabel("Date and Time").fill("2016-01-01T12:00");
+await page.getByRole("list", { name: "Progressed stations" }).getByText("Progressed Saturn turns retrograde").waitFor({ timeout: 30000 });
 await page.getByRole("button", { name: "Play" }).click();
 const before = await page.getByLabel("Date and Time").inputValue();
 await page.waitForFunction((b) => document.querySelector('input[type="datetime-local"]').value > b, before, { timeout: 30000 });
 await page.getByRole("button", { name: "Pause" }).click();
+
+step("client profile: a lifetime of planets on the angles");
+const life = await page.evaluate(async (birth) => (await fetch("/api/v1/astro/life-angles", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ birth, settings: { zodiac: "tropical", houseSystem: "placidus" } }) })).json(), amelia.birth);
+const kinds = new Set(life.events.map((e) => e.kind));
+assert.deepEqual([...kinds].sort(), ["progressed", "solar-arc", "station", "transit"], JSON.stringify([...kinds]));
+assert.ok(life.events.some((e) => e.kind === "transit" && e.body === "saturn" && e.angle === "Ascendant" && e.dates[0] >= "2027-06-01" && e.dates[0] <= "2028-12-31"), "transiting Saturn reaches her Ascendant around 2028");
+assert.ok(life.events.every((e, i, a) => i === 0 || a[i - 1].dates[0] <= e.dates[0]), "in date order");
+await page.goto(BASE + "/app/clients/c1");
+await page.getByRole("heading", { name: "Life Map: Planets on the Angles" }).waitFor({ timeout: 30000 });
+await page.getByText(/Transiting Saturn conjunct Ascendant/).first().waitFor({ timeout: 30000 });
+const short = await page.locator('[aria-label="Life map"] li').count();
+await page.getByRole("button", { name: /Show the Whole Life/ }).click();
+assert.ok((await page.locator('[aria-label="Life map"] li').count()) > short, "the whole life is longer");
+await page.getByRole("button", { name: "Stations", exact: true }).click();
+await page.getByText("Progressed Saturn turns retrograde").waitFor();
+await page.getByRole("button", { name: "All", exact: true }).click();
+if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/life-map.png`, fullPage: true });
 
 assert.deepEqual(errors, []);
 await browser.close();

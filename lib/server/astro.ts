@@ -114,3 +114,132 @@ export function motionFrom(utc: string, s: Pick<ChartSettings, "zodiac">) {
   }
   return { t, lon, speed };
 }
+
+/**
+ * Progressed stations: when each planet turns retrograde or direct by secondary
+ * progression (a day after birth for each year of life), over the first
+ * `years` of life. A progressed station is a turning point that lasts years
+ * for the slow planets.
+ */
+export function progressedStations(birth: BirthData, s: Pick<ChartSettings, "zodiac">, years = 100) {
+  const PLANETS: BodyId[] = ["mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto", "chiron"];
+  const DAY = 86_400_000, YEAR = 365.2422 * DAY;
+  const born = Date.parse(birthUtc(birth));
+  const at = (days: number) => bodiesAt(new Date(born + days * DAY).toISOString(), { zodiac: s.zodiac, bodies: PLANETS });
+  const out: { body: BodyId; turns: "retrograde" | "direct"; date: string; lon: number }[] = [];
+  let prev = at(0);
+  for (let d = 0.5; d <= years; d += 0.5) {
+    const cur = at(d);
+    for (const b of PLANETS) {
+      const s0 = prev[b]!.speed, s1 = cur[b]!.speed;
+      if (Math.sign(s0) === Math.sign(s1) || s0 === 0) continue;
+      // Refine the moment the speed crosses zero.
+      let lo = d - 0.5, hi = d;
+      for (let i = 0; i < 24; i++) {
+        const mid = (lo + hi) / 2;
+        if (Math.sign(at(mid)[b]!.speed) === Math.sign(s0)) lo = mid;
+        else hi = mid;
+      }
+      const t = (lo + hi) / 2;
+      out.push({ body: b, turns: s0 > 0 ? "retrograde" : "direct", date: new Date(born + t * YEAR).toISOString().slice(0, 10), lon: Math.round(at(t)[b]!.lon * 100) / 100 });
+    }
+    prev = cur;
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+export type LifeEvent = {
+  kind: "transit" | "progressed" | "solar-arc" | "station";
+  body: BodyId;
+  /** The natal angle touched (conjunction); a station has none. */
+  angle?: "Ascendant" | "Descendant" | "Midheaven" | "IC";
+  turns?: "retrograde" | "direct";
+  /** Exact dates: one, or each pass of a slow transit's retrograde loop. */
+  dates: string[];
+  /** Age at the first exact date, in years. */
+  age: number;
+};
+
+/**
+ * A whole life, birth to `years`: every conjunction to the four natal angles by
+ * slow transit (Jupiter to Pluto, passes of one retrograde loop grouped), by
+ * secondary progression and by solar arc; and every progressed station.
+ */
+export function lifeAngleEvents(birth: BirthData, s: Pick<ChartSettings, "zodiac" | "houseSystem">, years = 100): LifeEvent[] {
+  const DAY = 86_400_000, YEAR = 365.2422 * DAY;
+  const PLANETS: BodyId[] = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"];
+  const SLOW: BodyId[] = ["jupiter", "saturn", "uranus", "neptune", "pluto"];
+  const utc = birthUtc(birth);
+  const born = Date.parse(utc);
+  const h = housesAt(utc, birth.lat, birth.lon, s.houseSystem as HouseSystem, s.zodiac);
+  const angles = [["Ascendant", h.asc], ["Descendant", (h.asc + 180) % 360], ["Midheaven", h.mc], ["IC", (h.mc + 180) % 360]] as const;
+  const n180 = (x: number) => ((((x + 180) % 360) + 360) % 360) - 180;
+  const sky = (t: number, bodies: BodyId[]) => bodiesAt(new Date(t).toISOString(), { zodiac: s.zodiac, bodies });
+  const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
+  const out: LifeEvent[] = [];
+
+  // Find each moment f(t) crosses zero (as a wrapped angle difference), by scanning then halving.
+  const crossings = (f: (t: number) => number, from: number, to: number, step: number) => {
+    const hits: number[] = [];
+    let t0 = from, v0 = f(t0);
+    for (let t1 = from + step; t1 <= to; t1 += step) {
+      const v1 = f(t1);
+      if (Math.sign(v0) !== Math.sign(v1) && Math.abs(v1 - v0) < 90) {
+        let lo = t0, hi = t1, vlo = v0;
+        for (let i = 0; i < 30; i++) { const mid = (lo + hi) / 2, vm = f(mid); if (Math.sign(vm) === Math.sign(vlo)) { lo = mid; vlo = vm; } else hi = mid; }
+        hits.push((lo + hi) / 2);
+      }
+      t0 = t1; v0 = v1;
+    }
+    return hits;
+  };
+
+  // Secondary progressions: the sky a day after birth for each year of life.
+  const progAt = new Map<number, ReturnType<typeof sky>>();
+  const prog = (days: number) => { let p = progAt.get(days); if (!p) { p = sky(born + days * DAY, PLANETS); progAt.set(days, p); } return p; };
+  for (const b of PLANETS)
+    for (const [name, lon] of angles)
+      for (const d of crossings((x) => n180(prog(x)[b]!.lon - lon), 0, years, 0.25)) {
+        if (d < 0.02) continue; // a natal planet on the angle isn't a progression
+        out.push({ kind: "progressed", body: b, angle: name, dates: [iso(born + d * YEAR)], age: d });
+      }
+
+  // Solar arc: every planet moves by the progressed Sun's distance from the natal Sun.
+  const natal = sky(born, PLANETS);
+  const arc = (d: number) => (((prog(d).sun!.lon - natal.sun!.lon) % 360) + 360) % 360;
+  const maxArc = arc(years);
+  for (const b of PLANETS) {
+    if (b === "sun") continue; // the solar-arc Sun is the progressed Sun
+    for (const [name, lon] of angles) {
+      const need = (((lon - natal[b]!.lon) % 360) + 360) % 360;
+      if (need < 0.05 || need > maxArc) continue;
+      let lo = 0, hi = years;
+      for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (arc(mid) < need) lo = mid; else hi = mid; }
+      out.push({ kind: "solar-arc", body: b, angle: name, dates: [iso(born + lo * YEAR)], age: lo });
+    }
+  }
+
+  // Slow transits, in real time, every two days; the passes of one retrograde loop are one event.
+  const end = born + years * YEAR;
+  const step = 2 * DAY;
+  const samples: { t: number; p: ReturnType<typeof sky> }[] = [];
+  for (let t = born; t <= end; t += step) samples.push({ t, p: sky(t, SLOW) });
+  for (const b of SLOW)
+    for (const [name, lon] of angles) {
+      const hits: number[] = [];
+      for (let i = 1; i < samples.length; i++) {
+        const v0 = n180(samples[i - 1]!.p[b]!.lon - lon), v1 = n180(samples[i]!.p[b]!.lon - lon);
+        if (Math.sign(v0) === Math.sign(v1) || Math.abs(v1 - v0) > 90) continue;
+        let lo = samples[i - 1]!.t, hi = samples[i]!.t, vlo = v0;
+        for (let k = 0; k < 20; k++) { const mid = (lo + hi) / 2, vm = n180(sky(mid, [b])[b]!.lon - lon); if (Math.sign(vm) === Math.sign(vlo)) { lo = mid; vlo = vm; } else hi = mid; }
+        hits.push((lo + hi) / 2);
+      }
+      let group: number[] = [];
+      const flush = () => { if (group.length) out.push({ kind: "transit", body: b, angle: name, dates: group.map(iso), age: (group[0]! - born) / YEAR }); group = []; };
+      for (const t of hits) { if (group.length && t - group[group.length - 1]! > 400 * DAY) flush(); group.push(t); }
+      flush();
+    }
+
+  for (const st of progressedStations(birth, s, years)) out.push({ kind: "station", body: st.body, turns: st.turns, dates: [st.date], age: (Date.parse(`${st.date}T12:00:00Z`) - born) / YEAR });
+  return out.filter((e) => e.age >= 0).sort((a, b) => a.dates[0]!.localeCompare(b.dates[0]!));
+}

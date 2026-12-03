@@ -2,7 +2,7 @@ import { z } from "zod";
 import { asteroidPositions, searchAsteroids } from "@/lib/server/asteroids";
 import { handler, HttpError, json, readJson, requireUser } from "@/lib/server/http";
 import { birthSchema, settingsSchema } from "@/lib/server/validation";
-import { acgChart, davisonChart, motionFrom, natalChart, returnChart, positionsAt, progressedChart, solarArcChart, solarReturnChart } from "@/lib/server/astro";
+import { acgChart, davisonChart, motionFrom, natalChart, returnChart, positionsAt, progressedChart, solarArcChart, solarReturnChart, lifeAngleEvents, progressedStations } from "@/lib/server/astro";
 import { SWISS_INFO, fixedStarsAt } from "@/lib/server/swiss";
 import { coupleForecast, forecast, THEMES, type Theme } from "@/lib/server/forecast";
 import { FIXED_STARS } from "@/lib/astro/fixed-stars";
@@ -45,6 +45,8 @@ const Bodies = {
     moonSigns: z.array(z.number().int().min(0).max(11)).max(12).optional(),
   }),
   rising: z.object({ birth: birthSchema, settings: rectSettings }),
+  "life-angles": z.object({ birth: birthSchema, settings: rectSettings, years: z.number().int().min(1).max(120).optional() }),
+  stations: z.object({ birth: birthSchema, settings: rectSettings, years: z.number().int().min(1).max(120).optional() }),
   stars: z.object({ utc: z.string().max(40), settings: z.object({ zodiac: z.enum(["tropical", "sidereal-lahiri", "sidereal-fagan-bradley"]) }).passthrough() }),
   "asteroid-search": z.object({ q: z.string().max(60) }),
   asteroids: z.object({ utc: z.string().max(40), list: z.array(z.object({ n: z.number().int().min(1).max(10_000_000), name: z.string().max(80) })).min(1).max(30), settings: z.object({ zodiac: z.enum(["tropical", "sidereal-lahiri", "sidereal-fagan-bradley"]) }).passthrough() }),
@@ -117,6 +119,10 @@ export const POST = handler(async (req: Request, ctx: { params: Promise<{ op: st
         return json({ engine: SWISS_INFO, forecast: forecast(b.birth, b.settings, b.from, b.years, b.themes) });
       case "couple-forecast":
         return json({ engine: SWISS_INFO, forecast: coupleForecast(b.a, b.b, b.settings, b.from, b.years, b.themes) });
+      case "life-angles":
+        return json({ engine: SWISS_INFO, events: lifeAngleEvents(b.birth, b.settings, b.years ?? 100) });
+      case "stations":
+        return json({ engine: SWISS_INFO, stations: progressedStations(b.birth, b.settings, b.years ?? 100) });
       case "rising":
         return json({ engine: SWISS_INFO, rising: risingSpans(b.birth, b.settings), moon: moonSpans(b.birth, b.settings), moonTable: moonTable(b.birth, b.settings) });
       case "davison":

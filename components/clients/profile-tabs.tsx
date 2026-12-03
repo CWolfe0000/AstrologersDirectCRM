@@ -21,6 +21,7 @@ import { ChartThumb, ChartTypeBadge, EngineNotice } from "@/components/chart/cha
 import { isUpcoming, TODAY_ISO, fmtCoord } from "./helpers";
 import { AddPersonDialog, relationshipLabel } from "./dialogs";
 import { ActivationCard } from "./activation-card";
+import { LifeAnglesCard } from "./life-angles-card";
 import { formatLabel } from "@/lib/booking/formats";
 
 const LOC = { "Video call": Video, Phone: Phone, "In person": MapPin, "Written reading": PenLine, "Audio call": Headphones, "Live session": Video, "Recorded reading": Mic } as const;
@@ -93,6 +94,7 @@ export function OverviewTab({ client, person, onTab }: { client: Client; person:
           </CardBody>
         </Card>
 
+        <LifeAnglesCard clientId={client.id} person={person} />
         <ActivationCard clientId={client.id} person={person} />
 
         <Card>

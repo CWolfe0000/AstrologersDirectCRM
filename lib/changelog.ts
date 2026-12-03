@@ -10,6 +10,8 @@ export const CHANGELOG: Release[] = [
       "Move through time by the hour, day, week, month or year, or press play.",
       "Close Contacts lists every contact between the rings within your chosen orb (down to a quarter of a degree) and rings those points on the wheel.",
       "Triggers Now flags a fast transiting planet (the Moon through Mars) on an angle, on a point a slower contact is working on, or on a tight natal aspect.",
+      "Progressed stations: when a progressed planet turns retrograde or direct, shown on the Multi-Wheel (marked S on the wheel) and in its own card.",
+      "Life Map on every client profile: each slow transit (Jupiter to Pluto), progression and solar arc conjunct the natal angles, plus progressed stations, from birth to 100, with ages and today marked.",
       "Short links for your booking page at astrodirect.co, with a QR code and a Link in Bio card.",
     ],
   },

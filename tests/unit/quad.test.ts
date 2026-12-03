@@ -26,10 +26,10 @@ describe("multi-wheel contacts and triggers", () => {
     expect(c[0]!.to.ring).toBe(0);
   });
 
-  it("leaves out slow progressed planets on their own natal place", () => {
+  it("keeps slow progressed planets, on their own natal place too", () => {
     const prog = ring("progressed", chart({ jupiter: 200.2, sun: 40.3 }), "p1");
     const c = ringContacts([natal, prog], settings, 1, [...MAJOR]);
-    expect(c.some((x) => x.from.id === "jupiter" && x.to.id === "jupiter")).toBe(false);
+    expect(c.some((x) => x.from.id === "jupiter" && x.to.id === "jupiter")).toBe(true);
     expect(c.some((x) => x.from.id === "sun" && x.to.id === "mars")).toBe(true); // progressed Sun sextile natal Mars
   });
 
