@@ -54,7 +54,7 @@ export default function FeaturesPage() {
                   <ProductShot src={f.shot} alt={`${f.title} screenshot`} />
                 ) : (
                   <div className="rounded-2xl border border-line bg-surface p-6 md:p-8">
-                    <Lists f={f} />
+                    <Lists f={f} className="" />
                     {f.id === "recording" && (
                       <div className="mt-6 grid grid-cols-2 gap-3">
                         {(
@@ -84,23 +84,15 @@ export default function FeaturesPage() {
   );
 }
 
-function Lists({ f }: { f: (typeof FEATURES)[number] }) {
+/** One list, one style: what each feature does (checkmarks), in two columns on wide screens. */
+function Lists({ f, className = "mt-7" }: { f: (typeof FEATURES)[number]; className?: string }) {
   return (
-    <div className="mt-7 grid gap-6 sm:grid-cols-2">
-      <ul className="space-y-2.5">
-        {f.points.map((p) => (
-          <li key={p} className="flex items-start gap-2.5 text-[13.5px] text-ink-3">
-            <Check className="mt-0.5 size-4 shrink-0 text-sage-dark" /> {p}
-          </li>
-        ))}
-      </ul>
-      <ul className="space-y-2.5">
-        {f.detail.map((p) => (
-          <li key={p} className="flex items-start gap-2.5 text-[13.5px] text-ink-3">
-            <span className="mt-2 size-1.5 shrink-0 rounded-full bg-accent" /> {p}
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul className={`grid gap-x-6 gap-y-2.5 sm:grid-cols-2 ${className}`}>
+      {[...f.points, ...f.detail].map((p) => (
+        <li key={p} className="flex items-start gap-2.5 text-[14px] text-ink-3">
+          <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-sage-50 text-sage-dark"><Check className="size-3" /></span> {p}
+        </li>
+      ))}
+    </ul>
   );
 }
