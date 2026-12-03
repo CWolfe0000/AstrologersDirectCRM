@@ -36,7 +36,7 @@ export function BookingShell({ children, profile, style }: { children: React.Rea
       )}
       <main id="main" className={profile ? "mx-auto max-w-4xl px-4 pb-8 pt-10 md:pt-16" : "mx-auto max-w-4xl px-4 py-8 md:py-12"}>{children}</main>
       <footer className="mx-auto max-w-4xl px-4 pb-10 text-center text-[12px] text-muted">
-        {profile ? <>Booking by <Link href={SITE_URL || "/"} className="font-medium text-ink-3 hover:text-ink">AstrologersDirect</Link></> : "Booking by AstrologersDirect"} · <Link href="/legal/privacy" className="underline">Privacy</Link>
+        {profile ? <>Booking by <Link href={SITE_URL || "/"} className="font-medium text-ink-3 hover:text-ink">AstrologersDirect</Link></> : "Booking by AstrologersDirect"} · <a href={`${SITE_URL}/legal/privacy`} className="underline">Privacy</a>
       </footer>
     </div>
   );

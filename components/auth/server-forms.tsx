@@ -296,7 +296,7 @@ function Signup() {
         <Field label="Password" htmlFor="pw" optional hint={`Leave blank to sign in with emailed links instead. Otherwise at least ${MIN_PW} characters.`}>
           <Input id="pw" type="password" minLength={MIN_PW} autoComplete="new-password" value={f.password} onChange={set("password")} />
         </Field>
-        <Checkbox required label={<span className="text-[13px] text-muted">I agree to the <Link href="/legal/terms" className="text-accent underline">Terms</Link> and <Link href="/legal/privacy" className="text-accent underline">Privacy Policy</Link>.</span>} />
+        <Checkbox required label={<span className="text-[13px] text-muted">I agree to the <a href={`${SITE_URL}/legal/terms`} className="text-accent underline">Terms</a> and <a href={`${SITE_URL}/legal/privacy`} className="text-accent underline">Privacy Policy</a>.</span>} />
         <Checkbox checked={news} onChange={(e) => setNews(e.target.checked)} label={<span className="text-[13px] text-muted">Send me news, tips and offers from AstrologersDirect. Unsubscribe at any time.</span>} />
         <Button type="submit" size="lg" className="w-full" disabled={loading}>
           {loading && <Loader2 className="animate-spin" />} Create Account

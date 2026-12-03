@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
+import { SITE_URL } from "@/lib/site";
 import { ArrowLeft, CalendarCheck, Check, ChevronRight, Clock, Globe, Loader2, MapPin, Phone, Video, PenLine, Headphones, Mic } from "lucide-react";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -294,7 +294,7 @@ function Details({ slug, profile, service, start, tz, onBack, onBooked, onTaken 
         <Checkbox
           checked={consent}
           onChange={(e) => setConsent(e.target.checked)}
-          label={<span className="text-[13px] text-ink-3">I agree that {profile.displayName} will keep my details and birth information to prepare and follow up on my session. <Link href="/legal/privacy" className="underline" target="_blank">Privacy</Link></span>}
+          label={<span className="text-[13px] text-ink-3">I agree that {profile.displayName} will keep my details and birth information to prepare and follow up on my session. <a href={`${SITE_URL}/legal/privacy`} className="underline" target="_blank">Privacy</a></span>}
         />
       </div>
       {pays && profile.payments && (

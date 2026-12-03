@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { SITE_URL } from "@/lib/site";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, BookOpen, CalendarDays, Settings, Bell, LogOut, ArrowLeftRight, Sprout, MessagesSquare, CircleDot } from "lucide-react";
@@ -113,7 +114,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
       </header>
       <main id="main" className="mx-auto max-w-5xl px-4 py-6 md:px-6 md:py-10">{children}</main>
       <footer className="mx-auto hidden max-w-5xl px-6 pb-10 text-[12px] text-muted md:block">
-        Your readings and consultation records are private to you and {joinNames(practices.map((p) => p.name)) || "your astrologer"}. <Link href="/legal/privacy" className="underline">Privacy</Link>
+        Your readings and consultation records are private to you and {joinNames(practices.map((p) => p.name)) || "your astrologer"}. <a href={`${SITE_URL}/legal/privacy`} className="underline">Privacy</a>
       </footer>
       {/* mobile tab bar */}
       <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-7 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
