@@ -5,16 +5,18 @@ import { ButtonLink } from "@/components/ui/button";
 import { PageIntro, FinalCta } from "@/components/marketing/section";
 import { Faq } from "@/components/marketing/faq";
 
-export const metadata: Metadata = { title: "Pricing", description: "AstrologersDirect is free during the beta." };
+export const metadata: Metadata = { title: "Pricing", description: "AstrologersDirect is free during the private beta, with every feature included: clients, professional charts, timing tools, booking, calls and reading delivery." };
 
 const INCLUDED = [
   "Unlimited clients, associated people and charts",
-  "Natal, synastry, composite, transits, progressions, solar arcs and solar returns",
-  "Horary, electional astrology and astrocartography",
-  "The convergence timeline",
-  "Consultations, calendar, reminders and your own booking page",
+  "Natal, synastry, composite, Davison, transits, progressions, solar arcs and returns",
+  "Horary with judgment, electional astrology, astrocartography and traditional techniques",
+  "The Multi-Wheel, the Convergence Timeline, forecast windows and each client’s Life Map",
+  "Birth-time rectification from life events",
+  "Your booking page and short link, intake forms and built-in video and audio calls",
+  "Consultations, calendar and reminders",
   "Notes and observations with full version history",
-  "Reading delivery, the recording studio and a private client portal",
+  "Reading delivery, the recording studio and a private client portal with messaging",
   "Between Sessions: assignments, prompts, goals and activities",
   "Practice reports, data export and two-step verification",
 ];

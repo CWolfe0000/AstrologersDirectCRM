@@ -6,15 +6,36 @@ export const CHANGELOG: Release[] = [
     date: "2026-12-03",
     title: "The Multi-Wheel, Rebuilt",
     items: [
-      "Up to four charts of any kind in one wheel: natal, transits, progressions, solar arcs, solar and lunar returns, composite and Davison, for anyone in your practice.",
-      "Move through time by the hour, day, week, month or year, or press play.",
-      "Close Contacts lists every contact between the rings within your chosen orb (down to a quarter of a degree) and rings those points on the wheel.",
-      "Triggers Now flags a fast transiting planet (the Moon through Mars) on an angle, on a point a slower contact is working on, or on a tight natal aspect.",
-      "Progressed stations: when a progressed planet turns retrograde or direct, shown on the Multi-Wheel (marked S on the wheel) and in its own card.",
-      "Life Map on every client profile: Saturn to Pluto crossing the natal angles, progressed and solar arc planets reaching them, and progressed stations, from birth to 100, one line each by age, with today marked.",
-      "Rectification: a solar arc, progressed angle or primary direction now counts in full only for the event it times best, so one direction can’t explain two events years apart. Results also suggest choosing the rising sign when none was chosen.",
-      "Appearance Check on each rectification candidate: the rising degree (and whether it’s on the edge of the next sign), any sign inside the 1st house, planets in or just above it, the Ascendant’s ruler, and the signs and elements to look for in the client.",
-      "Short links for your booking page at astrodirect.co, with a QR code and a Link in Bio card.",
+      "Put up to four charts in one wheel: natal, transits, progressions, solar arcs, returns, composite or Davison, for anyone in your practice.",
+      "Step forward or back by the hour, day, week, month or year, or press play and watch the sky move.",
+      "Close Contacts lists the tightest connections between the charts and highlights them on the wheel.",
+      "Triggers Now shows when a fast planet, from the Moon to Mars, sets off an angle or a contact that’s already building.",
+      "See when a progressed planet turns retrograde or direct, marked on the wheel and listed in its own card.",
+    ],
+  },
+  {
+    date: "2026-12-03",
+    title: "A Life Map for Every Client",
+    items: [
+      "Each client profile now has a Life Map: the big turning points of a whole life, from birth to age 100, in one short list ordered by age.",
+      "It shows Saturn, Uranus, Neptune and Pluto crossing the chart’s angles, progressed and solar arc planets reaching them, and progressed planets changing direction.",
+      "Today is marked, so you can see at a glance what has happened and what is coming.",
+    ],
+  },
+  {
+    date: "2026-12-03",
+    title: "Rectification You Can Check",
+    items: [
+      "Fairer scoring: a once-in-a-lifetime timing (like a solar arc reaching an angle) now counts fully for just one event, so a single contact can’t explain two events years apart.",
+      "If you haven’t chosen a rising sign, the results suggest doing so, since it narrows the search a great deal.",
+      "An Appearance Check for each likely birth time: the rising sign, planets near the Ascendant, its ruler and the signs to look for in your client’s looks and manner.",
+    ],
+  },
+  {
+    date: "2026-12-03",
+    title: "Short Links for Your Booking Page",
+    items: [
+      "Share your booking page with a short astrodirect.co link, a QR code or a ready-made Link in Bio card.",
     ],
   },
   {

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Check } from "lucide-react";
 import { RequestAccessForm } from "@/components/marketing/request-access-form";
 
-export const metadata: Metadata = { title: "Request Access", description: "Join the AstrologersDirect private beta." };
+export const metadata: Metadata = { title: "Request Access", description: "Request a place in the AstrologersDirect private beta. Tell us about your practice and we’ll review your request personally." };
 
 const PERKS = ["Free access to everything during the beta", "A direct line to the team building it", "A say in what we build next", "Import your existing client list from a spreadsheet"];
 

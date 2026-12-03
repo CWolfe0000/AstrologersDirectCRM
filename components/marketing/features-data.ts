@@ -1,4 +1,4 @@
-import { Users, CircleDot, NotebookPen, Sparkles, CalendarDays, Send, LayoutPanelTop, Mic, Sprout } from "lucide-react";
+import { Users, CircleDot, NotebookPen, Sparkles, CalendarDays, Send, LayoutPanelTop, Mic, Sprout, Orbit, Video } from "lucide-react";
 
 /**
  * Marketing copy for each feature: why it matters first, then what it does.
@@ -23,22 +23,43 @@ export const FEATURES: Feature[] = [
     id: "charts",
     icon: CircleDot,
     title: "Professional Chart Workspace",
-    headline: "The Chart Is Where the Work Begins. Not Where It Ends.",
+    headline: "The Chart Is Where the Work Begins, Not Where It Ends.",
     story: [
       "A chart holds the astronomical facts. Your experience gives them meaning.",
-      "Work with natal charts, synastry, midpoint composites, transits, secondary progressions, solar arcs, solar returns, horary, electional charts and astrocartography in a workspace built for serious analysis. Every chart stays connected to the person it describes and the observations it inspired.",
+      "Work with natal charts, synastry, composite and Davison charts, transits, secondary progressions, solar arcs, returns, horary, electional charts and astrocartography in a workspace built for serious analysis. Every chart stays connected to the person it describes and the observations it inspired.",
     ],
     close: "Your techniques. Your settings. Your interpretation.",
     points: [
-      "Natal, synastry, composite, transits, progressions, solar arcs, solar returns and horary",
-      "Astrocartography: planetary lines on a world map, and the lines near any city",
+      "Natal, synastry, composite, Davison, transits, progressions, solar arcs, and solar, lunar and planetary returns",
+      "Horary with a judgment panel: significators, perfection, strength and timing",
+      "Traditional techniques: essential dignities, profections, firdaria and zodiacal releasing",
       "Electional search: the best times in a date range, ranked by traditional rules and the client’s chart",
-      "Calculated with Swiss Ephemeris",
+      "Astrocartography: planetary lines on a world map, and the lines near any city",
+      "Midpoints with a 90° dial, fixed stars and any numbered asteroid",
       "Synastry aspect grid and house overlays in both directions",
-      "Convergence timeline: transits, progressions, solar arcs and eclipses to the natal chart over any period",
+      "Calculated with Swiss Ephemeris",
     ],
-    detail: ["Seven house systems; tropical or sidereal zodiac", "Choose your points, aspects and orbs", "Placements, aspects, houses, rulers and planetary condition"],
+    detail: ["Seven house systems; tropical or sidereal zodiac", "Choose your points, aspects and orbs", "Import charts from Solar Fire (AAF)", "Printable chart pages and shareable chart images"],
     shot: "/screenshots/chart-workspace.png",
+  },
+  {
+    id: "timing",
+    icon: Orbit,
+    title: "Timing & Rectification",
+    headline: "See the Whole Arc of a Life, and the Moment You’re In.",
+    story: [
+      "Timing is where astrology meets a client’s real decisions. It deserves tools that show the big picture and the fine detail together.",
+      "Lay up to four charts in one wheel and move them through time. See every slow planet, progression and solar arc that touches a client’s angles across their whole life. And when a birth time is uncertain, test it against the events they’ve lived through.",
+    ],
+    close: "From a lifetime down to the hour, in one place.",
+    points: [
+      "The Multi-Wheel: up to four charts of any kind, moved by the hour, day, week, month or year, with every close contact and fast-planet trigger listed",
+      "Life Map on every client: slow transits, progressions and solar arcs to the angles, and progressed stations, from birth to 100",
+      "Convergence Timeline: transits, progressions, solar arcs and eclipses over any period, with busy periods highlighted",
+      "Forecast windows and couple timing",
+      "Rectification from life events: primary directions, progressions, transits and eclipses, with an Appearance Check for each candidate time",
+    ],
+    detail: ["Progressed stations shown on the wheel", "Rising-sign and Moon-sign guides to narrow the search", "A Technical Breakdown beside every result"],
   },
   {
     id: "clients",
@@ -95,6 +116,24 @@ export const FEATURES: Feature[] = [
     detail: ["Month, week and day views", "A private feed for Google, Apple or Outlook calendars", "Every past consultation in the client’s history"],
   },
   {
+    id: "booking",
+    icon: Video,
+    title: "Booking Page & Calls",
+    headline: "From First Click to First Session, Without Extra Tools.",
+    story: [
+      "New clients usually find you through a link in your bio. What happens next should feel as considered as your readings.",
+      "Your own page shows your photo, services and hours. Clients book a time, fill in your intake form and join a private video or audio call, all without another subscription.",
+    ],
+    close: "One link for everything a new client needs.",
+    points: [
+      "A link-in-bio page with a short link at astrodirect.co and a QR code",
+      "Intake forms you design, sent automatically when someone books",
+      "Built-in video and audio calls: clients join from their booking link, no Zoom needed",
+      "Clients reschedule or cancel themselves, within your rules",
+    ],
+    detail: ["Services with Live Session, Recorded Reading or Written Reading formats", "Use your own Zoom link instead if you prefer", "Instagram-ready chart images with your name and booking link"],
+  },
+  {
     id: "between",
     icon: Sprout,
     title: "Between Sessions",
@@ -143,8 +182,8 @@ export const FEATURES: Feature[] = [
       "Give them a private, mobile-friendly place for their readings, recordings and consultation history.",
     ],
     close: "Your professional notes stay private. Their materials stay easy to find.",
-    points: ["Your practice’s name and color on every page", "Audio, video and documents play in the browser", "Your private notes never appear"],
-    detail: ["Reading library filtered by type", "Consultation history with shared materials", "Free for your clients"],
+    points: ["Your practice’s name and color on every page", "Messaging between you and your client", "Charts you choose to share, and a Book a Session button", "Your private notes never appear"],
+    detail: ["Audio, video and documents play in the browser", "Intake forms and between-session work in one place", "Free for your clients"],
     shot: "/screenshots/portal.png",
   },
 ];

@@ -10,10 +10,10 @@ import { APP_URL, SIGNUP_URL } from "@/lib/site";
 
 const FEATURES = [
   { icon: Users, title: "Client Records", body: "Every client’s charts, people, sessions, notes and readings in one record that grows with your work together.", href: "/features#clients" },
-  { icon: CircleDot, title: "Professional Charts", body: "Natal, synastry, transits, progressions, solar returns, horary, electional and astrocartography, on Swiss Ephemeris.", href: "/features#charts" },
-  { icon: CalendarCheck, title: "Booking & Calendar", body: "Your own booking page, session reminders, and a calendar that prepares each consultation for you.", href: "/features#consultations" },
+  { icon: CircleDot, title: "Professional Charts", body: "Natal, synastry, progressions, solar arcs, returns, horary, electional and astrocartography, plus the Multi-Wheel, a Life Map and rectification, on Swiss Ephemeris.", href: "/features#charts" },
+  { icon: CalendarCheck, title: "Booking, Calls & Calendar", body: "Your own booking page and short link, intake forms, built-in video and audio calls, reminders, and a calendar that prepares each session.", href: "/features#consultations" },
   { icon: NotebookPen, title: "Notes & Observations", body: "Write down what you notice, tied to the chart it describes, with full version history.", href: "/features#observations" },
-  { icon: LayoutPanelTop, title: "Readings & Client Portal", body: "Record or upload readings and deliver them to a private, professional client portal.", href: "/features#portal" },
+  { icon: LayoutPanelTop, title: "Readings & Client Portal", body: "Record or upload readings and deliver them to a private client portal, with messaging and shared charts.", href: "/features#portal" },
   { icon: Sprout, title: "Between Sessions", body: "Share prompts, assignments and goals. Clients respond in their portal; you see it on their record.", href: "/features#between" },
 ];
 
@@ -145,7 +145,7 @@ export default function HomePage() {
             <p className="mt-4 text-[15.5px] leading-relaxed text-muted">Create your account in a minute and start with your own clients straight away. In return, we ask for one thing: your honest feedback.</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <ButtonLink href={SIGNUP_URL} size="lg">Create Your Free Account</ButtonLink>
-              <ButtonLink href="/pricing" size="lg" variant="secondary">Pricing</ButtonLink>
+              <ButtonLink href="/pricing" size="lg" variant="secondary">See Pricing</ButtonLink>
             </div>
           </div>
           <ul className="space-y-3 self-center">
