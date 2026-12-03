@@ -30,6 +30,10 @@ function buttonLabel(url: string) {
     [/^\/app\/consultations/, "Open the Session"],
     [/^\/app\/messages/, "Reply"],
     [/^\/app\/admin/, "Open Admin"],
+    [/^\/app\/clients\?import/, "Import Your Clients"],
+    [/^\/app\/clients\/new/, "Add a Client"],
+    [/^\/app\/share/, "Make a Share Card"],
+    [/^\/app\/settings/, "Open Settings"],
     [/^\/app/, "Open Astrologers Direct"],
   ];
   return rules.find(([re]) => re.test(path))?.[1] ?? "Open Link";
@@ -38,7 +42,16 @@ function buttonLabel(url: string) {
 const linkify = (s: string) => esc(s).replace(URL_RE, (u) => `<a href="${u}" style="color:${ACCENT};word-break:break-all">${u}</a>`);
 
 export function emailHtml(subject: string, text: string) {
-  const blocks = text.replace(/\r/g, "").trim().split(/\n{2,}/);
+  // A footer after a "—" line (why they get it, how to stop): small print, the stop link as words,
+  // and no second copy of the address (the page footer has it).
+  const [main, foot] = text.replace(/\r/g, "").trim().split(/\n\n—\n/);
+  const small = foot
+    ? `<p style="margin:12px 0 0;font-size:12px;line-height:1.5;color:#8A8290">${foot.split("\n").filter((l) => l.trim() && !l.includes(BUSINESS_ADDRESS_LINE)).map((l) => {
+        const m = l.match(/^(.*?):\s*(https?:\/\/\S+)$/);
+        return m ? `<a href="${esc(m[2]!)}" style="color:#8A8290;text-decoration:underline">${/unsubscribe/i.test(m[2]!) ? "Unsubscribe" : esc(m[1]!)}</a>` : esc(l);
+      }).join("<br>")}</p>`
+    : "";
+  const blocks = main!.split(/\n{2,}/);
   const body = blocks
     .map((block) => {
       const t = block.trim();
@@ -58,6 +71,6 @@ export function emailHtml(subject: string, text: string) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
 <tr><td style="padding:4px 8px 16px;font-family:Georgia,'Times New Roman',serif;font-size:20px;color:${ACCENT}">✦ Astrologers Direct</td></tr>
 <tr><td style="background:#ffffff;border:1px solid #E8E2DC;border-radius:16px;padding:28px 28px 12px;font-size:15px;line-height:1.6">${body}</td></tr>
-<tr><td style="padding:16px 8px;font-size:12px;line-height:1.5;color:#8A8290">${esc(LEGAL_NAME)} · ${esc(BUSINESS_ADDRESS_LINE)}</td></tr>
+<tr><td style="padding:16px 8px;font-size:12px;line-height:1.5;color:#8A8290">${small}<p style="margin:8px 0 0">${esc(LEGAL_NAME)} · ${esc(BUSINESS_ADDRESS_LINE)}</p></td></tr>
 </table></td></tr></table></body></html>`;
 }

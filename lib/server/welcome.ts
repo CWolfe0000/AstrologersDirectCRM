@@ -4,7 +4,7 @@ import { db, schema } from "./db";
 import { env } from "./env";
 import { link, sendMail } from "./mail";
 import { unsubscribeLink } from "./email-prefs";
-import { BUSINESS_ADDRESS_LINE, LEGAL_NAME } from "@/lib/site";
+import { BUSINESS_ADDRESS_LINE, LEGAL_NAME, SITE_URL } from "@/lib/site";
 
 /**
  * Getting-started emails for new astrologers: day 0, 2, 5 and 10 after sign-up.
@@ -20,31 +20,40 @@ async function count(table: (typeof schema.RECORD_TABLES)[keyof typeof schema.RE
   return r?.n ?? 0;
 }
 
-function footer(userId: string) {
+export function footer(userId: string) {
   return `\n\n—\nYou’re getting a few getting-started emails in your first 10 days.\nStop them: ${unsubscribeLink(userId)}\n${LEGAL_NAME} · ${BUSINESS_ADDRESS_LINE}\n`;
 }
 
 async function emailFor(step: number, u: { id: string; name: string; practiceId: string }) {
   const first = u.name.split(/\s+/)[0] || "there";
+  if (step === 1 && (await count(schema.clients, u.practiceId)) > 0) return null;
+  if (step === 2) {
+    const [b] = await db().select({ slug: schema.bookingProfiles.slug, enabled: schema.bookingProfiles.enabled }).from(schema.bookingProfiles).where(eq(schema.bookingProfiles.practiceId, u.practiceId));
+    const [booked] = await db().select({ n: sql<number>`count(*)::int` }).from(schema.bookingTokens).where(eq(schema.bookingTokens.practiceId, u.practiceId));
+    if ((booked?.n ?? 0) > 0) return null;
+    return welcomeText(2, first, b ? { slug: b.slug, enabled: !!b.enabled } : undefined);
+  }
+  return welcomeText(step, first);
+}
+
+/** The welcome emails' words (step 0–3). Step 2 names their page when it's on. */
+export function welcomeText(step: number, first: string, page?: { slug: string; enabled: boolean }) {
+  const b = page;
   if (step === 0)
     return {
       subject: "Welcome to Astrologers Direct ✨",
       body: `Hi ${first},\n\nWelcome! Here’s the quickest way to get going:\n\n1. Finish your setup: your profile, services and booking page take about ten minutes.\n2. Bring in your clients: import from Solar Fire or a spreadsheet.\n3. Share your booking page link in your social bios and email signature.\n\nPick up where you left off:\n${link("/app")}\n\nAstrologers Direct is in beta. If anything is confusing or broken, reply to this email: it comes straight to us.\n\n— The Astrologers Direct team`,
     };
   if (step === 1) {
-    if ((await count(schema.clients, u.practiceId)) > 0) return null;
     return {
       subject: "Bring Your Clients Into Astrologers Direct",
       body: `Hi ${first},\n\nYour practice is set up; the next step is your clients.\n\nImport them from Solar Fire (an AAF file) or a spreadsheet, with their birth data and charts, and invite them all to their private portal in one go:\n${link("/app/clients?import=1")}\n\nOr add one client by hand:\n${link("/app/clients/new")}\n\n— The Astrologers Direct team`,
     };
   }
   if (step === 2) {
-    const [b] = await db().select({ slug: schema.bookingProfiles.slug, enabled: schema.bookingProfiles.enabled }).from(schema.bookingProfiles).where(eq(schema.bookingProfiles.practiceId, u.practiceId));
-    const [booked] = await db().select({ n: sql<number>`count(*)::int` }).from(schema.bookingTokens).where(eq(schema.bookingTokens.practiceId, u.practiceId));
-    if ((booked?.n ?? 0) > 0) return null;
     return {
       subject: "Share Your Booking Page",
-      body: `Hi ${first},\n\nClients can book and pay for sessions straight from your page${b?.enabled ? "" : " once you turn it on"}.\n\n${b?.enabled ? `Your page: ${link(`/book/${b.slug}`)}\n\nPut it in your Instagram, TikTok or Linktree bio, your website and your email signature.` : `Turn it on in Settings › Booking Page:\n${link("/app/settings?section=booking")}`}\n\nShare Cards make an eye-catching post to go with it (today’s sky, or a client’s Big Three with their permission):\n${link("/app/share")}\n\n— The Astrologers Direct team`,
+      body: `Hi ${first},\n\nClients can book and pay for sessions straight from your page${b?.enabled ? "" : " once you turn it on"}.\n\n${b?.enabled ? `Your page: ${SITE_URL ? `${SITE_URL}/${b.slug}` : link(`/book/${b.slug}`)}\n\nPut it in your Instagram, TikTok or Linktree bio, your website and your email signature.` : `Turn it on in Settings › Booking Page:\n${link("/app/settings?section=booking")}`}\n\nShare Cards make an eye-catching post to go with it (today’s sky, or a client’s Big Three with their permission):\n${link("/app/share")}\n\n— The Astrologers Direct team`,
     };
   }
   return {
