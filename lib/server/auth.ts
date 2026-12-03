@@ -87,6 +87,8 @@ export async function getUser(): Promise<SessionUser | null> {
     await db().update(schema.sessions).set({ expiresAt: new Date(Date.now() + SESSION_DAYS * DAY) }).where(eq(schema.sessions.id, id));
   }
   const u = row.u;
+  // Last seen (for weekly-active counts), at most once an hour.
+  if (!u.lastSeenAt || Date.now() - u.lastSeenAt.getTime() > 3_600_000) await db().update(schema.users).set({ lastSeenAt: new Date() }).where(eq(schema.users.id, u.id)).catch(() => {});
   return { id: u.id, practiceId: u.practiceId, email: u.email, name: u.name, role: u.role, clientId: u.clientId, emailVerified: !!u.emailVerifiedAt, twoFactor: !!u.totpEnabledAt, hasPassword: !!u.passwordHash, admin: u.role === "owner" && isAdminEmail(u.email) };
 }
 

@@ -91,6 +91,7 @@ jobs:
           node tests/e2e/share-cards.mjs
           node tests/e2e/payments.mjs
           node tests/e2e/calls.mjs
+          node tests/e2e/beta.mjs
           node tests/e2e/booking.mjs
           node tests/e2e/pwa.mjs
           node tests/e2e/a11y.mjs

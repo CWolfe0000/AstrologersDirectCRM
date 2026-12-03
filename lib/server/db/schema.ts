@@ -52,6 +52,10 @@ export const users = pgTable(
     emailConsentAt: timestamp("email_consent_at", { withTimezone: true }),
     /** Unsubscribed from non-essential emails (account and security emails still go out). */
     emailUnsubscribedAt: timestamp("email_unsubscribed_at", { withTimezone: true }),
+    /** Last time they used the app (updated at most hourly): weekly-active counts. */
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
+    /** How many of the welcome emails (days 0, 2, 5, 10) have gone out; accounts from before the series start at 4. */
+    welcomeSent: integer("welcome_sent").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [uniqueIndex("users_email_idx").on(t.email), index("users_practice_idx").on(t.practiceId)],
@@ -403,4 +407,18 @@ export const bookingPayments = pgTable(
     index("booking_payments_practice_idx").on(t.practiceId, t.createdAt),
     index("booking_payments_consultation_idx").on(t.practiceId, t.consultationId),
   ],
+);
+
+/** Beta surveys: sign-up questions, the two-weekly check-in and the end-of-beta survey. A "Later" is a row with skipped = 1. */
+export const surveyResponses = pgTable(
+  "survey_responses",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    survey: text("survey").notNull(),
+    answers: jsonb("answers"),
+    skipped: integer("skipped").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("survey_responses_user_idx").on(t.userId, t.survey, t.createdAt), index("survey_responses_survey_idx").on(t.survey, t.createdAt)],
 );

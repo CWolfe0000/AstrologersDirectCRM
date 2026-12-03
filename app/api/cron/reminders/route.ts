@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { sendDueReminders, sendDueWorkReminders } from "@/lib/server/reminders";
 import { expireAbandoned } from "@/lib/server/payments";
+import { sendWelcomeEmails } from "@/lib/server/welcome";
 
 /**
  * Scheduled job (Vercel Cron calls it with "Authorization: Bearer $CRON_SECRET").
@@ -15,5 +16,6 @@ export async function GET(req: Request) {
   const consultations = await sendDueReminders();
   const work = await sendDueWorkReminders();
   const expired = await expireAbandoned();
-  return Response.json({ expired, sent: consultations.sent + work.sent, consultations: consultations.sent, work: work.sent });
+  const welcome = await sendWelcomeEmails();
+  return Response.json({ expired, welcome, sent: consultations.sent + work.sent, consultations: consultations.sent, work: work.sent });
 }

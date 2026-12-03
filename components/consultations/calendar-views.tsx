@@ -70,7 +70,7 @@ export function MonthView({ date, items, nameOf, selectedId, onSelect, onCreate,
                   onClick={() => onPickDay(d)}
                   className={cn(
                     "flex size-6 items-center justify-center rounded-full text-[12px] hover:bg-canvas-2",
-                    isToday ? "bg-accent font-semibold text-white hover:bg-accent-hover" : inMonth ? "text-ink" : "text-muted/60",
+                    isToday ? "bg-accent font-semibold text-white hover:bg-accent-hover" : inMonth ? "text-ink" : "text-muted",
                   )}
                 >
                   {d.getDate()}

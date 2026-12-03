@@ -17,6 +17,8 @@ import { Checkbox } from "@/components/ui/input";
 import { Segmented } from "@/components/ui/tabs";
 import { MiniCalendar } from "@/components/dashboard/mini-calendar";
 import { TwoFactorNudge } from "@/components/dashboard/two-factor-nudge";
+import { SetupChecklist } from "@/components/dashboard/setup-checklist";
+import { SurveyCard } from "@/components/dashboard/survey-card";
 import { isUpcoming, lastConsultation, nextConsultation, TODAY_ISO } from "@/components/clients/helpers";
 import type { Activity, Consultation } from "@/lib/data/types";
 import { formatLabel } from "@/lib/booking/formats";
@@ -110,11 +112,14 @@ export default function DashboardPage() {
         <div className="flex flex-wrap items-center gap-4 rounded-xl border border-accent-100 bg-accent-50/60 px-5 py-4">
           <div className="min-w-0 flex-1">
             <p className="text-[15px] font-semibold text-ink">Finish Setting Up Your Practice</p>
-            <p className="text-[13px] text-ink-3">Your profile, services, intake forms, hours and booking page: a few minutes, and you’re ready for clients. Step {Math.min(s.practitioner.onboarding.step + 1, 5)} of 5.</p>
+            <p className="text-[13px] text-ink-3">Your profile, services, intake forms, hours and booking page: a few minutes, and you’re ready for clients. Step {Math.min(s.practitioner.onboarding.step + 1, 6)} of 6.</p>
           </div>
           <ButtonLink href="/app/welcome" size="sm">Continue Setup</ButtonLink>
         </div>
       )}
+
+      <SurveyCard />
+      <SetupChecklist />
 
       {/* Summary */}
       <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">

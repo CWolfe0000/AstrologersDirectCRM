@@ -283,6 +283,8 @@ export interface Practitioner {
   links?: { label: string; url: string }[];
   /** First-run setup: set at sign-up; `done` once finished or dismissed. */
   onboarding?: { step: number; done: boolean };
+  /** The dashboard's getting-started checklist: whether they've shared their page link, or hidden the list. */
+  checklist?: { shared?: boolean; hidden?: boolean };
 }
 
 /**

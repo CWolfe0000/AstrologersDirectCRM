@@ -14,6 +14,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { AccessRequests } from "@/components/admin/access-requests";
 import { FeatureSuggestions } from "@/components/admin/feature-suggestions";
 import { RecentErrors } from "@/components/admin/recent-errors";
+import { BetaMetrics, BetaSurveys } from "@/components/admin/beta-panel";
 
 type Practice = {
   id: string;
@@ -118,6 +119,8 @@ export default function AdminPage() {
       </div>
 
       <AccessRequests />
+      <BetaMetrics />
+      <BetaSurveys />
       <FeatureSuggestions />
       <RecentErrors />
 
