@@ -13,6 +13,7 @@ export const CHANGELOG: Release[] = [
       "Progressed stations: when a progressed planet turns retrograde or direct, shown on the Multi-Wheel (marked S on the wheel) and in its own card.",
       "Life Map on every client profile: Saturn to Pluto crossing the natal angles, progressed and solar arc planets reaching them, and progressed stations, from birth to 100, one line each by age, with today marked.",
       "Rectification: a solar arc, progressed angle or primary direction now counts in full only for the event it times best, so one direction can’t explain two events years apart. Results also suggest choosing the rising sign when none was chosen.",
+      "Appearance Check on each rectification candidate: the rising degree (and whether it’s on the edge of the next sign), any sign inside the 1st house, planets in or just above it, the Ascendant’s ruler, and the signs and elements to look for in the client.",
       "Short links for your booking page at astrodirect.co, with a QR code and a Link in Bio card.",
     ],
   },

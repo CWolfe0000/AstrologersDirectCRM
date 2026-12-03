@@ -139,6 +139,11 @@ await page.getByText("Moon Through the Day").click();
 await page.getByRole("columnheader", { name: "Dwad" }).waitFor();
 await page.getByRole("button", { name: /Test .* Candidate Times/ }).click();
 await page.getByRole("heading", { name: "Best Candidates" }).waitFor({ timeout: 60000 });
+// Each candidate shows what it would look like on the client: rising degree, ruler, signs and elements to look for.
+const look = page.getByLabel("Appearance check");
+await look.getByText("Appearance Check").waitFor();
+await look.getByText(/Ascendant Ruler: (Sun|Moon|Mercury|Venus|Mars|Jupiter|Saturn) in [A-Z][a-z]+/).waitFor();
+await look.getByText(/Signs to Look For: .* · (Fire|Earth|Air|Water)/).waitFor();
 await page.getByText("Technical Breakdown").first().waitFor();
 await page.getByRole("heading", { name: "Natal Aspect Hooks" }).waitFor();
 if (SHOTS) await page.screenshot({ path: `${SHOTS}/rectify.png`, fullPage: true });

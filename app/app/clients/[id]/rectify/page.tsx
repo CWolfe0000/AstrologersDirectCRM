@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, Loader2, Plus, Sparkles, Trash2 } from "lucide-react";
 import { api } from "@/lib/api";
-import { fmtDeg, signOf, SIGNS } from "@/lib/astro";
+import { BODIES, fmtDeg, signOf, SIGNS, type BodyId } from "@/lib/astro";
 import { useStore, personName } from "@/lib/store";
 import { cn, DATA_MODE, fmtClock, fmtDate, TODAY } from "@/lib/utils";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
@@ -65,6 +65,31 @@ const CIRCS: { id: string; label: string; planets: string }[] = [
   { id: "easy", label: "Easy, Smooth Birth", planets: "Jupiter, Venus" },
   { id: "large", label: "Large Baby", planets: "Jupiter" },
 ];
+type Look = { ascSign: number; deg: number; near: { sign: number; by: number } | null; intercepted: number[]; inFirst: { body: BodyId; lon: number }[]; above: { body: BodyId; lon: number; by: number }[]; ruler: { body: BodyId; lon: number } };
+const ELEMENT = ["Fire", "Earth", "Air", "Water"] as const;
+const dm = (x: number) => `${Math.floor(x)}°${String(Math.floor((x % 1) * 60)).padStart(2, "0")}′`;
+
+/** What a candidate time would look like on the client: the signs and planets that shape the Ascendant. */
+function AppearanceCheck({ look }: { look: Look }) {
+  const sg = (lon: number) => SIGNS[Math.floor(lon / 30)]!.name;
+  const signs = [...new Set([look.ascSign, ...(look.near ? [look.near.sign] : []), ...look.intercepted, ...look.inFirst.map((p) => Math.floor(p.lon / 30)), ...look.above.map((p) => Math.floor(p.lon / 30)), Math.floor(look.ruler.lon / 30)])];
+  const counts = ELEMENT.map((el, i) => ({ el, n: signs.filter((x) => x % 4 === i).length })).filter((x) => x.n).sort((a, b) => b.n - a.n);
+  return (
+    <div className="rounded-lg border border-line p-3" aria-label="Appearance check">
+      <p className="text-[13px] font-medium text-ink">Appearance Check</p>
+      <p className="mb-1 text-[12px] text-muted">What this time would show on the client. Compare it with how they look and come across.</p>
+      <ul className="space-y-0.5 text-[12.5px] text-ink-3">
+        <li><span className="font-medium">Rising:</span> {dm(look.deg)} {SIGNS[look.ascSign]!.name}{look.near && <> · {dm(look.near.by)} from {SIGNS[look.near.sign]!.name}, so it can show much of {SIGNS[look.near.sign]!.name}</>}</li>
+        {look.intercepted.length > 0 && <li><span className="font-medium">Wholly Inside the 1st House:</span> {look.intercepted.map((x) => SIGNS[x]!.name).join(", ")} (intercepted), often part of what people see</li>}
+        {look.above.length > 0 && <li><span className="font-medium">Just Above the Ascendant:</span> {look.above.map((p) => `${BODIES[p.body].name} in ${sg(p.lon)} (${dm(p.by)})`).join(", ")}</li>}
+        {look.inFirst.length > 0 && <li><span className="font-medium">In the 1st House:</span> {look.inFirst.map((p) => `${BODIES[p.body].name} in ${sg(p.lon)}`).join(", ")}</li>}
+        <li><span className="font-medium">Ascendant Ruler:</span> {BODIES[look.ruler.body].name} in {sg(look.ruler.lon)}</li>
+        <li><span className="font-medium">Signs to Look For:</span> {signs.map((x) => SIGNS[x]!.name).join(", ")} · {counts.map((c) => c.el).join(" and ")}</li>
+      </ul>
+    </div>
+  );
+}
+
 type Hit = { event: number; circumstance?: string; technique: string; from: string; to: string; aspect: string; orb: number; points: number; hook?: boolean; passes?: number; again?: boolean };
 type Hook = { planets: string[]; aspects: { a: string; b: string; aspect: string; orb: number }[]; sensitive: { lon: number; label: string }[]; tightest: number };
 type MoonRow = { time: string; lon: number; sign: string; dwad: string; aspects: { planet: string; aspect: string; orb: number }[] };
@@ -72,7 +97,7 @@ type Result = {
   hooks: Hook[];
   notes: string[];
   curve: { time: string; score: number; asc: number; mc: number }[];
-  top: { time: string; utc: string; asc: number; mc: number; score: number; hits: Hit[] }[];
+  top: { time: string; utc: string; asc: number; mc: number; score: number; hits: Hit[]; look: Look }[];
   weights: { onceAgain: number; impact: Record<string, { label: string; w: number }>; hookBonus: number; stackBonus: number; repeatBonus: number; transitWindows: Record<string, [number, number]>; techniques: Record<string, { label: string; w: number; orb: number }>; aspects: { name: string; w: number }[]; events: Record<string, { label: string; angles: Record<string, number> }> };
 };
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -266,7 +291,7 @@ export default function RectifyPage() {
                   <BTable head={["Rising Sign", "Typical Appearance and Manner"]} rows={SIGNS.map((g, i) => [`${g.name}`, RISING[i]!])} />
                 </Breakdown>
               )}
-              <p className="text-[11.5px] text-muted">Planets close to the Ascendant, and the sign and condition of its ruler, change how the rising sign shows. Choose two neighboring signs if you can’t decide.</p>
+              <p className="text-[11.5px] text-muted">Planets close to the Ascendant, and the sign and condition of its ruler, change how the rising sign shows. Choose two neighboring signs if you can’t decide. Someone who looks like one sign but comes across like another may have the last or first degrees of a sign rising, or a whole sign inside the 1st house; the Appearance Check on each result shows this.</p>
             </CardBody>
           </Card>
 
@@ -430,6 +455,7 @@ export default function RectifyPage() {
                 <Card>
                   <CardHeader title={`Candidate ${chosen + 1}: ${fmtClock(top.time)}`} description={`Ascendant ${fmtDeg(top.asc)} ${signOf(top.asc).name} · Midheaven ${fmtDeg(top.mc)} ${signOf(top.mc).name} · Score ${top.score.toFixed(1)}`} />
                   <CardBody className="space-y-3 pt-0">
+                    {top.look && <AppearanceCheck look={top.look} />}
                     {ranCircs.length > 0 && (
                       <div className="rounded-lg border border-line p-3">
                         <p className="text-[13px] font-medium text-ink">Birth Circumstances</p>

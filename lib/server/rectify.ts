@@ -383,6 +383,32 @@ export function moonTable(birth: BirthData, s: Pick<ChartSettings, "zodiac">) {
   return rows;
 }
 
+/** Traditional rulers of the signs, Aries to Pisces. */
+const RULER: BodyId[] = ["mars", "venus", "mercury", "moon", "sun", "mercury", "venus", "mars", "jupiter", "saturn", "saturn", "jupiter"];
+
+/**
+ * What a candidate time looks like from outside, for the astrologer to compare
+ * with the client: the rising sign and how close it is to the next or previous
+ * sign, any sign wholly inside the 1st house (intercepted), planets in the 1st
+ * house or within 10° above the Ascendant (in the 12th), and where the
+ * Ascendant's ruler is. A late-degree Ascendant often shows much of the next
+ * sign, and an intercepted sign in the 1st can be what people see.
+ */
+export function appearance(cusps: number[], natal: Partial<Record<BodyId, { lon: number }>>) {
+  const asc = cusps[0]!, second = cusps[1]!;
+  const ascSign = Math.floor(asc / 30), deg = asc % 30;
+  const span = (((second - asc) % 360) + 360) % 360;
+  const off = (x: number) => (((x - asc) % 360) + 360) % 360;
+  const intercepted: number[] = [];
+  for (let k = 1; k <= 12; k++) { const sg = (ascSign + k) % 12; if (off(sg * 30) < span && off(sg * 30) + 30 <= span) intercepted.push(sg); }
+  const near = deg >= 28 ? { sign: (ascSign + 1) % 12, by: 30 - deg } : deg <= 2 ? { sign: (ascSign + 11) % 12, by: deg } : null;
+  const bodies = NATAL.filter((b) => b !== "node");
+  const inFirst = bodies.filter((b) => off(natal[b]!.lon) < span).map((b) => ({ body: b, lon: natal[b]!.lon }));
+  const above = bodies.filter((b) => off(natal[b]!.lon) >= 350).map((b) => ({ body: b, lon: natal[b]!.lon, by: 360 - off(natal[b]!.lon) }));
+  const r = RULER[ascSign]!;
+  return { ascSign, deg, near, intercepted, inFirst, above, ruler: { body: r, lon: natal[r]!.lon } };
+}
+
 export function rectify(birth: BirthData, events: RectifyEvent[], from: string, to: string, stepMin: number, s: Pick<ChartSettings, "zodiac" | "houseSystem">, ascSigns?: number[], moonSigns?: number[], circumstances: Circumstance[] = []) {
   const [fh, fm] = from.split(":").map(Number), [th, tm] = to.split(":").map(Number);
   const start = fh! * 60 + fm!, end = th! * 60 + tm!;
@@ -536,6 +562,7 @@ export function rectify(birth: BirthData, events: RectifyEvent[], from: string, 
     if (top.some((t) => Math.abs(m(t.time) - m(c.time)) < 6)) continue;
     top.push(c);
   }
+  const looks = top.map((c) => appearance(housesAt(c.utc, birth.lat, birth.lon, s.houseSystem as HouseSystem, s.zodiac).cusps, bodiesAt(c.utc, { zodiac: s.zodiac, bodies: NATAL })));
   // Times about 6 or 12 hours apart that put the same degrees on different angles (Tebbs): the angles are
   // probably right, but which is the Midheaven and which the Ascendant still needs testing.
   const mm = (x: string) => Number(x.slice(0, 2)) * 60 + Number(x.slice(3));
@@ -553,7 +580,7 @@ export function rectify(birth: BirthData, events: RectifyEvent[], from: string, 
     hooks,
     notes,
     curve: candidates.map((c) => ({ time: c.time, score: c.score, asc: Math.round(c.asc * 100) / 100, mc: Math.round(c.mc * 100) / 100 })),
-    top,
+    top: top.map((c, i) => ({ ...c, look: looks[i]! })),
     weights: { onceAgain: ONCE_AGAIN, impact: IMPACT, defaultImpact: DEFAULT_IMPACT, hookBonus: HOOK_BONUS, stackBonus: STACK_BONUS, repeatBonus: REPEAT_BONUS, transitWindows: TRANSIT_WINDOW, circumstances: CIRCUMSTANCES, circumstanceOrb: CIRC_ORB, techniques: TECH, aspects: ASPECTS.map((a) => ({ name: a.name, w: a.w })), events: EVENT_TYPES },
   };
 }
