@@ -64,7 +64,7 @@ function midpoint(a: number, b: number) {
   return d > 180 ? norm(a + (d - 360) / 2) : norm(a + d / 2);
 }
 
-function composite(a: ChartPoints, b: ChartPoints): ChartPoints {
+export function composite(a: ChartPoints, b: ChartPoints): ChartPoints {
   const cusps = a.cusps.map((c, i) => midpoint(c, b.cusps[i]!));
   const bodies: BodyPosition[] = a.bodies
     .map((x) => {

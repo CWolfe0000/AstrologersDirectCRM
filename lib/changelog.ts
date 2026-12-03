@@ -3,6 +3,17 @@ export interface Release { date: string; title: string; items: string[] }
 
 export const CHANGELOG: Release[] = [
   {
+    date: "2026-12-03",
+    title: "The Multi-Wheel, Rebuilt",
+    items: [
+      "Up to four charts of any kind in one wheel: natal, transits, progressions, solar arcs, solar and lunar returns, composite and Davison, for anyone in your practice.",
+      "Move through time by the hour, day, week, month or year, or press play.",
+      "Close Contacts lists every contact between the rings within your chosen orb (down to a quarter of a degree) and rings those points on the wheel.",
+      "Triggers Now flags a fast transiting planet (the Moon through Mars) on an angle, on a point a slower contact is working on, or on a tight natal aspect.",
+      "Short links for your booking page at astrodirect.co, with a QR code and a Link in Bio card.",
+    ],
+  },
+  {
     date: "2026-11-24",
     title: "Rectification, the Tebbs Way",
     items: [

@@ -121,17 +121,39 @@ await page.waitForURL(/\/app\/charts\/[^?]+\?date=\d{4}-\d{2}-\d{2}/);
 const date = new URL(page.url()).searchParams.get("date");
 assert.equal(await page.locator('input[type="date"]').first().inputValue(), date);
 
-step("multi-wheel: rings, stepping and playing through time");
+step("multi-wheel: up to four rings of any kind, close contacts, triggers, stepping and playing");
 await page.goto(BASE + "/app/timeline/wheel?client=c1&date=2026-11-18");
-await page.getByRole("heading", { name: "Contacts to the Natal Chart" }).waitFor();
-await page.getByRole("button", { name: "Solar Arc", exact: true }).click();
-await page.getByText(/^Solar Arc /).first().waitFor({ timeout: 30000 });
-await page.getByRole("button", { name: "Forward one month" }).click();
-await page.waitForFunction(() => document.querySelector('input[type="date"]').value === "2026-12-18");
+await page.getByRole("heading", { name: "Close Contacts" }).waitFor();
+await page.getByRole("heading", { name: "Triggers Now" }).waitFor();
+assert.equal(await page.getByLabel("Date and Time").inputValue(), "2026-11-18T12:00");
+// Four rings: natal, progressions, solar arcs and transits.
+await page.getByRole("button", { name: "Natal, Progressions, Solar Arcs + Transits" }).click();
+assert.equal(await page.getByLabel("Ring 4 chart type").inputValue(), "transits");
+await page.getByRole("list", { name: "Close contacts" }).getByText(/Solar Arc /).first().waitFor({ timeout: 30000 });
+assert.ok(new URL(page.url()).searchParams.get("rings").startsWith("natal.c1~progressed.c1~solar-arc.c1~transits"), "the view is in the address");
+assert.equal(await page.getByText(/Progressed (Jupiter|Saturn|Uranus|Neptune|Pluto) ☌ conjunct Natal (Jupiter|Saturn|Uranus|Neptune|Pluto)/).count(), 0, "no slow progressed planet on its own natal place");
+// Points with a close contact are ringed on the wheel.
+assert.ok((await page.locator("[data-lit]").count()) > 0);
+// A second person and a composite ring.
+await page.getByLabel("Ring 3 chart type").selectOption("composite");
+await page.getByLabel("Ring 3 second person").waitFor();
+await page.getByText(/& .* · Composite/).first().waitFor({ timeout: 30000 });
+// Step by the hour until the Moon (or another fast planet) sets something off.
+await page.getByRole("button", { name: "Natal + Transits" }).click();
+await page.getByRole("tab", { name: "Hour" }).click();
+let found = false;
+for (let i = 0; i < 48 && !found; i++) {
+  await page.getByRole("button", { name: "Forward one hour" }).click();
+  await page.waitForTimeout(250);
+  found = (await page.getByRole("list", { name: "Triggers" }).count()) > 0;
+}
+assert.ok(found, "a fast-planet trigger within two days");
+assert.ok((await page.locator('[data-lit="trigger"]').count()) > 0, "the trigger is shown in gold on the wheel");
+if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/multiwheel.png`, fullPage: true });
 await page.getByRole("button", { name: "Play" }).click();
-await page.waitForFunction(() => document.querySelector('input[type="date"]').value > "2027-01-18", null, { timeout: 30000 });
+const before = await page.getByLabel("Date and Time").inputValue();
+await page.waitForFunction((b) => document.querySelector('input[type="datetime-local"]').value > b, before, { timeout: 30000 });
 await page.getByRole("button", { name: "Pause" }).click();
-assert.equal(await page.getByText(/^Progressed (Uranus|Neptune|Pluto) /).count(), 0, "no progressed outer planets");
 
 assert.deepEqual(errors, []);
 await browser.close();
