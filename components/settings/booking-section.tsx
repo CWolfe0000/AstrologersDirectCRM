@@ -6,7 +6,8 @@ import { Check, Copy, ExternalLink, Plus, Trash2 } from "lucide-react";
 import { api } from "@/lib/api";
 import { useStore } from "@/lib/store";
 import { DATA_MODE, uid } from "@/lib/utils";
-import { SITE_URL } from "@/lib/site";
+import { pageBase } from "@/lib/site";
+import { LinkInBio } from "@/components/booking/link-in-bio";
 import { DAYS, type BookingProfile, type BookingService, type Day } from "@/lib/booking/types";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -69,8 +70,8 @@ export function BookingPageSection() {
   const toast = useStore((s) => s.toast);
   if (!b.p) return <Unavailable error={b.error} />;
   const p = b.p;
-  // The short address on the website host (astrologersdirect.com/<address>); /book/<address> also works.
-  const base = SITE_URL || (typeof window !== "undefined" ? `${window.location.origin}/book` : "/book");
+  // The short address (astrodirect.co/<address>); the website's and /book/<address> also work.
+  const base = pageBase();
   const live = `${base}/${b.saved?.slug ?? p.slug}`;
   return (
     <div className="space-y-6">
@@ -99,7 +100,13 @@ export function BookingPageSection() {
       </Card>
 
       <Card>
-        <CardHeader title="Your Link" description="Use it in your social bios, website and email signature." />
+        <CardBody>
+          <LinkInBio slug={b.saved?.slug ?? p.slug} live={!!b.saved?.enabled} />
+        </CardBody>
+      </Card>
+
+      <Card>
+        <CardHeader title="Page Address" description="The end of your link. Change it here; your old link stops working." />
         <CardBody>
           <Field label="Page Address" htmlFor="bk-slug" hint="Lowercase letters, numbers and hyphens.">
             <div className="flex items-center gap-1.5">

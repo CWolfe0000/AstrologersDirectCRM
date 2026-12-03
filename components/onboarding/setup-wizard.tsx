@@ -8,7 +8,8 @@ import { api } from "@/lib/api";
 import { useStore } from "@/lib/store";
 import { allZones } from "@/lib/timezones";
 import { squarePhoto } from "@/lib/photo";
-import { SITE_URL } from "@/lib/site";
+import { pageBase } from "@/lib/site";
+import { LinkInBio } from "@/components/booking/link-in-bio";
 import { cn, nowLocal, uid } from "@/lib/utils";
 import { DAYS, type BookingProfile, type BookingService, type Day } from "@/lib/booking/types";
 import { DELIVERY_DAYS, OFFERED_FORMATS, formatLabel, isDelivered } from "@/lib/booking/formats";
@@ -318,7 +319,7 @@ function YourPage({ profile, busy, onBack, onNext }: { profile: BookingProfile; 
   const savedLinks = useStore((s) => s.practitioner.links);
   const [links, setLinks] = React.useState(savedLinks?.length ? savedLinks : profile.links?.length ? profile.links : [{ label: "", url: "" }]);
   const [live, setLive] = React.useState(true);
-  const base = SITE_URL || (typeof window !== "undefined" ? `${window.location.origin}/book` : "/book");
+  const base = pageBase();
   return (
     <form onSubmit={(e) => { e.preventDefault(); onNext({ slug, enabled: live }, links.filter((l) => l.label.trim() && l.url.trim()).map((l) => ({ label: l.label.trim(), url: l.url.trim() }))); }}>
       <p className="mb-5 text-[14px] text-ink-3">Your page shows your photo, links, services and bio, and clients book from it. Put the link in your social bios, website and email signature.</p>
@@ -351,9 +352,6 @@ function YourPage({ profile, busy, onBack, onNext }: { profile: BookingProfile; 
 // ——— Done —————————————————————————————————————————————————————
 
 function Done({ profile }: { profile: BookingProfile }) {
-  const toast = useStore((s) => s.toast);
-  const base = SITE_URL || (typeof window !== "undefined" ? `${window.location.origin}/book` : "/book");
-  const url = `${base}/${profile.slug}`;
   const next = [
     { href: "/app/clients?import=1", icon: Upload, title: "Bring In Your Clients", body: "Import from Solar Fire (AAF) or a spreadsheet, then invite them to their portal." },
     { href: "/app/clients/new", icon: UserPlus, title: "Add a Client", body: "Their record, natal chart and portal invitation in one go." },
@@ -361,14 +359,9 @@ function Done({ profile }: { profile: BookingProfile }) {
   ];
   return (
     <div>
-      <div className="rounded-2xl border border-line bg-surface p-6 text-center">
-        <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-sage-50 text-sage-dark"><Check className="size-6" /></span>
-        <p className="mt-3 text-[15px] text-ink-3">{profile.enabled ? "Your page is live:" : "Your page is ready (bookings are off for now):"}</p>
-        <p className="mt-1 break-all font-medium text-ink">{url.replace(/^https?:\/\//, "")}</p>
-        <div className="mt-4 flex flex-wrap justify-center gap-2">
-          <Button variant="secondary" size="sm" onClick={() => navigator.clipboard?.writeText(url).then(() => toast("Link Copied", url, "success"))}><Copy /> Copy Link</Button>
-          <a href={url} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line px-3 text-[13px] font-medium text-ink hover:bg-canvas-2"><ExternalLink className="size-4" /> View Your Page</a>
-        </div>
+      <div className="rounded-2xl border border-line bg-surface p-6">
+        <p className="mb-4 flex items-center gap-2 text-[15px] font-medium text-ink"><span className="flex size-7 items-center justify-center rounded-full bg-sage-50 text-sage-dark"><Check className="size-4" /></span>{profile.enabled ? "Your page is live. Now put the link in your bio, so followers can book." : "Your page is ready (bookings are off for now)."}</p>
+        <LinkInBio slug={profile.slug} live={profile.enabled} />
       </div>
       <h2 className="mb-3 mt-8 text-[13px] font-semibold uppercase tracking-[0.12em] text-muted">Next Steps</h2>
       <ul className="grid gap-3 sm:grid-cols-3">

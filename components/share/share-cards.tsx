@@ -6,7 +6,7 @@ import { Download, ImageIcon } from "lucide-react";
 import { api } from "@/lib/api";
 import { useStore, personName } from "@/lib/store";
 import type { ChartPoints } from "@/lib/astro";
-import { SITE_URL } from "@/lib/site";
+import { pageBase } from "@/lib/site";
 import { DATA_MODE, cn } from "@/lib/utils";
 import { PageHeader, EmptyState } from "@/components/ui/misc";
 import { Card, CardBody } from "@/components/ui/card";
@@ -77,7 +77,7 @@ export function ShareCards() {
   // The astrologer's page, for the footer.
   React.useEffect(() => {
     if (DATA_MODE !== "server") return;
-    api<{ profile: { slug: string; enabled: boolean } }>("/api/v1/booking").then((r) => setLink(r.profile.enabled ? `${(SITE_URL || window.location.origin + "/book").replace(/^https?:\/\//, "")}/${r.profile.slug}` : (practitioner.website || "").replace(/^https?:\/\//, "")), () => {});
+    api<{ profile: { slug: string; enabled: boolean } }>("/api/v1/booking").then((r) => setLink(r.profile.enabled ? `${pageBase().replace(/^https?:\/\//, "")}/${r.profile.slug}` : (practitioner.website || "").replace(/^https?:\/\//, "")), () => {});
   }, [practitioner.website]);
 
   // The client's chart.

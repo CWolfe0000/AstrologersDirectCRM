@@ -5,6 +5,12 @@
  */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
 export const APP_URL = (process.env.NEXT_PUBLIC_APP_URL ?? "").replace(/\/$/, "");
+/** The short domain for astrologers' links in bio (astrodirect.co/<address>); unset: the website's address. */
+export const SHORT_URL = (process.env.NEXT_PUBLIC_SHORT_URL ?? "").replace(/\/$/, "");
+/** Where an astrologer's public page lives, for sharing: the short domain, else the website, else /book on this host. */
+export function pageBase() {
+  return SHORT_URL || SITE_URL || (typeof window !== "undefined" ? `${window.location.origin}/book` : "/book");
+}
 /** Where "Join the Beta" goes: account sign-up on the app host. */
 export const SIGNUP_URL = `${APP_URL}/auth/signup`;
 

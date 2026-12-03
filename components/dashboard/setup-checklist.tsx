@@ -6,7 +6,7 @@ import { Check, Copy, X } from "lucide-react";
 import { api } from "@/lib/api";
 import { useStore } from "@/lib/store";
 import { cn, DATA_MODE } from "@/lib/utils";
-import { SITE_URL } from "@/lib/site";
+import { pageBase } from "@/lib/site";
 import { Button } from "@/components/ui/button";
 
 /** Real records (not the sample practice): their ids have an underscore. */
@@ -28,11 +28,11 @@ export function SetupChecklist() {
   }, [show]);
   if (!show) return null;
 
-  const pageUrl = slug ? `${SITE_URL || `${typeof window !== "undefined" ? window.location.origin : ""}/book`}/${slug}` : null;
+  const pageUrl = slug ? `${pageBase()}/${slug}` : null;
   const items = [
     { id: "client", label: "Add or import a client", done: s.clients.some((c) => real(c.id)), href: "/app/clients?import=1", cta: "Add Clients" },
     { id: "chart", label: "Make a chart", done: s.charts.some((c) => real(c.id)), href: "/app/charts/new", cta: "New Chart" },
-    { id: "share", label: "Share your booking page link", done: !!cl.shared, href: null, cta: "Copy Link" },
+    { id: "share", label: "Put your link in your bio", done: !!cl.shared, href: null, cta: "Copy Link" },
     { id: "booking", label: "Take your first online booking", done: s.clients.some((c) => c.source === "Online booking"), href: "/app/share", cta: "Make a Share Card" },
     { id: "deliver", label: "Deliver a reading to a client", done: s.readings.some((r) => real(r.id) && r.status === "delivered"), href: "/app/delivery?new=1", cta: "Deliver a Reading" },
   ];

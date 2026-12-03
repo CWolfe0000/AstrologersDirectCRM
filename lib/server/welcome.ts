@@ -4,7 +4,7 @@ import { db, schema } from "./db";
 import { env } from "./env";
 import { link, sendMail } from "./mail";
 import { unsubscribeLink } from "./email-prefs";
-import { BUSINESS_ADDRESS_LINE, LEGAL_NAME, SITE_URL } from "@/lib/site";
+import { BUSINESS_ADDRESS_LINE, LEGAL_NAME, SHORT_URL, SITE_URL } from "@/lib/site";
 
 /**
  * Getting-started emails for new astrologers: day 0, 2, 5 and 10 after sign-up.
@@ -52,8 +52,8 @@ export function welcomeText(step: number, first: string, page?: { slug: string; 
   }
   if (step === 2) {
     return {
-      subject: "Share Your Booking Page",
-      body: `Hi ${first},\n\nClients can book and pay for sessions straight from your page${b?.enabled ? "" : " once you turn it on"}.\n\n${b?.enabled ? `Your page: ${SITE_URL ? `${SITE_URL}/${b.slug}` : link(`/book/${b.slug}`)}\n\nPut it in your Instagram, TikTok or Linktree bio, your website and your email signature.` : `Turn it on in Settings › Booking Page:\n${link("/app/settings?section=booking")}`}\n\nShare Cards make an eye-catching post to go with it (today’s sky, or a client’s Big Three with their permission):\n${link("/app/share")}\n\n— The Astrologers Direct team`,
+      subject: "Put Your Booking Link in Your Bio",
+      body: `Hi ${first},\n\nClients can book and pay for sessions straight from your page${b?.enabled ? "" : " once you turn it on"}.\n\n${b?.enabled ? `Your link: ${SHORT_URL || SITE_URL ? `${SHORT_URL || SITE_URL}/${b.slug}` : link(`/book/${b.slug}`)}\n\nPut it in your Instagram, TikTok or Linktree bio: that’s where most new clients will find you. Add it to your website and email signature too.` : `Turn it on in Settings › Booking Page:\n${link("/app/settings?section=booking")}`}\n\nShare Cards make an eye-catching post to go with it (today’s sky, or a client’s Big Three with their permission):\n${link("/app/share")}\n\n— The Astrologers Direct team`,
     };
   }
   return {

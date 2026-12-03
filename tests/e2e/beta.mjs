@@ -54,7 +54,7 @@ await db.query("update users set created_at = now() - interval '11 days' where e
 await cron();
 const subjects = (await mail(email)).map((m) => m.subject);
 assert.ok(subjects.includes("How’s Astrologers Direct Working for You?"));
-assert.ok(!subjects.includes("Share Your Booking Page"), "the day-5 email isn't sent late");
+assert.ok(!subjects.includes("Put Your Booking Link in Your Bio"), "the day-5 email isn't sent late");
 const { rows: [{ welcome_sent }] } = await db.query("select welcome_sent from users where email=$1", [email]);
 assert.equal(welcome_sent, 4);
 
