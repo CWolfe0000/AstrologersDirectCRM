@@ -28,10 +28,11 @@ export function SectionHeading({
 export function PageIntro({ eyebrow, title, body, children }: { eyebrow: string; title: React.ReactNode; body?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <section className="border-b border-line">
-      <div className="container py-16 md:py-24">
+      {/* Centered, like the home page hero and the screenshots and sections below it. */}
+      <div className="container flex flex-col items-center py-16 text-center md:py-24 [&_p:not(.text-balance)]:text-pretty">
         <p className="eyebrow mb-4 text-accent">{eyebrow}</p>
-        <h1 className="max-w-3xl font-serif text-[42px] leading-[1.05] text-ink md:text-[60px]">{title}</h1>
-        {body && <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-muted">{body}</p>}
+        <h1 className="max-w-3xl text-balance font-serif text-[42px] leading-[1.05] text-ink md:text-[60px]">{title}</h1>
+        {body && <p className="mt-5 max-w-2xl text-pretty text-[17px] leading-relaxed text-muted">{body}</p>}
         {children}
       </div>
     </section>

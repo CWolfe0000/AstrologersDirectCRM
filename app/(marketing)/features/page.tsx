@@ -14,7 +14,7 @@ export default function FeaturesPage() {
           <p>Your work is more than the sum of its charts, appointments and files.</p>
           <p>It’s a relationship that unfolds over months and years. Every part of AstrologersDirect is designed to support it: before the session, during it, and in everything that happens between.</p>
         </div>
-        <div className="mt-10 flex flex-wrap gap-2">
+        <div className="mt-10 flex max-w-4xl flex-wrap justify-center gap-2">
           {FEATURES.map((f) => (
             <a key={f.id} href={`#${f.id}`} className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-[13px] text-ink-3 transition-colors hover:border-line-strong hover:text-ink">
               <f.icon className="size-3.5 text-accent" /> {f.title}

@@ -83,8 +83,8 @@ export function ContactForm() {
         <Textarea id="c-msg" required rows={5} maxLength={5000} placeholder="How can we help?" value={f.message} onChange={set("message")} />
       </Field>
       <div className="flex flex-col-reverse items-start justify-between gap-3 sm:flex-row sm:items-center">
-        <p className="text-[12px] text-muted" role={error ? "alert" : undefined}>{error ? <span className="text-danger">{error}</span> : "Your message goes to hello@astrologersdirect.com."}</p>
-        <Button type="submit" disabled={busy}>{busy ? "Sending…" : "Send message"}</Button>
+        <p className="text-[12px] text-muted" role={error ? "alert" : undefined}>{error ? <span className="text-danger">{error}</span> : "We reply within two working days."}</p>
+        <Button type="submit" disabled={busy}>{busy ? "Sending…" : "Send Message"}</Button>
       </div>
     </form>
   );

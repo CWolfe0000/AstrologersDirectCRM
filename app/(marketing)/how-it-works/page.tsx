@@ -58,11 +58,8 @@ const STEPS = [
 export default function HowItWorksPage() {
   return (
     <>
-      <PageIntro eyebrow="How it works" title="A Practice Built Around the Whole Client Journey.">
-        <div className="mt-5 max-w-2xl space-y-3 text-[17px] leading-relaxed text-muted">
-          <p>A client relationship isn’t a series of separate appointments. It’s one continuous story.</p>
-          <p>From the first consultation to the tenth, AstrologersDirect keeps that story organized, connected and ready when you need it. Here’s what that looks like.</p>
-        </div>
+      <PageIntro eyebrow="How It Works" title="A Practice Built Around the Whole Client Journey.">
+        <p className="mt-5 max-w-2xl text-balance text-[17px] leading-relaxed text-muted">A client relationship isn’t a series of separate appointments. It’s one continuous story. From the first consultation to the tenth, AstrologersDirect keeps it organized, connected and ready when you need it.</p>
       </PageIntro>
       <div className="container pb-6">
         <ProductShot src="/screenshots/client-profile.png" alt="A client record in AstrologersDirect" url="app.astrologersdirect.com" />

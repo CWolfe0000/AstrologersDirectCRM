@@ -37,6 +37,7 @@
    Phones keep left-aligned text (justified narrow columns open wide gaps);
    centered text stays centered. */
 @media (min-width: 640px) {
+  /* Justified paragraphs hyphenate so narrow columns don't open wide gaps; centered text never does (below). */
   .site-justify p { text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
   .site-justify .text-center p, .site-justify p.text-center { text-align: center; -webkit-hyphens: manual; hyphens: manual; }
 }

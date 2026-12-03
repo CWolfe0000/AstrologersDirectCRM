@@ -17,7 +17,7 @@ const PRINCIPLES = [
 export default function AboutPage() {
   return (
     <>
-      <PageIntro eyebrow="About AstrologersDirect" title="We Believe Astrology Deserves Better Tools. And Stronger Client Relationships.">
+      <PageIntro eyebrow="About AstrologersDirect" title="Astrology Deserves Better Tools, and Stronger Client Relationships.">
         <div className="mt-5 max-w-2xl space-y-3 text-[17px] leading-relaxed text-muted">
           <p>Professional astrology is built on more than calculations. It’s built on conversation, trust, interpretation and experience, and on relationships that often last for years.</p>
           <p>Yet the tools astrologers use were designed around the moment a chart is calculated. Everything else, the client’s story, the work between sessions, years of observation, ends up scattered across notebooks, inboxes and separate programs.</p>
@@ -28,7 +28,7 @@ export default function AboutPage() {
       <section className="container grid gap-12 py-16 md:py-24 lg:grid-cols-2 lg:gap-20">
         <div>
           <p className="eyebrow mb-3 text-accent">Our mission</p>
-          <h2 className="font-serif text-[32px] leading-tight text-ink md:text-[40px]">Help Astrologers Do Their Best Work, and Build on It.</h2>
+          <h2 className="font-serif text-[32px] leading-tight text-ink md:text-[40px]">Helping Astrologers Do Their Best Work, Year After Year.</h2>
         </div>
         <div className="space-y-4 text-[16px] leading-relaxed text-ink-3">
           <p>We believe the future of astrology depends on giving practitioners better ways to work, to preserve what they know, and to investigate what they observe.</p>
@@ -43,7 +43,7 @@ export default function AboutPage() {
         <div className="container grid gap-12 py-16 md:py-24 lg:grid-cols-2 lg:gap-20">
           <div>
             <p className="eyebrow mb-3 text-accent">Why we’re building something different</p>
-            <h2 className="font-serif text-[32px] leading-tight text-ink md:text-[40px]">The Goal Isn’t More Convenient Software. It’s More Useful Knowledge.</h2>
+            <h2 className="font-serif text-[32px] leading-tight text-ink md:text-[40px]">Not More Convenient Software, but More Useful Knowledge.</h2>
           </div>
           <div className="space-y-4 text-[16px] leading-relaxed text-ink-3">
             <p>Most professions have technology designed around how their practitioners actually work.</p>
