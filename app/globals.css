@@ -32,3 +32,11 @@
 
 /* Grid items default to min-width:auto, which lets long content push layouts wider than phones. */
 .grid > * { min-width: 0; }
+
+/* Website paragraphs: justified, with hyphenation so the spacing stays even.
+   Phones keep left-aligned text (justified narrow columns open wide gaps);
+   centered text stays centered. */
+@media (min-width: 640px) {
+  .site-justify p { text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
+  .site-justify .text-center p, .site-justify p.text-center { text-align: center; -webkit-hyphens: manual; hyphens: manual; }
+}
