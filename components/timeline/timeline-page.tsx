@@ -11,6 +11,7 @@ import { sameTimeline, TimelineOptionsEditor } from "./timeline-options";
 import { TECH, pointName, pointGlyph, sourceName, Glyphs, contactLabel, DAY, fmt, fmtShort, fmtTime, fmtRange, addMonths } from "./labels";
 import { activationModel, cycleAround, dayIndex, passesSignificance, type Significance } from "@/lib/astro/activation";
 import { SensitivePoints } from "./sensitive-points";
+import { PatternsForming } from "./patterns-forming";
 import { ActivationOverview, BackgroundInfluences, ClientContext, ConvergenceAnalysis, HouseSheet, LifecycleSection, PointSheet, useConfigurationNote } from "./activation";
 import { BACKGROUND_CHOICES, DEFAULT_BACKGROUND } from "./timeline-options";
 import { ContactSource, SourcingContext, useFullContact } from "./contact-source";
@@ -293,6 +294,7 @@ function Timeline() {
                 <ConvergenceAnalysis m={model} d={d} onOpenContact={setDetail} onNote={addConfigNote} />
               </section>
               <SensitivePoints m={model} asOf={asOf} onOpenContact={setDetail} />
+              <PatternsForming asOf={asOf} range={{ from: model.tl.from, to: model.tl.to }} />
             </SourcingContext.Provider></ClientContext.Provider>
           )}
           <DensityStrip tl={shown} focus={focus} onFocus={setFocus} asOf={asOf} onAsOf={moveAsOf} />

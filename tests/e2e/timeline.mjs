@@ -130,11 +130,34 @@ await sp.locator("> li button").first().click();
 await sp.getByText(/What a Planet at .* Touches/).waitFor();
 await sp.getByRole("columnheader", { name: "Orb From This Degree" }).waitFor();
 await sp.getByText("When It Is Triggered").waitFor();
-const foundBefore = await page.getByText(/\d+ Found/).innerText();
+const foundBefore = await page.getByText(/\d+ Found/).first().innerText();
 await page.getByRole("tab", { name: "All Major Aspects" }).click();
 await page.waitForTimeout(300);
-assert.notEqual(await page.getByText(/\d+ Found/).innerText(), foundBefore, "more aspects, more points");
+assert.notEqual(await page.getByText(/\d+ Found/).first().innerText(), foundBefore, "more aspects, more points");
 if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/sensitive-points.png`, fullPage: true });
+
+step("patterns forming: layers switch on and off, each pattern with dates and its orbs");
+const pf = page.getByRole("list", { name: "Patterns Forming" });
+const pcall = (body) => page.evaluate((b) => fetch("/api/v1/astro/patterns", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then(async (r) => ({ status: r.status, body: await r.json() })), body);
+const layerBtn = (name) => page.getByRole("group", { name: "Layers" }).getByRole("button", { name, exact: true });
+assert.deepEqual(await Promise.all(["Natal", "Progressed", "Solar Arc", "Transits"].map((n) => layerBtn(n).getAttribute("aria-pressed"))), ["true", "true", "true", "false"]);
+// Natal alone: the chart's own patterns, always in place.
+await layerBtn("Progressed").click();
+await layerBtn("Solar Arc").click();
+await page.getByLabel("Pattern Orb").selectOption("3");
+await pf.getByText("Always in Place").first().or(page.getByText(/No patterns between these layers/)).waitFor({ timeout: 30000 });
+const natalOnly = await pcall({ birth: amelia.birth, settings: boot.defaults, from: "2026-01-01", to: "2027-01-01", layers: ["natal"], orb: 5, crossOnly: false });
+assert.ok(natalOnly.status === 200 && natalOnly.body.patterns.windows.every((w) => w.fixed && w.layers.join() === "natal"));
+// Transits layered on: patterns that mix the two, dated.
+await page.getByLabel("Pattern Orb").selectOption("1.5");
+await layerBtn("Transits").click();
+await pf.getByText(/Transiting /).first().waitFor({ timeout: 60000 });
+await pf.locator("> li button").first().click();
+await pf.getByText("Aspects and Orbs").waitFor();
+const mixed = await pcall({ birth: amelia.birth, settings: boot.defaults, from: "2026-01-01", to: "2027-01-01", layers: ["natal", "transit"], orb: 1.5, crossOnly: true });
+assert.ok(mixed.body.patterns.windows.length > 0 && mixed.body.patterns.windows.every((w) => w.layers.length === 2 && w.start <= w.peak && w.peak <= w.end && w.maxOrb <= 1.5));
+assert.equal((await pcall({ birth: amelia.birth, settings: boot.defaults, from: "2020-01-01", to: "2027-01-01", layers: ["transit"], orb: 1.5, crossOnly: false })).status, 422, "transits: three years at most");
+if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/patterns-forming.png`, fullPage: true });
 
 step("multi-wheel: up to four rings of any kind, close contacts, triggers, stepping and playing");
 await page.goto(BASE + "/app/timeline/wheel?client=c1&date=2026-11-18");

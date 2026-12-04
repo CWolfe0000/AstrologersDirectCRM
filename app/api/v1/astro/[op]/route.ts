@@ -9,6 +9,8 @@ import { FIXED_STARS } from "@/lib/astro/fixed-stars";
 import { CIRCUMSTANCES, EVENT_TYPES, IMPACT, moonSpans, moonTable, type Circumstance, type Impact, rectify, risingSpans, type EventType } from "@/lib/server/rectify";
 import { findElections } from "@/lib/server/elect";
 import { ELECTION_CHECKS, type ElectionCheck } from "@/lib/astro/elect";
+import { crossPatterns } from "@/lib/server/cross-patterns";
+import type { PatternLayer } from "@/lib/astro/cross-patterns";
 import { requirePremium } from "@/lib/server/plan";
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -53,6 +55,7 @@ const Bodies = {
   forecast: z.object({ birth: birthSchema, settings: rectSettings, from: date, years: z.number().int().min(1).max(6), themes: z.array(z.enum(Object.keys(THEMES) as [Theme, ...Theme[]])).min(1).max(4) }),
   "couple-forecast": z.object({ a: birthSchema, b: birthSchema, settings: rectSettings, from: date, years: z.number().int().min(1).max(4), themes: z.array(z.enum(Object.keys(THEMES) as [Theme, ...Theme[]])).min(1).max(4) }),
   davison: z.object({ a: birthSchema, b: birthSchema, settings: settingsSchema }),
+  patterns: z.object({ birth: birthSchema, settings: rectSettings, from: date, to: date, layers: z.array(z.enum(["natal", "progressed", "solar-arc", "transit"])).min(1).max(4), orb: z.number().min(0.25).max(5), crossOnly: z.boolean() }),
   "solar-return": z.object({ birth: birthSchema, year: z.number().int().min(1800).max(2399), settings: settingsSchema, place: z.object({ lat: z.number(), lon: z.number() }).optional() }),
 };
 
@@ -127,6 +130,12 @@ export const POST = handler(async (req: Request, ctx: { params: Promise<{ op: st
         return json({ engine: SWISS_INFO, rising: risingSpans(b.birth, b.settings), moon: moonSpans(b.birth, b.settings), moonTable: moonTable(b.birth, b.settings) });
       case "davison":
         return json({ engine: SWISS_INFO, points: davisonChart(b.a, b.b, b.settings) });
+      case "patterns": {
+        const days = (Date.parse(b.to as string) - Date.parse(b.from as string)) / 86_400_000;
+        const max = (b.layers as string[]).includes("transit") ? 366 * 3 : 366 * 12;
+        if (!(days >= 1) || days > max) throw new HttpError(422, (b.layers as string[]).includes("transit") ? "With transits, choose a range of up to three years." : "Choose a range of up to twelve years.");
+        return json({ engine: SWISS_INFO, patterns: crossPatterns(b.birth, b.settings, { from: b.from, to: b.to, layers: [...new Set(b.layers as PatternLayer[])], orb: b.orb, crossOnly: b.crossOnly }) });
+      }
       case "solar-return":
         return json({ engine: SWISS_INFO, points: await solarReturnChart(b.birth, b.year, b.settings, b.place) });
     }
