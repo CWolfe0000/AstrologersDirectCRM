@@ -12,6 +12,7 @@ import { BENCHMARK, scoresBetween, type AreaId, type AreaScore } from "./scores"
 import { stelliumOf } from "./stellium";
 import { ELEMENT_PEOPLE, HOUSE_AREA, RULER_HOUSE } from "./text";
 import { difficultAspects } from "./triggers";
+import { configurationFindings } from "./compat/rules/configuration-synthesis";
 
 /**
  * The synthesis: what runs a chart, or a pair of charts, ranked and connected.
@@ -595,6 +596,13 @@ export function coupleSynthesis(you: Chart, them: Chart, name: string): Synthesi
     headline: "",
   });
 
+  // Configuration synthesis uses complete directional contacts, before report display truncation.
+  const configuration = configurationFindings(you, them, name)[0];
+  if (configuration) candidates.push({
+    kind: "contact", score: 20 + configuration.score, title: configuration.title,
+    why: configuration.basis, body: configuration.body, tone: "mixed",
+    planets: [], gist: "a natal configuration activated across the two charts", headline: "",
+  });
   const top = pick(candidates, 4.3);
 
   // What carries the pair.
@@ -620,6 +628,7 @@ export function coupleSynthesis(you: Chart, them: Chart, name: string): Synthesi
     `As a pair, the composite Sun in ${SIGNS[cSun]!.name} says what keeps this going. ${compositeLine}`,
   ];
   const paragraphs = [carries, work, todo].map((p) => p.filter(Boolean).join(" ")).filter(Boolean);
+  if (configuration) paragraphs.unshift(configuration.body);
 
   const headline = lo.id === hi.id ? `${hi.title} Sets The Tone` : isHigh && isLow ? `${hi.title} Carries, ${lo.title} Takes Work` : isHigh ? `${hi.title} Carries This Pair` : isLow ? `${lo.title} Is Where The Work Is` : `An Even Match With No Extremes`;
   return { headline: titleCase(headline), paragraphs, factors: publish(top), notes };
