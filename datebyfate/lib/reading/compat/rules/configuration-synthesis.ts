@@ -92,6 +92,7 @@ export function configurationFindings(you:Chart, them:Chart, name:string):Config
         const natalEchoes=contacts.filter(x=>natal(source,x.planet,target)?.name===x.aspect);
         const independentContacts=all.filter(x=>!group.has(x.planet));
         const moonRapport=target==="moon"&&all.some(x=>x.planet==="moon"&&["conjunction","trine","sextile"].includes(x.aspect));
+        const plutoSupport=target==="moon"?all.find(x=>x.planet==="pluto"&&["trine","sextile"].includes(x.aspect)):undefined;
         const sat=contacts.find(x=>x.planet==="saturn"), nep=contacts.find(x=>x.planet==="neptune");
         const satNep=natalLinks.some(l=>[l.a,l.b].includes("saturn")&&[l.a,l.b].includes("neptune")&&l.aspect==="conjunction");
         const special=target==="moon"&&satNep&&sat&&nep&&sat.aspect===nep.aspect&&["opposition","square"].includes(sat.aspect);
@@ -100,21 +101,22 @@ export function configurationFindings(you:Chart, them:Chart, name:string):Config
         const angleBasis=[...sourceAngles.map(a=>sp+" "+POINT_NAMES[a.planet]+" on "+ANGLES[a.angle]+" ("+deg(a.distance)+")"),...receiverAngles.map(a=>rp+" "+POINT_NAMES[a.planet]+" on "+ANGLES[a.angle]+" ("+deg(a.distance)+")")];
         const body:string[]=[];
         if(special){
-          body.push(SP+" Saturn and Neptune form a natal conjunction and both "+word(sat.aspect)+" "+rp+" Moon. The need to give tangible form to ideals and compassion can therefore become closely involved with the other person's emotional security. Practical care and emotional receptivity may reinforce each other, while an excessive sense of responsibility or uncertainty about what the other person needs can complicate that interchange.");
+          body.push(SP+" Saturn and Neptune form a natal conjunction and both form "+(sat.aspect==="opposition"?"oppositions":"squares")+" to "+rp+" Moon. The need to give tangible form to ideals and compassion can therefore become closely involved with the other person's emotional security. Practical care and emotional receptivity may reinforce each other, while an excessive sense of responsibility or uncertainty about what the other person needs can complicate that interchange.");
         } else {
           body.push(SP+" "+join(contacts.map(x=>POINT_NAMES[x.planet]))+" are linked within the natal chart and each makes an aspect to "+rp+" "+POINT_NAMES[target]+". These interchanges are connected: "+join(contacts.map(x=>THEMES[x.planet]))+" meet the other person's "+THEMES[target]+". Their combined expression matters more than treating each contact as unrelated.");
         }
         if(natalEchoes.length>=2) body.push("The same aspects to "+POINT_NAMES[target]+" also exist in "+sp+" own chart. This relationship may bring a familiar natal interchange into interpersonal experience.");
         if(moonRapport) body.push("The separate supportive Moon-to-Moon contact provides a basis for familiarity in instinctive responses and emotional needs. It does not remove the more demanding contacts, but may give both people another way to relate to them.");
+        if(special&&plutoSupport) body.push("The supportive Pluto contact to the same Moon adds a further potential for emotional depth and increased awareness of underlying feelings. This is a distinct contact, not a promise of intimacy.");
         if(sourceAngles.length) body.push("The angular emphasis of "+join(sourceAngles.map(a=>sp+" "+POINT_NAMES[a.planet]+" on the "+ANGLES[a.angle]))+" makes these energies particularly prominent in the natal chart.");
         const sharedAngular=receiverAngles.filter(a=>group.has(a.planet));
         if(sharedAngular.length) body.push(RP+" angular "+join(sharedAngular.map(a=>POINT_NAMES[a.planet]))+" suggests that some of these same planetary functions are already prominent in that chart. Familiarity with an energy does not by itself determine whether its expression will feel supportive or restrictive.");
         const otherAngular=receiverAngles.filter(a=>!group.has(a.planet));
         if(otherAngular.length) body.push("Other prominent energies in the receiving chart include "+join(otherAngular.map(a=>POINT_NAMES[a.planet]+" on the "+ANGLES[a.angle]))+". These are natal context, not additional interaspects.");
-        const score=contacts.length*2+sourceAngles.length+sharedAngular.length+natalEchoes.length+ (target==="moon"||target==="sun"?1:0)+contacts.reduce((s,x)=>s+Math.max(0,1-x.orb/7),0);
+        const score=(special?6:0)+contacts.length*2+sourceAngles.length+sharedAngular.length+natalEchoes.length+ (target==="moon"||target==="sun"?1:0)+contacts.reduce((s,x)=>s+Math.max(0,1-x.orb/7),0);
         out.push({source:direction,receiver:target,contacts,natalLinks,sourceAngles,receiverAngles,natalEchoes,independentContacts,score,
           title:special?"Emotional Security, Responsibility And Sensitivity":POINT_NAMES[target]+" And The Shared Natal Configuration",
-          basis:[...contactBasis,...linkBasis,...angleBasis,...natalEchoes.map(x=>sp+" natal "+POINT_NAMES[x.planet]+" "+word(x.aspect)+" "+POINT_NAMES[target]),...all.filter(x=>moonRapport&&x.planet==="moon").map(x=>sp+" Moon "+word(x.aspect)+" "+rp+" Moon ("+deg(x.orb)+")")].join("; "),
+          basis:[...contactBasis,...linkBasis,...angleBasis,...natalEchoes.map(x=>sp+" natal "+POINT_NAMES[x.planet]+" "+word(x.aspect)+" "+POINT_NAMES[target]),...all.filter(x=>(moonRapport&&x.planet==="moon")||(special&&x===plutoSupport)).filter(x=>!group.has(x.planet)).map(x=>sp+" "+POINT_NAMES[x.planet]+" "+word(x.aspect)+" "+rp+" Moon ("+deg(x.orb)+")")].join("; "),
           body:body.join(" ")});
       }
     }
