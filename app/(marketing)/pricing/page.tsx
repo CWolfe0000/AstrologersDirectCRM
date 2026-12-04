@@ -23,7 +23,8 @@ const INCLUDED = [
 
 const FAQ = [
   { q: "What does the beta cost?", a: "Nothing. Everything in AstrologersDirect is free during the beta." },
-  { q: "What happens when the beta ends?", a: "We’ll announce plans and prices well before the beta ends. Nothing is ever charged without your agreement, and you can export all of your data at any time." },
+  { q: "What happens when the beta ends?", a: "We’ll announce plans and prices before the beta ends. Everyone who joined during the beta keeps a lifetime discount on them. Nothing is ever charged without your agreement, and you can export all of your data at any time." },
+  { q: "How long does the beta discount last?", a: "For life. As long as you keep your account, your discount stays, whatever plan you choose." },
   { q: "How do I join?", a: "Create your account. It takes a minute, and there’s no card to enter." },
   { q: "Can I import my existing clients?", a: "Yes. Import your client list and birth data from a spreadsheet (CSV)." },
   { q: "Which calculation engine does AstrologersDirect use?", a: "Swiss Ephemeris, the professional standard, with Astrodienst’s data files." },
@@ -34,7 +35,7 @@ const FAQ = [
 export default function PricingPage() {
   return (
     <>
-      <PageIntro eyebrow="Pricing" title="Free During the Beta." body="Every feature, for every beta practitioner. In return, we ask for your honest feedback." />
+      <PageIntro eyebrow="Pricing" title="Free During the Beta." body="Every feature, for every beta practitioner, and a lifetime discount when plans launch. In return, we ask for your honest feedback." />
       <section className="container pb-16 md:pb-20">
         <div className="grid gap-10 rounded-2xl border border-line bg-surface p-8 shadow-card md:p-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <div>
@@ -42,7 +43,7 @@ export default function PricingPage() {
             <p className="mt-3 font-serif text-[56px] leading-none text-ink">$0</p>
             <p className="mt-2 text-[14.5px] text-muted">for as long as the beta runs</p>
             <ButtonLink href={SIGNUP_URL} size="lg" className="mt-8">Create Your Free Account</ButtonLink>
-            <p className="mt-4 text-[13px] text-muted">We’ll announce plans well before the beta ends. Nothing is charged without your agreement.</p>
+            <p className="mt-4 text-[13px] text-muted">Join during the beta and keep a lifetime discount when plans launch. Nothing is charged without your agreement.</p>
           </div>
           <ul className="grid gap-3 sm:grid-cols-1">
             {INCLUDED.map((x) => (

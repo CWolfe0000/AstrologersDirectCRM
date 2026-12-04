@@ -61,7 +61,7 @@ export function RequestAccessForm() {
         <Checkbox checked={news} onChange={(e) => setNews(e.target.checked)} label={<span className="text-[13px] text-muted">Send me news, tips and offers from AstrologersDirect. Unsubscribe at any time. See our <Link href="/legal/privacy" className="text-accent underline">Privacy Policy</Link>.</span>} />
       </div>
       <div className="flex flex-col-reverse items-start justify-between gap-3 sm:col-span-2 sm:flex-row sm:items-center">
-        <p className="text-[12.5px] text-muted" role={error ? "alert" : undefined}>{error ? <span className="text-danger">{error}</span> : "Free during the beta."}</p>
+        <p className="text-[12.5px] text-muted" role={error ? "alert" : undefined}>{error ? <span className="text-danger">{error}</span> : "Free during the beta, with a lifetime discount when plans launch."}</p>
         <Button type="submit" size="lg" disabled={busy}>{busy && <Loader2 className="animate-spin" />} Request Access</Button>
       </div>
     </form>
