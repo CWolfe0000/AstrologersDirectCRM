@@ -104,7 +104,7 @@ export function drawCard(canvas: HTMLCanvasElement, content: CardContent, size: 
       for (const line of wrap(content.headline, w - 220, font)) { y += sq ? 42 : 50; text(line, y, font, t.soft); }
     }
     // The code, on a white tile so every phone camera reads it.
-    const bottom = h - (story ? 330 : sq ? 150 : 190);
+    const bottom = h - (story ? 350 : sq ? 178 : 218);
     const side = Math.min(sq ? 330 : 430, bottom - y - (sq ? 40 : 70));
     const qy = y + (bottom - y - side) / 2 + 10;
     const pad = 22;
@@ -114,8 +114,16 @@ export function drawCard(canvas: HTMLCanvasElement, content: CardContent, size: 
     ctx.fill();
     if (content.qr) ctx.drawImage(content.qr, cx - side / 2, qy, side, side);
     else { ctx.textBaseline = "middle"; text("Turn On Your Booking Page", qy + side / 2, `500 24px ${SANS}`, "#6B6560"); ctx.textBaseline = "alphabetic"; }
-    text("SCAN TO BOOK A SESSION", h - (story ? 230 : sq ? 84 : 110), `600 ${sq ? 24 : 26}px ${SANS}`, t.accent);
-    if (content.link) text(content.link, h - (story ? 180 : sq ? 44 : 62), `500 ${sq ? 26 : 30}px ${SANS}`, t.ink);
+    text("SCAN TO BOOK A SESSION", h - (story ? 262 : sq ? 116 : 142), `600 ${sq ? 24 : 26}px ${SANS}`, t.accent);
+    if (content.link) text(content.link, h - (story ? 212 : sq ? 76 : 94), `500 ${sq ? 26 : 30}px ${SANS}`, t.ink);
+    // The platform's name, small, under a short rule.
+    const by = h - (story ? 130 : sq ? 28 : 36);
+    ctx.font = `${sq ? 24 : 26}px ${SERIF}`;
+    const wA = ctx.measureText("Astrologers").width, wD = ctx.measureText("Direct").width;
+    ctx.textAlign = "left";
+    ctx.fillStyle = t.soft; ctx.fillText("Astrologers", cx - (wA + wD) / 2, by);
+    ctx.fillStyle = t.accent; ctx.fillText("Direct", cx - (wA + wD) / 2 + wA, by);
+    ctx.textAlign = "center";
     return;
   }
   if (content.kind === "bigThree" || content.kind === "wheel") {
