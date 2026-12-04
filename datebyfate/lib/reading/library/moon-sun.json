@@ -1,0 +1,212 @@
+[
+  {
+    "key": "synastry.moon-sun.conjunction",
+    "technique": "synastry",
+    "planetA": "moon",
+    "planetB": "sun",
+    "aspect": "conjunction",
+    "title": "A Recognition Of Your Essential Nature",
+    "content": {
+      "summary": "Creative self-expression and instinctive emotional responses meet directly, with the potential for a particularly personal sense of recognition.",
+      "relationshipDynamic": "The Sun's conscious orientation toward life and the Moon's instinctive manner of responding become closely associated. One person's vitality may find an immediate emotional response in the other, and familiar experiences may take on greater personal significance. This contact can contribute to a sense of belonging and recognition, but the ease of identification depends on the signs, natal condition and other contacts to both luminaries.",
+      "planetAExperience": "You may find the Sun person's way of expressing individuality particularly familiar or emotionally meaningful. Their vitality may encourage you to express feelings that seem to correspond with something essential in their nature. You may derive satisfaction from supporting their development, but it is equally important to recognize what sustains your own inner equilibrium. Their personal aims need not become the organizing principle of your emotional life.",
+      "planetBExperience": "The Moon person's spontaneous responses may give you a sense that your individuality is recognized on a personal level. Their receptivity can encourage your creative expression and make ordinary companionship feel significant. You may enjoy the emotional continuity they contribute, while also becoming aware of the effect your choices have on them. Their responsiveness does not imply that they wish to accommodate every direction you choose.",
+      "attraction": "The feeling that personal expression and emotional response belong together, potentially creating warmth, familiarity and a strong sense of involvement.",
+      "challenges": "Identification with the other may become so immediate that individual aims and emotional needs are insufficiently distinguished.",
+      "constructiveExpression": "Recognition and emotional support may encourage both individuals to express their essential nature more freely, while retaining a sense of their own identity.",
+      "defensiveExpression": "One may assume that the other's responsiveness implies agreement, or organize the relationship around a single person's aims while the other's needs receive less expression.",
+      "growthOpportunity": "Appreciate the recognition you experience without requiring the other person to identify with every aspect of your life. Give both creative individuality and emotional needs their own expression."
+    },
+    "themes": [
+      "identity",
+      "emotional-security",
+      "self-expression",
+      "luminary-rapport",
+      "individual-growth"
+    ],
+    "sources": [
+      {
+        "author": "Stephen Arroyo",
+        "work": "Relationships & Life Cycles",
+        "location": "The Sun & The Moon, printed pp. 85–86 (supplied PDF pp. 87–88); Sun–Moon & Moon–Moon Oppositions, printed pp. 89–90 (PDF pp. 91–92)",
+        "scope": "Direct synastry discussion: luminary rapport, elemental compatibility, everyday emotional reactions and cohabitation, and the potentially complementary quality of luminary oppositions. Original DateByFate aspect-specific synthesis; no gender-based roles or guarantees."
+      },
+      {
+        "author": "Stephen Arroyo",
+        "work": "Chart Interpretation Handbook",
+        "location": "Planetary functions, supplied PDF p. 129; constructive and less integrated expression, PDF p. 144",
+        "scope": "Solar creative identity and lunar instinctive response, inner support and emotional tranquility. Applied to interpersonal experience."
+      }
+    ],
+    "version": 1,
+    "status": "draft"
+  },
+  {
+    "key": "synastry.moon-sun.opposition",
+    "technique": "synastry",
+    "planetA": "moon",
+    "planetB": "sun",
+    "aspect": "opposition",
+    "title": "The Attraction Of Complementary Energies",
+    "content": {
+      "summary": "Two complementary dimensions of personal experience may stimulate recognition, attraction and greater awareness of what each brings to the relationship.",
+      "relationshipDynamic": "The opposition between the Sun and Moon can be a particularly stimulating interchange. Conscious self-expression and instinctive emotional responsiveness meet from contrasting perspectives, potentially giving each person a sense of encountering a complementary quality through the other. Differences need not negate rapport; they may be part of what makes the connection engaging. The full elemental and natal context determines how readily this contrast can be integrated.",
+      "planetAExperience": "You may be especially responsive to the Sun person's distinctive way of expressing identity, even when it contrasts with your emotional habits. Their vitality may draw your attention to qualities or aspirations that you do not ordinarily emphasize. You may feel a strong desire to participate in their life while also becoming more aware of the particular experiences that sustain you emotionally. This contrast can help you recognize where your needs complement their aims and where they remain independent.",
+      "planetBExperience": "The Moon person's emotional nature may bring a complementary dimension of experience into your awareness. Their responses can make your choices and aspirations feel personally significant, while also drawing attention to needs that your conscious orientation might not fully consider. You may appreciate their familiarity with a way of experiencing life that differs from your own. Their perspective can broaden your self-awareness without requiring you to abandon your individuality.",
+      "attraction": "The stimulation of complementary solar and lunar energies, with potential for genuine rapport even when the two ways of approaching life differ.",
+      "challenges": "The roles of expressing individuality and maintaining emotional continuity may become polarized, with each expecting the other to supply a quality they could also cultivate.",
+      "constructiveExpression": "Each may become more conscious of both the creative and receptive dimensions of personal experience. Mutual recognition can coexist with different priorities and enrich individual development.",
+      "defensiveExpression": "If the contrast becomes rigid, one may increasingly direct the relationship while the other adapts or resists. Attraction may persist even when emotional needs and personal aims become difficult to reconcile.",
+      "growthOpportunity": "Recognize the complementary energy without assigning fixed roles. Allow both people to initiate, receive, support and express their own individuality."
+    },
+    "themes": [
+      "identity",
+      "emotional-security",
+      "self-expression",
+      "luminary-rapport",
+      "individual-growth"
+    ],
+    "sources": [
+      {
+        "author": "Stephen Arroyo",
+        "work": "Relationships & Life Cycles",
+        "location": "The Sun & The Moon, printed pp. 85–86 (supplied PDF pp. 87–88); Sun–Moon & Moon–Moon Oppositions, printed pp. 89–90 (PDF pp. 91–92)",
+        "scope": "Direct synastry discussion: luminary rapport, elemental compatibility, everyday emotional reactions and cohabitation, and the potentially complementary quality of luminary oppositions. Original DateByFate aspect-specific synthesis; no gender-based roles or guarantees."
+      },
+      {
+        "author": "Stephen Arroyo",
+        "work": "Chart Interpretation Handbook",
+        "location": "Planetary functions, supplied PDF p. 129; constructive and less integrated expression, PDF p. 144",
+        "scope": "Solar creative identity and lunar instinctive response, inner support and emotional tranquility. Applied to interpersonal experience."
+      }
+    ],
+    "version": 1,
+    "status": "draft"
+  },
+  {
+    "key": "synastry.moon-sun.square",
+    "technique": "synastry",
+    "planetA": "moon",
+    "planetB": "sun",
+    "aspect": "square",
+    "title": "Individual Expression And Emotional Security",
+    "content": {
+      "summary": "A dynamic interchange between personal aims and instinctive emotional needs can generate involvement, stimulation and friction.",
+      "relationshipDynamic": "The Sun's conscious orientation toward life meets the Moon's instinctive responses through a challenging aspect. One person's natural self-expression may evoke reactions that the other did not anticipate. This need not indicate an absence of attraction; the vitality of the interchange can make the relationship highly engaging. Its developmental significance lies in understanding how personal direction and emotional continuity can be accommodated without demanding that either function be suppressed.",
+      "planetAExperience": "You may be drawn to the Sun person's vitality or distinctive identity, yet sometimes find that the manner in which they pursue their aims disrupts your emotional equilibrium. Their choices may affect you more personally than they realize, especially when they alter familiar arrangements. You may discover which emotional needs genuinely require attention and which reactions reflect accustomed ways of responding. Your emotional perspective deserves expression even when it differs from their priorities.",
+      "planetBExperience": "The Moon person's instinctive reactions may make you more conscious of the emotional effect of your self-expression. You may appreciate their involvement and sensitivity, while occasionally feeling that their reactions interfere with the direction you wish to take. Their responses can invite you to recognize dimensions of experience that are not apparent from your own aims alone. It is possible to take their feelings seriously without relinquishing your individuality.",
+      "attraction": "A lively exchange that can awaken new dimensions of self-expression and emotional awareness in both individuals.",
+      "challenges": "The timing or direction of personal initiatives may conflict with emotional needs, particularly in shared daily life.",
+      "constructiveExpression": "Mutual consideration can transform differences into a broader capacity for individual expression and emotionally responsive participation in each other's lives.",
+      "defensiveExpression": "One may interpret emotional reactions as an obstacle to self-expression, while the other experiences independent choices as a lack of consideration. Repetition can reinforce defensiveness.",
+      "growthOpportunity": "Distinguish a person's intention from the emotional impact of their actions. Communicate needs and aims before they become incompatible demands."
+    },
+    "themes": [
+      "identity",
+      "emotional-security",
+      "self-expression",
+      "luminary-rapport",
+      "individual-growth"
+    ],
+    "sources": [
+      {
+        "author": "Stephen Arroyo",
+        "work": "Relationships & Life Cycles",
+        "location": "The Sun & The Moon, printed pp. 85–86 (supplied PDF pp. 87–88); Sun–Moon & Moon–Moon Oppositions, printed pp. 89–90 (PDF pp. 91–92)",
+        "scope": "Direct synastry discussion: luminary rapport, elemental compatibility, everyday emotional reactions and cohabitation, and the potentially complementary quality of luminary oppositions. Original DateByFate aspect-specific synthesis; no gender-based roles or guarantees."
+      },
+      {
+        "author": "Stephen Arroyo",
+        "work": "Chart Interpretation Handbook",
+        "location": "Planetary functions, supplied PDF p. 129; constructive and less integrated expression, PDF p. 144",
+        "scope": "Solar creative identity and lunar instinctive response, inner support and emotional tranquility. Applied to interpersonal experience."
+      }
+    ],
+    "version": 1,
+    "status": "draft"
+  },
+  {
+    "key": "synastry.moon-sun.trine",
+    "technique": "synastry",
+    "planetA": "moon",
+    "planetB": "sun",
+    "aspect": "trine",
+    "title": "A Natural Rapport Between You",
+    "content": {
+      "summary": "Creative individuality and emotional responsiveness may complement one another, contributing to a natural sense of recognition.",
+      "relationshipDynamic": "The Sun's conscious expression and the Moon's instinctive orientation can find a relatively natural exchange. Personal aims may correspond with emotional needs, allowing the relationship to support a sense of vitality as well as inner security. This rapport may be particularly evident in ordinary companionship. Its ease should be appreciated without assuming that every aspect of the two charts is equally harmonious.",
+      "planetAExperience": "You may experience the Sun person's individuality as emotionally congenial. Their way of expressing themselves may correspond with qualities you instinctively appreciate, making it easier to feel at ease in their presence. You may enjoy participating in experiences that matter to them while feeling that your own responses are welcome. Because this recognition can arise naturally, you may occasionally overlook the need to communicate preferences that differ from theirs.",
+      "planetBExperience": "The Moon person's receptivity may give your self-expression a satisfying emotional context. Their instinctive reactions can encourage your vitality and help you feel that your individuality is appreciated. You may discover greater confidence in expressing personal interests or creative aims through the relationship. It remains important to recognize their distinct emotional needs rather than treating familiar support as something automatically available.",
+      "attraction": "A natural recognition of one another's ways of expressing and experiencing life, potentially supporting companionship and mutual appreciation.",
+      "challenges": "The ease of rapport can encourage assumptions that personal aims and emotional needs will always correspond.",
+      "constructiveExpression": "Both may develop confidence in their individuality and emotional expression within a supportive, responsive relationship.",
+      "defensiveExpression": "Familiarity may become complacency if either assumes that the other will continue to provide recognition without conscious consideration.",
+      "growthOpportunity": "Continue expressing appreciation for the qualities that come naturally between you. Remain curious about changes in each other's needs and aspirations."
+    },
+    "themes": [
+      "identity",
+      "emotional-security",
+      "self-expression",
+      "luminary-rapport",
+      "individual-growth"
+    ],
+    "sources": [
+      {
+        "author": "Stephen Arroyo",
+        "work": "Relationships & Life Cycles",
+        "location": "The Sun & The Moon, printed pp. 85–86 (supplied PDF pp. 87–88); Sun–Moon & Moon–Moon Oppositions, printed pp. 89–90 (PDF pp. 91–92)",
+        "scope": "Direct synastry discussion: luminary rapport, elemental compatibility, everyday emotional reactions and cohabitation, and the potentially complementary quality of luminary oppositions. Original DateByFate aspect-specific synthesis; no gender-based roles or guarantees."
+      },
+      {
+        "author": "Stephen Arroyo",
+        "work": "Chart Interpretation Handbook",
+        "location": "Planetary functions, supplied PDF p. 129; constructive and less integrated expression, PDF p. 144",
+        "scope": "Solar creative identity and lunar instinctive response, inner support and emotional tranquility. Applied to interpersonal experience."
+      }
+    ],
+    "version": 1,
+    "status": "draft"
+  },
+  {
+    "key": "synastry.moon-sun.sextile",
+    "technique": "synastry",
+    "planetA": "moon",
+    "planetB": "sun",
+    "aspect": "sextile",
+    "title": "Encouraging Each Other's Individuality",
+    "content": {
+      "summary": "There is an opportunity to cultivate rapport through deliberate encouragement, emotional consideration and shared experiences.",
+      "relationshipDynamic": "The Sun and Moon can develop a cooperative interchange between conscious self-expression and instinctive emotional response. Its potential may be especially evident when both take an active interest in each other's experiences. Personal aims can inspire emotional participation, while emotional receptivity can help give creative expression a more meaningful context.",
+      "planetAExperience": "You may appreciate the Sun person's capacity to introduce experiences that stimulate your emotional interest and encourage you to express more of yourself. Their individuality may provide opportunities to broaden what you find emotionally satisfying. You may especially value this when your own preferences are recognized rather than simply incorporated into their plans.",
+      "planetBExperience": "The Moon person's responsiveness may provide a welcome opportunity to express your individuality in a context that feels personally meaningful. Their reactions can help you recognize the emotional dimensions of your aims and inspire you to share what matters to you. You may find that actively considering their needs gives your own initiatives a richer interpersonal significance.",
+      "attraction": "The potential for a supportive exchange of personal vitality and emotional responsiveness that can deepen through chosen experiences.",
+      "challenges": "The rapport may remain incidental if both rely on familiarity without taking an active interest in each other's individual development.",
+      "constructiveExpression": "Mutual encouragement and considerate participation can gradually strengthen recognition, confidence and a sense of emotional continuity.",
+      "defensiveExpression": "One person may enjoy the other's support without reciprocating it, or both may allow opportunities for closer understanding to pass unnoticed.",
+      "growthOpportunity": "Choose experiences that express both people's interests. Offer recognition actively, and ask how your plans can accommodate the other person's emotional priorities."
+    },
+    "themes": [
+      "identity",
+      "emotional-security",
+      "self-expression",
+      "luminary-rapport",
+      "individual-growth"
+    ],
+    "sources": [
+      {
+        "author": "Stephen Arroyo",
+        "work": "Relationships & Life Cycles",
+        "location": "The Sun & The Moon, printed pp. 85–86 (supplied PDF pp. 87–88); Sun–Moon & Moon–Moon Oppositions, printed pp. 89–90 (PDF pp. 91–92)",
+        "scope": "Direct synastry discussion: luminary rapport, elemental compatibility, everyday emotional reactions and cohabitation, and the potentially complementary quality of luminary oppositions. Original DateByFate aspect-specific synthesis; no gender-based roles or guarantees."
+      },
+      {
+        "author": "Stephen Arroyo",
+        "work": "Chart Interpretation Handbook",
+        "location": "Planetary functions, supplied PDF p. 129; constructive and less integrated expression, PDF p. 144",
+        "scope": "Solar creative identity and lunar instinctive response, inner support and emotional tranquility. Applied to interpersonal experience."
+      }
+    ],
+    "version": 1,
+    "status": "draft"
+  }
+]
