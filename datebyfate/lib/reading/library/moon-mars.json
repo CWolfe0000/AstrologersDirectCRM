@@ -1,0 +1,182 @@
+[
+  {
+    "key": "synastry.mars-moon.conjunction",
+    "technique": "synastry",
+    "planetA": "moon",
+    "planetB": "mars",
+    "aspect": "conjunction",
+    "title": "When Feeling Becomes Desire",
+    "content": {
+      "summary": "Emotional responsiveness and the urge toward action meet directly, giving the relationship a potentially vivid and immediate quality.",
+      "relationshipDynamic": "The Moon's instinctive responses and Mars's desire to act can become closely intertwined. Feelings may stimulate initiative, while initiative may awaken feelings that would otherwise remain unexpressed. This interchange can contribute to physical attraction and a strong impetus to participate in one another's lives. Its intensity can also make it difficult to allow emotional reactions time to develop before acting upon them.",
+      "planetAExperience": "You may experience the Mars person's vitality as particularly stimulating. Their directness may awaken desires and emotional responses that you do not ordinarily express so readily. You may appreciate their willingness to act when something matters to you, although their pace may sometimes exceed your readiness to respond. Your sense of security can become closely associated with how their initiative is expressed.",
+      "planetBExperience": "The Moon person's responsiveness may give immediate personal significance to your desires and initiatives. You may feel energized by their interest and motivated to act on their behalf or pursue experiences together. Their reactions may also affect your confidence more strongly than you expect. When their responses differ from what you anticipated, you may be inclined to act more forcefully before understanding what they actually feel.",
+      "attraction": "The vivid exchange of feeling and initiative, with potential for spontaneous affection, physical attraction and shared activity.",
+      "challenges": "Emotions and desires may arise almost simultaneously, making it easy to act before recognizing the significance of a feeling.",
+      "constructiveExpression": "Both can enjoy a lively exchange in which initiative is informed by emotional awareness and feelings can find an appropriate outlet in action.",
+      "defensiveExpression": "Impatience or reactive behavior can intensify minor differences. Attraction may become entangled with a need to provoke a response.",
+      "growthOpportunity": "Allow time for emotional responses to become clear before acting. Give enthusiasm room to flourish without making immediate participation an expectation."
+    },
+    "themes": [
+      "emotional-responsiveness",
+      "desire",
+      "initiative",
+      "chemistry",
+      "emotional-security"
+    ],
+    "sources": [
+      {
+        "author": "Stephen Arroyo",
+        "work": "Chart Interpretation Handbook",
+        "location": "Moon-Mars Interchanges, supplied PDF p. 487",
+        "scope": "Interaction of emotional reactions, drive, ambition, desire for action and self-image. Natal principles adapted to synastry as original DateByFate editorial synthesis."
+      }
+    ],
+    "version": 1,
+    "status": "draft"
+  },
+  {
+    "key": "synastry.mars-moon.opposition",
+    "technique": "synastry",
+    "planetA": "moon",
+    "planetB": "mars",
+    "aspect": "opposition",
+    "title": "Emotional Receptivity And Personal Initiative",
+    "content": {
+      "summary": "The contrast between instinctive emotional needs and direct personal desires may create attraction as well as differences in the pace of relating.",
+      "relationshipDynamic": "The Moon's orientation toward emotional familiarity encounters Mars's urge to pursue desires and assert individuality. Through the opposition, each can become more aware of qualities expressed prominently by the other. The attraction may be especially noticeable when initiative and receptivity complement one another. Difficulties can arise when these functions become polarized and each person expects the other to supply what they do not express themselves.",
+      "planetAExperience": "You may find the Mars person's decisiveness and vitality attractive, particularly when their initiative gives expression to possibilities you have felt but not acted upon. At other times, their direct approach may make you more conscious of your need for emotional preparation. You may discover desires of your own that are distinct from the responses their actions evoke.",
+      "planetBExperience": "The Moon person's receptivity may make your desires feel personally meaningful and awaken a wish to engage with them more actively. Their need to feel comfortable may sometimes seem to interrupt the momentum you are accustomed to maintaining. Their responses can help you recognize your own emotional needs and distinguish a mutually welcomed initiative from the simple expression of personal will.",
+      "attraction": "The complementarity of responsiveness and initiative, potentially creating a pronounced physical and emotional attraction.",
+      "challenges": "One person may become identified with acting and the other with responding, obscuring each person's capacity for both.",
+      "constructiveExpression": "Both may develop a fuller relationship between feeling and desire, allowing each person to initiate experiences as well as respond to them.",
+      "defensiveExpression": "Repeated pursuit and resistance may substitute for mutual understanding when each relies on the other's reaction to establish their own position.",
+      "growthOpportunity": "Make space for each person to express desires independently. Let initiative invite a response rather than presume one."
+    },
+    "themes": [
+      "emotional-responsiveness",
+      "desire",
+      "initiative",
+      "chemistry",
+      "emotional-security"
+    ],
+    "sources": [
+      {
+        "author": "Stephen Arroyo",
+        "work": "Chart Interpretation Handbook",
+        "location": "Moon-Mars Interchanges, supplied PDF p. 487",
+        "scope": "Interaction of emotional reactions, drive, ambition, desire for action and self-image. Natal principles adapted to synastry as original DateByFate editorial synthesis."
+      }
+    ],
+    "version": 1,
+    "status": "draft"
+  },
+  {
+    "key": "synastry.mars-moon.square",
+    "technique": "synastry",
+    "planetA": "moon",
+    "planetB": "mars",
+    "aspect": "square",
+    "title": "The Friction Between Feeling And Action",
+    "content": {
+      "summary": "Emotional reactions and personal initiative may stimulate each other strongly, with both vitality and friction when their timing differs.",
+      "relationshipDynamic": "The square brings the Moon's need for inner security into a dynamic interchange with Mars's urge toward action and self-assertion. The relationship can generate considerable energy, including attraction and motivation to accomplish things together. Yet the action that feels necessary to one person may interrupt the emotional equilibrium of the other. The challenge lies in finding an appropriate expression for this energy rather than interpreting every strong reaction as evidence of incompatibility.",
+      "planetAExperience": "You may enjoy the Mars person's energy and willingness to take initiative. Their actions can also evoke unusually immediate emotional responses, especially when you need time to become comfortable with a situation. You may feel protective of your own emotional rhythm when they pursue a desire more rapidly than you would choose. Recognizing your own wishes can help you respond without relying exclusively on instinctive resistance.",
+      "planetBExperience": "The Moon person's reactions may stimulate your desire to act, solve a difficulty or make your intentions clear. You may feel especially energized when they respond positively to your initiative. When they need more time or react in an unexpected way, you may experience frustration and become more conscious of your own need to pursue desires independently. Their responses can help you refine how and when you assert yourself.",
+      "attraction": "The intensity of mutual engagement and the possibility of bringing emotional energy into active, physical or creative expression.",
+      "challenges": "Impatience and sensitivity may amplify each other when feelings and actions occur at different speeds.",
+      "constructiveExpression": "Shared activities and respectful expression of desires can channel the vitality of the interchange into cooperation and greater emotional awareness.",
+      "defensiveExpression": "An immediate action may evoke a strong feeling, which then prompts another impulsive response. Repeated escalation can displace the original issue.",
+      "growthOpportunity": "Distinguish the urge to act from the need to understand what has been felt. Agree on the pace of shared decisions and physical closeness."
+    },
+    "themes": [
+      "emotional-responsiveness",
+      "desire",
+      "initiative",
+      "chemistry",
+      "emotional-security"
+    ],
+    "sources": [
+      {
+        "author": "Stephen Arroyo",
+        "work": "Chart Interpretation Handbook",
+        "location": "Moon-Mars Interchanges, supplied PDF p. 487",
+        "scope": "Interaction of emotional reactions, drive, ambition, desire for action and self-image. Natal principles adapted to synastry as original DateByFate editorial synthesis."
+      }
+    ],
+    "version": 1,
+    "status": "draft"
+  },
+  {
+    "key": "synastry.mars-moon.trine",
+    "technique": "synastry",
+    "planetA": "moon",
+    "planetB": "mars",
+    "aspect": "trine",
+    "title": "Emotional Vitality And Mutual Desire",
+    "content": {
+      "summary": "Instinctive responses and personal initiative may complement each other naturally, contributing to vitality and ease in shared activities.",
+      "relationshipDynamic": "The Moon's responsiveness and Mars's drive may find a natural expression together. Emotional needs can inspire action, while action can contribute to a feeling of aliveness and involvement. Physical affection or shared pursuits may provide an especially enjoyable outlet for this interchange. The ease with which energy circulates does not mean that every desire or action is necessarily shared.",
+      "planetAExperience": "You may find the Mars person's initiative invigorating rather than disruptive. Their energy may encourage you to act on feelings and desires you might otherwise leave unexpressed. You may appreciate how readily they translate interest into action. Because this responsiveness may feel natural, you could occasionally overlook the need to distinguish your own desires from enthusiasm generated by the encounter.",
+      "planetBExperience": "The Moon person's spontaneous responsiveness may help you express your desires with a sense of emotional connection. Their reactions can give direction and personal meaning to your initiative. You may enjoy acting together or seeing how your efforts contribute to their wellbeing. It remains important to notice when their needs differ from those you have come to expect.",
+      "attraction": "The ease of moving between emotional responsiveness and active engagement, potentially supporting physical chemistry and shared enjoyment.",
+      "challenges": "A familiar rhythm of initiative and response may encourage assumptions about what the other person wants.",
+      "constructiveExpression": "The relationship can support spontaneous expression, mutual motivation and a satisfying integration of affection with physical or creative activity.",
+      "defensiveExpression": "Both may rely on activity or excitement to sustain emotional involvement, overlooking occasions when quiet receptivity would be more appropriate.",
+      "growthOpportunity": "Continue to express desires and preferences directly, even when your responses seem to fit naturally. Give both activity and quiet emotional exchange their place."
+    },
+    "themes": [
+      "emotional-responsiveness",
+      "desire",
+      "initiative",
+      "chemistry",
+      "emotional-security"
+    ],
+    "sources": [
+      {
+        "author": "Stephen Arroyo",
+        "work": "Chart Interpretation Handbook",
+        "location": "Moon-Mars Interchanges, supplied PDF p. 487",
+        "scope": "Interaction of emotional reactions, drive, ambition, desire for action and self-image. Natal principles adapted to synastry as original DateByFate editorial synthesis."
+      }
+    ],
+    "version": 1,
+    "status": "draft"
+  },
+  {
+    "key": "synastry.mars-moon.sextile",
+    "technique": "synastry",
+    "planetA": "moon",
+    "planetB": "mars",
+    "aspect": "sextile",
+    "title": "Giving Feelings An Active Expression",
+    "content": {
+      "summary": "There is an opportunity to develop emotional confidence and vitality through deliberate, mutually chosen action.",
+      "relationshipDynamic": "The Moon and Mars may develop a cooperative interchange in which emotional awareness informs initiative. Shared activities can give feelings a constructive outlet, and practical action may help make care tangible. The potential is often most evident when both individuals actively participate rather than expecting the other to establish the emotional or physical direction of the relationship.",
+      "planetAExperience": "You may appreciate the Mars person's readiness to act when you express an interest or need. Their initiative can help you discover that some feelings are better understood through participation than through reflection alone. You may find greater confidence in expressing what you want when your preferences are acknowledged before action is taken.",
+      "planetBExperience": "The Moon person's receptivity may offer a useful opportunity to express your initiative in a way that is personally meaningful to both of you. Their responses can help you recognize when your actions are welcome and what form of participation they prefer. You may also discover new ways to give expression to your desires through shared experiences.",
+      "attraction": "The potential to develop physical and emotional vitality through cooperation and mutually satisfying pursuits.",
+      "challenges": "The opportunity may remain undeveloped if one person waits for the other to initiate every meaningful experience.",
+      "constructiveExpression": "Considerate initiative and responsive participation can strengthen confidence, attraction and the ability to act together.",
+      "defensiveExpression": "Actions intended to help may become merely functional or fail to meet the emotional need when neither person discusses what they want.",
+      "growthOpportunity": "Choose activities and expressions of affection together. Use emotional responses as information, allowing both people to shape the direction of the experience."
+    },
+    "themes": [
+      "emotional-responsiveness",
+      "desire",
+      "initiative",
+      "chemistry",
+      "emotional-security"
+    ],
+    "sources": [
+      {
+        "author": "Stephen Arroyo",
+        "work": "Chart Interpretation Handbook",
+        "location": "Moon-Mars Interchanges, supplied PDF p. 487",
+        "scope": "Interaction of emotional reactions, drive, ambition, desire for action and self-image. Natal principles adapted to synastry as original DateByFate editorial synthesis."
+      }
+    ],
+    "version": 1,
+    "status": "draft"
+  }
+]
