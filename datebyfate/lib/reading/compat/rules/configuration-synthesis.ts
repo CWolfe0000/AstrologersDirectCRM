@@ -1,5 +1,5 @@
 import type { BodyId, Chart } from "@/lib/astro/types";
-import { COUPLE_ORBS, NATAL_ORBS, LUMINARY_ORBS, POINT_NAMES, aspectBetween, type AspectName } from "@/lib/astro/zodiac";
+import { COUPLE_ORBS, NATAL_ORBS, LUMINARY_ORBS, TIGHT_ORBS, POINT_NAMES, aspectBetween, type AspectName } from "@/lib/astro/zodiac";
 import { angleOf, type AngleId } from "../../context";
 
 /**
@@ -70,7 +70,7 @@ export function configurationFindings(you:Chart, them:Chart, name:string):Config
       const links:NatalLink[]=[];
       for(let i=0;i<all.length;i++) for(let j=i+1;j<all.length;j++){
         const a=all[i]!.planet,b=all[j]!.planet,x=natal(source,a,b);
-        if(x) links.push({a,b,aspect:x.name,orb:x.orb});
+        if(x && x.orb <= TIGHT_ORBS[x.name]) links.push({a,b,aspect:x.name,orb:x.orb});
       }
       // Connected components prevent unrelated clusters being presented as a single natal pattern.
       const seen=new Set<BodyId>();
@@ -86,6 +86,9 @@ export function configurationFindings(you:Chart, them:Chart, name:string):Config
         group.forEach(p=>seen.add(p));
         const contacts=all.filter(x=>group.has(x.planet)).sort((a,b)=>a.orb-b.orb);
         const natalLinks=links.filter(l=>group.has(l.a)&&group.has(l.b));
+        // A broad contact may add context, but two tightly linked interaspects must anchor a leading configuration.
+        const close = new Set(contacts.filter(x=>x.orb<=TIGHT_ORBS[x.aspect]).map(x=>x.planet));
+        if(!natalLinks.some(l=>close.has(l.a)&&close.has(l.b))) continue;
         const sourceAngles=angular(source,[...group]);
         // Report matching planetary familiarity and relevant angular Saturn/Pluto, not inferred acceptance.
         const receiverAngles=angular(receiver,[...new Set<BodyId>([...group,"saturn","pluto"])]);
@@ -102,11 +105,12 @@ export function configurationFindings(you:Chart, them:Chart, name:string):Config
         const body:string[]=[];
         if(special){
           body.push(SP+" Saturn and Neptune form a natal conjunction and both form "+(sat.aspect==="opposition"?"oppositions":"squares")+" to "+rp+" Moon. The need to give tangible form to ideals and compassion can therefore become closely involved with the other person's emotional security. Practical care and emotional receptivity may reinforce each other, while an excessive sense of responsibility or uncertainty about what the other person needs can complicate that interchange.");
+          body.push(direction==="you" ? "You may experience the other person’s instinctive emotional responses as an invitation to express your sensitivity through tangible support. They may appreciate both your dependability and your emotional receptivity, although the two may not always be expressed in ways they readily understand." : "The other person may experience your instinctive emotional responses as an invitation to express their sensitivity through tangible support. You may appreciate both their dependability and their emotional receptivity, although the two may not always be expressed in ways you readily understand.");
         } else {
           body.push(SP+" "+join(contacts.map(x=>POINT_NAMES[x.planet]))+" are linked within the natal chart and each makes an aspect to "+rp+" "+POINT_NAMES[target]+". These interchanges are connected: "+join(contacts.map(x=>THEMES[x.planet]))+" meet the other person's "+THEMES[target]+". Their combined expression matters more than treating each contact as unrelated.");
         }
         if(natalEchoes.length>=2) body.push("The same aspects to "+POINT_NAMES[target]+" also exist in "+sp+" own chart. This relationship may bring a familiar natal interchange into interpersonal experience.");
-        if(moonRapport) body.push("The separate supportive Moon-to-Moon contact provides a basis for familiarity in instinctive responses and emotional needs. It does not remove the more demanding contacts, but may give both people another way to relate to them.");
+        if(moonRapport) body.push("The independent supportive Moon-to-Moon contact provides a basis for familiarity in instinctive responses and emotional needs. It does not remove the more demanding contacts, but may give both people another way to relate to them.");
         if(special&&plutoSupport) body.push("The supportive Pluto contact to the same Moon adds a further potential for emotional depth and increased awareness of underlying feelings. This is a distinct contact, not a promise of intimacy.");
         if(sourceAngles.length) body.push("The angular emphasis of "+join(sourceAngles.map(a=>sp+" "+POINT_NAMES[a.planet]+" on the "+ANGLES[a.angle]))+" makes these energies particularly prominent in the natal chart.");
         const sharedAngular=receiverAngles.filter(a=>group.has(a.planet));
