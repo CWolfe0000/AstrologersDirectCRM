@@ -11,6 +11,7 @@ import { findElections } from "@/lib/server/elect";
 import { ELECTION_CHECKS, type ElectionCheck } from "@/lib/astro/elect";
 import { crossPatterns } from "@/lib/server/cross-patterns";
 import type { PatternLayer } from "@/lib/astro/cross-patterns";
+import { lifeAngleDetail, type LifeDetailInput } from "@/lib/server/life-detail";
 import { requirePremium } from "@/lib/server/plan";
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -48,6 +49,7 @@ const Bodies = {
   }),
   rising: z.object({ birth: birthSchema, settings: rectSettings }),
   "life-angles": z.object({ birth: birthSchema, settings: rectSettings, years: z.number().int().min(1).max(120).optional() }),
+  "life-detail": z.object({ birth: birthSchema, settings: rectSettings, event: z.object({ kind: z.enum(["transit", "progressed", "solar-arc", "station"]), body: z.enum(["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto", "chiron"]), angle: z.enum(["Ascendant", "Descendant", "Midheaven", "IC"]).optional(), dates: z.array(date).min(1).max(9) }) }),
   stations: z.object({ birth: birthSchema, settings: rectSettings, years: z.number().int().min(1).max(120).optional() }),
   stars: z.object({ utc: z.string().max(40), settings: z.object({ zodiac: z.enum(["tropical", "sidereal-lahiri", "sidereal-fagan-bradley"]) }).passthrough() }),
   "asteroid-search": z.object({ q: z.string().max(60) }),
@@ -124,6 +126,11 @@ export const POST = handler(async (req: Request, ctx: { params: Promise<{ op: st
         return json({ engine: SWISS_INFO, forecast: coupleForecast(b.a, b.b, b.settings, b.from, b.years, b.themes) });
       case "life-angles":
         return json({ engine: SWISS_INFO, events: lifeAngleEvents(b.birth, b.settings, b.years ?? 100) });
+      case "life-detail": {
+        const ev = b.event as unknown as LifeDetailInput;
+        if (ev.kind !== "station" && !ev.angle) throw new HttpError(422, "Invalid chart request.");
+        return json({ engine: SWISS_INFO, detail: lifeAngleDetail(b.birth, b.settings, ev) });
+      }
       case "stations":
         return json({ engine: SWISS_INFO, stations: progressedStations(b.birth, b.settings, b.years ?? 100) });
       case "rising":

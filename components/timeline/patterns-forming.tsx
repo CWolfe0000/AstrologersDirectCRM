@@ -10,7 +10,8 @@ import { cn } from "@/lib/utils";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Checkbox, Select } from "@/components/ui/input";
 import { SourcingContext } from "./contact-source";
-import { DAY, TECH, fmt, fmtRange } from "./labels";
+import Link from "next/link";
+import { DAY, TECH, fmt, fmtRange, wheelHref } from "./labels";
 
 const LAYERS: { id: PatternLayer; label: string; word: string; color: string; soft: string }[] = [
   { id: "natal", label: "Natal", word: "Natal", color: "#29272B", soft: "#E9E6E4" },
@@ -33,7 +34,9 @@ function PointChip({ p }: { p: PatternWindow["points"][number] }) {
   );
 }
 
-function Row({ w, asOf, open, onToggle, id }: { w: PatternWindow; asOf: string; open: boolean; onToggle: () => void; id: string }) {
+function Row({ w, asOf, open, onToggle, id, personId }: { w: PatternWindow; asOf: string; open: boolean; onToggle: () => void; id: string; personId?: string }) {
+  const focus = w.points.find((p) => p.apex && p.layer !== "natal") ?? w.points.find((p) => p.layer !== "natal") ?? w.points[0]!;
+  const moving = w.layers.filter((l) => l !== "natal") as ("transit" | "progressed" | "solar-arc")[];
   const now = w.fixed || (w.start.slice(0, 10) <= asOf && w.end.slice(0, 10) >= asOf);
   const when = w.fixed ? "Throughout" : `${w.startOpen ? "Before " : ""}${fmtRange(w.start, w.end)}${w.endOpen ? " +" : ""}`;
   const name = new Map(w.points.map((p) => [p.key, pointLabel(p)]));
@@ -53,6 +56,7 @@ function Row({ w, asOf, open, onToggle, id }: { w: PatternWindow; asOf: string; 
       </button>
       {open && (
         <div id={id} className="grid gap-5 border-t border-line/70 bg-canvas/60 px-5 py-4 lg:grid-cols-2">
+          {personId && moving.length > 0 && <p className="text-[12.5px] lg:col-span-2"><Link href={wheelHref(personId, moving, w.fixed ? asOf : w.peak, { technique: focus.layer === "natal" ? "natal" : focus.layer, id: focus.id }, Math.max(1, Math.ceil(w.maxOrb)))} className="font-medium text-accent hover:underline">View Chart</Link> <span className="text-muted">Opens the Multi-Wheel on {fmt(w.fixed ? asOf : w.peak)} with {pointLabel(focus)} selected.</span></p>}
           <div>
             <h4 className="mb-1.5 text-[11px] font-medium uppercase tracking-wide text-muted">Positions{w.fixed ? "" : ` on ${fmt(w.peak)}`}</h4>
             <table className="w-full text-[12.5px]">
@@ -169,7 +173,7 @@ export function PatternsForming({ asOf, range }: { asOf: string; range: { from: 
         <CardBody className="text-[13px] text-muted">No patterns between these layers within {orb}° from {fmt(span.from)} to {fmt(span.to)}. Try a wider orb or another layer.</CardBody>
       ) : (
         <ul aria-label="Patterns Forming">
-          {shown.map((w, i) => <Row key={keyOf(w)} id={`pf-${i}`} w={w} asOf={asOf} open={open === keyOf(w)} onToggle={() => setOpen(open === keyOf(w) ? null : keyOf(w))} />)}
+          {shown.map((w, i) => <Row key={keyOf(w)} id={`pf-${i}`} w={w} asOf={asOf} open={open === keyOf(w)} onToggle={() => setOpen(open === keyOf(w) ? null : keyOf(w))} personId={ctx?.personId} />)}
         </ul>
       )}
       {list.length > 10 && <div className="border-t border-line px-5 py-2.5"><button type="button" onClick={() => setAll(!all)} className="text-[13px] font-medium text-accent hover:underline">{all ? "Show Fewer" : `Show All ${list.length}`}</button></div>}

@@ -12,7 +12,8 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Checkbox, Select } from "@/components/ui/input";
 import { Segmented } from "@/components/ui/tabs";
 import { SourcingContext, movingAt } from "./contact-source";
-import { TECH, fmt, fmtRange } from "./labels";
+import Link from "next/link";
+import { TECH, fmt, fmtRange, wheelHref } from "./labels";
 
 const place = (lon: number) => `${fmtDeg(lon)} ${signOf(lon).name}`;
 const hitName = (h: SensitiveHit) => (h.point ? BODIES[h.point].name : `${BODIES[h.mid![0]].name}/${BODIES[h.mid![1]].name} Midpoint`);
@@ -59,6 +60,7 @@ function HitChip({ h }: { h: SensitiveHit }) {
 
 function Row({ deg, contacts, asOf, open, onToggle, onOpenContact }: { deg: SensitiveDegree; contacts: TimelineContact[]; asOf: string; open: boolean; onToggle: () => void; onOpenContact: (c: TimelineContact) => void }) {
   const { events, loading } = useEvents(deg, contacts);
+  const personId = React.useContext(SourcingContext)?.personId;
   const next = events.find((e) => e.end.slice(0, 10) >= asOf);
   const now = next && next.start.slice(0, 10) <= asOf;
   const span = (e: Pick<SensitiveEvent, "start" | "end" | "startOpen" | "endOpen">) => `${e.startOpen ? "Before " : ""}${fmtRange(e.start, e.end)}${e.endOpen ? " +" : ""}`;
@@ -117,7 +119,7 @@ function Row({ deg, contacts, asOf, open, onToggle, onOpenContact }: { deg: Sens
                     <li key={e.key} className="rounded-lg border border-line bg-surface px-3 py-2.5">
                       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                         <p className="text-[13px] font-medium text-ink"><span className="mr-1.5 inline-block rounded px-1.5 py-0.5 text-[10.5px] font-semibold" style={{ background: TECH[e.technique].soft, color: TECH[e.technique].color }}>{TECH[e.technique].label}</span>{moverName(e)}</p>
-                        <p className="text-[12.5px] text-ink-3">In Orb {span(e)}</p>
+                        <p className="flex items-baseline gap-3 text-[12.5px] text-ink-3">In Orb {span(e)}{personId && <Link href={wheelHref(personId, [e.technique as "transit" | "progressed" | "solar-arc"], e.closest, { technique: e.technique as "transit", id: e.source }, 3)} className="font-medium text-accent hover:underline">View Chart</Link>}</p>
                       </div>
                       <dl className="mt-2 grid gap-x-4 gap-y-1 text-[12.5px] sm:grid-cols-[minmax(0,1fr)_auto]">
                         {e.parts.map((p, i) => (

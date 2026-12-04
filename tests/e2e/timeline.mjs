@@ -158,6 +158,13 @@ const mixed = await pcall({ birth: amelia.birth, settings: boot.defaults, from: 
 assert.ok(mixed.body.patterns.windows.length > 0 && mixed.body.patterns.windows.every((w) => w.layers.length === 2 && w.start <= w.peak && w.peak <= w.end && w.maxOrb <= 1.5));
 assert.equal((await pcall({ birth: amelia.birth, settings: boot.defaults, from: "2020-01-01", to: "2027-01-01", layers: ["transit"], orb: 1.5, crossOnly: false })).status, 422, "transits: three years at most");
 if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/patterns-forming.png`, fullPage: true });
+// View Chart opens the Multi-Wheel on the tightest date with one of the pattern's points selected.
+await pf.getByRole("link", { name: "View Chart" }).click();
+await page.waitForURL(/\/app\/timeline\/wheel\?/);
+const wq = new URL(page.url()).searchParams;
+assert.ok(wq.get("rings").startsWith("natal.c1~") && /^[0-3]:[a-z]+$/.test(wq.get("sel")) && /^\d{4}-\d{2}-\d{2}$/.test(wq.get("date")), page.url());
+await page.getByRole("button", { name: "Show All" }).waitFor({ timeout: 30000 });
+await page.getByText(/^For /).first().waitFor();
 
 step("multi-wheel: up to four rings of any kind, close contacts, triggers, stepping and playing");
 await page.goto(BASE + "/app/timeline/wheel?client=c1&date=2026-11-18");
@@ -220,6 +227,18 @@ assert.match(await page.locator('[aria-label="Life Map"] li').first().getAttribu
 await page.getByRole("button", { name: "Stations", exact: true }).click();
 await page.getByRole("listitem", { name: /Progressed Saturn turns retrograde/ }).waitFor();
 await page.getByRole("button", { name: "All", exact: true }).click();
+// A line opens to its orb, the aspects the planet makes meanwhile, and eclipses.
+const satAsc = life.events.find((e) => e.kind === "transit" && e.body === "saturn" && e.angle === "Ascendant" && e.dates[0] >= "2027-06-01");
+const det = await page.evaluate(async ([birth, event]) => (await fetch("/api/v1/astro/life-detail", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ birth, settings: { zodiac: "tropical", houseSystem: "placidus" }, event }) })).json(), [amelia.birth, { kind: satAsc.kind, body: satAsc.body, angle: satAsc.angle, dates: satAsc.dates }]);
+assert.ok(det.detail.window.start < satAsc.dates[0] && det.detail.window.end > satAsc.dates[satAsc.dates.length - 1], "in orb before the first exact date and after the last");
+assert.ok(det.detail.aspects.every((x) => (x.exact.length || x.closestOrb <= 1) && x.id !== "asc"), "aspects exact or within the orb; the angle itself is not repeated");
+assert.ok(det.detail.aspects.some((x) => x.layer === "natal") && det.detail.aspects.every((x) => !(x.layer === "transit" && x.id === "saturn")));
+const row = page.getByRole("listitem", { name: /Transiting Saturn conjunct Ascendant/ }).filter({ hasText: satAsc.dates[0].slice(0, 4) }).first();
+await row.getByRole("button").first().click();
+const region = page.getByRole("region", { name: /Transiting Saturn conjunct Ascendant: Details/ });
+await region.getByText("In Orb (1°)").waitFor({ timeout: 30000 });
+await region.getByText("Aspects It Makes While in Orb").waitFor();
+await region.getByText(/Eclipses on the Angle Meanwhile/).waitFor();
 if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/life-map.png`, fullPage: true });
 
 assert.deepEqual(errors, []);

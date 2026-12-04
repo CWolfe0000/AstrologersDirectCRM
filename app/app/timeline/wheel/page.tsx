@@ -105,9 +105,10 @@ function MultiWheelView() {
     return d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d}T12:00` : `${TODAY}T12:00`;
   });
   const [step, setStep] = React.useState<Step>("day");
-  const [orb, setOrb] = React.useState(1);
+  const [orb, setOrb] = React.useState(() => { const o = Number(params.get("orb")); return [0.25, 0.5, 1, 2, 3].includes(o) ? o : 1; });
   const [playing, setPlaying] = React.useState(false);
-  const [selected, setSelected] = React.useState<string | null>(null);
+  // A link can arrive with one point already selected, so its contacts are the ones shown.
+  const [selected, setSelected] = React.useState<string | null>(() => { const v = params.get("sel"); return v && /^[0-3]:[a-z]+$/.test(v) ? v : null; });
   const [data, setData] = React.useState<{ moment: string; rings: Ring[] } | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const settings: ChartSettings = React.useMemo(() => ({ ...defaults, timeline: undefined }), [defaults]);
@@ -309,7 +310,7 @@ function MultiWheelView() {
             </div>
             <Field label="Close Orb">
               <Select aria-label="Close Orb" value={String(orb)} onChange={(e) => setOrb(Number(e.target.value))} className="w-[90px]">
-                {[0.25, 0.5, 1, 2].map((o) => <option key={o} value={o}>{o}°</option>)}
+                {[0.25, 0.5, 1, 2, 3].map((o) => <option key={o} value={o}>{o}°</option>)}
               </Select>
             </Field>
           </div>

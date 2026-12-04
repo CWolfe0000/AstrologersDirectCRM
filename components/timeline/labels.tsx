@@ -68,3 +68,14 @@ export function addMonths(date: string, n: number) {
   return d.toISOString().slice(0, 10);
 }
 
+
+/** A Multi-Wheel link: the natal chart inside, a ring for each technique, on a date, with one point selected so its contacts show. */
+const RING_KIND = { transit: "transits", progressed: "progressed", "solar-arc": "solar-arc" } as const;
+export function wheelHref(personId: string, techniques: (keyof typeof RING_KIND)[], date: string, select?: { technique: keyof typeof RING_KIND | "natal"; id: string }, orb?: number) {
+  const order = (["progressed", "solar-arc", "transit"] as const).filter((t) => techniques.includes(t));
+  const rings = [`natal.${personId}`, ...order.map((t) => (t === "transit" ? "transits" : `${RING_KIND[t]}.${personId}`))].join("~");
+  const q = new URLSearchParams({ rings, date: date.slice(0, 10) });
+  if (select) q.set("sel", `${select.technique === "natal" ? 0 : order.indexOf(select.technique) + 1}:${select.id}`);
+  if (orb) q.set("orb", String(orb <= 1 ? 1 : orb <= 2 ? 2 : 3));
+  return `/app/timeline/wheel?${q}`;
+}
