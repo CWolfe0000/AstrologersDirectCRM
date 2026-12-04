@@ -1,0 +1,212 @@
+[
+  {
+    "key": "synastry.moon-moon.conjunction",
+    "technique": "synastry",
+    "planetA": "moon",
+    "planetB": "moon",
+    "aspect": "conjunction",
+    "title": "A Familiar Emotional World",
+    "content": {
+      "summary": "Similar instinctive responses may create a strong sense of emotional familiarity, particularly in everyday life.",
+      "relationshipDynamic": "The two Moons represent the same planetary function in each chart, and their conjunction can bring the individuals' habitual responses into close correspondence. Each may recognize something familiar in the other's moods, sensitivities and ways of seeking inner security. This may have considerable significance in shared domestic life, where small daily reactions often matter as much as more conspicuous expressions of attraction. Similarity does not mean identical needs; natal aspects, houses and actual experience modify each Moon's expression.",
+      "planetAExperience": "You may recognize the emotional significance of situations for the other person with comparatively little explanation. Their responses may remind you of your own, and familiar forms of care or companionship can contribute to a feeling of belonging. You may also discover that their reactions evoke your own sensitivities, particularly when both are responding to a difficulty at the same time. What feels familiar can be reassuring, but it can also reinforce habits that neither has yet examined.",
+      "planetBExperience": "You may recognize the emotional significance of situations for the other person with comparatively little explanation. Their responses may remind you of your own, and familiar forms of care or companionship can contribute to a feeling of belonging. You may also discover that their reactions evoke your own sensitivities, particularly when both are responding to a difficulty at the same time. What feels familiar can be reassuring, but it can also reinforce habits that neither has yet examined.",
+      "attraction": "The recognition of familiar emotional rhythms and the potential to offer and receive care in ways that feel instinctively meaningful.",
+      "challenges": "Shared sensitivities may be amplified. Each may assume that the other responds identically because the underlying emotional function is similar.",
+      "constructiveExpression": "Emotional recognition can provide a basis for mutual care, domestic ease and greater confidence in expressing needs. Each can draw upon familiarity while respecting differences in individual experience.",
+      "defensiveExpression": "Both may reinforce the same insecurity or habitual response, making it difficult to gain perspective when neither is in a position to offer a different response.",
+      "growthOpportunity": "Use your familiarity to understand each other, not to presume identical experiences. Notice which shared habits sustain you and which would benefit from a fresh perspective."
+    },
+    "themes": [
+      "emotional-rapport",
+      "instinctive-responses",
+      "domestic-compatibility",
+      "emotional-security",
+      "daily-life"
+    ],
+    "sources": [
+      {
+        "author": "Stephen Arroyo",
+        "work": "Relationships & Life Cycles",
+        "location": "The Sun & The Moon, printed pp. 85–86 (supplied PDF pp. 87–88); Sun–Moon & Moon–Moon Oppositions, printed pp. 89–90 (PDF pp. 91–92)",
+        "scope": "Direct synastry discussion: luminary rapport, elemental compatibility, everyday emotional reactions and cohabitation, and the potentially complementary quality of luminary oppositions. Original DateByFate aspect-specific synthesis; no gender-based roles or guarantees."
+      },
+      {
+        "author": "Stephen Arroyo",
+        "work": "Chart Interpretation Handbook",
+        "location": "Planetary functions, supplied PDF p. 129; constructive and less integrated expression, PDF p. 144",
+        "scope": "Solar creative identity and lunar instinctive response, inner support and emotional tranquility. Applied to interpersonal experience."
+      }
+    ],
+    "version": 1,
+    "status": "draft"
+  },
+  {
+    "key": "synastry.moon-moon.opposition",
+    "technique": "synastry",
+    "planetA": "moon",
+    "planetB": "moon",
+    "aspect": "opposition",
+    "title": "Complementary Emotional Rhythms",
+    "content": {
+      "summary": "Contrasting ways of establishing inner security may produce a surprisingly strong sense of rapport and mutual interest.",
+      "relationshipDynamic": "The opposition joins two expressions of the same lunar function across a polarity. Each person's habitual responses may illuminate a different but related approach to emotional security. Arroyo identifies lunar oppositions as capable of considerable interpersonal rapport, and the contact should not automatically be treated as domestic incompatibility. The contrast may be stimulating when both appreciate what the other contributes, although differences in everyday rhythms can still require adjustment.",
+      "planetAExperience": "You may find the other person's emotional nature both recognizable and distinct from your own. Their way of responding may bring an alternative approach to security into your awareness, sometimes offering something that you have difficulty expressing spontaneously. At other times, their preferred means of regaining equilibrium may differ from yours precisely when you seek familiarity. You may discover greater flexibility by appreciating their response without abandoning the forms of care that genuinely sustain you.",
+      "planetBExperience": "You may find the other person's emotional nature both recognizable and distinct from your own. Their way of responding may bring an alternative approach to security into your awareness, sometimes offering something that you have difficulty expressing spontaneously. At other times, their preferred means of regaining equilibrium may differ from yours precisely when you seek familiarity. You may discover greater flexibility by appreciating their response without abandoning the forms of care that genuinely sustain you.",
+      "attraction": "The appeal of complementary emotional qualities, including the possibility that each offers an approach to comfort or care that broadens the other's experience.",
+      "challenges": "Different ways of settling, responding to moods or managing daily routines may become polarized when both expect their own approach to prevail.",
+      "constructiveExpression": "Both may develop a wider emotional repertoire, learning to recognize familiar needs expressed through contrasting reactions. The relationship may offer rapport alongside meaningful individual differences.",
+      "defensiveExpression": "Each may increasingly defend a preferred emotional response and expect the other to represent its opposite. Practical differences in shared living may then obscure the attraction.",
+      "growthOpportunity": "Explore what each person's emotional rhythm contributes. Build shared arrangements that accommodate both approaches rather than requiring one to become the standard."
+    },
+    "themes": [
+      "emotional-rapport",
+      "instinctive-responses",
+      "domestic-compatibility",
+      "emotional-security",
+      "daily-life"
+    ],
+    "sources": [
+      {
+        "author": "Stephen Arroyo",
+        "work": "Relationships & Life Cycles",
+        "location": "The Sun & The Moon, printed pp. 85–86 (supplied PDF pp. 87–88); Sun–Moon & Moon–Moon Oppositions, printed pp. 89–90 (PDF pp. 91–92)",
+        "scope": "Direct synastry discussion: luminary rapport, elemental compatibility, everyday emotional reactions and cohabitation, and the potentially complementary quality of luminary oppositions. Original DateByFate aspect-specific synthesis; no gender-based roles or guarantees."
+      },
+      {
+        "author": "Stephen Arroyo",
+        "work": "Chart Interpretation Handbook",
+        "location": "Planetary functions, supplied PDF p. 129; constructive and less integrated expression, PDF p. 144",
+        "scope": "Solar creative identity and lunar instinctive response, inner support and emotional tranquility. Applied to interpersonal experience."
+      }
+    ],
+    "version": 1,
+    "status": "draft"
+  },
+  {
+    "key": "synastry.moon-moon.square",
+    "technique": "synastry",
+    "planetA": "moon",
+    "planetB": "moon",
+    "aspect": "square",
+    "title": "Different Ways Of Feeling At Home",
+    "content": {
+      "summary": "Instinctive responses may conflict in everyday situations, inviting awareness of how differently the two people establish emotional security.",
+      "relationshipDynamic": "The square between two Moons emphasizes differences in spontaneous emotional reactions, habitual preferences and the ways inner equilibrium is restored. These differences can be especially noticeable in shared living, where neither person can always choose the timing of the other's moods or responses. The interchange can stimulate greater understanding, but its everyday significance should not be obscured by attraction or harmony elsewhere in the charts.",
+      "planetAExperience": "You may find that the other person's emotional reactions do not always correspond with what you instinctively expect. A situation that seems relatively unimportant to you may carry considerable emotional meaning for them, or their preferred way of seeking comfort may differ from yours. Repeated exposure to these differences can make you more conscious of your own emotional habits. When you feel unsettled, it may be difficult to respond generously before regaining your own equilibrium.",
+      "planetBExperience": "You may find that the other person's emotional reactions do not always correspond with what you instinctively expect. A situation that seems relatively unimportant to you may carry considerable emotional meaning for them, or their preferred way of seeking comfort may differ from yours. Repeated exposure to these differences can make you more conscious of your own emotional habits. When you feel unsettled, it may be difficult to respond generously before regaining your own equilibrium.",
+      "attraction": "The possibility of learning from a different emotional orientation and discovering forms of care that would not arise solely from familiar habits.",
+      "challenges": "Small differences in domestic routines, emotional timing and spontaneous reactions may accumulate when neither recognizes the significance they have for the other.",
+      "constructiveExpression": "Awareness of differing needs can encourage flexibility, realistic domestic arrangements and a broader capacity for emotional responsiveness.",
+      "defensiveExpression": "Each may regard the other's reactions as unreasonable because they do not correspond with their own. Accumulated friction may lead to withdrawal or defensiveness in ordinary life.",
+      "growthOpportunity": "Identify the particular routines and forms of care that sustain each person. Make room for different emotional rhythms without requiring either to justify their instinctive needs."
+    },
+    "themes": [
+      "emotional-rapport",
+      "instinctive-responses",
+      "domestic-compatibility",
+      "emotional-security",
+      "daily-life"
+    ],
+    "sources": [
+      {
+        "author": "Stephen Arroyo",
+        "work": "Relationships & Life Cycles",
+        "location": "The Sun & The Moon, printed pp. 85–86 (supplied PDF pp. 87–88); Sun–Moon & Moon–Moon Oppositions, printed pp. 89–90 (PDF pp. 91–92)",
+        "scope": "Direct synastry discussion: luminary rapport, elemental compatibility, everyday emotional reactions and cohabitation, and the potentially complementary quality of luminary oppositions. Original DateByFate aspect-specific synthesis; no gender-based roles or guarantees."
+      },
+      {
+        "author": "Stephen Arroyo",
+        "work": "Chart Interpretation Handbook",
+        "location": "Planetary functions, supplied PDF p. 129; constructive and less integrated expression, PDF p. 144",
+        "scope": "Solar creative identity and lunar instinctive response, inner support and emotional tranquility. Applied to interpersonal experience."
+      }
+    ],
+    "version": 1,
+    "status": "draft"
+  },
+  {
+    "key": "synastry.moon-moon.trine",
+    "technique": "synastry",
+    "planetA": "moon",
+    "planetB": "moon",
+    "aspect": "trine",
+    "title": "Emotional Ease In Everyday Life",
+    "content": {
+      "summary": "A natural correspondence between instinctive emotional responses may support comfort, mutual receptivity and shared daily life.",
+      "relationshipDynamic": "The two Moons may find a relatively harmonious interchange through the trine. Each person's way of responding can be congenial to the other's emotional nature, making ordinary companionship and shared routines particularly satisfying. Their responses need not be identical to be compatible; differences can be readily accommodated when they arise from energies that work well together. Natal condition and actual living arrangements remain important to the expression of this potential.",
+      "planetAExperience": "You may find the other person's everyday responses emotionally congenial. Their manner of expressing care or regaining equilibrium may be easy to understand, and shared experiences can contribute to a sense of continuity. You may appreciate how naturally certain emotional needs are acknowledged without elaborate explanation. Because this ease can become familiar, you may occasionally assume that the other person remains comfortable when their needs have changed.",
+      "planetBExperience": "You may find the other person's everyday responses emotionally congenial. Their manner of expressing care or regaining equilibrium may be easy to understand, and shared experiences can contribute to a sense of continuity. You may appreciate how naturally certain emotional needs are acknowledged without elaborate explanation. Because this ease can become familiar, you may occasionally assume that the other person remains comfortable when their needs have changed.",
+      "attraction": "The natural correspondence of emotional rhythms, with potential for relaxed companionship and responsiveness in ordinary situations.",
+      "challenges": "Ease can become habitual, encouraging assumptions about needs that have not been explicitly communicated.",
+      "constructiveExpression": "Both may experience greater confidence in expressing emotions and establishing a mutually satisfying rhythm of care and daily life.",
+      "defensiveExpression": "Familiar comfort may discourage necessary changes or leave each less attentive to the other's developing emotional needs.",
+      "growthOpportunity": "Consciously appreciate the emotional ease you share. Continue communicating preferences and allow the routines that support you to evolve."
+    },
+    "themes": [
+      "emotional-rapport",
+      "instinctive-responses",
+      "domestic-compatibility",
+      "emotional-security",
+      "daily-life"
+    ],
+    "sources": [
+      {
+        "author": "Stephen Arroyo",
+        "work": "Relationships & Life Cycles",
+        "location": "The Sun & The Moon, printed pp. 85–86 (supplied PDF pp. 87–88); Sun–Moon & Moon–Moon Oppositions, printed pp. 89–90 (PDF pp. 91–92)",
+        "scope": "Direct synastry discussion: luminary rapport, elemental compatibility, everyday emotional reactions and cohabitation, and the potentially complementary quality of luminary oppositions. Original DateByFate aspect-specific synthesis; no gender-based roles or guarantees."
+      },
+      {
+        "author": "Stephen Arroyo",
+        "work": "Chart Interpretation Handbook",
+        "location": "Planetary functions, supplied PDF p. 129; constructive and less integrated expression, PDF p. 144",
+        "scope": "Solar creative identity and lunar instinctive response, inner support and emotional tranquility. Applied to interpersonal experience."
+      }
+    ],
+    "version": 1,
+    "status": "draft"
+  },
+  {
+    "key": "synastry.moon-moon.sextile",
+    "technique": "synastry",
+    "planetA": "moon",
+    "planetB": "moon",
+    "aspect": "sextile",
+    "title": "Building A Shared Rhythm Of Care",
+    "content": {
+      "summary": "There is an opportunity to cultivate emotional rapport through considerate daily interaction and appreciation of differing but compatible responses.",
+      "relationshipDynamic": "The sextile between two Moons may offer a cooperative interchange of emotional energies. Each person's habitual responses can contribute something useful to the other's sense of inner security without requiring their needs to be identical. The potential often becomes more apparent through active consideration in ordinary situations, particularly as the individuals discover how they can respond to each other's moods and preferences.",
+      "planetAExperience": "You may appreciate the other person's ability to respond to your feelings in a way that is both congenial and distinct from your own habits. Their approach to emotional comfort may introduce useful possibilities for you, and your responses may offer something similar to them. You may find that a sense of emotional familiarity develops through repeated experiences of being considered and understood rather than through an assumption that your needs are automatically known.",
+      "planetBExperience": "You may appreciate the other person's ability to respond to your feelings in a way that is both congenial and distinct from your own habits. Their approach to emotional comfort may introduce useful possibilities for you, and your responses may offer something similar to them. You may find that a sense of emotional familiarity develops through repeated experiences of being considered and understood rather than through an assumption that your needs are automatically known.",
+      "attraction": "The possibility of developing a mutually supportive emotional rhythm through small acts of care and shared experiences.",
+      "challenges": "Potential rapport may remain relatively undeveloped if neither takes the initiative to discover how the other establishes emotional security.",
+      "constructiveExpression": "Considerate exchanges can gradually strengthen emotional understanding, domestic cooperation and confidence in offering and receiving care.",
+      "defensiveExpression": "A pleasant but largely incidental emotional connection may persist without developing the responsiveness needed for more sustained daily involvement.",
+      "growthOpportunity": "Use ordinary opportunities to discover what comforts each of you. Let compatible differences broaden your ways of responding rather than assuming familiarity alone is sufficient."
+    },
+    "themes": [
+      "emotional-rapport",
+      "instinctive-responses",
+      "domestic-compatibility",
+      "emotional-security",
+      "daily-life"
+    ],
+    "sources": [
+      {
+        "author": "Stephen Arroyo",
+        "work": "Relationships & Life Cycles",
+        "location": "The Sun & The Moon, printed pp. 85–86 (supplied PDF pp. 87–88); Sun–Moon & Moon–Moon Oppositions, printed pp. 89–90 (PDF pp. 91–92)",
+        "scope": "Direct synastry discussion: luminary rapport, elemental compatibility, everyday emotional reactions and cohabitation, and the potentially complementary quality of luminary oppositions. Original DateByFate aspect-specific synthesis; no gender-based roles or guarantees."
+      },
+      {
+        "author": "Stephen Arroyo",
+        "work": "Chart Interpretation Handbook",
+        "location": "Planetary functions, supplied PDF p. 129; constructive and less integrated expression, PDF p. 144",
+        "scope": "Solar creative identity and lunar instinctive response, inner support and emotional tranquility. Applied to interpersonal experience."
+      }
+    ],
+    "version": 1,
+    "status": "draft"
+  }
+]
