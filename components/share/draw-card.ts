@@ -185,16 +185,18 @@ export function drawCard(canvas: HTMLCanvasElement, content: CardContent, size: 
     text("THIS WEEK IN THE SKY", top, `600 30px ${SANS}`, t.accent);
     const to = new Date(content.from.getTime() + 6 * 86_400_000);
     text(`${content.from.toLocaleDateString("en-US", { month: "long", day: "numeric" })} – ${to.toLocaleDateString("en-US", { month: "long", day: "numeric" })}`, top + 50, `400 28px ${SANS}`, t.soft);
-    let y = top + (size === "square" ? 160 : 230);
-    const step = size === "square" ? 150 : 190;
-    const shown = content.items.slice(0, size === "square" ? 4 : 6);
+    // Each entry is a block: symbols, the aspect in words, the day. Blocks are spaced so a day never touches the next symbols.
+    const sq = size === "square";
+    let y = top + (sq ? 150 : 230);
+    const step = sq ? 168 : size === "portrait" ? 212 : 204;
+    const shown = content.items.slice(0, size === "story" ? 6 : 4);
     if (!shown.length) text("A quiet week: no major exact aspects.", y + 60, `44px ${SERIF}`, t.ink);
     for (const it of shown) {
-      ctx.font = `64px ${GLYPH}`;
+      ctx.font = `${sq ? 50 : 62}px ${GLYPH}`;
       ctx.fillStyle = t.accent;
       ctx.fillText(it.glyphs, cx, y);
-      text(it.text, y + 58, `46px ${SERIF}`, t.ink);
-      text(it.date.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }), y + 98, `400 26px ${SANS}`, t.soft);
+      text(it.text, y + (sq ? 54 : 64), `${sq ? 42 : 46}px ${SERIF}`, t.ink);
+      text(it.date.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }), y + (sq ? 88 : 104), `400 ${sq ? 24 : 26}px ${SANS}`, t.soft);
       y += step;
     }
   }

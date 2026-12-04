@@ -14,6 +14,7 @@ import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Badge, StatusBadge } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
+import { AstroMap } from "@/components/workspace/astro-map";
 import { PageHeader, SimulatedBadge, SimulatedNote, EmptyState } from "@/components/ui/misc";
 import { ChartWheel } from "@/components/chart/chart-wheel";
 import { ChartThumb, ChartTypeBadge, EngineNotice, useChartView } from "@/components/chart/chart-helpers";
@@ -65,11 +66,16 @@ export function StudioPage() {
   const [title, setTitle] = React.useState("");
   const [titleTouched, setTitleTouched] = React.useState(false);
   const [mode, setMode] = React.useState<RecordingMode>("screen-webcam");
-  const [useReal, setUseReal] = React.useState(false);
-  const [mics, setMics] = React.useState<string[]>(FALLBACK_MICS);
-  const [cams, setCams] = React.useState<string[]>(FALLBACK_CAMS);
-  const [mic, setMic] = React.useState(FALLBACK_MICS[0]!);
-  const [cam, setCam] = React.useState(FALLBACK_CAMS[0]!);
+  // The live app always records from real devices; the simulated studio is only for the public demo.
+  const REAL = DATA_MODE !== "demo";
+  const [useReal, setUseReal] = React.useState(REAL);
+  const [allowed, setAllowed] = React.useState(false);
+  const [asking, setAsking] = React.useState(false);
+  const deviceIds = React.useRef<Record<string, string>>({});
+  const [mics, setMics] = React.useState<string[]>(REAL ? [] : FALLBACK_MICS);
+  const [cams, setCams] = React.useState<string[]>(REAL ? [] : FALLBACK_CAMS);
+  const [mic, setMic] = React.useState(REAL ? "" : FALLBACK_MICS[0]!);
+  const [cam, setCam] = React.useState(REAL ? "" : FALLBACK_CAMS[0]!);
   const [shareTarget, setShareTarget] = React.useState("AstrologersDirect — Chart workspace");
   const [phase, setPhase] = React.useState<Phase>("setup");
   const [elapsed, setElapsed] = React.useState(0);
@@ -94,6 +100,8 @@ export function StudioPage() {
   const chart = charts.find((c) => c.id === chartId);
   const viewChart = charts.find((c) => c.id === (viewChartId || chartId)) ?? clientCharts[0];
   const view = useChartView(viewChart);
+  const defaults = useStore((st) => st.defaults);
+  const viewPerson = people.find((p) => p.id === viewChart?.personIds[0]);
   const recording = phase === "recording";
   const live = phase === "recording" || phase === "paused";
   const locked = phase !== "setup";
@@ -129,16 +137,50 @@ export function StudioPage() {
     return () => clearInterval(id);
   }, [recording]);
 
-  // enumerate real devices when enabled
+  // Real devices: browsers only reveal device names once access has been allowed.
+  const listDevices = React.useCallback(async () => {
+    const ds = await navigator.mediaDevices.enumerateDevices();
+    const named = ds.filter((d) => d.label);
+    const am = named.filter((d) => d.kind === "audioinput");
+    const vc = named.filter((d) => d.kind === "videoinput");
+    for (const d of [...am, ...vc]) deviceIds.current[d.label] = d.deviceId;
+    if (am.length) { setMics(am.map((d) => d.label)); setMic((cur) => (am.some((d) => d.label === cur) ? cur : am[0]!.label)); }
+    if (vc.length) { setCams(vc.map((d) => d.label)); setCam((cur) => (vc.some((d) => d.label === cur) ? cur : vc[0]!.label)); }
+    if (am.length) setAllowed(true);
+    return am.length > 0;
+  }, []);
   React.useEffect(() => {
     if (!useReal || !navigator.mediaDevices?.enumerateDevices) return;
-    navigator.mediaDevices.enumerateDevices().then((ds) => {
-      const am = ds.filter((d) => d.kind === "audioinput").map((d, i) => d.label || `Microphone ${i + 1}`);
-      const vc = ds.filter((d) => d.kind === "videoinput").map((d, i) => d.label || `Camera ${i + 1}`);
-      if (am.length) { setMics(am); setMic(am[0]!); }
-      if (vc.length) { setCams(vc); setCam(vc[0]!); }
-    }).catch(() => {});
-  }, [useReal]);
+    void listDevices().catch(() => {});
+  }, [useReal, listDevices]);
+  const deviceError = (err: unknown) => {
+    const name = err instanceof DOMException ? err.name : "";
+    return name === "NotAllowedError" ? "Access was blocked. Select the lock or camera icon in your browser’s address bar, allow the microphone and camera, then try again."
+      : name === "NotFoundError" ? "No microphone or camera was found. Plug one in and try again."
+      : name === "NotReadableError" ? "Your microphone or camera is in use by another app. Close it and try again."
+      : err instanceof Error ? err.message : "Device access was not granted.";
+  };
+  /** Ask the browser for the microphone (and camera), then list the real devices. */
+  const allow = async () => {
+    setAsking(true);
+    try {
+      const md = navigator.mediaDevices;
+      if (!md?.getUserMedia) throw new Error("Recording isn’t supported in this browser. Try Chrome, Edge, Firefox or Safari.");
+      let st: MediaStream;
+      try { st = await md.getUserMedia({ audio: true, video: true }); } catch (e) {
+        // No camera, or the camera was refused: the microphone alone is enough for audio and screen recordings.
+        if (e instanceof DOMException && e.name === "NotAllowedError") throw e;
+        st = await md.getUserMedia({ audio: true });
+      }
+      st.getTracks().forEach((t) => t.stop());
+      await listDevices();
+      toast("Devices Ready", "Choose your microphone and camera, then start recording.", "success");
+    } catch (err) {
+      toast("Couldn’t Reach Your Devices", deviceError(err), "error");
+    } finally {
+      setAsking(false);
+    }
+  };
 
   const stopTracks = React.useCallback(() => {
     [camStream, screenStream, micStream].forEach((s) => s?.getTracks().forEach((t) => t.stop()));
@@ -159,9 +201,13 @@ export function StudioPage() {
       try {
         const md = navigator.mediaDevices;
         if (!md || typeof MediaRecorder === "undefined") throw new Error("Recording is not supported in this browser.");
-        const micS = await md.getUserMedia({ audio: true, video: m.cam ? { width: 1280, height: 720 } : false });
+        const pick = (label: string) => (deviceIds.current[label] ? { deviceId: { exact: deviceIds.current[label]! } } : {});
+        const micS = await md.getUserMedia({ audio: deviceIds.current[mic] ? pick(mic) : true, video: m.cam ? { width: 1280, height: 720, ...pick(cam) } : false });
+        if (!allowed) void listDevices().catch(() => {});
         let scr: MediaStream | null = null;
-        if (m.screen) scr = await md.getDisplayMedia({ video: true });
+        if (m.screen) {
+          try { scr = await md.getDisplayMedia({ video: true }); } catch (e) { micS.getTracks().forEach((t) => t.stop()); throw e instanceof DOMException && e.name === "NotAllowedError" ? new Error("No screen was chosen. Start again and pick the window or screen to share.") : e; }
+        }
         setMicStream(micS);
         if (m.cam) setCamStream(micS);
         setScreenStream(scr);
@@ -179,8 +225,13 @@ export function StudioPage() {
         rec.start(500);
         recorder.current = rec;
       } catch (err) {
-        toast("Using Simulated Recording", err instanceof Error ? err.message : "Device access was not granted.", "error");
         recorder.current = null;
+        if (REAL) {
+          // Never pretend: say what went wrong and stay on the setup screen.
+          toast("Recording Couldn’t Start", deviceError(err), "error");
+          return;
+        }
+        toast("Using Simulated Recording", err instanceof Error ? err.message : "Device access was not granted.", "error");
       }
     }
     setPhase("recording");
@@ -287,7 +338,7 @@ export function StudioPage() {
   const simCamera = (small?: boolean) => (
     <div className={cn("flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-[#4A4248] to-[#2E2A2F]", small && "gap-1")}>
       <Avatar name={practitioner.name} size={small ? "lg" : "xl"} className={cn("bg-[#5B4A51] text-[#EBD7DC]", !small && "size-24 text-3xl")} />
-      {!small && <p className="mt-3 text-[12px] text-white/60">{cam} · simulated preview</p>}
+      {!small && <p className="mt-3 text-[12px] text-white/60">{REAL ? "Your Camera Starts When You Record" : `${cam} · simulated preview`}</p>}
     </div>
   );
 
@@ -300,9 +351,13 @@ export function StudioPage() {
         <span className="ml-2 truncate text-[10.5px] text-muted">{shareTarget}</span>
       </div>
       <div className="flex min-h-0 flex-1 items-center gap-4 p-3">
-        <div className="aspect-square h-full max-h-full">
-          {view ? <ChartWheel view={view} selected={selBody} onSelect={setSelBody} showDegrees={false} /> : null}
-        </div>
+        {viewChart?.type === "astrocartography" && viewPerson?.birth ? (
+          <div className="min-w-0 flex-[2] self-center"><AstroMap birth={viewPerson.birth} settings={{ ...defaults, ...(viewChart.settings ?? {}) } as never} compact /></div>
+        ) : (
+          <div className="aspect-square h-full max-h-full">
+            {view ? <ChartWheel view={view} selected={selBody} onSelect={setSelBody} showDegrees={false} /> : null}
+          </div>
+        )}
         <div className="hidden min-w-0 flex-1 sm:block">
           <p className="font-serif text-[15px] leading-tight md:text-[19px]">{viewChart?.title}</p>
           <p className="mt-1 text-[10.5px] text-muted md:text-[11.5px]">{person ? `${fmtDate(person.birth.date)} · ${person.birth.place}` : ""}</p>
@@ -312,7 +367,7 @@ export function StudioPage() {
               <p className="text-muted">{ordinal(selected.b.house)} house · {selected.asp.length} aspects</p>
             </div>
           ) : (
-            <p className="mt-3 text-[11px] text-muted">Select a planet to highlight its aspects.</p>
+            <p className="mt-3 text-[11px] text-muted">{viewChart?.type === "astrocartography" ? "Each line shows where a planet was rising, setting, overhead or underfoot." : "Select a planet to highlight its aspects."}</p>
           )}
         </div>
       </div>
@@ -363,7 +418,7 @@ export function StudioPage() {
         breadcrumbs={[{ label: "Dashboard", href: "/app" }, { label: "Recording Studio" }]}
         title="Recording Studio"
         description="Record an audio or video interpretation while you navigate the client's chart, then deliver it straight to their portal."
-        actions={<SimulatedBadge label={useReal ? "Real Devices (Beta)" : "Simulated Recording"} />}
+        actions={REAL ? undefined : <SimulatedBadge label={useReal ? "Real Devices (Beta)" : "Simulated Recording"} />}
       />
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
@@ -433,20 +488,23 @@ export function StudioPage() {
                       <span className="flex items-center gap-1"><Mic className="size-3.5" /> Microphone</span>
                       <MicMeter level={level} className="text-ink" bars={10} />
                     </div>
-                    <Select value={mic} onChange={(e) => setMic(e.target.value)} aria-label="Microphone" className="[&_select]:h-8 [&_select]:text-[12.5px]">
+                    <Select value={mic} onChange={(e) => setMic(e.target.value)} disabled={live || mics.length === 0} aria-label="Microphone" className="[&_select]:h-8 [&_select]:text-[12.5px]">
+                      {mics.length === 0 && <option value="">Allow Access to Choose</option>}
                       {mics.map((x) => <option key={x}>{x}</option>)}
                     </Select>
                   </div>
                   <div>
                     <p className="mb-1 flex items-center gap-1 text-[11.5px] text-muted"><Camera className="size-3.5" /> Camera</p>
-                    <Select value={cam} onChange={(e) => setCam(e.target.value)} disabled={!m.cam || live} aria-label="Camera" className="[&_select]:h-8 [&_select]:text-[12.5px]">
-                      {m.cam ? cams.map((x) => <option key={x}>{x}</option>) : <option value="Not used in this mode">Not Used in This Mode</option>}
+                    <Select value={cam} onChange={(e) => setCam(e.target.value)} disabled={!m.cam || live || cams.length === 0} aria-label="Camera" className="[&_select]:h-8 [&_select]:text-[12.5px]">
+                      {!m.cam ? <option value="Not used in this mode">Not Used in This Mode</option> : cams.length === 0 ? <option value="">{allowed ? "No Camera Found" : "Allow Access to Choose"}</option> : cams.map((x) => <option key={x}>{x}</option>)}
                     </Select>
                   </div>
                   <div>
                     <p className="mb-1 flex items-center gap-1 text-[11.5px] text-muted"><MonitorSmartphone className="size-3.5" /> Screen Share</p>
-                    <Select value={shareTarget} onChange={(e) => setShareTarget(e.target.value)} disabled={!m.screen || (live && useReal)} aria-label="Screen to Share" className="[&_select]:h-8 [&_select]:text-[12.5px]">
-                      {m.screen ? (
+                    <Select value={shareTarget} onChange={(e) => setShareTarget(e.target.value)} disabled={!m.screen || useReal} aria-label="Screen to Share" className="[&_select]:h-8 [&_select]:text-[12.5px]">
+                      {m.screen && useReal ? (
+                        <option value="">Chosen When You Start</option>
+                      ) : m.screen ? (
                         <>
                           <option value="AstrologersDirect — Chart workspace">AstrologersDirect — Chart Workspace</option>
                           <option value="Entire screen">Entire Screen</option>
@@ -460,11 +518,19 @@ export function StudioPage() {
                 </div>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-canvas/50 px-4 py-3">
-                <label className="flex items-center gap-2.5 text-[12.5px]">
-                  <Switch checked={useReal} onCheckedChange={setUseReal} disabled={locked} />
-                  <span>Use Real Devices <span className="text-muted">(beta — asks for camera, mic & screen permission)</span></span>
-                </label>
-                <span className="text-[11.5px] text-muted">{useReal ? (DATA_MODE === "demo" ? "Recorded in your browser; nothing is uploaded." : "Recorded in your browser, then uploaded when you save or deliver.") : "Simulated: no devices are accessed."}</span>
+                {REAL ? (
+                  allowed ? (
+                    <span className="flex items-center gap-1.5 text-[12.5px] text-sage-dark"><CheckCircle2 className="size-4" /> Microphone{cams.length ? " and Camera" : ""} Ready</span>
+                  ) : (
+                    <Button size="sm" variant="secondary" onClick={() => void allow()} disabled={asking || locked}><Mic /> {asking ? "Waiting for Your Browser…" : "Allow Microphone & Camera"}</Button>
+                  )
+                ) : (
+                  <label className="flex items-center gap-2.5 text-[12.5px]">
+                    <Switch checked={useReal} onCheckedChange={setUseReal} disabled={locked} />
+                    <span>Use Real Devices <span className="text-muted">(beta — asks for camera, mic & screen permission)</span></span>
+                  </label>
+                )}
+                <span className="text-[11.5px] text-muted">{REAL ? (m.screen ? "Your browser asks which screen or window to share when you start. Recorded in your browser, then uploaded when you save or deliver." : "Recorded in your browser, then uploaded when you save or deliver.") : useReal ? "Recorded in your browser; nothing is uploaded." : "Simulated: no devices are accessed."}</span>
               </div>
             </Card>
           )}
@@ -520,10 +586,10 @@ export function StudioPage() {
                 <p className="mt-1 max-w-md text-[13.5px] text-muted">“{title}” was saved to {personName(person)}'s record and shared in their client portal.</p>
                 <div className="mt-5 flex flex-wrap justify-center gap-2">
                   {deliveredReadingId && <ButtonLink variant="secondary" href={`/app/delivery?id=${deliveredReadingId}`}>View Delivery</ButtonLink>}
-                  {clientId === "c1" && deliveredReadingId && <ButtonLink href={`/portal/readings/${deliveredReadingId}`}><ExternalLink /> Open in Client Portal</ButtonLink>}
+                  {!REAL && clientId === "c1" && deliveredReadingId && <ButtonLink href={`/portal/readings/${deliveredReadingId}`}><ExternalLink /> Open in Client Portal</ButtonLink>}
                   <Button variant="ghost" onClick={reset}><RotateCcw /> Record Another</Button>
                 </div>
-                {clientId !== "c1" && <SimulatedNote className="mt-5 max-w-md text-left">The portal preview is signed in as Amelia Hart — record for her to follow the reading through to the client side.</SimulatedNote>}
+                {!REAL && clientId !== "c1" && <SimulatedNote className="mt-5 max-w-md text-left">The portal preview is signed in as Amelia Hart — record for her to follow the reading through to the client side.</SimulatedNote>}
               </CardBody>
             </Card>
           )}

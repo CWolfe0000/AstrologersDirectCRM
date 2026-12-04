@@ -25,7 +25,7 @@ const ANGLES: { id: AcgAngle; label: string; dash?: string }[] = [
   { id: "ASC", label: "Rising (ASC)" },
   { id: "DSC", label: "Setting (DSC)", dash: "5 4" },
 ];
-const ANGLE_WORD: Record<AcgAngle, string> = { MC: "culminating (MC)", IC: "anti-culminating (IC)", ASC: "rising (ASC)", DSC: "setting (DSC)" };
+const ANGLE_WORD: Record<AcgAngle, string> = { MC: "Culminating (MC)", IC: "Anti-Culminating (IC)", ASC: "Rising (ASC)", DSC: "Setting (DSC)" };
 
 /** A polyline as an SVG path, breaking where it crosses the date line. */
 function pathOf(points: [number, number][]) {
@@ -93,6 +93,30 @@ export function AstroMap({ birth, settings, compact }: { birth: BirthData; setti
 
   if (error) return <p className="rounded-lg border border-line bg-canvas px-4 py-6 text-center text-[13px] text-muted">{error}</p>;
 
+  // Labels along the top (MC) and bottom (IC) edges, moved apart where lines sit close together.
+  const LABEL_W = 34;
+  const edgeLabels = (["MC", "IC"] as const).flatMap((angle) => {
+    const items = shown
+      .filter((l) => l.angle === angle && l.segments[0]?.[0])
+      .map((l) => ({ key: `${l.body}-${l.angle}`, body: l.body, angle, top: angle === "MC", lineX: x(l.segments[0]![0]![0]), at: 0 }))
+      .sort((p, q) => p.lineX - q.lineX);
+    items.forEach((it) => (it.at = Math.min(W - LABEL_W / 2 - 2, Math.max(LABEL_W / 2 + 2, it.lineX))));
+    for (let pass = 0; pass < 40; pass++) {
+      let moved = false;
+      for (let i = 1; i < items.length; i++) {
+        const gap = items[i]!.at - items[i - 1]!.at;
+        if (gap < LABEL_W) {
+          const push = (LABEL_W - gap) / 2;
+          items[i - 1]!.at = Math.max(LABEL_W / 2 + 2, items[i - 1]!.at - push);
+          items[i]!.at = Math.min(W - LABEL_W / 2 - 2, items[i]!.at + push);
+          moved = true;
+        }
+      }
+      if (!moved) break;
+    }
+    return items;
+  });
+
   const map = (
     <div className="relative overflow-hidden rounded-lg border border-line bg-[#F4F7F9]">
       <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={`Astrocartography Map: ${shown.length} Planetary Lines`}>
@@ -109,15 +133,19 @@ export function AstroMap({ birth, settings, compact }: { birth: BirthData; setti
                   <title>{`${BODIES[l.body].name} ${ANGLE_WORD[l.angle]}`}</title>
                 </path>
               ))}
-              {!compact && (l.angle === "MC" || l.angle === "IC") && l.segments[0]?.[0] && (
-                <text x={x(l.segments[0][0][0]) + 3} y={l.angle === "MC" ? 16 : H - 6} fontSize={13} fill={COLORS[l.body]} className="glyph" pointerEvents="none">
-                  {BODIES[l.body].glyph}
-                  <tspan fontSize={9} dx={1}>{l.angle}</tspan>
-                </text>
-              )}
             </g>
           );
         })}
+        {!compact && edgeLabels.map((e) => (
+          <g key={e.key} pointerEvents="none" opacity={hover && hover !== e.key ? 0.35 : 1}>
+            {Math.abs(e.at - e.lineX) > 1 && <line x1={e.lineX} x2={e.at} y1={e.top ? 30 : H - 30} y2={e.top ? 21 : H - 21} stroke={COLORS[e.body]} strokeWidth={0.8} />}
+            <rect x={e.at - LABEL_W / 2 + 1} y={e.top ? 4 : H - 20} width={LABEL_W - 2} height={16} rx={4} fill="#FFFFFF" fillOpacity={0.9} stroke={COLORS[e.body]} strokeOpacity={0.35} strokeWidth={0.6} />
+            <text x={e.at} y={e.top ? 16 : H - 8} fontSize={12} textAnchor="middle" fill={COLORS[e.body]} className="glyph">
+              {BODIES[e.body].glyph}
+              <tspan fontSize={8.5} dx={2}>{e.angle}</tspan>
+            </text>
+          </g>
+        ))}
         <g pointerEvents="none">
           <circle cx={x(birth.lon)} cy={y(birth.lat)} r={compact ? 3 : 5} fill="#29272B" stroke="#fff" strokeWidth={1.5} />
           {place && <circle cx={x(place.lon)} cy={y(place.lat)} r={6} fill="none" stroke="#824B59" strokeWidth={2} />}

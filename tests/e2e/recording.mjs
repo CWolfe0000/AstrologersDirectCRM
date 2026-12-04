@@ -30,7 +30,11 @@ await page.evaluate(() => fetch("/api/v1/sample-data", { method: "POST", headers
 step("record audio with real (fake) devices");
 await page.goto(BASE + "/app/studio?client=c1&chart=ch1");
 await page.getByText("Audio Only").first().click();
-await page.getByRole("switch").first().click();
+// The live app records from real devices: no simulated mode, no switch.
+assert.equal(await page.getByText("Use Real Devices").count(), 0);
+await page.getByRole("button", { name: "Allow Microphone & Camera" }).click();
+await page.getByText(/Microphone( and Camera)? Ready/).waitFor({ timeout: 15000 });
+assert.ok((await page.getByLabel("Microphone", { exact: true }).locator("option").allTextContents()).every((x) => !/Shure|AirPods|Built-In/.test(x)), "no mock devices");
 await page.getByRole("button", { name: /Start Recording/ }).click();
 await page.waitForTimeout(2500);
 await page.getByRole("button", { name: /^Stop/ }).click();
