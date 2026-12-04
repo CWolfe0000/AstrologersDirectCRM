@@ -56,7 +56,7 @@ export function ActivationCard({ clientId, person }: { clientId: string; person:
         icon={<Waves />}
         action={<Link href={`/app/timeline?client=${clientId}`} className="text-[12.5px] font-medium text-accent hover:underline">Open Timeline</Link>}
       />
-      <CardBody className="space-y-4 pt-0">
+      <CardBody className="space-y-4">
         {data === "error" ? (
           <p className="text-[13px] text-muted">The timeline couldn’t be calculated just now.</p>
         ) : !model ? (

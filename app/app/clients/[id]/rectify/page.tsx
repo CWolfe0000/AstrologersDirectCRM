@@ -217,7 +217,7 @@ export default function RectifyPage() {
         <div className="space-y-5">
           <Card>
             <CardHeader title="Step 1: Moon Sign" description="The Moon moves about 13° a day, so on some dates it changes sign. Judge the Moon sign from the client’s emotional nature and needs; this works for clients you haven’t met." />
-            <CardBody className="space-y-2 pt-0">
+            <CardBody className="space-y-2">
               {!moonSpans ? (
                 <p className="flex items-center gap-2 text-[12.5px] text-muted"><Loader2 className="size-4 animate-spin" /> Finding the Moon’s sign…</p>
               ) : moonSpans.length === 0 ? (
@@ -261,7 +261,7 @@ export default function RectifyPage() {
 
           <Card>
             <CardHeader title="Step 2: Rising Sign (Optional)" description="If you’ve met the client, judge the rising sign from appearance and manner; choosing one limits the search to the times it rises. Skip this for clients you haven’t seen, such as online orders." />
-            <CardBody className="space-y-2 pt-0">
+            <CardBody className="space-y-2">
               {!spans ? (
                 <p className="flex items-center gap-2 text-[12.5px] text-muted"><Loader2 className="size-4 animate-spin" /> Finding rising times…</p>
               ) : spans.length === 0 ? (
@@ -297,7 +297,7 @@ export default function RectifyPage() {
 
           <Card>
             <CardHeader title="Step 3: Birth Circumstances (Optional)" description="What’s known about the birth itself. The Ascendant describes the birth, so each one looks for its planets within 5° of the candidate’s Ascendant (conjunct, opposite or square)." />
-            <CardBody className="pt-0">
+            <CardBody>
               <div className="grid gap-1.5 sm:grid-cols-2 xl:grid-cols-1">
                 {CIRCS.map((c) => (
                   <label key={c.id} className="flex items-start gap-2 text-[12.5px]">
@@ -311,7 +311,7 @@ export default function RectifyPage() {
 
           <Card>
             <CardHeader title="Step 4: Life Events" description="Dated events, spread across life. The hard ones show most clearly: losses, accidents, surgery, divorce, a parent’s death. Mark how hard each one hit; major losses and crises count most." />
-            <CardBody className="space-y-3 pt-0">
+            <CardBody className="space-y-3">
               <p className={cn("rounded-lg px-3 py-2 text-[12.5px]", reliability.level === "Weak" ? "bg-warn-50 text-ink-3" : "bg-canvas-2 text-ink-3")} data-testid="reliability">
                 <span className="font-semibold text-ink">Evidence: {reliability.level}.</span> {reliability.advice}
               </p>
@@ -356,7 +356,7 @@ export default function RectifyPage() {
 
           <Card>
             <CardHeader title="Step 5: Search Window" description={`On ${fmtDate(b.date)}, local time at the birthplace.${pickedMoon.length ? ` Only times with the Moon in ${pickedMoon.map((x) => SIGNS[x]!.name).join(" or ")}${picked.length ? " and" : ""}` : picked.length ? " Only times with" : ""}${picked.length ? ` ${picked.map((x) => SIGNS[x]!.name).join(" or ")} rising` : ""}${picked.length || pickedMoon.length ? " are tested." : ""}`} />
-            <CardBody className="space-y-3 pt-0">
+            <CardBody className="space-y-3">
               <div className="grid grid-cols-3 gap-2 text-[12.5px]">
                 <label><span className="mb-1 block text-muted">From</span><Input type="time" value={from} onChange={(e) => e.target.value && setFrom(e.target.value)} /></label>
                 <label><span className="mb-1 block text-muted">To</span><Input type="time" value={to} onChange={(e) => e.target.value && setTo(e.target.value)} /></label>
@@ -391,7 +391,7 @@ export default function RectifyPage() {
               )}
               <Card>
                 <CardHeader title="Natal Aspect Hooks" description="Tight hard-aspect networks (2° or less) in the natal chart, without the Moon and angles. At major events an angle or the Moon often sets one off, so contacts to these planets count extra. Shown as a starting point (Carol Tebbs’ method)." />
-                <CardBody className="pt-0">
+                <CardBody>
                   {result.hooks.length === 0 ? (
                     <p className="text-[12.5px] text-muted">No hard aspects within 2° in this chart, so no planet gets the hook bonus. Look at the closest aspects of any kind instead.</p>
                   ) : (
@@ -409,7 +409,7 @@ export default function RectifyPage() {
               </Card>
               <Card>
                 <CardHeader title="Score Across the Window" description="Higher means more, tighter contacts to the angles at the events. Select a peak to see its candidate." />
-                <CardBody className="pt-0">
+                <CardBody>
                   <div className="relative h-[120px]">
                     <svg viewBox={`0 0 ${result.curve.length} 100`} preserveAspectRatio="none" className="absolute inset-0 size-full" role="img" aria-label="Rectification Score for Each Candidate Time">
                       <path d={`M0,100 ${result.curve.map((c, i) => `L${i + 0.5},${100 - (c.score / maxScore) * 94}`).join(" ")} L${result.curve.length},100 Z`} style={{ fill: "rgb(var(--accent) / 0.25)" }} />
@@ -432,7 +432,7 @@ export default function RectifyPage() {
 
               <Card>
                 <CardHeader title="Best Candidates" description="Candidates closer than six minutes to a better one are left out." />
-                <CardBody className="pt-0">
+                <CardBody>
                   {picked.length === 0 && spans && spans.length > 1 && (
                     <p className="mb-3 rounded-lg border border-[#E9D6A6] bg-[#FBF5E6] px-3 py-2 text-[12.5px] text-ink-3">No rising sign was chosen, so these times span {new Set(result.top.map((t) => signOf(t.asc).name)).size > 1 ? "different rising signs" : "the whole window"}. In our tests, judging the rising sign first (Step 2) cut the typical error from 39 to 27 minutes. If you know it, choose it and search again.</p>
                   )}
@@ -454,7 +454,7 @@ export default function RectifyPage() {
               {top && (
                 <Card>
                   <CardHeader title={`Candidate ${chosen + 1}: ${fmtClock(top.time)}`} description={`Ascendant ${fmtDeg(top.asc)} ${signOf(top.asc).name} · Midheaven ${fmtDeg(top.mc)} ${signOf(top.mc).name} · Score ${top.score.toFixed(1)}`} />
-                  <CardBody className="space-y-3 pt-0">
+                  <CardBody className="space-y-3">
                     {top.look && <AppearanceCheck look={top.look} />}
                     {ranCircs.length > 0 && (
                       <div className="rounded-lg border border-line p-3">

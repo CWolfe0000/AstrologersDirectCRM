@@ -55,7 +55,7 @@ export function ActivationOverview({ m, d, onOpenContact, onPoint, onHouse }: { 
     <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-[1.05fr_1fr_1fr]">
       <Card>
         <CardHeader title="Planets" description="Natal planets and angles, ranked by how strongly they’re activated on this date." />
-        <CardBody className="pt-0">
+        <CardBody>
           <ul className="space-y-0.5">
             {points.slice(0, 8).map((p) => {
               const rules = rulesOf(m, p.id);
@@ -85,7 +85,7 @@ export function ActivationOverview({ m, d, onOpenContact, onPoint, onHouse }: { 
 
       <Card>
         <CardHeader title="Houses" description={m.natal.hasHouses ? "Contacts to the planets in each house, its ruler and its cusp. Select a house to see how its score is made." : "Houses need a known birth time."} />
-        <CardBody className="pt-0">
+        <CardBody>
           {m.natal.hasHouses && (
             <div className="grid grid-cols-4 gap-1.5">
               {houses.map((h) => (
@@ -165,7 +165,7 @@ function WhatsChanging({ m, d, onOpenContact }: { m: ActivationModel; d: number;
         title="What’s Changing"
         description="What’s building, fading and about to begin, from the As Of date."
       />
-      <CardBody className="space-y-3 pt-0">
+      <CardBody className="space-y-3">
         {col("Intensifying", "text-accent", now.intensifying.map((x) => ({ c: x.contact, note: changeNote(x, "i") })))}
         {col("Separating", "text-sage-dark", now.separating.map((x) => ({ c: x.contact, note: changeNote(x, "s") })))}
         {col("Emerging", "text-warn", now.emerging.map((x) => ({ c: x.contact, note: changeNote(x, "e") })))}

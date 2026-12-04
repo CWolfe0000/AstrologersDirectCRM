@@ -343,7 +343,7 @@ function MultiWheelView() {
             return (
               <Card key={id}>
                 <CardHeader title={`Progressed Stations${manyPeople ? ` · ${firstName(id)}` : ""}`} description="When a progressed planet turns retrograde or direct. A slow planet stays near its station for years, and the turn is a major turning point." />
-                <CardBody className="pt-0">
+                <CardBody>
                   {!all ? (
                     <p className="text-[13px] text-muted">Working out the stations…</p>
                   ) : list.length === 0 ? (
@@ -372,7 +372,7 @@ function MultiWheelView() {
           })}
           <Card>
             <CardHeader title="Triggers Now" description="A fast transiting planet (the Moon through Mars) on an angle, on a point a slower contact is working on, or on a tight aspect in the inner chart." />
-            <CardBody className="pt-0">
+            <CardBody>
               {triggers.length === 0 ? (
                 <p className="text-[13px] text-muted">{specs.some((s) => s.kind === "transits") ? "No fast-planet triggers at this moment. Step by the hour to catch the Moon." : "Add a Transits ring to see triggers."}</p>
               ) : (
@@ -402,7 +402,7 @@ function MultiWheelView() {
               description={selected ? `For ${(() => { const [ri, id] = selected.split(":"); return name(Number(ri), id as BodyId); })()} · ${shown.length}` : `${contacts.length} Within ${orb}° · Tightest First`}
               action={selected ? <button className="text-[12.5px] text-accent hover:underline" onClick={() => setSelected(null)}>Show All</button> : undefined}
             />
-            <CardBody className="pt-0">
+            <CardBody>
               {shown.length === 0 ? (
                 <p className="text-[13px] text-muted">{rings.length > 1 ? `Nothing within ${orb}° at this moment.` : "Add a ring to compare charts."}</p>
               ) : (

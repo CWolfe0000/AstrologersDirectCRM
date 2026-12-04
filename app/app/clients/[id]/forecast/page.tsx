@@ -121,7 +121,7 @@ export default function ForecastPage() {
           ))}
           <Card>
             <CardHeader title="Dates to Avoid for Signing and Commitments" description="Mercury retrograde slows contracts and paperwork; Venus retrograde, money and relationship commitments." />
-            <CardBody className="pt-0">
+            <CardBody>
               <ul className="space-y-1 text-[12.5px]">
                 {result.retrogrades.map((r, i) => <li key={i}><span className="font-medium text-ink">{r.planet} Retrograde</span> <span className="text-muted">{fmtDate(r.start)} – {fmtDate(r.end)}</span></li>)}
               </ul>
@@ -162,7 +162,7 @@ function ThemeCard({ theme, result, clientId, chartName, couple }: { theme: { id
   return (
     <Card>
       <CardHeader title={theme.label} description={s.windows.length ? `${s.windows.length} window${s.windows.length > 1 ? "s" : ""}, strongest first${couple ? " (ranked by how many charts agree)" : ""}.` : "No month reached the threshold in this range."} />
-      <CardBody className="space-y-4 pt-0">
+      <CardBody className="space-y-4">
         <div>
           <svg viewBox={`0 0 ${s.monthly.length * 10} 64`} preserveAspectRatio="none" className="h-[72px] w-full" role="img" aria-label={`${theme.label} score by month`}>
             {s.monthly.map((m, i) => (

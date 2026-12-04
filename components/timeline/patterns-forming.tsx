@@ -131,7 +131,7 @@ export function PatternsForming({ asOf, range }: { asOf: string; range: { from: 
   return (
     <Card>
       <CardHeader icon={<Shapes />} title="Patterns Forming" description="T-squares, grand crosses, grand trines, kites, yods and mystic rectangles made between the layers you switch on, with the dates each one holds." />
-      <CardBody className="flex flex-wrap items-end gap-x-6 gap-y-3 border-b border-line pt-0">
+      <CardBody className="flex flex-wrap items-end gap-x-6 gap-y-3 border-b border-line">
         <div>
           <p className="mb-1.5 text-[12.5px] font-medium text-ink">Layers</p>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Layers">

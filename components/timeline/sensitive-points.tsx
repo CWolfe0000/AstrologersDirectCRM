@@ -152,7 +152,7 @@ export function SensitivePoints({ m, asOf, onOpenContact }: { m: ActivationModel
   return (
     <Card>
       <CardHeader icon={<Crosshair />} title="Sensitive Points" description="Degrees where a single moving planet aspects several natal points at once, the pattern it completes there, and when transits, progressions and solar arcs arrive." />
-      <CardBody className="flex flex-wrap items-end gap-x-6 gap-y-3 border-b border-line pt-0">
+      <CardBody className="flex flex-wrap items-end gap-x-6 gap-y-3 border-b border-line">
         <div>
           <p className="mb-1.5 text-[12.5px] font-medium text-ink">Aspects</p>
           <Segmented size="sm" value={set} onChange={setSet} options={[{ value: "hard", label: "Hard Aspects" }, { value: "major", label: "All Major Aspects" }]} />
