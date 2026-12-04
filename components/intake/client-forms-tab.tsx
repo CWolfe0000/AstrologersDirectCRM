@@ -81,6 +81,7 @@ function RequestCard({ r, person, open, onToggle }: { r: IntakeRequest; person: 
   const setReq = (patch: Partial<IntakeRequest>) => useStore.setState((s) => ({ intakeRequests: s.intakeRequests.map((x) => (x.id === r.id ? { ...x, ...patch, updatedAt: new Date().toISOString().slice(0, 19) } : x)) }));
   const a = r.answers ?? {};
   const review = r.applied?.birth === "review" && a.birth;
+  const returnChart = r.applied?.returnChartId ? charts.find((c) => c.id === r.applied!.returnChartId) : undefined;
   const horaryChart = r.applied?.chartId ? charts.find((c) => c.id === r.applied!.chartId) : undefined;
 
   const useBirth = () => {
@@ -149,6 +150,13 @@ function RequestCard({ r, person, open, onToggle }: { r: IntakeRequest; person: 
                     <p className="whitespace-pre-line font-medium text-ink">“{a.horary.question}”</p>
                     <p className="text-muted">Asked {fmtDate(a.horary.date)} at {fmtClock(a.horary.time)} · {a.horary.place}</p>
                     {horaryChart && <Link href={`/app/charts/${horaryChart.id}`} className="text-[12.5px] font-medium text-accent hover:underline">Open the Horary Chart</Link>}
+                  </div>
+                );
+              } else if (s.kind === "solarReturn" && a.solarReturn) {
+                body = (
+                  <div className="space-y-1">
+                    <p className="font-medium text-ink">{a.solarReturn.year} Birthday · {a.solarReturn.place}</p>
+                    {returnChart && <Link href={`/app/charts/${returnChart.id}`} className="text-[12.5px] font-medium text-accent hover:underline">Open the Solar Return Chart</Link>}
                   </div>
                 );
               } else if (s.kind === "question") {

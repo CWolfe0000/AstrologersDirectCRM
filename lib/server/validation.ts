@@ -39,7 +39,7 @@ export const lifeEvent = z
 export const intakeSection = z
   .object({
     id,
-    kind: z.enum(["birth", "contact", "goals", "lifeEvents", "horary", "question"]),
+    kind: z.enum(["birth", "contact", "goals", "lifeEvents", "horary", "solarReturn", "question"]),
     label: opt(str(300)),
     help: opt(str(1000)),
     required: opt(z.boolean()),
@@ -57,6 +57,7 @@ export const intakeAnswers = z
     goals: opt(str(5000)),
     lifeEvents: opt(z.array(lifeEvent).max(100)),
     horary: opt(z.object({ question: str(2000).min(1), date: ymd, time: z.string().regex(/^\d{2}:\d{2}$/), ...place }).strict()),
+    solarReturn: opt(z.object({ year: z.number().int().min(1900).max(2200), ...place }).strict()),
     questions: opt(z.record(id, z.union([str(5000), z.array(str(200)).max(20)]))),
   })
   .strict();
@@ -418,7 +419,7 @@ const intakeRequest = z
     sentAt: iso,
     submittedAt: opt(iso),
     answers: opt(intakeAnswers),
-    applied: opt(z.object({ birth: opt(z.enum(["applied", "review", "dismissed"])), events: opt(z.number().int().min(0)), contact: opt(z.boolean()), chartId: opt(id) }).strict()),
+    applied: opt(z.object({ birth: opt(z.enum(["applied", "review", "dismissed"])), events: opt(z.number().int().min(0)), contact: opt(z.boolean()), chartId: opt(id), returnChartId: opt(id) }).strict()),
     createdAt: iso,
     updatedAt: iso,
   })

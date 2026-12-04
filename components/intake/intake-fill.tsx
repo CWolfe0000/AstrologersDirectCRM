@@ -38,6 +38,8 @@ export function IntakeFill({ title, intro, sections, knownBirth, placesEndpoint,
   const [events, setEvents] = React.useState<LifeEvent[]>([]);
   const [horary, setHorary] = React.useState(() => ({ question: "", ...localNow() }));
   const [horaryPlace, setHoraryPlace] = React.useState<PlaceValue | null>(null);
+  const [srYear, setSrYear] = React.useState("");
+  const [srPlace, setSrPlace] = React.useState<PlaceValue | null>(null);
   const [answers, setAnswers] = React.useState<Record<string, string | string[]>>({});
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -63,6 +65,10 @@ export function IntakeFill({ title, intro, sections, knownBirth, placesEndpoint,
       } else if (s.kind === "lifeEvents") {
         if (s.required && !events.length) return setError("Please add at least one life event (use “Add Event”).");
         if (events.length) out.lifeEvents = events;
+      } else if (s.kind === "solarReturn") {
+        if (!srYear) return setError("Please choose which birthday the reading is for.");
+        if (!srPlace) return setError("Please add where you’ll be on that birthday.");
+        out.solarReturn = { year: Number(srYear), ...srPlace };
       } else if (s.kind === "horary") {
         if (!horary.question.trim()) return setError("Please write your question.");
         if (!horaryPlace) return setError("Please add where you were when you asked the question.");
@@ -105,7 +111,7 @@ export function IntakeFill({ title, intro, sections, knownBirth, placesEndpoint,
         <fieldset key={s.id} className="space-y-3 rounded-2xl border border-line bg-surface p-5">
           <legend className="sr-only">{sectionLabel(s)}</legend>
           <div>
-            <h3 className="text-[15px] font-semibold text-ink">{sectionLabel(s)}{s.required || s.kind === "horary" ? <span className="text-accent"> *</span> : <span className="ml-1.5 text-[12px] font-normal text-muted">Optional</span>}</h3>
+            <h3 className="text-[15px] font-semibold text-ink">{sectionLabel(s)}{s.required || s.kind === "horary" || s.kind === "solarReturn" ? <span className="text-accent"> *</span> : <span className="ml-1.5 text-[12px] font-normal text-muted">Optional</span>}</h3>
             {(s.help || (s.kind !== "question" && SECTION_INFO[s.kind].help)) && <p className="mt-1 text-[13px] text-muted">{s.help || (s.kind !== "question" ? SECTION_INFO[s.kind].help : "")}</p>}
           </div>
           {s.kind === "birth" && (
@@ -136,6 +142,17 @@ export function IntakeFill({ title, intro, sections, knownBirth, placesEndpoint,
               <Field label="Date You Asked" htmlFor={`${s.id}-hd`}><Input id={`${s.id}-hd`} type="date" value={horary.date} onChange={(e) => setHorary({ ...horary, date: e.target.value })} /></Field>
               <Field label="Time You Asked" htmlFor={`${s.id}-ht`}><Input id={`${s.id}-ht`} type="time" value={horary.time} onChange={(e) => setHorary({ ...horary, time: e.target.value })} /></Field>
               <Field label="Where You Were" htmlFor={`${s.id}-hp`} className="sm:col-span-2"><PlaceLookup id={`${s.id}-hp`} value={horaryPlace} onChange={setHoraryPlace} endpoint={placesEndpoint} /></Field>
+            </div>
+          )}
+          {s.kind === "solarReturn" && (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Which Birthday?" htmlFor={`${s.id}-sy`}>
+                <Select id={`${s.id}-sy`} value={srYear} onChange={(e) => setSrYear(e.target.value)}>
+                  <option value="">Choose a Year</option>
+                  {[-1, 0, 1, 2].map((d) => { const y = new Date().getFullYear() + d; return <option key={y} value={y}>My {y} Birthday</option>; })}
+                </Select>
+              </Field>
+              <Field label="Where You’ll Be on That Birthday" htmlFor={`${s.id}-sp`} hint="The city you expect to be in on the day. If you’re not sure, use where you live." className="sm:col-span-2"><PlaceLookup id={`${s.id}-sp`} value={srPlace} onChange={setSrPlace} endpoint={placesEndpoint} /></Field>
             </div>
           )}
           {s.kind === "question" && <QuestionInput s={s} value={answers[s.id]} onChange={(v) => setAnswers({ ...answers, [s.id]: v })} />}

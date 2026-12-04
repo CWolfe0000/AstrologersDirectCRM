@@ -4,6 +4,8 @@
  * from their booking link (a horary question becomes a chart), then a form
  * sent from the client's page is filled in from the portal: life events land
  * on the client record and timeline, and different birth details wait for review.
+ * A Solar Return Reading form becomes a saved solar return chart, the only way
+ * the Multi-Wheel offers a solar return ring.
  *   node tests/e2e/intake.mjs   (production server running; reads email from the outbox)
  */
 import { createRequire } from "node:module";
@@ -192,6 +194,49 @@ await page.goto(BASE + `/app/timeline?client=${nora.id}`);
 await page.getByRole("heading", { name: "Life Events" }).waitFor({ timeout: 30000 });
 await page.getByText(/2 in all/).waitFor();
 if (SHOTS) await page.screenshot({ path: `${SHOTS}/intake-timeline.png`, fullPage: true });
+
+step("a Solar Return Reading form: the birthday year and place become a saved solar return chart");
+await page.goto(BASE + `/app/timeline/wheel?client=${nora.id}`);
+await page.getByRole("heading", { name: "Close Contacts" }).waitFor({ timeout: 30000 });
+assert.equal(await page.getByRole("button", { name: /Solar Return/ }).count(), 0, "no solar return quick start");
+assert.equal(await page.getByLabel("Ring 2 chart type").locator('option[value="solar-return"]').count(), 0, "no solar return ring without a saved chart");
+await page.goto(BASE + "/app/settings?section=intake");
+await page.getByRole("button", { name: "New Form" }).first().click();
+await page.getByRole("dialog").getByRole("button", { name: /Solar Return Reading/ }).click();
+await page.getByLabel("Form Name").waitFor();
+await page.getByRole("button", { name: "Save Form" }).click();
+await page.getByText("Form Saved").waitFor();
+for (let i = 0; i < 30; i++) { s = await state(); if (s.practitioner.intakeForms.some((f) => f.title === "Solar Return Reading")) break; await sleep(300); }
+const srForm = s.practitioner.intakeForms.find((f) => f.title === "Solar Return Reading");
+await page.goto(BASE + `/app/clients/${nora.id}?tab=forms`);
+await page.getByLabel("Form to Send").selectOption(srForm.id);
+await page.getByRole("button", { name: "Send to Nora" }).click();
+await page.getByText("Form Sent").waitFor();
+await v.goto(BASE + "/portal");
+await v.getByRole("link", { name: /Solar Return Reading/ }).first().click();
+await v.getByRole("heading", { name: "Solar Return Reading" }).waitFor();
+await v.getByRole("button", { name: /Send to Your Astrologer/ }).click();
+await v.getByText("Please choose which birthday the reading is for.").waitFor();
+await v.getByLabel("Which Birthday?").selectOption("2027");
+await v.getByLabel("Where You’ll Be on That Birthday").fill("Lis");
+await v.locator("button", { hasText: "Lisbon, Portugal" }).first().click();
+if (SHOTS) await v.screenshot({ path: `${SHOTS}/intake-solar-return.png`, fullPage: true });
+await v.getByRole("button", { name: /Send to Your Astrologer/ }).click();
+await v.getByText(/You sent this to Iris/).waitFor();
+for (let i = 0; i < 30; i++) { s = await state(); if (s.intakeRequests.find((r) => r.formId === srForm.id)?.status === "submitted") break; await sleep(300); }
+const sreq = s.intakeRequests.find((r) => r.formId === srForm.id);
+const srChart = s.charts.find((c) => c.id === sreq.applied.returnChartId);
+assert.deepEqual([srChart.type, srChart.refDate, srChart.returnPlace.tz, srChart.title], ["solar-return", "2027-04-03", "Europe/Lisbon", "Nora — Solar Return 2027 (Lisbon)"]);
+await page.goto(BASE + `/app/clients/${nora.id}?tab=forms&form=${sreq.id}`);
+await page.getByRole("link", { name: "Open the Solar Return Chart" }).waitFor();
+// Now, and only now, the Multi-Wheel offers it, as that saved chart.
+await page.goto(BASE + `/app/timeline/wheel?client=${nora.id}`);
+await page.getByRole("heading", { name: "Close Contacts" }).waitFor({ timeout: 30000 });
+await page.getByLabel("Ring 2 chart type").selectOption("solar-return");
+assert.equal(await page.getByLabel("Ring 2 saved chart").inputValue(), srChart.id);
+await page.locator('span[title="Nora — Solar Return 2027 (Lisbon)"]').waitFor({ timeout: 30000 });
+await page.getByRole("list", { name: "Close Contacts" }).getByText(/Solar Return /).first().waitFor({ timeout: 30000 });
+if (SHOTS) await page.screenshot({ path: `${SHOTS}/wheel-solar-return.png`, fullPage: true });
 
 assert.deepEqual(errors, []);
 await browser.close();

@@ -20,6 +20,11 @@ export const SECTION_INFO: Record<Exclude<IntakeSectionKind, "question">, { labe
     help: "Write the question as it came to you. The chart is cast for the moment you understood the question, so we’ve filled in now; change it if you asked it earlier.",
     describe: "The question, and the moment and place it was asked. A horary chart is created when they send it.",
   },
+  solarReturn: {
+    label: "Your Solar Return",
+    help: "A solar return is cast for the moment the Sun returns to where it was when you were born, at the place you are on that birthday. Tell me which birthday, and where you expect to be.",
+    describe: "Which birthday the reading is for and where they’ll be on it. A solar return chart is created when they send it.",
+  },
 };
 
 export const sectionLabel = (s: IntakeSection) => (s.kind === "question" ? s.label || "Question" : s.label || SECTION_INFO[s.kind].label);
@@ -77,6 +82,16 @@ export const STARTER_FORMS: { key: string; title: string; description: string; b
       title: "Horary Question",
       intro: "Horary answers one specific question from the moment it’s asked.",
       sections: [sec("horary", { required: true }), q("Any background I should know?", "long")],
+    }),
+  },
+  {
+    key: "solar-return",
+    title: "Solar Return Reading",
+    description: "Their birth details, which birthday the reading is for, and where they’ll be on it.",
+    build: () => ({
+      title: "Solar Return Reading",
+      intro: "Your solar return describes the year from one birthday to the next. It depends on where you are on your birthday, so please tell me where you expect to be.",
+      sections: [sec("birth", { required: true }), sec("solarReturn", { required: true }), sec("goals", { label: "What would you like to understand about the year ahead?" })],
     }),
   },
   {

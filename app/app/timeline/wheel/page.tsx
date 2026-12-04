@@ -32,7 +32,7 @@ const KINDS: { id: RingKind; label: string; adj: string; people: 0 | 1 | 2; move
   { id: "transits", label: "Transits", adj: "Transiting", people: 0, moves: true },
   { id: "progressed", label: "Secondary Progressions", adj: "Progressed", people: 1, moves: true },
   { id: "solar-arc", label: "Solar Arc Directions", adj: "Solar Arc", people: 1, moves: true },
-  { id: "solar-return", label: "Solar Return", adj: "Solar Return", people: 1, moves: true },
+  { id: "solar-return", label: "Solar Return (Saved Chart)", adj: "Solar Return", people: 1, moves: false },
   { id: "lunar-return", label: "Lunar Return", adj: "Lunar Return", people: 1, moves: true },
   { id: "composite", label: "Composite", adj: "Composite", people: 2, moves: false },
   { id: "davison", label: "Davison", adj: "Davison", people: 2, moves: false },
@@ -40,7 +40,8 @@ const KINDS: { id: RingKind; label: string; adj: string; people: 0 | 1 | 2; move
 const kindOf = (k: RingKind) => KINDS.find((x) => x.id === k)!;
 const RING_COLORS = ["#29272B", "#4D5A70", "#6E4F6E", "#824B59"];
 const MAJOR: AspectId[] = ["conjunction", "opposition", "square", "trine", "sextile"];
-type Spec = { kind: RingKind; a?: string; b?: string };
+/** `c` is the saved chart a Solar Return ring comes from. */
+type Spec = { kind: RingKind; a?: string; b?: string; c?: string };
 type Step = "hour" | "day" | "week" | "month" | "year";
 const cache = new Map<string, Promise<ChartPoints>>();
 type Station = { body: BodyId; turns: "retrograde" | "direct"; date: string; lon: number };
@@ -56,10 +57,10 @@ function fromNow(date: string, now: string) {
 }
 
 /** "natal.c1~transits~composite.c1.c2" ⇄ specs, so a view can be linked to. */
-const encode = (specs: Spec[]) => specs.map((s) => [s.kind, s.a, s.b].filter(Boolean).join(".")).join("~");
+const encode = (specs: Spec[]) => specs.map((s) => [s.kind, s.a, s.kind === "solar-return" ? s.c : s.b].filter(Boolean).join(".")).join("~");
 const decode = (v: string | null): Spec[] | null => {
   if (!v) return null;
-  const out = v.split("~").slice(0, 4).map((part) => { const [kind, a, b] = part.split("."); return { kind: kind as RingKind, a, b }; }).filter((s) => KINDS.some((k) => k.id === s.kind));
+  const out = v.split("~").slice(0, 4).map((part) => { const [kind, a, b] = part.split("."); return kind === "solar-return" ? { kind: kind as RingKind, a, c: b } : { kind: kind as RingKind, a, b }; }).filter((s) => KINDS.some((k) => k.id === s.kind));
   return out.length ? out : null;
 };
 const addStep = (local: string, step: Step, n: number) => {
@@ -91,6 +92,9 @@ function MultiWheelView() {
   const defaults = useStore((s) => s.defaults);
   const tz = ianaZone(useStore((s) => s.practitioner.timezone));
   const consultations = useStore((s) => s.consultations);
+  const charts = useStore((s) => s.charts);
+  // A Solar Return ring only ever comes from a Solar Return chart saved for a reading.
+  const returnCharts = React.useMemo(() => charts.filter((c) => c.type === "solar-return" && c.refDate && people.some((p) => p.id === c.personIds[0] && p.birth?.date)), [charts, people]);
   // Anyone with birth data: clients and the people in their lives.
   const list = React.useMemo(() => people.filter((p) => p.birth?.date).sort((a, b) => (clients.some((c) => c.id === b.id) ? 1 : 0) - (clients.some((c) => c.id === a.id) ? 1 : 0) || personName(a).localeCompare(personName(b))), [clients, people]);
   const first = params.get("client") ?? list[0]?.id ?? "";
@@ -121,6 +125,7 @@ function MultiWheelView() {
   const manyPeople = new Set(specs.flatMap((s) => [s.a, s.b]).filter(Boolean)).size > 1;
   const labelOf = (s: Spec) => {
     const k = kindOf(s.kind);
+    if (s.kind === "solar-return") return returnCharts.find((c) => c.id === s.c)?.title ?? "Solar Return";
     if (k.people === 0) return k.label;
     if (k.people === 2) return `${firstName(s.a)} & ${firstName(s.b)} · ${k.label}`;
     return `${firstName(s.a)} · ${k.label}`;
@@ -134,6 +139,7 @@ function MultiWheelView() {
     if (!hydrated || !premium) return;
     const missing = specs.find((s) => (kindOf(s.kind).people >= 1 && !personOf(s.a)?.birth) || (kindOf(s.kind).people === 2 && !personOf(s.b)?.birth));
     if (missing) { setError("Choose a person with birth data for each ring."); return; }
+    if (specs.some((s) => s.kind === "solar-return" && !returnCharts.some((c) => c.id === s.c))) { setError("Choose a saved Solar Return chart for that ring."); return; }
     let live = true;
     const engine = getEngine();
     const date = moment.slice(0, 10);
@@ -157,10 +163,10 @@ function MultiWheelView() {
             case "progressed": p = await get(["p", pa!.id, pa!.birth, date], () => engine.progressed(pa!.birth, date, settings)); break;
             case "solar-arc": p = await get(["sa", pa!.id, pa!.birth, date], () => engine.solarArc(pa!.birth, date, settings)); break;
             case "solar-return": {
-              // The return in effect: this year's if the birthday has passed, else last year's.
-              const y = Number(date.slice(0, 4)) - (date.slice(5) < pa!.birth.date.slice(5) ? 1 : 0);
+              const ch = returnCharts.find((c) => c.id === s.c)!;
+              const who = personOf(ch.personIds[0])!;
               if (!engine.solarReturn) throw new Error("Returns need the Swiss Ephemeris engine.");
-              p = await get(["sr", pa!.id, pa!.birth, y], () => engine.solarReturn!(pa!.birth, y, settings));
+              p = await get(["sr", who.id, who.birth, ch.refDate, ch.returnPlace], () => engine.solarReturn!(who.birth, Number(ch.refDate!.slice(0, 4)), settings, ch.returnPlace));
               break;
             }
             case "lunar-return": {
@@ -188,7 +194,7 @@ function MultiWheelView() {
     })();
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated, premium, specs, moment, settings, tz, people]);
+  }, [hydrated, premium, specs, moment, settings, tz, people, returnCharts]);
 
   // Progressed stations for each person with a progressions ring (fetched once per person).
   const progressedPeople = [...new Set(specs.filter((s) => s.kind === "progressed" && s.a).map((s) => s.a!))];
@@ -252,7 +258,6 @@ function MultiWheelView() {
             <span className="text-[12.5px] font-medium text-ink">Quick Start:</span>
             <Button size="xs" variant="secondary" onClick={() => preset([{ kind: "natal", a: who }, { kind: "transits" }])}>Natal + Transits</Button>
             <Button size="xs" variant="secondary" onClick={() => preset([{ kind: "natal", a: who }, { kind: "progressed", a: who }, { kind: "solar-arc", a: who }, { kind: "transits" }])}>Natal, Progressions, Solar Arcs + Transits</Button>
-            <Button size="xs" variant="secondary" onClick={() => preset([{ kind: "natal", a: who }, { kind: "solar-return", a: who }, { kind: "transits" }])}>Natal + Solar Return + Transits</Button>
             {partner && <Button size="xs" variant="secondary" onClick={() => preset([{ kind: "natal", a: who }, { kind: "natal", a: partner }, { kind: "transits" }])}>Two People + Transits</Button>}
           </div>
           <ol className="space-y-2">
@@ -261,10 +266,16 @@ function MultiWheelView() {
               return (
                 <li key={i} className="flex flex-wrap items-center gap-2">
                   <span className="flex w-[92px] items-center gap-1.5 text-[12.5px] font-medium text-ink"><span className="size-2.5 rounded-full" style={{ background: RING_COLORS[i] }} aria-hidden />{i === 0 ? "Inner" : `Ring ${i + 1}`}</span>
-                  <Select aria-label={`Ring ${i + 1} chart type`} value={s.kind} onChange={(e) => { const kind = e.target.value as RingKind; const n = kindOf(kind).people; setSpec(i, { kind, a: n >= 1 ? s.a ?? who : undefined, b: n === 2 ? s.b ?? partner : undefined }); }} className="w-[210px]">
-                    {KINDS.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
+                  <Select aria-label={`Ring ${i + 1} chart type`} value={s.kind} onChange={(e) => { const kind = e.target.value as RingKind; const n = kindOf(kind).people; const rc = kind === "solar-return" ? (returnCharts.find((c) => c.personIds[0] === (s.a ?? who)) ?? returnCharts[0]) : undefined; setSpec(i, { kind, a: rc ? rc.personIds[0] : n >= 1 ? s.a ?? who : undefined, b: n === 2 ? s.b ?? partner : undefined, c: rc?.id }); }} className="w-[250px]">
+                    {KINDS.filter((x) => x.id !== "solar-return" || returnCharts.length > 0 || s.kind === "solar-return").map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
                   </Select>
-                  {k.people >= 1 && (
+                  {s.kind === "solar-return" && (
+                    <Select aria-label={`Ring ${i + 1} saved chart`} value={s.c ?? ""} onChange={(e) => { const ch = returnCharts.find((c) => c.id === e.target.value); if (ch) setSpec(i, { c: ch.id, a: ch.personIds[0] }); }} className="w-[300px]">
+                      {!returnCharts.some((c) => c.id === s.c) && <option value="">Choose a Saved Chart</option>}
+                      {returnCharts.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
+                    </Select>
+                  )}
+                  {k.people >= 1 && s.kind !== "solar-return" && (
                     <Select aria-label={`Ring ${i + 1} person`} value={s.a ?? ""} onChange={(e) => setSpec(i, { a: e.target.value })} className="w-[190px]">
                       {list.map((p) => <option key={p.id} value={p.id}>{personName(p)}</option>)}
                     </Select>

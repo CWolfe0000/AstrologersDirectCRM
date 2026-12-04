@@ -17,7 +17,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { IntakeFill } from "@/components/intake/intake-fill";
 
 const ANSWER_LABELS = { short: "Short Answer", long: "Long Answer", choice: "Pick One", multi: "Pick Any", date: "Date" } as const;
-const BUILT_IN: Exclude<IntakeSectionKind, "question">[] = ["birth", "contact", "goals", "lifeEvents", "horary"];
+const BUILT_IN: Exclude<IntakeSectionKind, "question">[] = ["birth", "contact", "goals", "lifeEvents", "horary", "solarReturn"];
 
 /** Which booking services send each form (server mode). */
 function useServiceNames() {
@@ -73,7 +73,7 @@ export function IntakeFormsSection() {
       />
       <CardBody>
         {forms.length === 0 ? (
-          <EmptyState icon={<ClipboardList />} title="No Intake Forms Yet" body="Start from a ready-made form (new client, career, relationship, horary, rectification) and make it your own." action={<Button size="sm" onClick={() => setPicking(true)}><Plus /> New Form</Button>} />
+          <EmptyState icon={<ClipboardList />} title="No Intake Forms Yet" body="Start from a ready-made form (new client, career, relationship, solar return, horary, rectification) and make it your own." action={<Button size="sm" onClick={() => setPicking(true)}><Plus /> New Form</Button>} />
         ) : (
           <ul className="divide-y divide-line rounded-lg border border-line">
             {forms.map((f) => (
@@ -178,7 +178,7 @@ export function FormEditor({ form, isNew, onSave, onCancel, embedded = false }: 
                     <Textarea id={`${s.id}-o`} rows={3} value={(s.options ?? []).join("\n")} onChange={(e) => setSection(s.id, { options: e.target.value.split("\n").map((x) => x.slice(0, 200)).filter((x, k, a) => x.trim() || k === a.length - 1).slice(0, 20) })} onBlur={(e) => setSection(s.id, { options: e.target.value.split("\n").map((x) => x.trim()).filter(Boolean).slice(0, 20) })} />
                   </Field>
                 )}
-                {s.kind !== "horary" && <div className="flex items-end"><Checkbox label={<span className="text-[13px]">Required</span>} checked={!!s.required} onChange={(e) => setSection(s.id, { required: e.target.checked })} /></div>}
+                {s.kind !== "horary" && s.kind !== "solarReturn" && <div className="flex items-end"><Checkbox label={<span className="text-[13px]">Required</span>} checked={!!s.required} onChange={(e) => setSection(s.id, { required: e.target.checked })} /></div>}
               </div>
             </li>
           ))}

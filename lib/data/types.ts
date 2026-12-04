@@ -292,7 +292,7 @@ export interface Practitioner {
  * details, goals, life events) appear at most once; custom questions as often
  * as the astrologer likes.
  */
-export type IntakeSectionKind = "birth" | "contact" | "goals" | "lifeEvents" | "horary" | "question";
+export type IntakeSectionKind = "birth" | "contact" | "goals" | "lifeEvents" | "horary" | "solarReturn" | "question";
 export type IntakeAnswerKind = "short" | "long" | "choice" | "multi" | "date";
 export interface IntakeSection {
   id: string;
@@ -322,6 +322,8 @@ export interface IntakeAnswers {
   lifeEvents?: LifeEvent[];
   /** A horary question and the moment and place it was asked (local time). */
   horary?: { question: string; date: string; time: string; place: string; lat: number; lon: number; tz: string };
+  /** The birthday year a solar return is for, and where they'll be on that birthday. */
+  solarReturn?: { year: number; place: string; lat: number; lon: number; tz: string };
   /** Custom questions, by section id. */
   questions?: Record<string, string | string[]>;
 }
@@ -341,7 +343,7 @@ export interface IntakeRequest {
   submittedAt?: string;
   answers?: IntakeAnswers;
   /** What was copied into the client record on submission, and what's waiting for the astrologer. */
-  applied?: { birth?: "applied" | "review" | "dismissed"; events?: number; contact?: boolean; chartId?: string };
+  applied?: { birth?: "applied" | "review" | "dismissed"; events?: number; contact?: boolean; chartId?: string; returnChartId?: string };
   createdAt: string;
   updatedAt: string;
 }

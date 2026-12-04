@@ -29,7 +29,8 @@ const DAY_IDS: Day[] = DAYS.map((d) => d.id);
 /** Ready-made services to tick; each is suggested with the intake form that suits it. */
 const SUGGESTED: (Omit<BookingService, "id" | "active"> & { key: string; form: string })[] = [
   { key: "natal", name: "Natal Chart Reading", description: "Your birth chart in depth: strengths, patterns and what you’re growing into.", durationMin: 90, price: "", format: "Live session", form: "new-client" },
-  { key: "year", name: "Year Ahead Forecast", description: "The year’s turning points from transits, progressions and your solar return.", durationMin: 75, price: "", format: "Live session", form: "new-client" },
+  { key: "year", name: "Year Ahead Forecast", description: "The year’s turning points from transits and progressions.", durationMin: 75, price: "", format: "Live session", form: "new-client" },
+  { key: "solar-return", name: "Solar Return Reading", description: "The year from this birthday to the next, cast for where you’ll be on the day.", durationMin: 75, price: "", format: "Live session", form: "solar-return" },
   { key: "career", name: "Career Reading", description: "Work, vocation and timing for change.", durationMin: 60, price: "", format: "Live session", form: "career" },
   { key: "relationship", name: "Relationship Reading", description: "Synastry and composite charts for you and a partner.", durationMin: 90, price: "", format: "Live session", form: "relationship" },
   { key: "horary", name: "Horary Question", description: "One clear question, answered from the moment you ask it.", durationMin: 30, price: "", format: "Live session", form: "horary" },

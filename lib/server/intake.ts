@@ -67,7 +67,7 @@ function checkAnswers(sections: IntakeSection[], raw: unknown): IntakeAnswers {
   if (!parsed.success) throw new HttpError(422, "Please check your answers and try again.");
   const a = parsed.data as IntakeAnswers;
   const out: IntakeAnswers = {};
-  const birth = has(sections, "birth"), contact = has(sections, "contact"), goals = has(sections, "goals"), events = has(sections, "lifeEvents"), horary = has(sections, "horary");
+  const birth = has(sections, "birth"), contact = has(sections, "contact"), goals = has(sections, "goals"), events = has(sections, "lifeEvents"), horary = has(sections, "horary"), sr = has(sections, "solarReturn");
   if (birth && a.birth) out.birth = { ...a.birth, ...(a.birth.timeAccuracy === "unknown" ? { time: undefined } : {}) };
   if (birth?.required && !out.birth) throw new HttpError(422, "Please add your birth details.");
   if (out.birth && out.birth.timeAccuracy !== "unknown" && !out.birth.time) throw new HttpError(422, "Add your birth time, or choose “I don’t know my birth time”.");
@@ -78,6 +78,8 @@ function checkAnswers(sections: IntakeSection[], raw: unknown): IntakeAnswers {
   if (events?.required && !out.lifeEvents?.length) throw new HttpError(422, "Please add at least one life event.");
   if (horary && a.horary) out.horary = { ...a.horary, question: a.horary.question.trim() };
   if (horary && !out.horary?.question) throw new HttpError(422, "Please write your question.");
+  if (sr && a.solarReturn) out.solarReturn = a.solarReturn;
+  if (sr && !out.solarReturn) throw new HttpError(422, "Please choose the birthday and where you’ll be.");
   const qs: Record<string, string | string[]> = {};
   for (const s of sections.filter((x) => x.kind === "question")) {
     const v = a.questions?.[s.id];
@@ -98,7 +100,7 @@ const sameBirth = (a: Partial<BirthData>, b: NonNullable<IntakeAnswers["birth"]>
  * Save a client's answers and file them: life events go straight onto their
  * record (marked as theirs); birth details fill in a record that has none or
  * only lacks the time, otherwise they wait for the astrologer to review;
- * contact details fill empty fields only. A horary question becomes a chart.
+ * contact details fill empty fields only. A horary question becomes a chart, and so does a solar return.
  */
 export async function submitIntake(practiceId: string, clientId: string, requestId: string, raw: unknown) {
   const req = (await getRecord(practiceId, "intakeRequests", requestId)) as unknown as IntakeRequest | null;
@@ -153,12 +155,21 @@ export async function submitIntake(practiceId: string, clientId: string, request
     await upsertRecord(practiceId, "charts", { id: chartId, title: `Horary — ${short}`, type: "horary", personIds: [clientId], clientId, horary: { question: h.question, at: `${h.date}T${h.time}`, place: h.place, lat: h.lat, lon: h.lon, tz: h.tz, outcome: "pending" }, createdAt: now, updatedAt: now });
     applied.chartId = chartId;
   }
+  // A solar return: chart it for that birthday year, at the place they'll be.
+  if (answers.solarReturn) {
+    const r = answers.solarReturn;
+    const chartId = newId("ch");
+    const first = String(person.firstName ?? "").trim() || "Client";
+    const birthDate = ((nextPerson.birth as Partial<BirthData> | undefined)?.date ?? "").slice(5) || "07-01";
+    await upsertRecord(practiceId, "charts", { id: chartId, title: `${first} — Solar Return ${r.year} (${r.place.split(",")[0]})`, type: "solar-return", personIds: [clientId], clientId, refDate: `${r.year}-${birthDate === "02-29" ? "02-28" : birthDate}`, returnPlace: { place: r.place, lat: r.lat, lon: r.lon, tz: r.tz }, createdAt: now, updatedAt: now });
+    applied.returnChartId = chartId;
+  }
 
   await upsertRecord(practiceId, "intakeRequests", { ...req, status: "submitted", submittedAt: now, answers, applied, updatedAt: now });
 
   // Tell the astrologer.
   const name = `${person.firstName ?? ""} ${person.lastName ?? ""}`.trim() || "A client";
-  const bits = [applied.events ? `${applied.events} life event${applied.events === 1 ? "" : "s"} added` : "", applied.birth === "review" ? "birth details to review" : "", applied.chartId ? "horary chart ready" : ""].filter(Boolean);
+  const bits = [applied.events ? `${applied.events} life event${applied.events === 1 ? "" : "s"} added` : "", applied.birth === "review" ? "birth details to review" : "", applied.chartId ? "horary chart ready" : "", applied.returnChartId ? "solar return chart ready" : ""].filter(Boolean);
   const href = `/app/clients/${clientId}?tab=forms&form=${req.id}`;
   await upsertRecord(practiceId, "notifications", { id: newId("n"), type: "client", title: "Intake Form Received", body: `${name} filled in “${req.title}”${bits.length ? ` (${bits.join(", ")})` : ""}.`, at: now, read: false, href });
   const s = await getSettings(practiceId);
