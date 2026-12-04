@@ -81,7 +81,7 @@ export function TaskDetail({ id, onDeleted }: { id: string; onDeleted?: () => vo
             value={t.status}
             onChange={(e) => {
               const v = e.target.value as TaskStatus;
-              update(t.id, { status: v }, v === "done" ? "Completed" : v === "in-progress" ? "Moved to In progress" : "Moved to To do");
+              update(t.id, { status: v }, v === "done" ? "Completed" : v === "in-progress" ? "Moved to In progress" : "Moved to To Do");
               if (v === "done") toast("Task Completed", t.title, "success");
             }}
           >
@@ -144,14 +144,14 @@ export function TaskDetail({ id, onDeleted }: { id: string; onDeleted?: () => vo
           ))}
         </ul>
         <div className="mt-2 flex gap-2">
-          <Input value={newItem} onChange={(e) => setNewItem(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addItem()} placeholder="Add checklist item" aria-label="New Checklist Item" className="h-8 text-[13px]" />
+          <Input value={newItem} onChange={(e) => setNewItem(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addItem()} placeholder="Add Checklist Item" aria-label="New Checklist Item" className="h-8 text-[13px]" />
           <Button size="sm" variant="secondary" onClick={addItem}><Plus /> Add</Button>
         </div>
       </div>
 
       {(chart || clientFiles.length > 0) && (
         <div>
-          <SectionTitle>Related charts & files</SectionTitle>
+          <SectionTitle>Related Charts & Files</SectionTitle>
           <div className="space-y-1.5">
             {chart && (
               <Link href={`/app/charts/${chart.id}`} className="flex items-center gap-2.5 rounded-lg border border-line bg-surface px-3 py-2 hover:border-line-strong">

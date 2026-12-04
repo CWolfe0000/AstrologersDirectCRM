@@ -63,7 +63,7 @@ export default function AstrologerCallPage() {
               <p className="text-[14px] font-semibold text-ink">New Recording · {fmtDuration(r.durationSec)}</p>
               <audio controls src={r.url} className="mt-2 w-full" />
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <Input aria-label="Recording title" value={r.title} maxLength={300} onChange={(e) => setPending((p) => p.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} className="min-w-[240px] flex-1" />
+                <Input aria-label="Recording Title" value={r.title} maxLength={300} onChange={(e) => setPending((p) => p.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} className="min-w-[240px] flex-1" />
                 <Button onClick={() => void save(i)} disabled={busy !== null}>{busy === i ? <Loader2 className="animate-spin" /> : <Save />} Save to Client Record</Button>
                 <Button variant="ghost" onClick={() => { URL.revokeObjectURL(r.url); setPending((p) => p.filter((_, j) => j !== i)); }}><Trash2 /> Discard</Button>
               </div>

@@ -24,7 +24,7 @@ export function WorkCard({ w }: { w: ClientWork }) {
         <span className="block text-[12px] font-medium uppercase tracking-wide text-muted">{meta.label}{many && pr.name ? ` · from ${pr.firstName || pr.name}` : ""}</span>
         <span className="mt-0.5 block text-[15.5px] font-medium leading-snug text-ink">{w.title}</span>
         <span className={cn("mt-0.5 block text-[13px]", overdue ? "text-[#8A5A14]" : "text-muted")}>
-          {st.done ? "Done" : w.dueDate ? `Suggested by ${fmtShort(w.dueDate)}` : "Whenever you’re ready"}
+          {st.done ? "Done" : w.dueDate ? `Suggested by ${fmtShort(w.dueDate)}` : "Whenever You’re Ready"}
           {st.entries.length > 0 && ` · ${st.entries.length} ${st.entries.length === 1 ? "entry" : "entries"}`}
         </span>
       </span>

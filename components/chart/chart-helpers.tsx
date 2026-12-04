@@ -62,7 +62,7 @@ export function useChartViewState(chart: ChartRecord | undefined, overrides?: Pa
       },
       (err: Error) => {
         cache.delete(key);
-        if (!cancelled) setState({ view: null, loading: false, error: err.message || "Calculation failed" });
+        if (!cancelled) setState({ view: null, loading: false, error: err.message || "Calculation Failed" });
       },
     );
     return () => {
@@ -115,7 +115,7 @@ export function EngineNotice({ className, compact }: { className?: string; compa
       )}
     >
       <FlaskConical className="size-3" />
-      {swiss ? (compact ? "Not yet verified" : "Swiss Ephemeris — not yet checked against reference charts") : compact ? "Demo positions" : "Demonstration positions — not verified calculations"}
+      {swiss ? (compact ? "Not Yet Verified" : "Swiss Ephemeris — not yet checked against reference charts") : compact ? "Demo Positions" : "Demonstration positions — not verified calculations"}
     </span>
   );
 }

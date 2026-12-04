@@ -132,7 +132,7 @@ function Timeline() {
     return (
       <div>
         <PageHeader title="Convergence Timeline" description="Transits, progressions, solar arcs and lunations to the natal chart over a period, and the stretches where they pile up." />
-        <PremiumGate feature="The convergence timeline" />
+        <PremiumGate feature="The Convergence Timeline" />
       </div>
     );
   }
@@ -142,7 +142,7 @@ function Timeline() {
       <div>
         <PageHeader title="Convergence Timeline" />
         <Card>
-          <EmptyState icon={<Waves />} title="No Clients with Birth Data Yet" body="Add a client with a birth date, time and place to see their timeline." action={<Link href="/app/clients" className="text-accent hover:underline">Go to clients</Link>} />
+          <EmptyState icon={<Waves />} title="No Clients with Birth Data Yet" body="Add a client with a birth date, time and place to see their timeline." action={<Link href="/app/clients" className="text-accent hover:underline">Go to Clients</Link>} />
         </Card>
       </div>
     );
@@ -700,7 +700,7 @@ function ContactGrid({
         order = tl.natal.findIndex((x) => x.id === c.target);
       } else if (groupBy === "house") {
         key = String(c.targetHouse ?? 0);
-        title = c.targetHouse ? `${ordinal(c.targetHouse)} house` : "Houses unknown";
+        title = c.targetHouse ? `${ordinal(c.targetHouse)} house` : "Houses Unknown";
         order = c.targetHouse ?? 99;
       } else if (groupBy === "technique") {
         key = c.technique;
@@ -794,7 +794,7 @@ function Legend() {
         <span className="inline-block size-2 rotate-45 border border-ink bg-surface" aria-hidden /> Exact
       </span>
       <span className="inline-flex items-center gap-1.5">
-        <span className="font-semibold text-ink" aria-hidden>R</span> Exact while retrograde
+        <span className="font-semibold text-ink" aria-hidden>R</span> Exact While Retrograde
       </span>
       <span className="inline-flex items-center gap-1.5">
         <span className="font-semibold text-ink" aria-hidden>S</span> Station
@@ -947,7 +947,7 @@ function ContactSheet({ contact: c, clientId, personId, clientName, tl, asOf, op
       return addChart({ title: `${clientName.split(" ")[0]} — ${contactLabel(c).replace(" natal ", " ")} (${fmtShort(date)})`, type, personIds: [personId], clientId, refDate: date });
     }
     const existing = charts.filter((ch) => ch.clientId === clientId && ch.type === type && ch.personIds[0] === personId).sort((a, b) => (b.updatedAt > a.updatedAt ? 1 : -1))[0];
-    return existing ?? addChart({ title: `${clientName.split(" ")[0]} — ${type === "transits" ? "Transits" : type === "progressions" ? "Progressions" : "Solar arcs"}`, type, personIds: [personId], clientId, refDate: date });
+    return existing ?? addChart({ title: `${clientName.split(" ")[0]} — ${type === "transits" ? "Transits" : type === "progressions" ? "Progressions" : "Solar Arcs"}`, type, personIds: [personId], clientId, refDate: date });
   };
 
   const openChart = (date: string) => {

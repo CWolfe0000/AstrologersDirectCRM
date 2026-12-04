@@ -89,7 +89,7 @@ await page.getByRole("button", { name: "Save as My Defaults" }).click();
 await page.getByText("These are your saved defaults.").waitFor();
 await page.keyboard.press("Escape");
 await page.waitForTimeout(1500);
-await page.waitForFunction(() => document.body.innerText.includes("All changes saved"), null, { timeout: 15000 });
+await page.waitForFunction(() => document.body.innerText.includes("All Changes Saved"), null, { timeout: 15000 });
 const saved = await page.evaluate(() => fetch("/api/v1/bootstrap?view=app").then((r) => r.json()));
 assert.deepEqual(saved.defaults.timeline.orbs, { transit: 1.5, directed: 1, lunation: 3, eclipse: 5 });
 assert.deepEqual(saved.defaults.timeline.transitOrbs, { pluto: 2 });
@@ -98,7 +98,7 @@ assert.equal(await page.getByLabel("Transits orb", { exact: true }).inputValue()
 assert.equal(await page.getByLabel("Pluto transit orb").inputValue(), "2");
 await page.getByRole("button", { name: "Restore Defaults" }).last().click();
 await page.waitForTimeout(1500);
-await page.waitForFunction(() => document.body.innerText.includes("All changes saved"), null, { timeout: 15000 });
+await page.waitForFunction(() => document.body.innerText.includes("All Changes Saved"), null, { timeout: 15000 });
 assert.equal((await page.evaluate(() => fetch("/api/v1/bootstrap?view=app").then((r) => r.json()))).defaults.timeline.orbs.transit, 1);
 await page.goto(BASE + "/app/timeline?client=c1");
 await page.getByRole("heading", { name: "Busiest Periods" }).waitFor({ timeout: 30000 });
@@ -129,7 +129,7 @@ assert.equal(await page.getByLabel("Date and Time").inputValue(), "2026-11-18T12
 // Four rings: natal, progressions, solar arcs and transits.
 await page.getByRole("button", { name: "Natal, Progressions, Solar Arcs + Transits" }).click();
 assert.equal(await page.getByLabel("Ring 4 chart type").inputValue(), "transits");
-await page.getByRole("list", { name: "Close contacts" }).getByText(/Solar Arc /).first().waitFor({ timeout: 30000 });
+await page.getByRole("list", { name: "Close Contacts" }).getByText(/Solar Arc /).first().waitFor({ timeout: 30000 });
 assert.ok(new URL(page.url()).searchParams.get("rings").startsWith("natal.c1~progressed.c1~solar-arc.c1~transits"), "the view is in the address");
 // Points with a close contact are ringed on the wheel.
 assert.ok((await page.locator("[data-lit]").count()) > 0);
@@ -149,7 +149,7 @@ for (let i = 0; i < 48 && !found; i++) {
 assert.ok(found, "a fast-planet trigger within two days");
 assert.ok((await page.locator('[data-lit="trigger"]').count()) > 0, "the trigger is shown in gold on the wheel");
 if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/multiwheel.png`, fullPage: true });
-// Progressed stations: Saturn stationed retrograde about April 10, 1988 at 2°33′ Capricorn, 27 days after Amelia's
+// Progressed Stations: Saturn stationed retrograde about April 10, 1988 at 2°33′ Capricorn, 27 days after Amelia's
 // birth (Mar 14, 1988), so her progressed Saturn turns retrograde 27 years into her life, in 2015.
 const st = await page.evaluate(async () => (await fetch("/api/v1/astro/stations", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ birth: { date: "1988-03-14", time: "07:42", timeAccuracy: "exact", place: "Portland", lat: 45.52, lon: -122.68, tz: "America/Los_Angeles" }, settings: { zodiac: "tropical", houseSystem: "placidus" } }) })).json());
 const sat = st.stations.find((x) => x.body === "saturn" && x.turns === "retrograde");
@@ -160,7 +160,7 @@ await page.getByRole("heading", { name: "Progressed Stations" }).waitFor();
 // Her nearest station (Saturn, 2015) is more than ten years before this date, so the card says so.
 await page.getByText("No progressed planet turns in the ten years before or thirty after this date.").waitFor({ timeout: 30000 });
 await page.getByLabel("Date and Time").fill("2016-01-01T12:00");
-await page.getByRole("list", { name: "Progressed stations" }).getByText("Progressed Saturn turns retrograde").waitFor({ timeout: 30000 });
+await page.getByRole("list", { name: "Progressed Stations" }).getByText("Progressed Saturn turns retrograde").waitFor({ timeout: 30000 });
 await page.getByRole("button", { name: "Play" }).click();
 const before = await page.getByLabel("Date and Time").inputValue();
 await page.waitForFunction((b) => document.querySelector('input[type="datetime-local"]').value > b, before, { timeout: 30000 });
@@ -178,7 +178,7 @@ await page.getByRole("listitem", { name: /Transiting Saturn conjunct Ascendant/ 
 // The whole life on one short list, youngest first; Jupiter and the progressed Moon (too frequent) are left out.
 assert.ok(!life.events.some((e) => (e.kind === "transit" && e.body === "jupiter") || (e.kind === "progressed" && e.body === "moon")));
 assert.ok(life.events.length < 50, `${life.events.length} events`);
-assert.match(await page.locator('[aria-label="Life map"] li').first().getAttribute("aria-label"), /^Age [0-4],/);
+assert.match(await page.locator('[aria-label="Life Map"] li').first().getAttribute("aria-label"), /^Age [0-4],/);
 await page.getByRole("button", { name: "Stations", exact: true }).click();
 await page.getByRole("listitem", { name: /Progressed Saturn turns retrograde/ }).waitFor();
 await page.getByRole("button", { name: "All", exact: true }).click();

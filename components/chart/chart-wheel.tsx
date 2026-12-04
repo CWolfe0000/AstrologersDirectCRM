@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 import { DetailedWheel } from "./detailed-wheel";
 import { resolvePalette, type Resolved, type WheelColors } from "./wheel-palette";
+import { spreadInHouses } from "./spread";
 
 const C = 300; // center (viewBox 600x600)
 
@@ -82,8 +83,8 @@ function ClassicWheel({ view, compact, className, selected, onSelect, highlightA
   const innerDegR = bi ? 161 : 198;
   const outerGlyphR = compact ? 226 : 237;
 
-  const innerPos = spread(inner.bodies.map((b) => ({ key: b.id, lon: b.lon })), compact ? 8 : bi ? 8.5 : 9.5);
-  const outerPos = outer ? spread(outer.bodies.map((b) => ({ key: b.id, lon: b.lon })), compact ? 6.5 : 7.5) : {};
+  const innerPos = spreadInHouses(inner.bodies.map((b) => ({ key: b.id, lon: b.lon })), inner.cusps, compact ? 8 : bi ? 8.5 : 9.5);
+  const outerPos = outer ? spreadInHouses(outer.bodies.map((b) => ({ key: b.id, lon: b.lon })), inner.cusps, compact ? 6.5 : 7.5) : {};
 
   const isRelated = (a: Aspect) => {
     if (!focus) return true;
@@ -122,7 +123,7 @@ function ClassicWheel({ view, compact, className, selected, onSelect, highlightA
         onClick={onSelect ? sel(key) : undefined}
         opacity={dim ? 0.3 : 1}
       >
-        <title>{`${BODIES[b.id].name} ${Math.floor(d)}°${Math.round((d % 1) * 60).toString().padStart(2, "0")}′ ${SIGNS[Math.floor(b.lon / 30)]!.name}${b.speed < 0 ? " ℞" : ""} · House ${b.house}`}</title>
+        <title>{`${BODIES[b.id].name} ${Math.floor(d)}°${Math.floor((d % 1) * 60 + 1e-6).toString().padStart(2, "0")}′ ${SIGNS[Math.floor(b.lon / 30)]!.name}${b.speed < 0 ? " ℞" : ""} · House ${b.house}`}</title>
         <line x1={t1x} y1={t1y} x2={t2x} y2={t2y} stroke={color} strokeWidth={1.2} />
         {!compact && <line x1={t2x} y1={t2y} x2={lx} y2={ly} stroke={color} strokeOpacity={0.18} strokeWidth={0.8} />}
         {active && <circle cx={gx} cy={gy} r={compact ? 11 : 14} fill={ring === "outer" ? "#F6EEF0" : "#EFF3F0"} stroke={color} strokeOpacity={0.4} />}
@@ -200,9 +201,9 @@ function ClassicWheel({ view, compact, className, selected, onSelect, highlightA
       {!compact &&
         [
           { lon: inner.asc, label: "AC", key: "inner:asc", name: "Ascendant" },
-          { lon: norm(inner.asc + 180), label: "DC", key: "inner:asc", name: "Descendant (the Ascendant axis)" },
+          { lon: norm(inner.asc + 180), label: "DC", key: "inner:asc", name: "Descendant (the Ascendant Axis)" },
           { lon: inner.mc, label: "MC", key: "inner:mc", name: "Midheaven" },
-          { lon: norm(inner.mc + 180), label: "IC", key: "inner:mc", name: "IC (the Midheaven axis)" },
+          { lon: norm(inner.mc + 180), label: "IC", key: "inner:mc", name: "IC (the Midheaven Axis)" },
         ].map((x) => {
           // Angles are selectable like planets: the Descendant and IC select their axis.
           const [lx, ly] = pt(R_OUT + 22 + 22 * Math.abs(Math.cos((ang(x.lon) * Math.PI) / 180)), ang(x.lon));

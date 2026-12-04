@@ -196,7 +196,7 @@ function Observations() {
         </label>
       </div>
       <div>
-        <span className="mb-1 block text-[12px] text-muted">Last edited</span>
+        <span className="mb-1 block text-[12px] text-muted">Last Edited</span>
         <div className="grid grid-cols-2 gap-2">
           <Input type="date" value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} aria-label="From Date" className="px-2 text-[12px]" />
           <Input type="date" value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} aria-label="To Date" className="px-2 text-[12px]" />
@@ -328,7 +328,7 @@ function Observations() {
                     </p>
                     <ScopeBadge scope={o.scope} className="shrink-0" />
                   </div>
-                  <p className="mt-1 line-clamp-2 text-[12.5px] text-muted">{stripHtml(o.body) || "Empty observation"}</p>
+                  <p className="mt-1 line-clamp-2 text-[12.5px] text-muted">{stripHtml(o.body) || "Empty Observation"}</p>
                   <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px] text-muted">
                     <span className="font-medium text-ink-3">{o.personIds.map(name).join(" & ")}</span>
                     {c && <ChartTypeBadge type={c.type} />}

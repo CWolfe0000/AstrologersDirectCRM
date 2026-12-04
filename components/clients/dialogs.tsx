@@ -66,7 +66,7 @@ export function EditClientDialog({ open, onOpenChange, client, person }: { open:
           <Field label="Tags" hint="Comma-separated" className="sm:col-span-2"><Input value={f.tagsText} onChange={(e) => setF({ ...f, tagsText: e.target.value })} /></Field>
           <Field label="Summary" className="sm:col-span-2"><Textarea value={f.summary ?? ""} onChange={(e) => setF({ ...f, summary: e.target.value })} /></Field>
         </div>
-        <p className="eyebrow mb-3 mt-6">Birth data</p>
+        <p className="eyebrow mb-3 mt-6">Birth Data</p>
         <BirthFields birth={birth} setBirth={setBirth} place={place} setPlace={setPlace} />
       </DialogContent>
     </Dialog>
@@ -162,7 +162,7 @@ export function AddPersonDialog({
             </Field>
           )}
         </div>
-        <p className="eyebrow mb-3 mt-6">Birth data</p>
+        <p className="eyebrow mb-3 mt-6">Birth Data</p>
         <BirthFields birth={birth} setBirth={setBirth} place={place} setPlace={setPlace} />
         <Field label="Notes" optional className="mt-4"><Textarea value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></Field>
         <div className="mt-4">

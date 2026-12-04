@@ -46,7 +46,7 @@ export function YourProfileSection() {
           <CardHeader title="About You" description="Shown at the top of your booking page and in your clients’ portal." />
           <CardBody className="space-y-5">
             <div className="flex items-center gap-4">
-              {f.photo ? <img src={f.photo} alt="Your profile photo" className="size-20 rounded-full object-cover" /> : <span className="flex size-20 items-center justify-center rounded-full bg-accent font-serif text-[26px] text-white" aria-hidden>{initials(f.name) || "?"}</span>}
+              {f.photo ? <img src={f.photo} alt="Your Profile Photo" className="size-20 rounded-full object-cover" /> : <span className="flex size-20 items-center justify-center rounded-full bg-accent font-serif text-[26px] text-white" aria-hidden>{initials(f.name) || "?"}</span>}
               <div className="flex flex-wrap items-center gap-2">
                 <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-line px-3 text-[13px] font-medium text-ink hover:bg-canvas-2 focus-within:ring-2 focus-within:ring-accent/40">
                   <ImagePlus className="size-4" /> {f.photo ? "Change Photo" : "Add a Photo"}

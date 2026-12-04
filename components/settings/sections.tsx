@@ -88,7 +88,7 @@ export function PracticeSection() {
               <p className="eyebrow mb-2">Preview</p>
               <div className="rounded-md bg-surface p-3 shadow-card">
                 <p className="font-serif text-[16px]">{f.practice}</p>
-                <p className="text-[11px] text-muted">Client portal</p>
+                <p className="text-[11px] text-muted">Client Portal</p>
                 <div className="mt-3 h-7 w-28 rounded-md" style={{ background: color }} />
               </div>
             </div>
@@ -109,7 +109,7 @@ export function AstrologySection() {
   const d = useStore((s) => s.defaults);
   const update = useStore((s) => s.updateDefaults);
   const toast = useStore((s) => s.toast);
-  const set = (patch: Parameters<typeof update>[0], msg = "Chart defaults updated") => {
+  const set = (patch: Parameters<typeof update>[0], msg = "Chart Defaults Updated") => {
     update(patch);
     toast(msg, "Applies to charts without their own saved settings.", "success");
   };
@@ -129,6 +129,12 @@ export function AstrologySection() {
           <Row title="Zodiac" desc="Tropical or sidereal (with ayanamsa).">
             <Select value={d.zodiac} onChange={(e) => set({ zodiac: e.target.value as ZodiacType })} className="w-56">
               {ZODIACS.map((z) => <option key={z.id} value={z.id}>{z.name}</option>)}
+            </Select>
+          </Row>
+          <Row title="Lunar Node" desc="True Node (the Node’s actual position) or Mean Node (its averaged position, used by many printed ephemerides). They can differ by more than a degree.">
+            <Select value={d.node ?? "true"} onChange={(e) => set({ node: e.target.value as "true" | "mean" })} className="w-56">
+              <option value="true">True Node</option>
+              <option value="mean">Mean Node</option>
             </Select>
           </Row>
           <Row title="Rulership" desc="Traditional: Mars rules Scorpio, Saturn Aquarius, Jupiter Pisces. Modern: Pluto, Uranus and Neptune instead.">
@@ -195,7 +201,7 @@ export function AstrologySection() {
         </CardBody>
         <CardFooter className="justify-between">
           {DATA_MODE === "demo" ? <SimulatedNote className="py-1.5">Calculations use the prototype&apos;s demonstration engine.</SimulatedNote> : <span className="text-[12px] text-muted">Calculated with Swiss Ephemeris on the server.</span>}
-          <Button variant="ghost" size="sm" onClick={() => set({ bodies: [...PLANET_IDS], aspects: ["conjunction", "opposition", "trine", "square", "sextile", "quincunx"], orbs: { conjunction: 8, opposition: 8, trine: 7, square: 7, sextile: 5, quincunx: 3, semisextile: 2, semisquare: 2, sesquiquadrate: 2 } }, "Defaults restored")}>
+          <Button variant="ghost" size="sm" onClick={() => set({ bodies: [...PLANET_IDS], aspects: ["conjunction", "opposition", "trine", "square", "sextile", "quincunx"], orbs: { conjunction: 8, opposition: 8, trine: 7, square: 7, sextile: 5, quincunx: 3, semisextile: 2, semisquare: 2, sesquiquadrate: 2 } }, "Defaults Restored")}>
             <RotateCcw /> Restore Defaults
           </Button>
         </CardFooter>
@@ -208,7 +214,7 @@ export function TimelineSection() {
   const t = useStore((s) => s.defaults.timeline) ?? DEFAULT_TIMELINE;
   const update = useStore((s) => s.updateDefaults);
   const toast = useStore((s) => s.toast);
-  const set = (timeline: TimelineDefaults, msg = "Timeline defaults updated") => {
+  const set = (timeline: TimelineDefaults, msg = "Timeline Defaults Updated") => {
     update({ timeline });
     toast(msg, "Used for every client’s timeline. You can still change them for one view on the timeline.", "success");
   };
@@ -220,7 +226,7 @@ export function TimelineSection() {
       </CardBody>
       <CardFooter className="justify-between">
         <span className="text-[12px] text-muted">Built-in defaults: 1° transits and directions, 3° lunations, 5° eclipses; Mars outward.</span>
-        <Button variant="ghost" size="sm" disabled={sameTimeline(t, DEFAULT_TIMELINE)} onClick={() => set(DEFAULT_TIMELINE, "Timeline defaults restored")}>
+        <Button variant="ghost" size="sm" disabled={sameTimeline(t, DEFAULT_TIMELINE)} onClick={() => set(DEFAULT_TIMELINE, "Timeline Defaults Restored")}>
           <RotateCcw /> Restore Defaults
         </Button>
       </CardFooter>
@@ -278,7 +284,7 @@ function DemoNotifications() {
 
 /** Rough, readable device name from a user-agent string. */
 function describeAgent(ua: string | null) {
-  if (!ua) return { name: "Unknown device", mobile: false };
+  if (!ua) return { name: "Unknown Device", mobile: false };
   const browser = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "Browser";
   const os = /iPhone|iPad/.test(ua) ? "iOS" : /Android/.test(ua) ? "Android" : /Mac OS X/.test(ua) ? "macOS" : /Windows/.test(ua) ? "Windows" : /Linux/.test(ua) ? "Linux" : "";
   return { name: os ? `${browser} on ${os}` : browser, mobile: /iPhone|Android|Mobile/.test(ua) };
@@ -311,7 +317,7 @@ export function PasswordCard() {
               await api("/api/auth/change-password", { body: { current: pw.cur, next: pw.next } });
               setPw({ cur: "", next: "", confirm: "" });
               if (!hasPassword) useStore.setState((st) => (st.session.user ? { session: { ...st.session, user: { ...st.session.user, hasPassword: true } } } : {}));
-              toast(hasPassword ? "Password updated" : "Password added", "You’ve been signed out on your other devices.", "success");
+              toast(hasPassword ? "Password Updated" : "Password Added", "You’ve been signed out on your other devices.", "success");
             } catch (e) {
               toast("Password Not Changed", (e as Error).message, "error");
             }
@@ -330,7 +336,7 @@ export function SessionsCard() {
   const [sessions, setSessions] = React.useState<{ id: string; icon: typeof Monitor; name: string; where: string; when: string; current: boolean }[]>(
     DATA_MODE === "demo"
       ? [
-          { id: "1", icon: Monitor, name: "Chrome on macOS", where: "Portland, OR · this device", when: "Active now", current: true },
+          { id: "1", icon: Monitor, name: "Chrome on macOS", where: "Portland, OR · this device", when: "Active Now", current: true },
           { id: "2", icon: Smartphone, name: "Safari on iPhone", where: "Portland, OR", when: "2 hours ago", current: false },
           { id: "3", icon: Monitor, name: "Firefox on Windows", where: "Lisbon, Portugal", when: "Oct 30, 2026", current: false },
         ]
@@ -358,7 +364,7 @@ export function SessionsCard() {
     }
     try {
       await api("/api/auth/sessions", { method: "DELETE", body });
-      toast(body.others ? "Signed out of other sessions" : "Session signed out", undefined, "success");
+      toast(body.others ? "Signed Out of Other Sessions" : "Session Signed Out", undefined, "success");
       loadSessions();
     } catch (e) {
       toast("Couldn’t Sign Out That Session", (e as Error).message, "error");
@@ -372,7 +378,7 @@ export function SessionsCard() {
           <li key={x.id} className="flex items-center gap-3 px-5 py-3">
             <x.icon className="size-5 text-muted" />
             <div className="min-w-0 flex-1">
-              <p className="text-[13.5px] font-medium">{x.name} {x.current && <Badge tone="sage" className="ml-1">This device</Badge>}</p>
+              <p className="text-[13.5px] font-medium">{x.name} {x.current && <Badge tone="sage" className="ml-1">This Device</Badge>}</p>
               <p className="text-[12px] text-muted">{x.where} · {x.when}</p>
             </div>
             {!x.current && <Button variant="ghost" size="xs" onClick={() => void endSession({ id: x.id })}>Sign Out</Button>}
@@ -397,11 +403,11 @@ export function SecuritySection() {
             <div className="flex items-center gap-3">
               <ShieldCheck className={cn("size-8", twofa ? "text-sage-dark" : "text-muted")} />
               <div>
-                <p className="text-[13.5px] font-medium">{twofa ? "Enabled" : "Not enabled"}</p>
+                <p className="text-[13.5px] font-medium">{twofa ? "Enabled" : "Not Enabled"}</p>
                 <p className="text-[12.5px] text-muted">{twofa ? "You'll be asked for a code on new devices." : "Recommended for practices holding client birth data."}</p>
               </div>
             </div>
-            <Switch checked={twofa} onCheckedChange={(v) => { setTwofa(v); toast(v ? "Two-factor authentication enabled" : "Two-factor authentication disabled", "Simulated — no authenticator was configured.", "success"); }} />
+            <Switch checked={twofa} onCheckedChange={(v) => { setTwofa(v); toast(v ? "Two-Factor Authentication Enabled" : "Two-Factor Authentication Disabled", "Simulated — no authenticator was configured.", "success"); }} />
           </CardBody>
         </Card>
       ) : (
@@ -630,7 +636,7 @@ export function DataSection() {
         </DialogContent>
       </Dialog>
       <Card className="border-danger/30">
-        <CardHeader title={<span className="text-danger">Delete account</span>} description="Permanently delete your practice and all client records." />
+        <CardHeader title={<span className="text-danger">Delete Account</span>} description="Permanently delete your practice and all client records." />
         <CardBody className="flex items-center justify-between gap-4">
           <p className="text-[13px] text-muted">We recommend exporting your data first. This cannot be undone.</p>
           <Button variant="danger" size="sm" onClick={() => setDel(true)}><Trash2 /> Delete Account</Button>

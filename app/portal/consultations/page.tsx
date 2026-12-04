@@ -85,14 +85,14 @@ export default function PortalConsultations() {
 
               {k.sharedSummary && (
                 <div className="mt-4 rounded-xl bg-canvas px-4 py-3">
-                  <p className="eyebrow mb-1">Session summary</p>
+                  <p className="eyebrow mb-1">Session Summary</p>
                   <p className="text-[13.5px] leading-relaxed text-ink-3">{k.sharedSummary}</p>
                 </div>
               )}
 
               {(related.length > 0 || (view === "past" && shared.length > 0)) && (
                 <div className="mt-4">
-                  <p className="mb-2 text-[12.5px] font-semibold text-ink">Shared materials</p>
+                  <p className="mb-2 text-[12.5px] font-semibold text-ink">Shared Materials</p>
                   <ul className="space-y-2">
                     {related.map((r) => (
                       <li key={r.id}>

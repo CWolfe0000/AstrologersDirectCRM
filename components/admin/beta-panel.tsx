@@ -23,8 +23,8 @@ export function BetaMetrics() {
   if (!m) return null;
   const t = m.astrologers.total;
   const steps: [string, number][] = [
-    ["Finished setup", m.funnel.setup], ["Added a client", m.funnel.client], ["Made a chart", m.funnel.chart], ["Booking page on", m.funnel.page],
-    ["Invited a client to the portal", m.funnel.invited], ["Took an online booking", m.funnel.booking], ["Payments connected", m.funnel.payments], ["Delivered a reading", m.funnel.delivered],
+    ["Finished Setup", m.funnel.setup], ["Added a Client", m.funnel.client], ["Made a Chart", m.funnel.chart], ["Booking page on", m.funnel.page],
+    ["Invited a Client to the Portal", m.funnel.invited], ["Took an Online Booking", m.funnel.booking], ["Payments Connected", m.funnel.payments], ["Delivered a Reading", m.funnel.delivered],
   ];
   return (
     <section className="mb-8 rounded-xl border border-line bg-surface">

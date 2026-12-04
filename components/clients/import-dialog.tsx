@@ -132,7 +132,7 @@ export function ImportClientsDialog({ open, onOpenChange }: { open: boolean; onO
       const placeText = cell(r, "birthPlace");
       const place = fixes[i] ?? locate(placeText, cell(r, "latitude"), cell(r, "longitude"), cell(r, "timezone"));
       const email = cell(r, "email");
-      const problem = !first ? "No name" : !dateRaw ? "No birth date" : !date ? `Can’t read the date “${dateRaw}”` : timeRaw && !time ? `Can’t read the time “${timeRaw}”` : null;
+      const problem = !first ? "No Name" : !dateRaw ? "No Birth Date" : !date ? `Can’t read the date “${dateRaw}”` : timeRaw && !time ? `Can’t read the time “${timeRaw}”` : null;
       return {
         index: i, first, last, email, phone: cell(r, "phone") || undefined, date, time, timeRaw, place, placeText,
         tags: cell(r, "tags").split(/[,;|]/).map((t) => t.trim()).filter(Boolean),
@@ -247,7 +247,7 @@ export function ImportClientsDialog({ open, onOpenChange }: { open: boolean; onO
                 <ul className="mt-1 list-disc pl-5 text-muted">{aafProblems.slice(0, 8).map((x) => <li key={x}>{x}</li>)}</ul>
               </div>
             )}
-            {rows.some((r) => r.notes?.includes("Local time adjusted")) && (
+            {rows.some((r) => r.notes?.includes("Local Time Adjusted")) && (
               <p className="text-[12.5px] text-muted">For births before standard time zones (or in years with unusual clock rules), the local time was adjusted so the exact moment from the file is kept. The original time is saved in each client’s notes.</p>
             )}
             {needsPlace.length > 0 && (
@@ -276,7 +276,7 @@ export function ImportClientsDialog({ open, onOpenChange }: { open: boolean; onO
                       <td className="px-3 py-2 tabular-nums">{r.date ?? "—"} {r.time ?? (r.timeRaw ? "" : <span className="text-muted">time unknown</span>)}</td>
                       <td className="px-3 py-2">{r.place?.place ?? <span className="text-muted">{r.placeText || "—"}</span>}</td>
                       <td className="px-3 py-2">
-                        {r.problem ? <span className="text-danger">{r.problem}</span> : r.duplicate ? <span className="text-muted">Already a client (same email)</span> : r.place ? <span className="text-sage-dark">Ready</span> : <span className="text-warn">Needs birthplace</span>}
+                        {r.problem ? <span className="text-danger">{r.problem}</span> : r.duplicate ? <span className="text-muted">Already a client (same email)</span> : r.place ? <span className="text-sage-dark">Ready</span> : <span className="text-warn">Needs Birthplace</span>}
                       </td>
                     </tr>
                   ))}
@@ -383,8 +383,8 @@ function InviteImported({ clients, onChange, onDone }: { clients: Imported[]; on
               <tr key={c.id}>
                 <td className="px-3 py-1.5"><input type="checkbox" aria-label={`Invite ${c.name}`} checked={c.pick} disabled={finished || !EMAIL_RE.test(c.email)} onChange={(e) => set(c.id, { pick: e.target.checked })} /></td>
                 <td className="px-3 py-1.5 font-medium">{c.name}</td>
-                <td className="px-3 py-1.5"><input type="email" aria-label={`Email for ${c.name}`} value={c.email} disabled={finished} onChange={(e) => set(c.id, { email: e.target.value, pick: EMAIL_RE.test(e.target.value) })} className="h-8 w-full min-w-[200px] rounded-md border border-line bg-surface px-2" placeholder="Add email" /></td>
-                {finished && <td className={cn("px-3 py-1.5", c.ok ? "text-sage-dark" : c.result ? "text-danger" : "text-muted")}>{c.result ?? "Not invited"}</td>}
+                <td className="px-3 py-1.5"><input type="email" aria-label={`Email for ${c.name}`} value={c.email} disabled={finished} onChange={(e) => set(c.id, { email: e.target.value, pick: EMAIL_RE.test(e.target.value) })} className="h-8 w-full min-w-[200px] rounded-md border border-line bg-surface px-2" placeholder="Add Email" /></td>
+                {finished && <td className={cn("px-3 py-1.5", c.ok ? "text-sage-dark" : c.result ? "text-danger" : "text-muted")}>{c.result ?? "Not Invited"}</td>}
               </tr>
             ))}
           </tbody>

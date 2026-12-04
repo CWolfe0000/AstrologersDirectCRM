@@ -47,7 +47,7 @@ await page.getByRole("heading", { name: "Your Profile" }).waitFor();
 // A 600×300 photo, made in the page: it should come back as a 400px square JPEG.
 const png = await page.evaluate(() => { const c = document.createElement("canvas"); c.width = 600; c.height = 300; const x = c.getContext("2d"); x.fillStyle = "#824B59"; x.fillRect(0, 0, 600, 300); return c.toDataURL("image/png"); });
 await page.getByLabel("Profile Photo").setInputFiles({ name: "me.png", mimeType: "image/png", buffer: Buffer.from(png.split(",")[1], "base64") });
-await page.getByRole("img", { name: "Your profile photo" }).waitFor();
+await page.getByRole("img", { name: "Your Profile Photo" }).waitFor();
 await page.getByLabel("Headline").fill("Evolutionary astrologer");
 await page.getByLabel("Website").fill("mayalin.example.com");
 await page.getByRole("button", { name: "Add Link" }).click();

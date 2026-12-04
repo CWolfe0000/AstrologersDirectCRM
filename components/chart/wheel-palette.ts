@@ -8,8 +8,9 @@ export type AspectNature = "hard" | "soft" | "neutral" | "minor";
 export const DEFAULT_PALETTE: Required<{ [K in keyof WheelPalette]-?: NonNullable<WheelPalette[K]> }> = {
   elements: { fire: "#C8382A", earth: "#2E7D32", air: "#B07D0B", water: "#1F5FA8" },
   planets: {
-    sun: "#D9820B", moon: "#5B6B7C", mercury: "#138D75", venus: "#2E8B57", mars: "#C0392B", jupiter: "#6C3483",
-    saturn: "#5D4037", uranus: "#138FA6", neptune: "#2E4AA8", pluto: "#8E1C3D", node: "#6B7378", southnode: "#6B7378",
+    // The planet colors astrologers know from Solar Fire's wheels: gold lights, purple Mercury, teal Venus and Neptune, red Mars, maroon Saturn and Pluto, blue Uranus.
+    sun: "#8A7F00", moon: "#8A7F00", mercury: "#7B1FA2", venus: "#0E7C7B", mars: "#D32F2F", jupiter: "#6E6E6E",
+    saturn: "#6D1B1B", uranus: "#1A3FD4", neptune: "#0E7C7B", pluto: "#6D1B1B", node: "#1F1F1F", southnode: "#1F1F1F",
     chiron: "#A0522D", ceres: "#7A8B3A", pallas: "#4A6FA5", juno: "#A3487A", vesta: "#B5651D", lilith: "#4B4453",
     vertex: "#6B7378", fortune: "#B07D0B",
   },

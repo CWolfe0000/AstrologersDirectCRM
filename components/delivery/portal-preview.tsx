@@ -41,8 +41,8 @@ export function PortalPreview({
         <p className="flex-1 truncate text-center text-[11.5px] text-muted">Client portal · {pr.practice}</p>
       </div>
       <div className="p-5">
-        <p className="eyebrow">New reading{clientFirstName ? ` for ${clientFirstName}` : ""}</p>
-        <h3 className="mt-1 font-serif text-[22px] leading-tight">{title || "Untitled reading"}</h3>
+        <p className="eyebrow">New Reading{clientFirstName ? ` for ${clientFirstName}` : ""}</p>
+        <h3 className="mt-1 font-serif text-[22px] leading-tight">{title || "Untitled Reading"}</h3>
         <div className="mt-3 flex items-center gap-2.5">
           <Avatar name={pr.name} size="sm" />
           <div className="text-[12.5px]">
@@ -54,7 +54,7 @@ export function PortalPreview({
         <div className="mt-4 flex items-center gap-3 rounded-lg border border-line bg-surface p-3">
           <FileKindIcon kind={kind} />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[13.5px] font-medium">{kind === "link" ? url || "External link" : fileName || "No file selected"}</p>
+            <p className="truncate text-[13.5px] font-medium">{kind === "link" ? url || "External link" : fileName || "No File Selected"}</p>
             <p className="text-[12px] text-muted">
               {KIND_LABEL[kind]}
               {sizeMB ? ` · ${sizeMB < 1 ? Math.round(sizeMB * 1024) + " KB" : sizeMB.toFixed(1) + " MB"}` : ""}
@@ -70,7 +70,7 @@ export function PortalPreview({
           )}
         </div>
         <p className="mt-3 flex items-center gap-1.5 text-[12px] text-muted">
-          {allowDownload ? <><Download className="size-3.5" /> Download available</> : <><Lock className="size-3.5" /> Streaming only — download disabled</>}
+          {allowDownload ? <><Download className="size-3.5" /> Download Available</> : <><Lock className="size-3.5" /> Streaming only — download disabled</>}
         </p>
       </div>
     </div>

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 
 /**
  * The astrologer's link in bio: their short page address, Copy, a QR code for
- * print, and where to put it. Copying ticks "Share your page" on the dashboard.
+ * print, and where to put it. Copying ticks "Share Your Page" on the dashboard.
  */
 export function LinkInBio({ slug, live = true, compact }: { slug: string; live?: boolean; compact?: boolean }) {
   const toast = useStore((s) => s.toast);

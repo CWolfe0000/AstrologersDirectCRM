@@ -87,7 +87,7 @@ export default function WorkDetail() {
       </div>
 
       <section className="mt-8">
-        <h2 className="font-serif text-[24px] text-ink">{work.kind === "journal" ? "Your journal" : "Your notes"}</h2>
+        <h2 className="font-serif text-[24px] text-ink">{work.kind === "journal" ? "Your Journal" : "Your Notes"}</h2>
         <p className="mt-1 flex items-center gap-1.5 text-[13px] text-muted">
           <Lock className="size-3.5" /> Only you and {who} can see these.
         </p>

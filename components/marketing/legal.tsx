@@ -4,7 +4,7 @@ export function LegalPage({ title, updated, sections }: { title: string; updated
     <div className="container max-w-3xl py-16 md:py-24">
       <p className="eyebrow mb-3 text-accent">Legal</p>
       <h1 className="font-serif text-[40px] leading-tight text-ink md:text-[52px]">{title}</h1>
-      <p className="mt-2 text-[13px] text-muted">Last updated {updated}</p>
+      <p className="mt-2 text-[13px] text-muted">Last Updated {updated}</p>
       <p className="mt-6 rounded-lg border border-line bg-surface px-4 py-3 text-[13.5px] text-muted">These terms cover the beta. We’ll publish updated versions before general availability and tell you about any changes.</p>
       <div className="mt-10 space-y-8">
         {sections.map((s, i) => (

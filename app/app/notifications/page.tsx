@@ -80,8 +80,8 @@ export default function NotificationsPage() {
                     <button
                       onClick={() => s.markNotification(n.id, !n.read)}
                       className="shrink-0 self-start rounded-md p-1.5 text-muted hover:bg-canvas-2 hover:text-ink"
-                      title={n.read ? "Mark as unread" : "Mark as read"}
-                      aria-label={n.read ? "Mark as unread" : "Mark as read"}
+                      title={n.read ? "Mark as Unread" : "Mark as Read"}
+                      aria-label={n.read ? "Mark as Unread" : "Mark as Read"}
                     >
                       {n.read ? <Circle className="size-4" /> : <CircleCheck className="size-4 text-accent" />}
                     </button>

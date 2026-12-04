@@ -57,7 +57,7 @@ await page.fill("#bd", "1990-05-05");
 await page.locator("#bt").fill("12:00").catch(() => {});
 await page.locator("#bp").fill("London");
 await page.getByRole("listbox", { name: "Places" }).getByRole("option").first().click();
-await page.getByRole("button", { name: /Generate natal chart/ }).click();
+await page.getByRole("button", { name: /Generate Natal Chart/ }).click();
 await page.getByRole("button", { name: /^Continue/ }).click();
 const invite = page.getByRole("checkbox", { name: /Invite Mia to the client portal/ });
 if (!(await invite.isChecked())) await invite.check();

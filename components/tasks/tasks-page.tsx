@@ -138,7 +138,7 @@ export function TasksPage() {
                           <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12px] text-muted">
                             {t.clientId && <span>{name(t.clientId)}</span>}
                             {cl > 0 && <span>{cd}/{cl} checklist</span>}
-                            {t.status === "in-progress" && <span className="text-[#4B5D73]">In progress</span>}
+                            {t.status === "in-progress" && <span className="text-[#4B5D73]">In Progress</span>}
                           </div>
                         </div>
                         <div className="flex shrink-0 flex-col items-end gap-1">
@@ -164,7 +164,7 @@ export function TasksPage() {
                 <>
                   <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
                     <button onClick={() => select(null)} className="flex items-center gap-1.5 text-[12.5px] text-muted hover:text-ink"><ArrowLeft className="size-3.5" /> Close</button>
-                    <span className="eyebrow">Task detail</span>
+                    <span className="eyebrow">Task Detail</span>
                   </div>
                   <div className="scrollbar-thin max-h-[calc(100vh-150px)] overflow-y-auto p-5">
                     <TaskDetail id={selectedId} onDeleted={() => select(null)} />

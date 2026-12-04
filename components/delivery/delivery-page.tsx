@@ -77,7 +77,7 @@ export function DeliveryPage() {
       />
 
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Ready to Send" value={readings.filter((r) => r.status === "ready").length} sub="Prepared and waiting" icon={<Inbox />} />
+        <StatCard label="Ready to Send" value={readings.filter((r) => r.status === "ready").length} sub="Prepared and Waiting" icon={<Inbox />} />
         <StatCard label="Drafts" value={readings.filter((r) => r.status === "draft").length} sub="Need a file or a final check" icon={<FileClock />} />
         <StatCard label="Delivered · 30 Days" value={delivered30} sub={`${readings.filter((r) => r.status === "delivered").length} all time`} icon={<CheckCircle2 />} />
         <StatCard label="Opened by Clients" value={`${openRate}%`} sub="Of delivered readings" icon={<Eye />} />
@@ -165,7 +165,7 @@ export function DeliveryPage() {
                   <td className="px-3 py-3"><span className="inline-flex items-center gap-2"><FileKindIcon kind={r.kind} className="size-6 rounded-md [&_svg]:size-3.5" />{KIND_LABEL[r.kind]}</span></td>
                   <td className="whitespace-nowrap px-3 py-3 text-muted">
                     <span className="inline-flex items-center gap-1.5">
-                      {r.kind === "link" ? <><Eye className="size-3.5" /> Link</> : r.allowDownload ? <><Download className="size-3.5" /> Download</> : <><Lock className="size-3.5" /> Stream only</>}
+                      {r.kind === "link" ? <><Eye className="size-3.5" /> Link</> : r.allowDownload ? <><Download className="size-3.5" /> Download</> : <><Lock className="size-3.5" /> Stream Only</>}
                       {r.expiresAt && <span>· until {fmtDate(r.expiresAt)}</span>}
                     </span>
                   </td>

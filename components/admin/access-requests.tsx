@@ -47,7 +47,7 @@ export function AccessRequests() {
           <p className="text-[12.5px] text-muted">Approving emails a single-use link to create an account. Declining sends nothing.</p>
         </div>
         <label className="flex items-center gap-2 text-[13px] text-ink-3">
-          Sign-up needs approval
+          Sign-Up Needs Approval
           <Switch
             checked={d.inviteOnly}
             disabled={d.forced}

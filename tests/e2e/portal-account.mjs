@@ -71,14 +71,14 @@ assert.equal(accent, "94 114 102", "sage accent applied");
 
 step("join link and calendar file");
 await cp.goto(BASE + "/portal/consultations");
-const join = cp.getByRole("link", { name: "Join video call" }).first();
+const join = cp.getByRole("link", { name: "Join Video Call" }).first();
 assert.equal(await join.getAttribute("href"), MEET);
 const [ics] = await Promise.all([cp.waitForEvent("download"), cp.getByRole("button", { name: "Add to Calendar" }).first().click()]);
 const icsText = await readFile(await ics.path(), "utf8");
 assert.ok(icsText.includes("BEGIN:VEVENT") && icsText.includes("SUMMARY:") && /DTSTART;TZID=/.test(icsText), "real .ics");
 
 step("request to reschedule reaches the practitioner");
-await cp.getByRole("button", { name: "Request to reschedule" }).first().click();
+await cp.getByRole("button", { name: "Request to Reschedule" }).first().click();
 await cp.getByLabel("Message (Optional)").fill("Could we do Thursday instead?");
 await cp.getByRole("button", { name: "Send Request" }).click();
 await cp.getByText("Request Sent").waitFor();

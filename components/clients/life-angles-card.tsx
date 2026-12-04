@@ -70,7 +70,7 @@ export function LifeAnglesCard({ clientId, person }: { clientId: string; person:
         ) : (
           <>
             {list.length === 0 && <p className="text-[13px] text-muted">Nothing to show.</p>}
-            <ol className="gap-x-6 md:columns-2" aria-label="Life map">
+            <ol className="gap-x-6 md:columns-2" aria-label="Life Map">
               {list.map((e) => {
                 const t = Date.parse(`${e.dates[0]}T12:00:00Z`);
                 const near = Math.abs(t - now) < YEAR;

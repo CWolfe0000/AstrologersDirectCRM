@@ -27,7 +27,7 @@ export default function AboutPage() {
 
       <section className="container grid gap-12 py-16 md:py-24 lg:grid-cols-2 lg:gap-20">
         <div>
-          <p className="eyebrow mb-3 text-accent">Our mission</p>
+          <p className="eyebrow mb-3 text-accent">Our Mission</p>
           <h2 className="font-serif text-[32px] leading-tight text-ink md:text-[40px]">Helping Astrologers Do Their Best Work, Year After Year.</h2>
         </div>
         <div className="space-y-4 text-[16px] leading-relaxed text-ink-3">
@@ -42,7 +42,7 @@ export default function AboutPage() {
       <section className="border-y border-line bg-surface">
         <div className="container grid gap-12 py-16 md:py-24 lg:grid-cols-2 lg:gap-20">
           <div>
-            <p className="eyebrow mb-3 text-accent">Why we’re building something different</p>
+            <p className="eyebrow mb-3 text-accent">Why We’re Building Something Different</p>
             <h2 className="font-serif text-[32px] leading-tight text-ink md:text-[40px]">Not More Convenient Software, but More Useful Knowledge.</h2>
           </div>
           <div className="space-y-4 text-[16px] leading-relaxed text-ink-3">
@@ -59,7 +59,7 @@ export default function AboutPage() {
       </section>
 
       <section className="container py-16 md:py-24">
-        <p className="eyebrow mb-3 text-accent">Our principles</p>
+        <p className="eyebrow mb-3 text-accent">Our Principles</p>
         <h2 className="max-w-2xl font-serif text-[32px] leading-tight text-ink md:text-[40px]">What We Believe.</h2>
         <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {PRINCIPLES.map((p) => (
@@ -75,7 +75,7 @@ export default function AboutPage() {
       <section className="border-y border-line bg-surface">
         <div className="container grid gap-12 py-16 md:py-24 lg:grid-cols-2 lg:gap-20">
           <div>
-            <p className="eyebrow mb-3 text-accent">Our vision</p>
+            <p className="eyebrow mb-3 text-accent">Our Vision</p>
             <h2 className="font-serif text-[32px] leading-tight text-ink md:text-[40px]">A More Connected Profession.</h2>
           </div>
           <div className="space-y-4 text-[16px] leading-relaxed text-ink-3">
@@ -88,7 +88,7 @@ export default function AboutPage() {
 
       <section className="container py-20 md:py-28">
         <div className="rounded-2xl bg-ink px-6 py-12 md:px-14 md:py-16">
-          <p className="eyebrow mb-3 text-[#C9B3BA]">Build it with us</p>
+          <p className="eyebrow mb-3 text-[#C9B3BA]">Build It With Us</p>
           <h2 className="max-w-2xl font-serif text-[32px] leading-tight text-white md:text-[42px]">The People Who Understand Astrology Best Are the People Who Practice It.</h2>
           <p className="mt-4 max-w-2xl text-[15.5px] text-[#CFCAD0]">We’re inviting working astrologers to use AstrologersDirect, share what they experience, and help decide what the profession needs next.</p>
           <div className="mt-8 max-w-3xl">

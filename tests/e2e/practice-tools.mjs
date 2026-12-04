@@ -62,7 +62,7 @@ await page.getByText("Imported 3 clients").waitFor();
 // Next the import offers portal invitations: not now.
 await dlg.getByText("Invite Them to Their Portal").waitFor();
 await dlg.getByRole("button", { name: "Skip for Now" }).click();
-await page.getByText("All changes saved").waitFor({ timeout: 15000 });
+await page.getByText("All Changes Saved").waitFor({ timeout: 15000 });
 s = await state();
 const kenji = s.people.find((p) => p.firstName === "Kenji");
 const ines = s.people.find((p) => p.firstName === "Ines");
@@ -103,7 +103,7 @@ await dlg.getByRole("button", { name: "Invite 1 Client" }).click();
 await dlg.getByText("Invited", { exact: true }).waitFor();
 await dlg.getByRole("button", { name: "Done" }).click();
 for (let i = 0; i < 40; i++) { const { rows } = await db.query('select 1 from outbox where "to"=$1', [`claire-${stamp}@example.com`]); if (rows.length) break; assert.ok(i < 39, "invitation emailed"); await new Promise((r) => setTimeout(r, 250)); }
-await page.getByText("All changes saved").waitFor({ timeout: 15000 });
+await page.getByText("All Changes Saved").waitFor({ timeout: 15000 });
 s = await state();
 const claire = s.people.find((p) => p.lastName === `Moreau${stamp}`);
 assert.equal(claire.birth.date, "1975-11-05");
@@ -112,11 +112,11 @@ assert.equal(claire.birth.tz, "Europe/Paris");
 assert.equal(claire.birth.place, "Lyon, F");
 const old = s.people.find((p) => p.lastName === `Ulm${stamp}`);
 assert.equal(old.birth.tz, "Europe/Berlin");
-assert.ok(s.clients.find((c) => c.id === old.id).summary.includes("Local time adjusted"), "original time kept in notes");
+assert.ok(s.clients.find((c) => c.id === old.id).summary.includes("Local Time Adjusted"), "original time kept in notes");
 
 step("calendar feed: private link with names reduced, no notes; regenerating kills the old link");
 await page.goto(BASE + "/app/settings?section=notifications");
-await page.getByRole("button", { name: /Create calendar link/ }).click();
+await page.getByRole("button", { name: /Create Calendar Link/ }).click();
 const url = (await page.locator("code").first().innerText()).trim();
 const feedPath = new URL(url).pathname;
 const res = await fetch(BASE + feedPath);
@@ -126,7 +126,7 @@ const ics = await res.text();
 assert.ok(ics.includes("BEGIN:VEVENT") && ics.includes("SUMMARY:Amelia H. — Transit Review"), "consultations listed with first name + initial");
 assert.ok(!ics.includes("Saturn now within") && !ics.includes("@example.com"), "no notes or emails in the feed");
 assert.match(ics, /DTSTART:\d{8}T\d{6}Z/);
-await page.getByRole("button", { name: /Create a new link/ }).click();
+await page.getByRole("button", { name: /Create a New Link/ }).click();
 await page.locator("code").first().waitFor();
 assert.equal((await fetch(BASE + feedPath)).status, 404, "old link stops working");
 
@@ -149,7 +149,7 @@ await sendReminders(true);
 const none = await db.query(`select count(*)::int n from outbox where "to"=$1`, [ameliaEmail]);
 assert.equal(none.rows[0].n, 0, "reminders are off until the practitioner turns them on");
 await page.getByRole("switch", { name: "Email Clients a Reminder" }).click();
-await page.getByText("All changes saved").waitFor({ timeout: 10000 });
+await page.getByText("All Changes Saved").waitFor({ timeout: 10000 });
 const r1 = await (await sendReminders(true)).json();
 assert.ok(r1.sent >= 1);
 // (The sample data may also have a session for Amelia in the next 24 hours; that one is reminded too.)

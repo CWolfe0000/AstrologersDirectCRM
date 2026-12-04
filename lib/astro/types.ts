@@ -65,6 +65,8 @@ export interface ChartSettings {
   showAspectLines: boolean;
   showHouseCusps: boolean;
   showDegrees: boolean;
+  /** The Moon's North Node: true (osculating) or mean. Default true. */
+  node?: "true" | "mean";
   /** House rulers: traditional (Mars rules Scorpio) or modern (Pluto rules Scorpio, Uranus Aquarius, Neptune Pisces). Default traditional. */
   rulership?: "traditional" | "modern";
   /** Chart wheel look: detailed (degrees, minutes, cusp positions, 1° ticks) or classic (glyphs only). Default detailed. */

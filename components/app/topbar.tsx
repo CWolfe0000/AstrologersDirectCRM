@@ -69,7 +69,7 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
             </Button>
           </DropdownTrigger>
           <DropdownContent className="w-56">
-            <DropdownLabel>Quick create</DropdownLabel>
+            <DropdownLabel>Quick Create</DropdownLabel>
             {QUICK_CREATE.map((q) => (
               <DropdownItem key={q.href} onSelect={() => router.push(q.href)}>
                 <q.icon /> {q.label}
@@ -111,7 +111,7 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
               ))}
             </div>
             <Link href="/app/notifications" className="block border-t border-line px-4 py-2.5 text-center text-[12.5px] font-medium text-accent hover:bg-canvas">
-              View all notifications
+              View All Notifications
             </Link>
           </PopoverContent>
         </Popover>

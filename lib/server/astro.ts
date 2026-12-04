@@ -36,7 +36,7 @@ function withChartPoints(bodies: Partial<Record<BodyId, { lon: number; speed: nu
 /** A full chart (houses, bodies and chart points) for a moment and place. */
 function chartAt(utc: string, lat: number, lon: number, s: ChartSettings): ChartPoints & { houseFallback: boolean } {
   const h = housesAt(utc, lat, lon, s.houseSystem, s.zodiac);
-  const bodies = withChartPoints(bodiesAt(utc, { zodiac: s.zodiac, bodies: wanted(s) }), h, s);
+  const bodies = withChartPoints(bodiesAt(utc, { zodiac: s.zodiac, node: s.node, bodies: wanted(s) }), h, s);
   return { bodies: toPoints(bodies, h.cusps, s.bodies), cusps: h.cusps, asc: h.asc, mc: h.mc, houseFallback: h.fallback };
 }
 
@@ -46,9 +46,9 @@ export function natalChart(birth: BirthData, s: ChartSettings): ChartPoints & { 
 
 /** A planet's return to its natal longitude, on or after a date, cast for the birthplace or a chosen place. */
 export async function returnChart(birth: BirthData, body: BodyId, from: string, s: ChartSettings, place?: { lat: number; lon: number }) {
-  const natal = bodiesAt(birthUtc(birth), { zodiac: s.zodiac, bodies: [body] })[body];
+  const natal = bodiesAt(birthUtc(birth), { zodiac: s.zodiac, node: s.node, bodies: [body] })[body];
   if (!natal) throw new RangeError("That body can’t be used for a return.");
-  const utc = await findReturn(swissEphemeris(s.zodiac), body, natal.lon, Date.parse(`${from}T00:00:00Z`));
+  const utc = await findReturn(swissEphemeris(s.zodiac, s.node), body, natal.lon, Date.parse(`${from}T00:00:00Z`));
   const where = place ?? birth;
   return { ...chartAt(utc, where.lat, where.lon, s), utc };
 }
@@ -66,7 +66,7 @@ export function acgChart(birth: BirthData, bodies: BodyId[]) {
 
 /** Moving bodies at a moment, placed in a reference chart's houses (transit bi-wheels). */
 export function positionsAt(utc: string, s: ChartSettings, reference?: Pick<ChartPoints, "cusps" | "asc" | "mc">): ChartPoints {
-  const bodies = bodiesAt(utc, { zodiac: s.zodiac, bodies: wanted(s).filter((b) => b !== "vertex" && b !== "fortune") });
+  const bodies = bodiesAt(utc, { zodiac: s.zodiac, node: s.node, bodies: wanted(s).filter((b) => b !== "vertex" && b !== "fortune") });
   const cusps = reference?.cusps ?? Array.from({ length: 12 }, (_, i) => i * 30);
   return { bodies: toPoints(bodies, cusps, s.bodies), cusps, asc: reference?.asc ?? 0, mc: reference?.mc ?? 0 };
 }
@@ -75,20 +75,20 @@ const natalInput = (birth: BirthData, s: ChartSettings) => ({ utc: birthUtc(birt
 
 export async function progressedChart(birth: BirthData, target: string, s: ChartSettings): Promise<ChartPoints> {
   const natal = natalChart(birth, s);
-  const p = await secondaryProgressions(natalInput(birth, s), `${target}T12:00:00Z`, swissEphemeris(s.zodiac));
+  const p = await secondaryProgressions(natalInput(birth, s), `${target}T12:00:00Z`, swissEphemeris(s.zodiac, s.node));
   const bodies = Object.fromEntries(p.points.map((x) => [x.id, { lon: x.lon, speed: x.speed }]));
   return { bodies: toPoints(bodies, natal.cusps, s.bodies), cusps: p.cusps, asc: p.asc, mc: p.mc };
 }
 
 export async function solarArcChart(birth: BirthData, target: string, s: ChartSettings): Promise<ChartPoints> {
   const natal = natalChart(birth, s);
-  const d = await solarArcDirections(natalInput(birth, s), `${target}T12:00:00Z`, swissEphemeris(s.zodiac));
+  const d = await solarArcDirections(natalInput(birth, s), `${target}T12:00:00Z`, swissEphemeris(s.zodiac, s.node));
   const bodies = Object.fromEntries(d.points.map((x) => [x.id, { lon: x.lon, speed: x.speed }]));
   return { bodies: toPoints(bodies, natal.cusps, s.bodies), cusps: d.cusps, asc: d.asc, mc: d.mc };
 }
 
 export async function solarReturnChart(birth: BirthData, year: number, s: ChartSettings, place?: { lat: number; lon: number }): Promise<ChartPoints & { utc: string }> {
-  const r = await solarReturn(natalInput(birth, s), year, swissEphemeris(s.zodiac), { place });
+  const r = await solarReturn(natalInput(birth, s), year, swissEphemeris(s.zodiac, s.node), { place });
   const bodies = Object.fromEntries(r.points.map((x) => [x.id, { lon: x.lon, speed: x.speed }]));
   return { bodies: toPoints(bodies, r.cusps, s.bodies), cusps: r.cusps, asc: r.asc, mc: r.mc, utc: r.utc };
 }
@@ -97,7 +97,7 @@ export async function solarReturnChart(birth: BirthData, year: number, s: ChartS
  * Horary: the seven traditional planets' motion from a moment, every 6 hours
  * for 30 days then daily to 400 days, for perfection, stations and timing.
  */
-export function motionFrom(utc: string, s: Pick<ChartSettings, "zodiac">) {
+export function motionFrom(utc: string, s: Pick<ChartSettings, "zodiac" | "node">) {
   const start = Date.parse(utc);
   const ids: BodyId[] = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn"];
   const t: number[] = [];
@@ -105,7 +105,7 @@ export function motionFrom(utc: string, s: Pick<ChartSettings, "zodiac">) {
   const speed = Object.fromEntries(ids.map((id) => [id, [] as number[]])) as Record<string, number[]>;
   const H = 3_600_000;
   for (let ms = 0; ms <= 400 * 24 * H; ms += ms < 30 * 24 * H ? 6 * H : 24 * H) {
-    const b = bodiesAt(new Date(start + ms).toISOString(), { zodiac: s.zodiac, bodies: ids });
+    const b = bodiesAt(new Date(start + ms).toISOString(), { zodiac: s.zodiac, node: s.node, bodies: ids });
     t.push(start + ms);
     for (const id of ids) {
       lon[id]!.push(Math.round(b[id]!.lon * 1e4) / 1e4);
@@ -121,11 +121,11 @@ export function motionFrom(utc: string, s: Pick<ChartSettings, "zodiac">) {
  * `years` of life. A progressed station is a turning point that lasts years
  * for the slow planets.
  */
-export function progressedStations(birth: BirthData, s: Pick<ChartSettings, "zodiac">, years = 100) {
+export function progressedStations(birth: BirthData, s: Pick<ChartSettings, "zodiac" | "node">, years = 100) {
   const PLANETS: BodyId[] = ["mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto", "chiron"];
   const DAY = 86_400_000, YEAR = 365.2422 * DAY;
   const born = Date.parse(birthUtc(birth));
-  const at = (days: number) => bodiesAt(new Date(born + days * DAY).toISOString(), { zodiac: s.zodiac, bodies: PLANETS });
+  const at = (days: number) => bodiesAt(new Date(born + days * DAY).toISOString(), { zodiac: s.zodiac, node: s.node, bodies: PLANETS });
   const out: { body: BodyId; turns: "retrograde" | "direct"; date: string; lon: number }[] = [];
   let prev = at(0);
   for (let d = 0.5; d <= years; d += 0.5) {
@@ -168,7 +168,7 @@ export type LifeEvent = {
  * Moon reach an angle every few years, so they're left out to keep the list
  * to the rarer turning points.
  */
-export function lifeAngleEvents(birth: BirthData, s: Pick<ChartSettings, "zodiac" | "houseSystem">, years = 100): LifeEvent[] {
+export function lifeAngleEvents(birth: BirthData, s: Pick<ChartSettings, "zodiac" | "houseSystem" | "node">, years = 100): LifeEvent[] {
   const DAY = 86_400_000, YEAR = 365.2422 * DAY;
   const PLANETS: BodyId[] = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"];
   const SLOW: BodyId[] = ["saturn", "uranus", "neptune", "pluto"];
@@ -177,7 +177,7 @@ export function lifeAngleEvents(birth: BirthData, s: Pick<ChartSettings, "zodiac
   const h = housesAt(utc, birth.lat, birth.lon, s.houseSystem as HouseSystem, s.zodiac);
   const angles = [["Ascendant", h.asc], ["Descendant", (h.asc + 180) % 360], ["Midheaven", h.mc], ["IC", (h.mc + 180) % 360]] as const;
   const n180 = (x: number) => ((((x + 180) % 360) + 360) % 360) - 180;
-  const sky = (t: number, bodies: BodyId[]) => bodiesAt(new Date(t).toISOString(), { zodiac: s.zodiac, bodies });
+  const sky = (t: number, bodies: BodyId[]) => bodiesAt(new Date(t).toISOString(), { zodiac: s.zodiac, node: s.node, bodies });
   const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
   const out: LifeEvent[] = [];
 

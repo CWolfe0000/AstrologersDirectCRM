@@ -44,7 +44,7 @@ export function ReadingDetail({ id, onClose }: { id: string; onClose: () => void
   const steps = [
     { label: "Prepared", at: r.createdAt, done: true },
     { label: "Delivered to Portal", at: r.deliveredAt, done: r.status === "delivered" },
-    { label: r.notification === "failed" ? "Notification failed" : "Client notified", at: r.deliveredAt, done: r.notification === "sent" || r.notification === "opened", failed: r.notification === "failed" },
+    { label: r.notification === "failed" ? "Notification Failed" : "Client Notified", at: r.deliveredAt, done: r.notification === "sent" || r.notification === "opened", failed: r.notification === "failed" },
     { label: "Opened by Client", at: r.openedAt, done: r.notification === "opened" },
   ];
 
@@ -63,7 +63,7 @@ export function ReadingDetail({ id, onClose }: { id: string; onClose: () => void
 
       {r.status === "failed" && (
         <div className="rounded-lg border border-danger/25 bg-danger-50 p-3.5 text-[13px] text-danger">
-          <p className="flex items-center gap-2 font-medium"><AlertTriangle className="size-4" /> Delivery failed</p>
+          <p className="flex items-center gap-2 font-medium"><AlertTriangle className="size-4" /> Delivery Failed</p>
           <p className="mt-1 text-danger">{r.failureReason ?? "The upload did not complete."}</p>
           <Button size="sm" variant="danger" className="mt-3" onClick={retry} disabled={retrying}>
             {retrying ? <Loader2 className="animate-spin" /> : <RotateCcw />} {retrying ? "Retrying…" : "Retry Delivery"}
@@ -101,15 +101,15 @@ export function ReadingDetail({ id, onClose }: { id: string; onClose: () => void
         <SectionTitle>Access</SectionTitle>
         <label className="flex items-center justify-between gap-4 rounded-lg border border-line p-3">
           <span>
-            <span className="block text-[13.5px]">Allow download</span>
-            <span className="block text-[12px] text-muted">{r.expiresAt ? `Access expires ${fmtDate(r.expiresAt)}` : "No expiry"}</span>
+            <span className="block text-[13.5px]">Allow Download</span>
+            <span className="block text-[12px] text-muted">{r.expiresAt ? `Access expires ${fmtDate(r.expiresAt)}` : "No Expiry"}</span>
           </span>
-          <Switch checked={r.allowDownload} disabled={r.kind === "link"} onCheckedChange={(v) => { update(r.id, { allowDownload: v }); toast(v ? "Download enabled" : "Download disabled", r.title); }} />
+          <Switch checked={r.allowDownload} disabled={r.kind === "link"} onCheckedChange={(v) => { update(r.id, { allowDownload: v }); toast(v ? "Download Enabled" : "Download Disabled", r.title); }} />
         </label>
       </div>
 
       <div>
-        <SectionTitle>Delivery timeline</SectionTitle>
+        <SectionTitle>Delivery Timeline</SectionTitle>
         <ol className="space-y-3">
           {steps.map((s) => (
             <li key={s.label} className="flex items-start gap-3">
@@ -124,7 +124,7 @@ export function ReadingDetail({ id, onClose }: { id: string; onClose: () => void
       </div>
 
       <div>
-        <SectionTitle>Client view</SectionTitle>
+        <SectionTitle>Client View</SectionTitle>
         <PortalPreview title={r.title} kind={r.kind} message={r.message} fileName={r.fileName} sizeMB={r.sizeMB} url={r.url} allowDownload={r.allowDownload} durationSec={r.durationSec} clientFirstName={person?.firstName} />
       </div>
 

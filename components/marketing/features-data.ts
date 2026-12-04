@@ -157,7 +157,7 @@ export const FEATURES: Feature[] = [
       "Record audio, your webcam or your screen as you walk through the chart, right in the browser. Then save it to the client’s record, or deliver it.",
     ],
     points: ["Audio, webcam, screen, or screen and webcam", "Navigate the chart while you record", "Review, rename, save or deliver"],
-    detail: ["Choose your microphone and camera", "Live microphone level", "Planned: transcription and captions"],
+    detail: ["Choose Your Microphone and Camera", "Live Microphone Level", "Planned: transcription and captions"],
   },
   {
     id: "delivery",
@@ -169,7 +169,7 @@ export const FEATURES: Feature[] = [
       "Deliver written reports, audio, video or links through a private, professional experience. Add a personal message, decide whether it can be downloaded, and set when access ends.",
     ],
     close: "Give clients one reliable place to return to the work you’ve shared.",
-    points: ["PDF, audio, video or a link", "Personal message, download permission and expiry", "Client notified by email"],
+    points: ["PDF, audio, video or a link", "Personal message, download permission and expiry", "Client Notified by Email"],
     detail: ["Draft, ready and delivered queues", "See when a reading has been opened", "Files stored privately and served only to that client"],
   },
   {
@@ -183,7 +183,7 @@ export const FEATURES: Feature[] = [
     ],
     close: "Your professional notes stay private. Their materials stay easy to find.",
     points: ["Your practice’s name and color on every page", "Messaging between you and your client", "Charts you choose to share, and a Book a Session button", "Your private notes never appear"],
-    detail: ["Audio, video and documents play in the browser", "Intake forms and between-session work in one place", "Free for your clients"],
+    detail: ["Audio, video and documents play in the browser", "Intake forms and between-session work in one place", "Free for Your Clients"],
     shot: "/screenshots/portal.png",
   },
 ];

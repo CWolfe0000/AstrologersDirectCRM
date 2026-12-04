@@ -133,7 +133,7 @@ export function OverviewTab({ client, person, onTab }: { client: Client; person:
                 <ConsultationLine k={next} />
                 {next.prepNotes && (
                   <div className="mt-3 rounded-lg bg-canvas/80 p-3">
-                    <p className="eyebrow mb-1">Preparation notes</p>
+                    <p className="eyebrow mb-1">Preparation Notes</p>
                     <p className="line-clamp-4 text-[12.5px] text-ink-3">{next.prepNotes}</p>
                   </div>
                 )}
@@ -154,7 +154,7 @@ export function OverviewTab({ client, person, onTab }: { client: Client; person:
             <CardHeader title="Natal Chart" icon={<CircleDot />} action={<EngineNotice compact />} />
             <Link href={`/app/charts/${natal.id}`} className="block p-5 hover:bg-canvas/50">
               <ChartThumb chart={natal} className="mx-auto max-w-[240px]" />
-              <p className="mt-3 text-center text-[12.5px] font-medium text-accent">Open in chart workspace →</p>
+              <p className="mt-3 text-center text-[12.5px] font-medium text-accent">Open in Chart Workspace →</p>
             </Link>
           </Card>
         )}
@@ -186,7 +186,7 @@ const CHART_GROUPS: { title: string; types: ChartRecord["type"][]; desc: string 
   { title: "Natal", types: ["natal"], desc: "Birth charts for the client and associated people" },
   { title: "Transits & Timing", types: ["transits", "progressions", "solar-arc", "solar-return", "lunar-return", "planetary-return"], desc: "Saved timing charts and returns" },
   { title: "Synastry", types: ["synastry"], desc: "Relationship comparison bi-wheels" },
-  { title: "Composite & Davison", types: ["composite", "davison"], desc: "Relationship charts" },
+  { title: "Composite & Davison", types: ["composite", "davison"], desc: "Relationship Charts" },
   { title: "Horary", types: ["horary"], desc: "Charts for the moment a question was asked" },
   { title: "Elections", types: ["election"], desc: "Chosen times to begin something" },
   { title: "Astrocartography", types: ["astrocartography"], desc: "Planetary lines on the world map" },
@@ -299,14 +299,14 @@ export function PeopleTab({ client }: { client: Client }) {
                   </div>
                 </div>
                 <div className="border-t border-line px-5 py-3">
-                  <p className="eyebrow mb-2">Linked charts</p>
+                  <p className="eyebrow mb-2">Linked Charts</p>
                   <div className="flex flex-wrap gap-2">
                     {linked.map((c) => (
                       <Link key={c.id} href={`/app/charts/${c.id}`} className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1 text-[12.5px] hover:border-line-strong">
                         <ChartTypeBadge type={c.type} className="px-1.5 py-0" /> {c.title.split("—").slice(-1)[0]?.trim()}
                       </Link>
                     ))}
-                    {linked.length === 0 && <span className="text-[12.5px] text-muted">None yet</span>}
+                    {linked.length === 0 && <span className="text-[12.5px] text-muted">None Yet</span>}
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2 border-t border-line bg-canvas/50 px-5 py-3">
@@ -373,7 +373,7 @@ export function ConsultationsTab({ client }: { client: Client }) {
                     </div>
                     {tasks.length > 0 && (
                       <div className="mt-3 border-t border-line pt-3">
-                        <p className="eyebrow mb-1.5">Follow-up tasks</p>
+                        <p className="eyebrow mb-1.5">Follow-Up Tasks</p>
                         {tasks.map((t) => (
                           <Link key={t.id} href={`/app/tasks?id=${t.id}`} className="flex items-center gap-2 py-0.5 text-[12.5px] hover:text-accent">
                             <ListChecks className="size-3.5 text-muted" /> <span className={cn(t.status === "done" && "text-muted line-through")}>{t.title}</span>
@@ -514,8 +514,8 @@ export function ReadingsTab({ client }: { client: Client }) {
                   </div>
                   <div className="flex shrink-0 flex-wrap items-center gap-2 pl-12 sm:pl-0">
                     <StatusBadge status={r.status} />
-                    {r.status === "delivered" && <StatusBadge status={r.notification} label={r.notification === "opened" ? "Opened by client" : undefined} />}
-                    {!r.allowDownload && r.status === "delivered" && <Badge tone="outline"><Lock className="size-3" /> Stream only</Badge>}
+                    {r.status === "delivered" && <StatusBadge status={r.notification} label={r.notification === "opened" ? "Opened by Client" : undefined} />}
+                    {!r.allowDownload && r.status === "delivered" && <Badge tone="outline"><Lock className="size-3" /> Stream Only</Badge>}
                   </div>
                 </Link>
               </li>

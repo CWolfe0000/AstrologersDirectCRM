@@ -52,7 +52,7 @@ export function ChartActionsMenu({ chart, svg, inWorkspace, view }: { chart: Cha
         <DropdownItem
           onSelect={() => {
             updateChart(chart.id, { favorite: !chart.favorite });
-            toast(chart.favorite ? "Removed from favorites" : "Added to favorites", chart.title);
+            toast(chart.favorite ? "Removed From Favorites" : "Added to Favorites", chart.title);
           }}
         >
           <Star /> {chart.favorite ? "Remove from Favorites" : "Add to Favorites"}
@@ -81,7 +81,7 @@ export function ChartActionsMenu({ chart, svg, inWorkspace, view }: { chart: Cha
         <DropdownItem onSelect={() => (downloadSvg(getSvg(), chart.title) ? toast("Chart Exported", "SVG downloaded.", "success") : toast("Export Unavailable", undefined, "error"))}>
           <Download /> Export as SVG
         </DropdownItem>
-        <DropdownItem onSelect={() => downloadPng(getSvg(), chart.title).then((ok) => toast(ok ? "Chart exported" : "Export failed", ok ? "PNG downloaded." : undefined, ok ? "success" : "error"))}>
+        <DropdownItem onSelect={() => downloadPng(getSvg(), chart.title).then((ok) => toast(ok ? "Chart Exported" : "Export Failed", ok ? "PNG downloaded." : undefined, ok ? "success" : "error"))}>
           <Download /> Export as PNG
         </DropdownItem>
         {chart.type === "natal" && (

@@ -66,7 +66,7 @@ export function RichEditor({
       <div className="flex items-center gap-0.5 border-b border-line px-1.5 py-1">
         {tool("Bold", <Bold />, () => exec("bold"))}
         {tool("Italic", <Italic />, () => exec("italic"))}
-        {tool("Bulleted list", <List />, () => exec("insertUnorderedList"))}
+        {tool("Bulleted List", <List />, () => exec("insertUnorderedList"))}
         {tool("Heading", <Heading2 />, () => exec("formatBlock", "<h4>"))}
         <span className="mx-1 h-4 w-px bg-line" />
         {tool("Undo", <Undo2 />, () => exec("undo"))}

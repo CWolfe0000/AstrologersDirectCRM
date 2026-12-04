@@ -230,15 +230,15 @@ function contact(moving: number, fixed: number, orbMax: number) {
  * rectification: the astrologer judges the rising sign from appearance and
  * manner, which narrows the search to roughly the two hours it rises.
  */
-export function risingSpans(birth: BirthData, s: Pick<ChartSettings, "zodiac" | "houseSystem">) {
+export function risingSpans(birth: BirthData, s: Pick<ChartSettings, "zodiac" | "houseSystem" | "node">) {
   const utcOf = (min: number) => zonedToUtc(`${birth.date}T${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}:00`, birth.tz || "UTC").toISOString();
   return spansOf((min) => Math.floor(housesAt(utcOf(min), birth.lat, birth.lon, s.houseSystem as HouseSystem, s.zodiac).asc / 30));
 }
 
 /** The Moon's sign through the birth date: one span, or two when it changes sign that day. */
-export function moonSpans(birth: BirthData, s: Pick<ChartSettings, "zodiac">) {
+export function moonSpans(birth: BirthData, s: Pick<ChartSettings, "zodiac" | "node">) {
   const utcOf = (min: number) => zonedToUtc(`${birth.date}T${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}:00`, birth.tz || "UTC").toISOString();
-  return spansOf((min) => Math.floor(bodiesAt(utcOf(min), { zodiac: s.zodiac, bodies: ["moon"] }).moon!.lon / 30));
+  return spansOf((min) => Math.floor(bodiesAt(utcOf(min), { zodiac: s.zodiac, node: s.node, bodies: ["moon"] }).moon!.lon / 30));
 }
 
 /** Spans of the day (local minutes) over which signAt stays the same, found every 2 minutes and refined to the minute. */
@@ -356,7 +356,7 @@ function eclipseBefore(date: string, zodiac: ChartSettings["zodiac"]) {
  * (dwadasamsa, the 2½° twelfth-part of its sign) and the natal planets it
  * aspects within 1°. Tebbs starts every search with this table.
  */
-export function moonTable(birth: BirthData, s: Pick<ChartSettings, "zodiac">) {
+export function moonTable(birth: BirthData, s: Pick<ChartSettings, "zodiac" | "node">) {
   const SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
   const ALL = [
     { name: "conjunction", angle: 0 }, { name: "sextile", angle: 60 }, { name: "square", angle: 90 },
@@ -366,7 +366,7 @@ export function moonTable(birth: BirthData, s: Pick<ChartSettings, "zodiac">) {
   for (let h = 0; h < 24; h++) {
     const time = `${String(h).padStart(2, "0")}:00`;
     const utc = zonedToUtc(`${birth.date}T${time}:00`, birth.tz || "UTC").toISOString();
-    const p = bodiesAt(utc, { zodiac: s.zodiac, bodies: NATAL });
+    const p = bodiesAt(utc, { zodiac: s.zodiac, node: s.node, bodies: NATAL });
     const moon = p.moon!.lon;
     const sign = Math.floor(moon / 30);
     const dwad = (sign + Math.floor((moon % 30) / 2.5)) % 12;
@@ -409,7 +409,7 @@ export function appearance(cusps: number[], natal: Partial<Record<BodyId, { lon:
   return { ascSign, deg, near, intercepted, inFirst, above, ruler: { body: r, lon: natal[r]!.lon } };
 }
 
-export function rectify(birth: BirthData, events: RectifyEvent[], from: string, to: string, stepMin: number, s: Pick<ChartSettings, "zodiac" | "houseSystem">, ascSigns?: number[], moonSigns?: number[], circumstances: Circumstance[] = []) {
+export function rectify(birth: BirthData, events: RectifyEvent[], from: string, to: string, stepMin: number, s: Pick<ChartSettings, "zodiac" | "houseSystem" | "node">, ascSigns?: number[], moonSigns?: number[], circumstances: Circumstance[] = []) {
   const [fh, fm] = from.split(":").map(Number), [th, tm] = to.split(":").map(Number);
   const start = fh! * 60 + fm!, end = th! * 60 + tm!;
   // The same for every candidate: each slow planet across its window around each event, and the eclipse before it.
@@ -419,7 +419,7 @@ export function rectify(birth: BirthData, events: RectifyEvent[], from: string, 
   // Aspect hooks from the middle of the window: the planets barely move in a day (the Moon is left out).
   const midMin = Math.round((start + end) / 2);
   const midUtc = zonedToUtc(`${birth.date}T${String(Math.floor(midMin / 60)).padStart(2, "0")}:${String(midMin % 60).padStart(2, "0")}:00`, birth.tz || "UTC").toISOString();
-  const midLons = Object.fromEntries(Object.entries(bodiesAt(midUtc, { zodiac: s.zodiac, bodies: NATAL })).map(([k, v]) => [k, v!.lon])) as Partial<Record<BodyId, number>>;
+  const midLons = Object.fromEntries(Object.entries(bodiesAt(midUtc, { zodiac: s.zodiac, node: s.node, bodies: NATAL })).map(([k, v]) => [k, v!.lon])) as Partial<Record<BodyId, number>>;
   const hooks = aspectHooks(midLons);
   const hookF = hookFactors(midLons);
 
@@ -430,7 +430,7 @@ export function rectify(birth: BirthData, events: RectifyEvent[], from: string, 
     const h = housesAt(utc, birth.lat, birth.lon, s.houseSystem as HouseSystem, s.zodiac);
     // Only times when the chosen rising sign(s) rise.
     if (ascSigns?.length && !ascSigns.includes(Math.floor(h.asc / 30))) continue;
-    const natal = bodiesAt(utc, { zodiac: s.zodiac, bodies: NATAL });
+    const natal = bodiesAt(utc, { zodiac: s.zodiac, node: s.node, bodies: NATAL });
     // Only times when the Moon is in the chosen sign(s).
     if (moonSigns?.length && !moonSigns.includes(Math.floor(natal.moon!.lon / 30))) continue;
     const eps = obliquityAt(utc);
@@ -482,7 +482,7 @@ export function rectify(birth: BirthData, events: RectifyEvent[], from: string, 
         if (m) add("eclipse", `Solar Eclipse of ${ecl.date}`, "Moon", { name: m.aspect.name, w: m.aspect.w }, m.orb, null);
       }
       // Secondary progressions: one day after birth for each year of life.
-      const prog = bodiesAt(new Date(Date.parse(utc) + (ageMs / YEAR) * DAY).toISOString(), { zodiac: s.zodiac, bodies: ["sun", "moon"] });
+      const prog = bodiesAt(new Date(Date.parse(utc) + (ageMs / YEAR) * DAY).toISOString(), { zodiac: s.zodiac, node: s.node, bodies: ["sun", "moon"] });
       const arc = ((prog.sun!.lon - natal.sun!.lon) % 360 + 360) % 360;
       toAngles("prog-moon", "Progressed Moon", prog.moon!.lon);
       // Solar-arc planets to the angles; solar-arc and progressed angles to the planets.
@@ -562,7 +562,7 @@ export function rectify(birth: BirthData, events: RectifyEvent[], from: string, 
     if (top.some((t) => Math.abs(m(t.time) - m(c.time)) < 6)) continue;
     top.push(c);
   }
-  const looks = top.map((c) => appearance(housesAt(c.utc, birth.lat, birth.lon, s.houseSystem as HouseSystem, s.zodiac).cusps, bodiesAt(c.utc, { zodiac: s.zodiac, bodies: NATAL })));
+  const looks = top.map((c) => appearance(housesAt(c.utc, birth.lat, birth.lon, s.houseSystem as HouseSystem, s.zodiac).cusps, bodiesAt(c.utc, { zodiac: s.zodiac, node: s.node, bodies: NATAL })));
   // Times about 6 or 12 hours apart that put the same degrees on different angles (Tebbs): the angles are
   // probably right, but which is the Midheaven and which the Ascendant still needs testing.
   const mm = (x: string) => Number(x.slice(0, 2)) * 60 + Number(x.slice(3));

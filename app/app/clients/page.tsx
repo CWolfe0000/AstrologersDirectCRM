@@ -67,11 +67,11 @@ export default function ClientsPage() {
 
   const toggleArchive = (id: string, archived: boolean) => {
     s.updateClient(id, { status: archived ? "active" : "archived" });
-    s.toast(archived ? "Client restored" : "Client archived", archived ? "The client is back in your active directory." : "Their records are kept and can be restored at any time.", "success");
+    s.toast(archived ? "Client Restored" : "Client Archived", archived ? "The client is back in your active directory." : "Their records are kept and can be restored at any time.", "success");
   };
 
   const exportCsv = () => {
-    const head = ["First name", "Last name", "Email", "Phone", "Status", "Birth date", "Birth time", "Time accuracy", "Birth place", "Tags", "Client since"];
+    const head = ["First name", "Last name", "Email", "Phone", "Status", "Birth date", "Birth time", "Time Accuracy", "Birth place", "Tags", "Client Since"];
     const lines = rows.map(({ c, p }) =>
       [p?.firstName, p?.lastName, c.email, c.phone ?? "", c.status, p?.birth.date, p?.birth.time, p?.birth.timeAccuracy, p?.birth.place, c.tags.join("; "), c.createdAt]
         .map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`)
@@ -252,7 +252,7 @@ export default function ClientsPage() {
                           <p className="max-w-[180px] truncate text-muted">{next.type}</p>
                         </>
                       ) : (
-                        <span className="text-muted">None scheduled</span>
+                        <span className="text-muted">None Scheduled</span>
                       )}
                     </td>
                     <td className="px-3 py-3">
@@ -301,7 +301,7 @@ export default function ClientsPage() {
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-3 border-t border-line pt-3 text-[12px]">
                   <div>
-                    <p className="text-muted">Last consultation</p>
+                    <p className="text-muted">Last Consultation</p>
                     <p>{last ? fmtDate(last.start) : "—"}</p>
                   </div>
                   <div>

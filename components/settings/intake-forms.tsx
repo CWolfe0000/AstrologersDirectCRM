@@ -112,7 +112,8 @@ export function IntakeFormsSection() {
   );
 }
 
-function FormEditor({ form, isNew, onSave, onCancel }: { form: IntakeForm; isNew: boolean; onSave: (f: IntakeForm) => void; onCancel: () => void }) {
+/** The form editor. `embedded` is the setup walkthrough, where it opens under the service it belongs to. */
+export function FormEditor({ form, isNew, onSave, onCancel, embedded = false }: { form: IntakeForm; isNew: boolean; onSave: (f: IntakeForm) => void; onCancel: () => void; embedded?: boolean }) {
   const [f, setF] = React.useState(form);
   const [preview, setPreview] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -138,9 +139,9 @@ function FormEditor({ form, isNew, onSave, onCancel }: { form: IntakeForm; isNew
   return (
     <Card>
       <CardHeader
-        title={isNew ? "New Intake Form" : "Edit Intake Form"}
-        description="Changes apply to forms you send from now on. Forms already sent keep the questions they were sent with."
-        action={<Button size="sm" variant="ghost" onClick={onCancel}><ArrowLeft /> All Forms</Button>}
+        title={embedded ? "Edit the Questions" : isNew ? "New Intake Form" : "Edit Intake Form"}
+        description={embedded ? "Reword, reorder, remove or add anything. You can change it again later in Settings › Intake Forms." : "Changes apply to forms you send from now on. Forms already sent keep the questions they were sent with."}
+        action={embedded ? undefined : <Button size="sm" variant="ghost" onClick={onCancel}><ArrowLeft /> All Forms</Button>}
       />
       <CardBody className="space-y-5">
         <div className="grid gap-4">
@@ -190,7 +191,7 @@ function FormEditor({ form, isNew, onSave, onCancel }: { form: IntakeForm; isNew
         <div className="flex flex-wrap justify-end gap-2 border-t border-line pt-4">
           <Button variant="ghost" onClick={onCancel}>Cancel</Button>
           <Button variant="secondary" onClick={() => setPreview(true)}><Eye /> Preview</Button>
-          <Button onClick={submit}>Save Form</Button>
+          <Button onClick={submit}>{embedded ? "Save Questions" : "Save Form"}</Button>
         </div>
       </CardBody>
       <Dialog open={preview} onOpenChange={setPreview}>

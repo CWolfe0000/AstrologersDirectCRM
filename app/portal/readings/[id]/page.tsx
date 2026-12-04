@@ -94,13 +94,13 @@ export default function ReadingDetail() {
         {r.fileKey && r.kind === "audio" && (
           <div className="rounded-2xl border border-line bg-surface p-5">
             <audio controls preload="metadata" className="w-full" src={mediaUrl("readings", r.id)}>
-              Your browser can’t play this recording. <a href={mediaUrl("readings", r.id)}>Open it directly</a>.
+              Your browser can’t play this recording. <a href={mediaUrl("readings", r.id)}>Open It Directly</a>.
             </audio>
           </div>
         )}
         {r.fileKey && r.kind === "video" && (
           <video controls preload="metadata" playsInline className="aspect-video w-full rounded-2xl bg-ink" src={mediaUrl("readings", r.id)}>
-            Your browser can’t play this video. <a href={mediaUrl("readings", r.id)}>Open it directly</a>.
+            Your browser can’t play this video. <a href={mediaUrl("readings", r.id)}>Open It Directly</a>.
           </video>
         )}
         {r.fileKey && r.kind === "pdf" && (
@@ -119,7 +119,7 @@ export default function ReadingDetail() {
           </a>
         )}
         {!r.fileKey && r.kind === "audio" && <AudioPlayer duration={r.durationSec ?? 1800} title={r.title} />}
-        {!r.fileKey && r.kind === "video" && <VideoPlayer duration={r.durationSec ?? 1800} title={r.title} poster="Chart walkthrough" />}
+        {!r.fileKey && r.kind === "video" && <VideoPlayer duration={r.durationSec ?? 1800} title={r.title} poster="Chart Walkthrough" />}
         {!r.fileKey && (r.kind === "pdf" || r.kind === "document") && (
           <>
             <div className="mb-3 flex items-center justify-between">
@@ -133,7 +133,7 @@ export default function ReadingDetail() {
           <a href={r.url} target="_blank" rel="noreferrer" className="group flex items-center gap-4 rounded-2xl border border-line bg-surface p-5 hover:border-line-strong">
             <FileKindIcon kind="link" className="size-12" />
             <div className="min-w-0 flex-1">
-              <p className="font-medium text-ink group-hover:text-accent">Open shared reading</p>
+              <p className="font-medium text-ink group-hover:text-accent">Open Shared Reading</p>
               <p className="truncate text-[13px] text-muted">{r.url}</p>
             </div>
             <ExternalLink className="size-5 text-muted" />

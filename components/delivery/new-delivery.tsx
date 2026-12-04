@@ -16,7 +16,7 @@ import { cn, DATA_MODE, daysFromToday, fmtDate } from "@/lib/utils";
 import { uploadFile, type UploadResult } from "@/lib/upload";
 import { PortalPreview } from "./portal-preview";
 
-const STEPS = ["Recipient", "Content", "Message & access", "Preview & send"];
+const STEPS = ["Recipient", "Content", "Message & Access", "Preview & Send"];
 
 function kindFromFile(f: File): ReadingKind {
   const n = f.name.toLowerCase();
@@ -207,7 +207,7 @@ export function NewDeliveryDialog({
             <>
               <Button variant="secondary" onClick={() => { onOpenChange(false); onDone?.(done); }}>View Delivery</Button>
               {done.status === "delivered" && (DATA_MODE === "demo" ? done.clientId === "c1" : true) && (
-                <ButtonLink href={DATA_MODE === "demo" ? `/portal/readings/${done.id}` : `/portal/readings/${done.id}?as=${done.clientId}`}><ExternalLink /> {DATA_MODE === "demo" ? "Open in client portal" : "Preview in their portal"}</ButtonLink>
+                <ButtonLink href={DATA_MODE === "demo" ? `/portal/readings/${done.id}` : `/portal/readings/${done.id}?as=${done.clientId}`}><ExternalLink /> {DATA_MODE === "demo" ? "Open in Client Portal" : "Preview in Their Portal"}</ButtonLink>
               )}
             </>
           ) : (
@@ -320,8 +320,8 @@ export function NewDeliveryDialog({
                   value={mode}
                   onChange={setMode}
                   options={[
-                    { value: "upload", label: <><UploadCloud /> Upload a file</> },
-                    { value: "link", label: <><Link2 /> External link</> },
+                    { value: "upload", label: <><UploadCloud /> Upload a File</> },
+                    { value: "link", label: <><Link2 /> External Link</> },
                   ]}
                 />
                 {mode === "upload" ? (
@@ -383,7 +383,7 @@ export function NewDeliveryDialog({
                   <p className="text-[13px] font-medium">Client Access</p>
                   <label className="flex items-start justify-between gap-4 rounded-lg border border-line p-3">
                     <span>
-                      <span className="block text-[13.5px]">Allow download</span>
+                      <span className="block text-[13.5px]">Allow Download</span>
                       <span className="block text-[12px] text-muted">{kind === "link" ? "Not applicable for links." : "Otherwise the client can view or stream only."}</span>
                     </span>
                     <Switch checked={kind !== "link" && allowDownload} disabled={kind === "link"} onCheckedChange={setAllowDownload} />
@@ -398,8 +398,8 @@ export function NewDeliveryDialog({
                   </Field>
                   <label className="flex items-start justify-between gap-4 rounded-lg border border-line p-3">
                     <span>
-                      <span className="block text-[13.5px]">Email notification</span>
-                      <span className="block text-[12px] text-muted">Also email {person?.firstName ?? "the client"} that a reading is ready. An in-portal notification is always sent.</span>
+                      <span className="block text-[13.5px]">Email Notification</span>
+                      <span className="block text-[12px] text-muted">Also Email {person?.firstName ?? "the client"} that a reading is ready. An in-portal notification is always sent.</span>
                     </span>
                     <Switch checked={notifyEmail} onCheckedChange={setNotifyEmail} />
                   </label>
@@ -418,7 +418,7 @@ export function NewDeliveryDialog({
                     ["Type", KIND_LABEL[kind]],
                     ["Download", kind === "link" ? "—" : allowDownload ? "Allowed" : "Disabled"],
                     ["Expires", expiry === "never" ? "Never" : fmtDate(expiresAt!)],
-                    ["Notify", notifyEmail ? "Portal + email" : "Portal only"],
+                    ["Notify", notifyEmail ? "Portal + Email" : "Portal Only"],
                   ].map(([k, v]) => (
                     <div key={k} className="flex justify-between gap-4 border-b border-line pb-2">
                       <span className="text-muted">{k}</span>

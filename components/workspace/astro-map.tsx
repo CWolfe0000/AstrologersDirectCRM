@@ -74,7 +74,7 @@ export function AstroMap({ birth, settings, compact }: { birth: BirthData; setti
     engine
       .acg(birth, settings)
       .then((d) => !cancelled && setLines(acgLines(d)))
-      .catch((e: Error) => !cancelled && setError(e.message || "Calculation failed"));
+      .catch((e: Error) => !cancelled && setError(e.message || "Calculation Failed"));
     landPath().then((d) => !cancelled && setLand(d));
     return () => {
       cancelled = true;

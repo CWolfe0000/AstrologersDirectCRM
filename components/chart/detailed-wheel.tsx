@@ -1,10 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { ASPECTS, BODIES, SIGNS, degInSign, norm, type Aspect, type BodyId, type BodyPosition } from "@/lib/astro";
+import { ASPECTS, BODIES, SIGNS, degInSign, norm, wholeMinutes, type Aspect, type BodyId, type BodyPosition } from "@/lib/astro";
 import { cn } from "@/lib/utils";
 import type { ChartWheelProps } from "./chart-wheel";
 import { resolvePalette, type Resolved } from "./wheel-palette";
+import { spreadInHouses } from "./spread";
 
 const C = 300;
 const SANS = "Inter Variable, Inter, sans-serif";
@@ -27,9 +28,7 @@ function spread(items: { key: string; lon: number }[], minSep: number) {
   return Object.fromEntries(sorted.map((s) => [s.key, norm(s.pos)])) as Record<string, number>;
 }
 const dm = (lon: number) => {
-  const d = degInSign(lon);
-  let deg = Math.floor(d), min = Math.round((d - deg) * 60);
-  if (min === 60) { deg += 1; min = 0; }
+  const { deg, min } = wholeMinutes(degInSign(lon));
   return { deg, min: String(min).padStart(2, "0"), sign: SIGNS[Math.floor(norm(lon) / 30) % 12]! };
 };
 
@@ -55,8 +54,8 @@ export function DetailedWheel({ view, className, selected, onSelect, highlightAs
   const IN: Stack = bi ? { glyph: 181, deg: 163, sign: 151, min: 141, rx: 131 } : { glyph: 236, deg: 214, sign: 198, min: 183, rx: 170 };
   const OUT: Stack = { glyph: 241, deg: 222, sign: 209, rx: 200 };
 
-  const innerPos = spread(inner.bodies.map((b) => ({ key: b.id, lon: b.lon })), bi ? 9.5 : 9.5);
-  const outerPos = outer ? spread(outer.bodies.map((b) => ({ key: b.id, lon: b.lon })), 8.5) : {};
+  const innerPos = spreadInHouses(inner.bodies.map((b) => ({ key: b.id, lon: b.lon })), inner.cusps, bi ? 9.5 : 8);
+  const outerPos = outer ? spreadInHouses(outer.bodies.map((b) => ({ key: b.id, lon: b.lon })), inner.cusps, 8.5) : {};
 
   const isRelated = (a: Aspect) => !focus || `${a.aRing}:${a.a}` === focus || `${a.bRing}:${a.b}` === focus;
   const aspectKey = (a: Aspect) => `${a.aRing}:${a.a}-${a.bRing}:${a.b}`;
@@ -91,7 +90,7 @@ export function DetailedWheel({ view, className, selected, onSelect, highlightAs
       <g key={key} className={cn(onSelect && "cursor-pointer")} onMouseEnter={() => setHover(key)} onMouseLeave={() => setHover(null)} onClick={onSelect ? sel(key) : undefined} opacity={dimmed(key) ? 0.28 : 1}>
         <title>{`${BODIES[b.id].name} ${deg}°${min}′ ${sign.name}${retro ? " ℞" : ""} · House ${b.house}`}</title>
         <line x1={t1x} y1={t1y} x2={t2x} y2={t2y} stroke={color} strokeWidth={2} />
-        {Math.abs(((display - b.lon + 540) % 360) - 180) > 1.5 && <line x1={t2x} y1={t2y} x2={lx} y2={ly} stroke={color} strokeOpacity={0.35} strokeWidth={0.7} />}
+        {Math.abs(((display - b.lon + 540) % 360) - 180) > 1.5 && <line x1={t2x} y1={t2y} x2={lx} y2={ly} stroke={color} strokeOpacity={0.7} strokeWidth={0.9} />}
         {ring === "inner" && (() => { const [dx, dy] = pt(R_ASP, exact); return <circle cx={dx} cy={dy} r={2.2} fill={color} />; })()}
         {active && <circle cx={gx} cy={gy} r={14} fill="#FFFFFF" stroke={color} strokeWidth={1.2} />}
         <text x={gx} y={gy} textAnchor="middle" dominantBaseline="central" className={b.id === "vertex" ? undefined : "glyph"} fontSize={b.id === "vertex" ? 12 : ring === "outer" ? 19 : bi ? 18 : 21} fontWeight={b.id === "vertex" ? 600 : undefined} fontFamily={b.id === "vertex" ? SANS : undefined} fill={color}>
@@ -109,24 +108,36 @@ export function DetailedWheel({ view, className, selected, onSelect, highlightAs
     );
   };
 
+  // Cusp positions sit inside the border ring, as on a Solar Fire wheel: degrees, the sign, then minutes, reading left to right (or top to bottom) across the cusp.
+  const R_BAND = (R_OUT + R_SIGN) / 2;
   const cuspLabel = (lon: number, i: number) => {
     const { deg, min, sign } = dm(lon);
     const a = ang(lon);
-    // Place the label just outside the wheel, nudged clockwise of the cusp line so it doesn't sit on it.
-    const [x, y] = pt(R_OUT + 22, a - 3.2);
     const angle = i === 0 ? "AC" : i === 3 ? "IC" : i === 6 ? "DC" : i === 9 ? "MC" : null;
+    const step = 3.7;
+    const p1 = pt(R_BAND, a + step), p2 = pt(R_BAND, a - step);
+    // Degrees go on the left, or on top where the label runs nearly straight up and down.
+    const upright = Math.abs(p1[0] - p2[0]) < 0.5 * Math.abs(p1[1] - p2[1]);
+    const [dp, mp] = (upright ? p1[1] <= p2[1] : p1[0] <= p2[0]) ? [p1, p2] : [p2, p1];
+    const [gx, gy] = pt(R_BAND, a);
+    const [tx, ty] = pt(R_OUT + 24, a);
+    const ink = angle ? "#29272B" : "#4A454B";
     return (
-      <text key={`cl${i}`} x={x} y={y} textAnchor="middle" dominantBaseline="central" fontFamily={SANS} fontSize={angle ? 11 : 10} fontWeight={angle ? 600 : 500} fill={angle ? "#29272B" : "#5A555B"}>
-        {angle && <tspan>{angle} </tspan>}
-        <tspan>{deg}</tspan>
-        <tspan className="glyph" fill={el.strong[sign.element]} fontSize={angle ? 12 : 11}>{sign.glyph}</tspan>
-        <tspan>{min}</tspan>
-      </text>
+      <g key={`cl${i}`}>
+        <title>{`${angle ?? `House ${i + 1}`} ${deg}°${min}′ ${sign.name}`}</title>
+        <text x={dp[0]} y={dp[1]} textAnchor="middle" dominantBaseline="central" fontFamily={SANS} fontSize={angle ? 12 : 11} fontWeight={angle ? 700 : 600} fill={ink}>{deg}°</text>
+        <text x={gx} y={gy} textAnchor="middle" dominantBaseline="central" className="glyph" fontSize={angle ? 17 : 15} fill={el.strong[sign.element]}>{sign.glyph}</text>
+        <text x={mp[0]} y={mp[1]} textAnchor="middle" dominantBaseline="central" fontFamily={SANS} fontSize={angle ? 11 : 10} fontWeight={angle ? 600 : 500} fill={ink}>{min}′</text>
+        {angle && <text x={tx} y={ty} textAnchor="middle" dominantBaseline="central" fontFamily={SANS} fontSize={11} fontWeight={700} fill="#29272B">{angle}</text>}
+      </g>
     );
   };
+  // A sign's own glyph is left out where a cusp label (which carries the same glyph) sits on it.
+  const labeled = showHouses ? inner.cusps : [inner.asc, inner.mc];
+  const signGlyphFree = (i: number) => !labeled.some((c) => Math.abs(norm(c - (i * 30 + 15) + 180) - 180) < 10.5);
 
   return (
-    <svg ref={svgRef} xmlns="http://www.w3.org/2000/svg" viewBox="-62 -62 724 724" className={cn("h-auto w-full select-none", className)} onClick={() => onSelect?.(null)} role="img" aria-label="Chart Wheel">
+    <svg ref={svgRef} xmlns="http://www.w3.org/2000/svg" viewBox="-48 -48 696 696" className={cn("h-auto w-full select-none", className)} onClick={() => onSelect?.(null)} role="img" aria-label="Chart Wheel">
       {/* sign band */}
       {SIGNS.map((s, i) => {
         const a0 = ang(i * 30), a1 = ang(i * 30 + 30);
@@ -135,7 +146,7 @@ export function DetailedWheel({ view, className, selected, onSelect, highlightAs
         return (
           <g key={s.id}>
             <path d={`M${x0},${y0} A${R_OUT},${R_OUT} 0 0 0 ${x1},${y1} L${x2},${y2} A${R_SIGN},${R_SIGN} 0 0 1 ${x3},${y3} Z`} fill={el.light[s.element]} stroke="#D6CFC6" strokeWidth={0.8} />
-            <text x={gx} y={gy} textAnchor="middle" dominantBaseline="central" className="glyph" fontSize={21} fill={el.strong[s.element]}><title>{s.name}</title>{s.glyph}</text>
+            {signGlyphFree(i) && <text x={gx} y={gy} textAnchor="middle" dominantBaseline="central" className="glyph" fontSize={17} fill={el.strong[s.element]} opacity={0.75}><title>{s.name}</title>{s.glyph}</text>}
           </g>
         );
       })}
@@ -156,7 +167,7 @@ export function DetailedWheel({ view, className, selected, onSelect, highlightAs
         inner.cusps.map((c, i) => {
           const angular = i % 3 === 0;
           const a = ang(c);
-          const [x1, y1] = pt(R_ASP, a), [x2, y2] = pt(angular ? R_OUT + 8 : R_SIGN, a);
+          const [x1, y1] = pt(R_ASP, a), [x2, y2] = pt(R_SIGN, a);
           const next = inner.cusps[(i + 1) % 12]!;
           const [hx, hy] = pt((R_HOUSE + R_ASP) / 2, ang(norm(c + norm(next - c) / 2)));
           return (
@@ -172,9 +183,9 @@ export function DetailedWheel({ view, className, selected, onSelect, highlightAs
       {/* angles: selectable like planets */}
       {[
         { lon: inner.asc, key: "inner:asc", name: "Ascendant" },
-        { lon: norm(inner.asc + 180), key: "inner:asc", name: "Descendant (the Ascendant axis)" },
+        { lon: norm(inner.asc + 180), key: "inner:asc", name: "Descendant (the Ascendant Axis)" },
         { lon: inner.mc, key: "inner:mc", name: "Midheaven" },
-        { lon: norm(inner.mc + 180), key: "inner:mc", name: "IC (the Midheaven axis)" },
+        { lon: norm(inner.mc + 180), key: "inner:mc", name: "IC (the Midheaven Axis)" },
       ].map((x, i) => {
         const [ax, ay] = pt(R_OUT + 8, ang(x.lon));
         return (

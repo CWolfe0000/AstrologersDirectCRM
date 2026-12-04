@@ -269,7 +269,7 @@ function NewChart() {
               )}
               {meta.timing && (
                 <Field
-                  label={type === "solar-return" ? "Return year (date within year)" : isReturn ? "Next Return On or After" : "Reference date"}
+                  label={type === "solar-return" ? "Return Year (Date Within Year)" : isReturn ? "Next Return On or After" : "Reference Date"}
                   hint={type === "lunar-return" ? "The Moon returns about every 27 days." : type === "planetary-return" ? "Finds the first exact return from this date." : undefined}
                 >
                   <Input type="date" value={refDate} onChange={(e) => setRefDate(e.target.value)} />
@@ -329,7 +329,7 @@ function NewChart() {
 
         <div className="lg:sticky lg:top-24 lg:self-start">
           <Card>
-            <CardHeader title="Preview" description={title || "Untitled chart"} action={<EngineNotice compact />} />
+            <CardHeader title="Preview" description={title || "Untitled Chart"} action={<EngineNotice compact />} />
             <CardBody>
               {isMap && subject && !locked ? (
                 <AstroMap birth={subject.birth} settings={{ ...defaults, houseSystem, zodiac }} compact />

@@ -52,7 +52,7 @@ export function SetupChecklist() {
         <h2 id="getting-started" className="text-[15px] font-semibold text-ink">Getting Started</h2>
         <span className="text-[12.5px] text-muted">{done} of {items.length} done</span>
         <div className="h-1.5 w-28 overflow-hidden rounded-full bg-canvas-3" aria-hidden><div className="h-full rounded-full bg-accent" style={{ width: `${(done / items.length) * 100}%` }} /></div>
-        <button type="button" onClick={() => update({ checklist: { ...cl, hidden: true } })} className="ml-auto inline-flex items-center gap-1 text-[12.5px] text-muted hover:text-ink" aria-label="Hide the getting-started list"><X className="size-3.5" /> Hide</button>
+        <button type="button" onClick={() => update({ checklist: { ...cl, hidden: true } })} className="ml-auto inline-flex items-center gap-1 text-[12.5px] text-muted hover:text-ink" aria-label="Hide the Getting-Started List"><X className="size-3.5" /> Hide</button>
       </div>
       <ul className="divide-y divide-line">
         {items.map((i) => (

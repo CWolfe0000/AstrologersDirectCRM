@@ -50,7 +50,7 @@ export function TagPicker({
   return (
     <div className="space-y-3">
       <div>
-        <p className="mb-1.5 text-[11.5px] font-medium text-muted">Planets & points</p>
+        <p className="mb-1.5 text-[11.5px] font-medium text-muted">Planets & Points</p>
         <div className="flex flex-wrap gap-1">
           {POINTS.map((p) => (
             <Chip key={p} on={planets.includes(p)} onClick={() => onChange({ planets: toggle(planets, p) })} title={BODIES[p].name}>
@@ -101,7 +101,7 @@ export function TagPicker({
                   addTag();
                 }
               }}
-              placeholder="Add tag"
+              placeholder="Add Tag"
               className="w-20 bg-transparent text-[12px] outline-none placeholder:text-muted/70"
             />
             <button type="button" onClick={addTag} className="px-1.5 text-muted hover:text-ink" aria-label="Add Tag">

@@ -29,7 +29,7 @@ export function ElectionPanel({ election, view, client, className }: { election:
         </div>
         <div className="text-right">
           <p className="font-serif text-[28px] leading-none text-ink">{r.excluded ? "—" : r.percent}</p>
-          <p className="text-[11.5px] text-muted">{r.excluded ? "Ruled out" : "of 100"}</p>
+          <p className="text-[11.5px] text-muted">{r.excluded ? "Ruled Out" : "of 100"}</p>
         </div>
       </div>
       <ul className="mt-4 space-y-2 border-t border-line pt-3">

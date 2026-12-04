@@ -44,7 +44,7 @@ export function PremiumGate({ feature, description, className }: { feature: stri
           <p className="mt-3 text-[12px] text-muted">Online upgrades arrive with billing. During the beta, we can switch Premium on for you.</p>
         </div>
         <ul className="space-y-2 rounded-xl border border-line bg-canvas p-4 text-[13px] text-ink">
-          <li className="mb-1 text-[11.5px] font-semibold uppercase tracking-wide text-muted">Premium includes</li>
+          <li className="mb-1 text-[11.5px] font-semibold uppercase tracking-wide text-muted">Premium Includes</li>
           {PREMIUM_FEATURES.map((f) => (
             <li key={f} className="flex items-center gap-2">
               <Check className="size-3.5 text-sage-dark" aria-hidden /> {f}

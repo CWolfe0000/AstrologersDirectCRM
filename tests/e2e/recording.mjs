@@ -34,13 +34,13 @@ await page.getByRole("switch").first().click();
 await page.getByRole("button", { name: /Start Recording/ }).click();
 await page.waitForTimeout(2500);
 await page.getByRole("button", { name: /^Stop/ }).click();
-await page.getByText("Recorded in browser").waitFor({ timeout: 10000 });
+await page.getByText("Recorded in Browser").waitFor({ timeout: 10000 });
 
 step("deliver: the recording uploads and becomes a playable reading");
 await page.getByRole("button", { name: /Deliver to Client Portal/ }).click();
 await page.getByText("Delivered to Client Portal").first().waitFor({ timeout: 20000 });
 await page.waitForTimeout(500);
-await page.getByText("All changes saved").waitFor({ timeout: 20000 });
+await page.getByText("All Changes Saved").waitFor({ timeout: 20000 });
 const s = await page.evaluate(() => fetch("/api/v1/bootstrap?view=app").then((r) => r.json()));
 const rec = s.recordings.find((r) => r.fileKey && r.status === "delivered");
 assert.ok(rec, "recording stored: " + JSON.stringify(s.recordings.slice(0, 2)));

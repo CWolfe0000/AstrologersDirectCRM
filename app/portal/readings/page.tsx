@@ -31,7 +31,7 @@ export default function MyReadings() {
       <p className="mt-1.5 text-[15px] text-muted">Every reading, recording and document shared with you, newest first.</p>
 
       <div className="sticky top-16 z-20 -mx-4 mt-6 border-b border-line bg-canvas/95 px-4 py-3 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:px-0 md:py-0 md:backdrop-blur-none">
-        <SearchInput placeholder="Search your readings" value={q} onChange={(e) => setQ(e.target.value)} className="[&_input]:h-11 [&_input]:text-[15px] md:[&_input]:h-10 md:max-w-sm" />
+        <SearchInput placeholder="Search Your Readings" value={q} onChange={(e) => setQ(e.target.value)} className="[&_input]:h-11 [&_input]:text-[15px] md:[&_input]:h-10 md:max-w-sm" />
         <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
           {FILTERS.map((f) => (
             <button

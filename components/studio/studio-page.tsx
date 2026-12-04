@@ -30,9 +30,9 @@ const MODES: { id: RecordingMode; label: string; desc: string; icon: React.Eleme
   { id: "screen", label: "Screen + Mic", desc: "Walk through the chart on screen.", icon: MonitorUp, screen: true, cam: false },
   { id: "screen-webcam", label: "Screen + Webcam + Mic", desc: "Chart walkthrough with a camera bubble.", icon: MonitorPlay, screen: true, cam: true },
 ];
-export const MODE_LABEL: Record<RecordingMode, string> = { audio: "Audio only", webcam: "Webcam + mic", screen: "Screen + mic", "screen-webcam": "Screen + webcam + mic" };
+export const MODE_LABEL: Record<RecordingMode, string> = { audio: "Audio Only", webcam: "Webcam + Mic", screen: "Screen + Mic", "screen-webcam": "Screen + Webcam + Mic" };
 
-const FALLBACK_MICS = ["Built-in microphone", "Shure MV7 (USB)", "AirPods Pro"];
+const FALLBACK_MICS = ["Built-In Microphone", "Shure MV7 (USB)", "AirPods Pro"];
 const FALLBACK_CAMS = ["FaceTime HD Camera", "Logitech Brio 4K"];
 
 type Phase = "setup" | "recording" | "paused" | "review" | "done";
@@ -226,7 +226,7 @@ export function StudioPage() {
       toast("Upload Failed", (e as Error).message, "error");
       return null;
     }
-    const r = addRecording({ clientId, chartId: chartId || undefined, title: title.trim() || "Untitled recording", mode, durationSec: elapsed, status: "saved", fileKey: up?.key, contentType: up?.contentType });
+    const r = addRecording({ clientId, chartId: chartId || undefined, title: title.trim() || "Untitled Recording", mode, durationSec: elapsed, status: "saved", fileKey: up?.key, contentType: up?.contentType });
     setSavedId(r.id);
     toast("Saved to Client Record", `${title} · ${personName(person)}`, "success");
     return r.id;
@@ -357,14 +357,14 @@ export function StudioPage() {
         breadcrumbs={[{ label: "Dashboard", href: "/app" }, { label: "Recording Studio" }]}
         title="Recording Studio"
         description="Record an audio or video interpretation while you navigate the client's chart, then deliver it straight to their portal."
-        actions={<SimulatedBadge label={useReal ? "Real devices (beta)" : "Simulated recording"} />}
+        actions={<SimulatedBadge label={useReal ? "Real Devices (Beta)" : "Simulated Recording"} />}
       />
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0 space-y-6">
           {/* Setup */}
           <Card>
-            <CardHeader title="Recording Setup" description={locked ? `${personName(person)} · ${chart?.title ?? "No chart"} · ${m.label}` : "Choose who and what you're recording."} />
+            <CardHeader title="Recording Setup" description={locked ? `${personName(person)} · ${chart?.title ?? "No Chart"} · ${m.label}` : "Choose who and what you're recording."} />
             {!locked && (
               <CardBody className="space-y-5">
                 <div className="grid gap-4 md:grid-cols-3">
@@ -385,7 +385,7 @@ export function StudioPage() {
                   </Field>
                 </div>
                 <div>
-                  <p className="mb-2 text-[13px] font-medium">Recording mode</p>
+                  <p className="mb-2 text-[13px] font-medium">Recording Mode</p>
                   <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
                     {MODES.map((x) => (
                       <button
@@ -438,7 +438,7 @@ export function StudioPage() {
                     </Select>
                   </div>
                   <div>
-                    <p className="mb-1 flex items-center gap-1 text-[11.5px] text-muted"><MonitorSmartphone className="size-3.5" /> Screen share</p>
+                    <p className="mb-1 flex items-center gap-1 text-[11.5px] text-muted"><MonitorSmartphone className="size-3.5" /> Screen Share</p>
                     <Select value={shareTarget} onChange={(e) => setShareTarget(e.target.value)} disabled={!m.screen || (live && useReal)} aria-label="Screen to Share" className="[&_select]:h-8 [&_select]:text-[12.5px]">
                       {m.screen ? (
                         <>
@@ -456,7 +456,7 @@ export function StudioPage() {
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-canvas/50 px-4 py-3">
                 <label className="flex items-center gap-2.5 text-[12.5px]">
                   <Switch checked={useReal} onCheckedChange={setUseReal} disabled={locked} />
-                  <span>Use real devices <span className="text-muted">(beta — asks for camera, mic & screen permission)</span></span>
+                  <span>Use Real Devices <span className="text-muted">(beta — asks for camera, mic & screen permission)</span></span>
                 </label>
                 <span className="text-[11.5px] text-muted">{useReal ? (DATA_MODE === "demo" ? "Recorded in your browser; nothing is uploaded." : "Recorded in your browser, then uploaded when you save or deliver.") : "Simulated: no devices are accessed."}</span>
               </div>
@@ -466,7 +466,7 @@ export function StudioPage() {
           {/* Review */}
           {phase === "review" && (
             <Card>
-              <CardHeader title="Review Recording" description={`${fmtDuration(elapsed)} · ${m.label} · ${personName(person)}`} action={blob ? <Badge tone="sage">Recorded in browser</Badge> : <SimulatedBadge />} />
+              <CardHeader title="Review Recording" description={`${fmtDuration(elapsed)} · ${m.label} · ${personName(person)}`} action={blob ? <Badge tone="sage">Recorded in Browser</Badge> : <SimulatedBadge />} />
               <CardBody className="space-y-5">
                 {blob ? (
                   blob.type.startsWith("video") ? (
@@ -498,7 +498,7 @@ export function StudioPage() {
                 <div className="flex flex-col-reverse gap-2 border-t border-line pt-4 sm:flex-row sm:items-center">
                   <Button variant="ghost" className="text-danger hover:bg-danger-50" onClick={discard}><Trash2 /> Discard</Button>
                   <div className="flex flex-col gap-2 sm:ml-auto sm:flex-row">
-                    <Button variant="secondary" disabled={uploadPct !== null} onClick={() => void save()}><Save /> {uploadPct !== null ? `Uploading ${Math.round(uploadPct)}%` : savedId ? "Save changes" : "Save to client record"}</Button>
+                    <Button variant="secondary" disabled={uploadPct !== null} onClick={() => void save()}><Save /> {uploadPct !== null ? `Uploading ${Math.round(uploadPct)}%` : savedId ? "Save Changes" : "Save to Client Record"}</Button>
                     <Button disabled={uploadPct !== null} onClick={() => void deliver()}><Send /> Deliver to Client Portal</Button>
                   </div>
                 </div>
@@ -565,7 +565,7 @@ export function StudioPage() {
                   )}
                   {viewChart && observations.filter((o) => o.chartId === viewChart.id).length > 0 && (
                     <div>
-                      <p className="eyebrow mb-2">Your observations on this chart</p>
+                      <p className="eyebrow mb-2">Your Observations on This Chart</p>
                       <ul className="space-y-1.5">
                         {observations.filter((o) => o.chartId === viewChart.id).slice(0, 4).map((o) => (
                           <li key={o.id} className="flex items-start gap-2 text-[12.5px]">
@@ -630,7 +630,7 @@ export function StudioPage() {
         </div>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            { i: FileText, t: "Automatic transcription", d: "Searchable transcript saved with the reading." },
+            { i: FileText, t: "Automatic Transcription", d: "Searchable transcript saved with the reading." },
             { i: Scissors, t: "Trimming", d: "Cut the start and end before delivering." },
             { i: ListOrdered, t: "Chapters", d: "Mark sections like “Moon” or “2027 timing”." },
             { i: Captions, t: "Captions", d: "Accessible captions for video readings." },

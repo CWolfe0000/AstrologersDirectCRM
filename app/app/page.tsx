@@ -79,7 +79,7 @@ export default function DashboardPage() {
       const acts = s.activity.filter((a) => a.clientId === c.id).sort((a, b) => b.at.localeCompare(a.at));
       const last = lastConsultation(s.consultations, c.id);
       const lastAt = [acts[0]?.at, last?.start].filter(Boolean).sort().reverse()[0];
-      return { c, lastAt, lastText: acts[0]?.text ?? (last ? `${last.type}` : "Client record created"), next: nextConsultation(s.consultations, c.id) };
+      return { c, lastAt, lastText: acts[0]?.text ?? (last ? `${last.type}` : "Client Record Created"), next: nextConsultation(s.consultations, c.id) };
     })
     .sort((a, b) => (b.lastAt ?? "").localeCompare(a.lastAt ?? ""))
     .slice(0, 5);
@@ -129,7 +129,7 @@ export default function DashboardPage() {
         <StatCard
           label="Pending Deliveries"
           value={pending.length}
-          sub={failed ? <span className="text-danger">{failed} failed — needs attention</span> : "All on track"}
+          sub={failed ? <span className="text-danger">{failed} failed — needs attention</span> : "All on Track"}
           icon={<Send />}
           href="/app/delivery"
         />
@@ -160,7 +160,7 @@ export default function DashboardPage() {
             )}
             {later.length > 0 && (
               <div className="border-t border-line bg-canvas/60 px-5 py-4">
-                <p className="eyebrow mb-2.5">Coming up</p>
+                <p className="eyebrow mb-2.5">Coming Up</p>
                 <ul className="space-y-2">
                   {later.map((k) => (
                     <li key={k.id}>
@@ -184,7 +184,7 @@ export default function DashboardPage() {
               <CardHeader title="Recent Clients" icon={<Users />} action={<Link href="/app/clients" className="text-[12.5px] font-medium text-accent hover:underline">View All</Link>} />
               {recentClients.length === 0 && (
                 <p className="px-5 py-6 text-[13px] text-muted">
-                  No clients yet. <Link href="/app/clients/new" className="font-medium text-accent hover:underline">Add your first client</Link>.
+                  No clients yet. <Link href="/app/clients/new" className="font-medium text-accent hover:underline">Add Your First Client</Link>.
                 </p>
               )}
               <ul className="divide-y divide-line">
@@ -294,7 +294,7 @@ export default function DashboardPage() {
                       className="mt-0.5"
                       checked={false}
                       onChange={() => {
-                        s.updateTask(t.id, { status: "done" }, "Completed from dashboard");
+                        s.updateTask(t.id, { status: "done" }, "Completed From Dashboard");
                         s.toast("Task Completed", t.title, "success");
                       }}
                       aria-label={`Complete ${t.title}`}

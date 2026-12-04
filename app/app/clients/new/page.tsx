@@ -22,7 +22,7 @@ import { ChartWheel } from "@/components/chart/chart-wheel";
 import { EngineNotice } from "@/components/chart/chart-helpers";
 import { PlaceLookup, type PlaceValue } from "@/components/clients/place-lookup";
 
-const STEPS = ["Contact details", "Birth data", "Natal chart", "Review & save"];
+const STEPS = ["Contact Details", "Birth data", "Natal Chart", "Review & Save"];
 
 export default function NewClientPage() {
   const router = useRouter();
@@ -153,7 +153,7 @@ export default function NewClientPage() {
                 <Field label="Pronouns" htmlFor="pr" optional><Input id="pr" value={contact.pronouns} onChange={c("pronouns")} placeholder="e.g. she/her" /></Field>
                 <Field label="How Did They Find You?" htmlFor="src" optional><Input id="src" value={contact.source} onChange={c("source")} placeholder="Referral, website, podcast…" /></Field>
                 <Field label="Tags" htmlFor="tg" optional hint="Comma-separated, e.g. Career, Relationship" className="sm:col-span-2"><Input id="tg" value={contact.tags} onChange={c("tags")} /></Field>
-                <Field label="Intake Notes" htmlFor="nt" optional className="sm:col-span-2"><Textarea id="nt" value={contact.notes} onChange={c("notes")} placeholder="What are they hoping to explore?" /></Field>
+                <Field label="Intake Notes" htmlFor="nt" optional className="sm:col-span-2"><Textarea id="nt" value={contact.notes} onChange={c("notes")} placeholder="What Are They Hoping to Explore?" /></Field>
               </div>
               <Button variant="link" size="sm" onClick={() => {
                 setContact({ firstName: "Lena", lastName: "Fischer", email: "lena.fischer@example.com", phone: "", pronouns: "she/her", source: "Website", tags: "First reading, Career", notes: "Wants to understand a career change in 2027." });
@@ -174,7 +174,7 @@ export default function NewClientPage() {
                   <Input id="bt" type="time" value={birth.time} disabled={birth.timeAccuracy === "unknown"} onChange={(e) => setBirth((b) => ({ ...b, time: e.target.value }))} />
                 </Field>
                 <div className="sm:col-span-2">
-                  <p className="mb-1.5 text-[13px] font-medium">How reliable is the birth time?</p>
+                  <p className="mb-1.5 text-[13px] font-medium">How Reliable Is the Birth Time?</p>
                   <Segmented
                     value={birth.timeAccuracy}
                     onChange={(v) => setBirth((b) => ({ ...b, timeAccuracy: v }))}
@@ -214,7 +214,7 @@ export default function NewClientPage() {
                   </Select>
                 </Field>
                 <div className="rounded-lg border border-line">
-                  <p className="border-b border-line px-3 py-2 text-[12px] font-semibold text-muted">Key placements</p>
+                  <p className="border-b border-line px-3 py-2 text-[12px] font-semibold text-muted">Key Placements</p>
                   <ul className="divide-y divide-line text-[13px]">
                     {(["sun", "moon", "mercury", "venus", "mars"] as const).map((id) => {
                       const b = view.inner.bodies.find((x) => x.id === id);
@@ -243,7 +243,7 @@ export default function NewClientPage() {
               <div className="grid gap-4 md:grid-cols-3">
                 <Summary title="Client Record" rows={[["Name", fullName], ["Email", contact.email], ["Phone", contact.phone || "—"], ["Status", "New"]]} />
                 <Summary title="Birth Data" rows={[["Date", fmtDate(birth.date)], ["Time", birth.timeAccuracy === "unknown" ? "Unknown" : `${fmtClock(birth.time)} (${birth.timeAccuracy})`], ["Place", place?.place ?? ""], ["Time zone", place?.tz ?? ""]]} />
-                <Summary title="Natal Chart" rows={[["Chart", `${fullName} — Natal`], ["House system", HOUSE_SYSTEMS.find((h) => h.id === effectiveHouse)!.name], ["Zodiac", "Tropical"], ["Engine", "Demonstration"]]} />
+                <Summary title="Natal Chart" rows={[["Chart", `${fullName} — Natal`], ["House System", HOUSE_SYSTEMS.find((h) => h.id === effectiveHouse)!.name], ["Zodiac", "Tropical"], ["Engine", "Demonstration"]]} />
               </div>
               <div className="rounded-lg border border-line bg-canvas/60 p-4">
                 <Checkbox checked={invite} onChange={(e) => setInvite(e.target.checked)} label={<span>Invite {contact.firstName} to the client portal{DATA_MODE === "demo" && <span className="text-muted"> (email invitation is simulated in the demo)</span>}</span>} />
@@ -266,7 +266,7 @@ export default function NewClientPage() {
           </Button>
           {step < 3 ? (
             <Button disabled={!canNext} onClick={() => setStep(step + 1)}>
-              {step === 1 ? "Generate natal chart" : step === 2 ? "Continue" : "Next"} <ChevronRight />
+              {step === 1 ? "Generate Natal Chart" : step === 2 ? "Continue" : "Next"} <ChevronRight />
             </Button>
           ) : (
             <Button onClick={save} disabled={saving}>

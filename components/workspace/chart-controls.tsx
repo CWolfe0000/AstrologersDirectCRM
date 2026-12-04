@@ -108,7 +108,7 @@ export function ChartControls({
         </div>
         {meta.timing && (
           <label className="mt-3 block">
-            <span className="mb-1 block text-[12px] text-muted">{chart.type === "solar-return" ? "Return date" : chart.type === "lunar-return" || chart.type === "planetary-return" ? "Next return on or after" : "Reference date"}</span>
+            <span className="mb-1 block text-[12px] text-muted">{chart.type === "solar-return" ? "Return Date" : chart.type === "lunar-return" || chart.type === "planetary-return" ? "Next return on or after" : "Reference Date"}</span>
             <Input type="date" value={refDate ?? ""} onChange={(e) => e.target.value && onRefDate(e.target.value)} />
           </label>
         )}
@@ -122,6 +122,10 @@ export function ChartControls({
           </Select>
           <Select value={settings.zodiac} onChange={(e) => onChange({ zodiac: e.target.value as ZodiacType })} aria-label="Zodiac">
             {ZODIACS.map((z) => <option key={z.id} value={z.id}>{z.name}</option>)}
+          </Select>
+          <Select value={settings.node ?? "true"} onChange={(e) => onChange({ node: e.target.value as "true" | "mean" })} aria-label="Lunar Node">
+            <option value="true">True Node</option>
+            <option value="mean">Mean Node</option>
           </Select>
           <Select value={settings.rulership ?? "traditional"} onChange={(e) => onChange({ rulership: e.target.value as "traditional" | "modern" })} aria-label="Rulership">
             <option value="traditional">Traditional Rulers</option>
@@ -251,7 +255,7 @@ export function ChartControls({
             </Button>
           </div>
         )}
-        {dirty && !naming && <p className="mt-2 text-[11.5px] text-warn">Unsaved display changes</p>}
+        {dirty && !naming && <p className="mt-2 text-[11.5px] text-warn">Unsaved Display Changes</p>}
       </Section>
     </div>
   );

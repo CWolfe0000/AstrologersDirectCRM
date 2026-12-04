@@ -21,7 +21,7 @@ page.on("response", async (r) => {
     rejected.push(`${r.request().method()} ${new URL(r.url()).pathname} → ${r.status()} ${await r.text().catch(() => "")}`);
 });
 const step = (s) => console.log("•", s);
-const saved = () => page.getByText("All changes saved").waitFor({ timeout: 10000 });
+const saved = () => page.getByText("All Changes Saved").waitFor({ timeout: 10000 });
 const state = () => page.evaluate(() => fetch("/api/v1/bootstrap?view=app").then((r) => r.json()));
 
 step("sign up + sample data");
@@ -71,7 +71,7 @@ for (let i = 0; i < 4; i++) {
   await d.getByRole("button", { name: /Continue/ }).click();
 }
 await d.getByPlaceholder("e.g. Solar Return 2027 — Relocated to Lisbon").fill(`Link reading ${stamp}`);
-await d.getByRole("tab", { name: /External link/ }).click().catch(async () => d.getByText("External link").click());
+await d.getByRole("tab", { name: /External Link/ }).click().catch(async () => d.getByText("External Link").click());
 await d.getByPlaceholder("https://").fill("https://example.com/reading");
 for (let i = 0; i < 4 && !(await d.getByRole("button", { name: /Send to Client Portal/ }).count()); i++) await d.getByRole("button", { name: /Continue/ }).click();
 await d.getByRole("button", { name: /Send to Client Portal/ }).click();

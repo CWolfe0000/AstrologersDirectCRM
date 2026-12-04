@@ -97,7 +97,7 @@ export function TwoFactorCard({ hint = "Recommended for practices holding client
           >
             <div className="flex flex-col items-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={setup.qr} alt="QR code for your authenticator app" width={200} height={200} className="rounded-lg border border-line" />
+              <img src={setup.qr} alt="QR Code for Your Authenticator App" width={200} height={200} className="rounded-lg border border-line" />
               <p className="text-center text-[12px] text-muted">
                 Can’t scan? Enter this key: <span className="break-all font-mono text-[12px] text-ink">{setup.secret}</span>
               </p>

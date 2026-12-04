@@ -33,10 +33,10 @@ const BETA = ["Everything in AstrologersDirect, free during the beta", "A direct
 
 const FAQ = [
   { q: "Who is AstrologersDirect for?", a: "Working astrologers who see clients: whether you’re building your first client base or running an established practice." },
-  { q: "What does the beta cost?", a: "Nothing. Everything is free during the beta. We’ll announce plans well before it ends, and nothing is charged without your agreement." },
-  { q: "Do my clients need an account?", a: "Only if you invite them to their client portal, which is free for them. They can also book with you without one." },
-  { q: "Which chart techniques are included?", a: "Natal, synastry, midpoint composite, transits, secondary progressions, solar arcs, solar returns, horary, electional astrology, astrocartography and the convergence timeline." },
-  { q: "Who can see my notes?", a: "Only you. Observations, preparation notes and session notes are private practitioner records and never appear in the client portal." },
+  { q: "What Does the Beta Cost?", a: "Nothing. Everything is free during the beta. We’ll announce plans well before it ends, and nothing is charged without your agreement." },
+  { q: "Do My Clients Need an Account?", a: "Only if you invite them to their client portal, which is free for them. They can also book with you without one." },
+  { q: "Which Chart Techniques Are Included?", a: "Natal, synastry, midpoint composite, transits, secondary progressions, solar arcs, solar returns, horary, electional astrology, astrocartography and the convergence timeline." },
+  { q: "Who Can See My Notes?", a: "Only you. Observations, preparation notes and session notes are private practitioner records and never appear in the client portal." },
 ];
 
 export default function HomePage() {

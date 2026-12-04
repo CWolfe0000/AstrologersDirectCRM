@@ -70,20 +70,21 @@ export function julianDay(utc: string) {
   return r.data[1];
 }
 
-export function bodiesAt(utc: string, opts: { zodiac?: ZodiacType; bodies?: BodyId[] } = {}) {
+export function bodiesAt(utc: string, opts: { zodiac?: ZodiacType; bodies?: BodyId[]; node?: "true" | "mean" } = {}) {
+  const nodeCode = opts.node === "mean" ? C.SE_MEAN_NODE : C.SE_TRUE_NODE;
   const jd = julianDay(utc);
   const flags = C.SEFLG_SWIEPH | C.SEFLG_SPEED | zodiacFlags(opts.zodiac);
   const out: Partial<Record<BodyId, { lon: number; speed: number }>> = {};
   for (const id of opts.bodies ?? SWISS_BODIES) {
-    const code = BODY_CODES[id];
+    const code = id === "node" ? nodeCode : BODY_CODES[id];
     if (code === undefined) continue;
     const r = sw.calc_ut(jd, code, flags);
     if (r.flag < 0 || !(r.flag & C.SEFLG_SWIEPH)) throw new Error(`Swiss file-backed calculation unavailable for ${id}: ${r.error || r.flag}`);
     out[id] = { lon: r.data[0], speed: r.data[3] };
   }
-  // The South Node is always opposite the (true) North Node.
+  // The South Node is always opposite the North Node (true or mean, as chosen).
   if ((opts.bodies ?? []).includes("southnode")) {
-    const n = out.node ?? (() => { const r = sw.calc_ut(jd, C.SE_TRUE_NODE, flags); return { lon: r.data[0], speed: r.data[3] }; })();
+    const n = out.node ?? (() => { const r = sw.calc_ut(jd, nodeCode, flags); return { lon: r.data[0], speed: r.data[3] }; })();
     out.southnode = { lon: (n.lon + 180) % 360, speed: n.speed };
   }
   return out;
@@ -181,10 +182,10 @@ export function jdToUtc(jd: number) {
 }
 
 /** The techniques' Ephemeris interface, backed by Swiss Ephemeris. */
-export function swissEphemeris(zodiac: ZodiacType = "tropical"): Ephemeris {
+export function swissEphemeris(zodiac: ZodiacType = "tropical", node: "true" | "mean" = "true"): Ephemeris {
   return {
     async bodies(utc) {
-      return bodiesAt(utc, { zodiac });
+      return bodiesAt(utc, { zodiac, node });
     },
     async obliquity(utc) {
       return obliquityAt(utc);

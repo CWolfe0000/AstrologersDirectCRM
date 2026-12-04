@@ -29,11 +29,11 @@ export function RemindersCard() {
             <p className="text-[13.5px] font-medium">Email Clients a Reminder</p>
             <p className="text-[12.5px] text-muted">Includes the date, time in your time zone, length and how you’re meeting. Never includes notes or chart details.</p>
           </div>
-          <Switch checked={r.clients} onCheckedChange={(v) => set({ clients: v }, v ? "Client reminders on" : "Client reminders off")} aria-label="Email Clients a Reminder" />
+          <Switch checked={r.clients} onCheckedChange={(v) => set({ clients: v }, v ? "Client reminders on" : "Client Reminders Off")} aria-label="Email Clients a Reminder" />
         </div>
         <div className="flex items-center justify-between gap-4">
           <p className="text-[13.5px]">Send it</p>
-          <Select value={String(r.hoursBefore)} onChange={(e) => set({ hoursBefore: Number(e.target.value) }, "Reminder timing updated")} className="w-48" aria-label="When to Send Reminders">
+          <Select value={String(r.hoursBefore)} onChange={(e) => set({ hoursBefore: Number(e.target.value) }, "Reminder Timing Updated")} className="w-48" aria-label="When to Send Reminders">
             <option value="3">3 Hours Before</option>
             <option value="24">24 Hours Before</option>
             <option value="48">48 Hours Before</option>
@@ -80,7 +80,7 @@ export function CalendarFeedCard() {
               <code className="min-w-0 flex-1 truncate text-[12px]">{link.url}</code>
               <Button size="xs" variant="secondary" onClick={() => copy(link.url)}><Copy /> Copy</Button>
             </div>
-            <a href={link.webcal} className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-accent hover:underline"><Link2 className="size-3.5" /> Open in my calendar app</a>
+            <a href={link.webcal} className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-accent hover:underline"><Link2 className="size-3.5" /> Open in My Calendar App</a>
           </>
         ) : (
           <p className="text-[12.5px] text-muted">
@@ -88,7 +88,7 @@ export function CalendarFeedCard() {
           </p>
         )}
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" onClick={create}>{active ? <><RefreshCw /> Create a new link</> : <><Link2 /> Create calendar link</>}</Button>
+          <Button size="sm" onClick={create}>{active ? <><RefreshCw /> Create a New Link</> : <><Link2 /> Create Calendar Link</>}</Button>
           {active && <Button size="sm" variant="ghost" onClick={remove}><Trash2 /> Turn Off</Button>}
         </div>
       </CardBody>

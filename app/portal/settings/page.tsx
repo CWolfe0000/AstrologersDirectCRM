@@ -122,11 +122,11 @@ export default function PortalSettings() {
               <div className="flex gap-3">
                 <ShieldCheck className="mt-0.5 size-5 text-sage-dark" />
                 <div>
-                  <p className="text-[14px] text-ink">Two-factor authentication</p>
+                  <p className="text-[14px] text-ink">Two-Factor Authentication</p>
                   <p className="text-[12.5px] text-muted">Require a code from an authenticator app when signing in.</p>
                 </div>
               </div>
-              <Switch checked={twoFA} onCheckedChange={(v) => { setTwoFA(v); toast(v ? "Two-factor authentication enabled" : "Two-factor authentication disabled", "Simulated in the prototype.", "success"); }} aria-label="Two-Factor Authentication" />
+              <Switch checked={twoFA} onCheckedChange={(v) => { setTwoFA(v); toast(v ? "Two-Factor Authentication Enabled" : "Two-Factor Authentication Disabled", "Simulated in the prototype.", "success"); }} aria-label="Two-Factor Authentication" />
             </div>
           </CardBody>
         </Card>

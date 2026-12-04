@@ -27,7 +27,7 @@ export function SessionActions({ k, today, who, className }: { k: Session; today
   const send = async () => {
     if (DATA_MODE === "demo" || preview) {
       setOpen(false);
-      toast("Request Sent", `${who} will be in touch to find a new time. (${preview ? "Preview: nothing was sent" : "Simulated in the demo"})`, "success");
+      toast("Request Sent", `${who} will be in touch to find a new time. (${preview ? "Preview: nothing was sent" : "Simulated in the Demo"})`, "success");
       return;
     }
     setBusy(true);
@@ -62,11 +62,11 @@ export function SessionActions({ k, today, who, className }: { k: Session; today
             today ? "bg-accent text-white hover:bg-accent-hover" : "border border-line text-ink hover:bg-canvas-2",
           )}
         >
-          <Video className="size-4" /> Join video call
+          <Video className="size-4" /> Join Video Call
         </a>
       )}
       <button type="button" onClick={() => setOpen(true)} className="inline-flex h-10 items-center rounded-lg border border-line px-4 text-[13.5px] font-medium text-ink hover:bg-canvas-2">
-        Request to reschedule
+        Request to Reschedule
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
         {open && (

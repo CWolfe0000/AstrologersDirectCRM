@@ -59,9 +59,9 @@ export default function FeaturesPage() {
                       <div className="mt-6 grid grid-cols-2 gap-3">
                         {(
                           [
-                            [Mic, "Audio only"],
-                            [Video, "Webcam + mic"],
-                            [MonitorPlay, "Screen + mic"],
+                            [Mic, "Audio Only"],
+                            [Video, "Webcam + Mic"],
+                            [MonitorPlay, "Screen + Mic"],
                             [Pause, "Screen, webcam + mic"],
                           ] as const
                         ).map(([Icon, l]) => (

@@ -65,7 +65,7 @@ await page.waitForURL(/\/app\/charts\/(?!new)/);
 await page.getByText(/Elected Moment · Signing & Contracts/i).waitFor({ timeout: 20000 });
 await page.getByText("Mercury direct").first().waitFor();
 if (SHOTS) await page.screenshot({ path: `${SHOTS}/elect-chart.png`, fullPage: true });
-await page.getByText("All changes saved").waitFor({ timeout: 15000 });
+await page.getByText("All Changes Saved").waitFor({ timeout: 15000 });
 const s = await state();
 const e = s.charts.find((c) => c.type === "election");
 assert.equal(e.election.purpose, "Signing the studio lease");

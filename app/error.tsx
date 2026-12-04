@@ -5,7 +5,7 @@ import * as React from "react";
 /** When a page crashes: report it (built-in error monitoring) and offer a way back. */
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   React.useEffect(() => {
-    void fetch("/api/public/client-error", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: error.message || "Page crashed", stack: error.stack?.slice(0, 4000), url: window.location.pathname }), keepalive: true }).catch(() => {});
+    void fetch("/api/public/client-error", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: error.message || "Page Crashed", stack: error.stack?.slice(0, 4000), url: window.location.pathname }), keepalive: true }).catch(() => {});
   }, [error]);
   return (
     <div className="flex min-h-[60vh] items-center justify-center px-4">

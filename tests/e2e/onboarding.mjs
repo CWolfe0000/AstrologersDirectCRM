@@ -45,6 +45,9 @@ await page.getByRole("heading", { name: "Your Services" }).waitFor();
 assert.equal(await page.getByRole("checkbox", { name: "Offer Natal Chart Reading" }).isChecked(), true);
 await page.getByRole("checkbox", { name: "Offer Follow-Up Session" }).uncheck();
 await page.getByRole("checkbox", { name: "Offer Horary Question" }).check();
+// Each ticked service's name and description can be rewritten.
+assert.equal(await page.getByLabel("Service Name").first().inputValue(), "Natal Chart Reading");
+await page.getByLabel("Description").first().fill("Your chart, read slowly and plainly.");
 await page.getByLabel("Price").first().fill("$160");
 await page.getByLabel("Price").nth(1).fill("$60");
 if (SHOTS) await page.screenshot({ path: `${SHOTS}/onboarding-2.png`, fullPage: true });
@@ -54,6 +57,11 @@ step("3. intake forms: matched to each service");
 await page.getByRole("heading", { name: "Intake Forms" }).waitFor({ timeout: 10000 }).catch(async (e) => { await page.screenshot({ path: "/tmp/claude-0/-home-user/b88cb96c-5176-5059-96be-13468fee106f/scratchpad/shots/ob-stuck.png", fullPage: true }); throw new Error(`stuck: ${await page.getByRole("alert").allInnerTexts()} ${e.message.split("\n")[0]}`); });
 assert.equal(await page.getByLabel("Intake form for Natal Chart Reading").inputValue(), "new-client");
 assert.equal(await page.getByLabel("Intake form for Horary Question").inputValue(), "horary");
+// The chosen form opens for editing right here.
+await page.getByRole("button", { name: "Edit the questions for Horary Question" }).click();
+await page.getByLabel("Form Name").fill("My Horary Form");
+await page.getByRole("button", { name: "Save Questions" }).click();
+await page.getByRole("button", { name: "Edit the questions for Horary Question" }).waitFor();
 await page.getByRole("button", { name: /Continue/ }).click();
 
 step("4. hours");
@@ -87,14 +95,15 @@ for (let i = 0; i < 30; i++) { s = (await call("/api/v1/bootstrap?view=app")).bo
 assert.equal(s.practitioner.onboarding.done, true);
 assert.equal(s.practitioner.practice, "Finch Astrology");
 const forms = s.practitioner.intakeForms;
-assert.deepEqual(forms.map((f) => f.title).sort(), ["Horary Question", "New Client Intake"]);
+assert.deepEqual(forms.map((f) => f.title).sort(), ["My Horary Form", "New Client Intake"]);
 const prof = (await call("/api/v1/booking")).body.profile;
 assert.equal(prof.enabled, true);
 assert.deepEqual(prof.refundPolicy, { fullRefundHours: 24, lateRefundPercent: 25 });
 assert.equal(prof.slug, `orla-${stamp}`);
 assert.equal(s.practitioner.name, "Orla Finch");
 assert.deepEqual(prof.services.map((x) => [x.name, x.price, x.format]), [["Natal Chart Reading", "$160", "Live session"], ["Horary Question", "$60", "Live session"]]);
-assert.equal(prof.services[1].intakeFormId, forms.find((f) => f.title === "Horary Question").id);
+assert.equal(prof.services[1].intakeFormId, forms.find((f) => f.title === "My Horary Form").id);
+assert.equal(prof.services[0].description, "Your chart, read slowly and plainly.");
 assert.deepEqual(prof.rules.weekly.sat, [{ start: "10:00", end: "17:00" }]);
 assert.deepEqual(s.practitioner.links, [{ label: "Website", url: "https://example.com" }], "links live on the profile");
 

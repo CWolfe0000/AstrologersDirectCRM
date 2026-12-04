@@ -41,7 +41,7 @@ export function PlacementsTable({
           {view.outer && (
             <div className="mb-1.5 flex items-center gap-2 px-1">
               <RingTag label={r.key === "inner" ? labels.inner : labels.outer} outer={r.key === "outer"} />
-              <span className="text-[11.5px] text-muted">{r.key === "inner" ? "Inner wheel" : "Outer wheel"}</span>
+              <span className="text-[11.5px] text-muted">{r.key === "inner" ? "Inner Wheel" : "Outer Wheel"}</span>
             </div>
           )}
           <table className="w-full">
@@ -129,7 +129,7 @@ export function AspectsTable({
         />
         {selected && (
           <button onClick={() => onSelectBody(null)} className="text-[12px] text-accent hover:underline">
-            Clear point filter
+            Clear Point Filter
           </button>
         )}
       </div>
@@ -378,7 +378,7 @@ export function ConditionTable({ view }: { view: ChartView }) {
         </tbody>
       </table>
       <div className="rounded-lg border border-line bg-canvas/60 p-3">
-        <p className="mb-2 text-[12px] font-medium text-ink">House rulers & their placements</p>
+        <p className="mb-2 text-[12px] font-medium text-ink">House Rulers & Their Placements</p>
         <ul className="grid grid-cols-1 gap-1 text-[12.5px] text-ink-3 sm:grid-cols-2">
           {p.cusps.map((c, i) => {
             const r = RULERS[signOf(c).id].traditional;

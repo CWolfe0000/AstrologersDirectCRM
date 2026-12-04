@@ -60,7 +60,7 @@ export function ConsultationDetail({ id }: { id: string }) {
   const setStatus = (status: typeof k.status) => {
     update(k.id, { status });
     log({ kind: "consultation", text: `Marked “${k.type}” with ${name} as ${status}`, clientId: k.clientId, href: `/app/consultations?id=${k.id}` });
-    toast(status === "completed" ? "Consultation completed" : status === "cancelled" ? "Consultation canceled" : "Consultation restored", `${k.type} · ${name}`, "success");
+    toast(status === "completed" ? "Consultation Completed" : status === "cancelled" ? "Consultation canceled" : "Consultation Restored", `${k.type} · ${name}`, "success");
   };
 
   return (
@@ -79,7 +79,7 @@ export function ConsultationDetail({ id }: { id: string }) {
           {onBuiltInCall(k, calls) && k.status === "scheduled" && (
             <p className="flex items-center gap-2"><Video className="size-4 text-muted" /> {k.callMode === "audio" ? "Audio" : "Video"} call on AstrologersDirect <Link href={`/app/consultations/${encodeURIComponent(k.id)}/call`} className="font-medium text-accent hover:underline">Start Call</Link></p>
           )}
-          {isCall(k.location) && k.status === "scheduled" && <MeetingLink url={k.meetingUrl} onSave={(meetingUrl) => { update(k.id, { meetingUrl }); toast(meetingUrl ? "Video link saved" : "Video link removed", meetingUrl ? "Your client can join from their portal." : undefined, "success"); }} />}
+          {isCall(k.location) && k.status === "scheduled" && <MeetingLink url={k.meetingUrl} onSave={(meetingUrl) => { update(k.id, { meetingUrl }); toast(meetingUrl ? "Video Link Saved" : "Video Link Removed", meetingUrl ? "Your client can join from their portal." : undefined, "success"); }} />}
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
           {k.status === "scheduled" && (
@@ -119,7 +119,7 @@ export function ConsultationDetail({ id }: { id: string }) {
 
       {/* charts */}
       <div>
-        <SectionTitle>Associated charts</SectionTitle>
+        <SectionTitle>Associated Charts</SectionTitle>
         {linkedCharts.length === 0 ? (
           <p className="text-[13px] text-muted">No charts linked.</p>
         ) : (
@@ -147,7 +147,7 @@ export function ConsultationDetail({ id }: { id: string }) {
 
       {/* follow ups */}
       <div>
-        <SectionTitle action={<Button size="xs" variant="secondary" onClick={() => setTaskOpen(true)}><ListPlus /> Create Follow-Up Task</Button>}>Follow-up tasks</SectionTitle>
+        <SectionTitle action={<Button size="xs" variant="secondary" onClick={() => setTaskOpen(true)}><ListPlus /> Create Follow-Up Task</Button>}>Follow-Up Tasks</SectionTitle>
         {followUps.length === 0 ? (
           <p className="text-[13px] text-muted">No follow-ups yet.</p>
         ) : (
@@ -211,7 +211,7 @@ export function ConsultationDetail({ id }: { id: string }) {
         <>
           <Divider />
           <div>
-            <SectionTitle>Related readings & recordings</SectionTitle>
+            <SectionTitle>Related Readings & Recordings</SectionTitle>
             <div className="space-y-1.5">
               {relReadings.map((r) => (
                 <Link key={r.id} href={`/app/delivery?id=${r.id}`} className="flex items-center gap-3 rounded-lg border border-line bg-surface px-3 py-2 hover:border-line-strong">

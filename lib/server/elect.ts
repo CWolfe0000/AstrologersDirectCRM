@@ -54,7 +54,7 @@ export function findElections(opts: {
     for (let m = startMin; m <= endMin; m += opts.stepMin) {
       const local = `${day}T${hhmm(m)}`;
       const utc = zonedToUtc(`${local}:00`, opts.place.tz).toISOString();
-      const pos = bodiesAt(utc, { zodiac: opts.settings.zodiac, bodies: [...ELECT_BODIES] });
+      const pos = bodiesAt(utc, { zodiac: opts.settings.zodiac, node: opts.settings.node, bodies: [...ELECT_BODIES] });
       const h = housesAt(utc, opts.place.lat, opts.place.lon, opts.settings.houseSystem, opts.settings.zodiac);
       const points: ChartPoints = {
         bodies: ELECT_BODIES.map((id) => ({ id, lon: pos[id]!.lon, speed: pos[id]!.speed, house: houseOf(pos[id]!.lon, h.cusps) })),

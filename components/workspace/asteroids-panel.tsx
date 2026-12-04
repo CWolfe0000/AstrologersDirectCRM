@@ -133,7 +133,7 @@ export function AsteroidsPanel({ view, utc, zodiac = "tropical" }: { view: Chart
                 <div className="flex items-center gap-2">
                   <span className="min-w-0 flex-1"><span className="font-medium text-ink">{a.name}</span> <span className="text-muted">({a.n})</span></span>
                   <span className="tabular-nums text-ink">
-                    {!pos ? <Loader2 className="size-3.5 animate-spin text-muted" /> : p?.lon === undefined ? <span className="text-muted">{p?.error ?? "Not available"}</span> : (
+                    {!pos ? <Loader2 className="size-3.5 animate-spin text-muted" /> : p?.lon === undefined ? <span className="text-muted">{p?.error ?? "Not Available"}</span> : (
                       <>{Math.floor(degInSign(p.lon))}° <span className="glyph">{SIGNS[Math.floor(p.lon / 30)]!.glyph}</span> {String(Math.floor((degInSign(p.lon) % 1) * 60)).padStart(2, "0")}′ {signOf(p.lon).name}{(p.speed ?? 0) < 0 && <span className="text-muted"> ℞</span>}{house && <span className="text-muted"> · House {house}</span>}</>
                     )}
                   </span>

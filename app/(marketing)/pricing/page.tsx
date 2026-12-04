@@ -22,13 +22,13 @@ const INCLUDED = [
 ];
 
 const FAQ = [
-  { q: "What does the beta cost?", a: "Nothing. Everything in AstrologersDirect is free during the beta." },
-  { q: "What happens when the beta ends?", a: "We’ll announce plans and prices well before the beta ends. Nothing is ever charged without your agreement, and you can export all of your data at any time." },
-  { q: "How do I join?", a: "Create your account. It takes a minute, and there’s no card to enter." },
-  { q: "Can I import my existing clients?", a: "Yes. Import your client list and birth data from a spreadsheet (CSV)." },
+  { q: "What Does the Beta Cost?", a: "Nothing. Everything in AstrologersDirect is free during the beta." },
+  { q: "What Happens When the Beta Ends?", a: "We’ll announce plans and prices well before the beta ends. Nothing is ever charged without your agreement, and you can export all of your data at any time." },
+  { q: "How Do I Join?", a: "Create your account. It takes a minute, and there’s no card to enter." },
+  { q: "Can I Import My Existing Clients?", a: "Yes. Import your client list and birth data from a spreadsheet (CSV)." },
   { q: "Which calculation engine does AstrologersDirect use?", a: "Swiss Ephemeris, the professional standard, with Astrodienst’s data files." },
   { q: "Do my clients need to pay for the client portal?", a: "No. Clients are invited by you and sign in for free." },
-  { q: "Who can see my observations?", a: "Only you. Observations, preparation notes and session notes are private practitioner records and never appear in the client portal." },
+  { q: "Who Can See My Observations?", a: "Only you. Observations, preparation notes and session notes are private practitioner records and never appear in the client portal." },
 ];
 
 export default function PricingPage() {
@@ -59,7 +59,7 @@ export default function PricingPage() {
           <div>
             <p className="eyebrow mb-3 text-accent">FAQ</p>
             <h2 className="font-serif text-[32px] leading-tight text-ink md:text-[40px]">Frequently Asked Questions</h2>
-            <p className="mt-3 text-[14.5px] text-muted">Can’t find what you’re looking for? <a href="/contact" className="text-accent underline underline-offset-2">Contact us</a>.</p>
+            <p className="mt-3 text-[14.5px] text-muted">Can’t find what you’re looking for? <a href="/contact" className="text-accent underline underline-offset-2">Contact Us</a>.</p>
           </div>
           <Faq items={FAQ} />
         </div>

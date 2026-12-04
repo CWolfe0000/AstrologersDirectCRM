@@ -53,7 +53,7 @@ for (const id of ["ch2", "ch4"]) {
   await page.getByRole("heading", { name: /Is Part of Premium/ }).waitFor({ timeout: 20000 });
 }
 await page.goto(BASE + "/app/timeline?client=c1");
-await page.getByRole("heading", { name: /The convergence timeline Is Part of Premium/ }).waitFor();
+await page.getByRole("heading", { name: /The Convergence Timeline Is Part of Premium/ }).waitFor();
 await page.goto(BASE + "/app/charts/new?type=transits&client=c1");
 await page.getByText(/Transits charts are part of Premium/).waitFor();
 assert.equal(await page.getByRole("button", { name: /Save & Open Workspace/ }).isDisabled(), true);

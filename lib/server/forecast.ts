@@ -309,7 +309,7 @@ export const WEIGHTS = {
 const zod = (s: { zodiac: ChartSettings["zodiac"] }) => s.zodiac;
 const CHART_BODIES: BodyId[] = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto", "node"];
 
-export function forecast(birth: BirthData, s: Pick<ChartSettings, "zodiac" | "houseSystem">, fromDate: string, years: number, themes: Theme[]) {
+export function forecast(birth: BirthData, s: Pick<ChartSettings, "zodiac" | "houseSystem" | "node">, fromDate: string, years: number, themes: Theme[]) {
   const from = Date.parse(`${fromDate}T12:00:00Z`), to = from + years * YEAR;
   const natal = natalChart(birth, { ...s, houseSystem: "whole-sign", bodies: CHART_BODIES } as ChartSettings);
   const cl = chartLike(natal);
@@ -332,7 +332,7 @@ export function forecast(birth: BirthData, s: Pick<ChartSettings, "zodiac" | "ho
 }
 
 /** Two people: each natal chart, the composite (midpoints) and the Davison chart (midpoint in time and place). */
-export function coupleForecast(a: BirthData, b: BirthData, s: Pick<ChartSettings, "zodiac" | "houseSystem">, fromDate: string, years: number, themes: Theme[]) {
+export function coupleForecast(a: BirthData, b: BirthData, s: Pick<ChartSettings, "zodiac" | "houseSystem" | "node">, fromDate: string, years: number, themes: Theme[]) {
   const from = Date.parse(`${fromDate}T12:00:00Z`), to = from + years * YEAR;
   const set = { ...s, houseSystem: "whole-sign", bodies: CHART_BODIES } as ChartSettings;
   const ua = birthUtc(a), ub = birthUtc(b);

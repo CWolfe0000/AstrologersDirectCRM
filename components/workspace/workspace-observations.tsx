@@ -90,7 +90,7 @@ export function WorkspaceObservations({
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="flex items-center gap-2 text-[13px] font-medium text-ink">
-            Chart observations <ScopeBadge scope={own.scope} />
+            Chart Observations <ScopeBadge scope={own.scope} />
           </p>
           <p className="mt-1 text-[12px] leading-snug text-muted">{ownershipSentence(own.scope, chart, people)}</p>
         </div>
@@ -121,7 +121,7 @@ export function WorkspaceObservations({
         <div className="rounded-lg border border-line">
           <button onClick={() => setShowRelated((s) => !s)} className="flex w-full items-center justify-between px-3 py-2.5 text-left">
             <span className="text-[12.5px] font-medium text-ink">
-              Related natal observations <span className="font-normal text-muted">({relatedCount}, read-only)</span>
+              Related Natal Observations <span className="font-normal text-muted">({relatedCount}, read-only)</span>
             </span>
             <ChevronDown className={cn("size-4 text-muted transition-transform", showRelated && "rotate-180")} />
           </button>

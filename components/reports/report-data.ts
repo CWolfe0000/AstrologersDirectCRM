@@ -119,6 +119,6 @@ export function computeReport(
 
 /** The monthly figures as CSV. */
 export function monthsCsv(months: MonthRow[]) {
-  const rows = [["Month", "Consultations", "New clients", "Returning clients", "Readings delivered"], ...months.map((m) => [m.key, m.consultations, m.newClients, m.returningClients, m.deliveries])];
+  const rows = [["Month", "Consultations", "New Clients", "Returning Clients", "Readings Delivered"], ...months.map((m) => [m.key, m.consultations, m.newClients, m.returningClients, m.deliveries])];
   return rows.map((r) => r.join(",")).join("\n") + "\n";
 }

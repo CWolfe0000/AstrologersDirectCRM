@@ -103,7 +103,7 @@ function Profile() {
               <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-lg bg-canvas/80 px-3 py-2 text-[13px]">
                 <span className="flex items-center gap-1.5"><Cake className="size-3.5 text-muted" /> {fmtDate(b.date)}</span>
                 <span className="flex items-center gap-1.5">
-                  <Clock className="size-3.5 text-muted" /> {b.timeAccuracy === "unknown" ? "Time unknown" : fmtClock(b.time)}
+                  <Clock className="size-3.5 text-muted" /> {b.timeAccuracy === "unknown" ? "Time Unknown" : fmtClock(b.time)}
                   {b.timeAccuracy === "exact" ? (
                     <Badge tone="sage" className="ml-1">Exact</Badge>
                   ) : (
@@ -166,11 +166,11 @@ function Profile() {
                       }
                     }}
                   >
-                    <KeyRound /> {client.portalAccess === "invited" ? "Resend portal invitation" : "Send portal invitation"}
+                    <KeyRound /> {client.portalAccess === "invited" ? "Resend Portal Invitation" : "Send Portal Invitation"}
                   </DropdownItem>
                 )}
                 <DropdownSeparator />
-                <DropdownItem onSelect={() => { s.updateClient(id, { status: archived ? "active" : "archived" }); s.toast(archived ? "Client restored" : "Client archived", undefined, "success"); }}>
+                <DropdownItem onSelect={() => { s.updateClient(id, { status: archived ? "active" : "archived" }); s.toast(archived ? "Client Restored" : "Client Archived", undefined, "success"); }}>
                   {archived ? <ArchiveRestore /> : <Archive />} {archived ? "Restore Client" : "Archive Client"}
                 </DropdownItem>
               </DropdownContent>

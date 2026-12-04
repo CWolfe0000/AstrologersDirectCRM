@@ -74,7 +74,7 @@ export function LifeEventsEditor({ value, onChange, idPrefix = "le" }: { value: 
         </div>
         <div className="flex flex-wrap gap-x-5 gap-y-1">
           <Checkbox label={<span className="text-[13px]">I only know the month</span>} checked={d.approx} onChange={(e) => setD((x) => ({ ...x, approx: e.target.checked, date: x.date.slice(0, 7), end: x.end.slice(0, 7) }))} />
-          {d.shape === "period" && <Checkbox label={<span className="text-[13px]">Still going</span>} checked={d.ongoing} onChange={(e) => set("ongoing", e.target.checked)} />}
+          {d.shape === "period" && <Checkbox label={<span className="text-[13px]">Still Going</span>} checked={d.ongoing} onChange={(e) => set("ongoing", e.target.checked)} />}
         </div>
         <Field label="A Few Words" htmlFor={`${idPrefix}-note`} optional>
           <Input id={`${idPrefix}-note`} value={d.note} onChange={(e) => set("note", e.target.value)} placeholder={d.shape === "period" ? "e.g. Lived in Tampa" : "e.g. Married Sam"} maxLength={500} />

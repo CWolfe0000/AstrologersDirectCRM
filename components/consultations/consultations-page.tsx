@@ -207,9 +207,9 @@ export function ConsultationsPage() {
             </div>
             <div className="mt-3 grid gap-3 sm:grid-cols-3">
               {[
-                { i: Globe, t: "Self-service booking", d: "Clients book available slots from your practice page." },
-                { i: CalendarSync, t: "External calendars", d: "Two-way sync with Google, Outlook and iCloud." },
-                { i: BellRing, t: "Automated reminders", d: "Email/SMS reminders and birth-data confirmation." },
+                { i: Globe, t: "Self-Service Booking", d: "Clients book available slots from your practice page." },
+                { i: CalendarSync, t: "External Calendars", d: "Two-way sync with Google, Outlook and iCloud." },
+                { i: BellRing, t: "Automated Reminders", d: "Email/SMS reminders and birth-data confirmation." },
               ].map((f) => (
                 <div key={f.t} className="flex gap-3">
                   <f.i className="mt-0.5 size-4 shrink-0 text-muted" />
@@ -229,7 +229,7 @@ export function ConsultationsPage() {
               <Card className="sticky top-24 overflow-hidden">
                 <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
                   <button onClick={() => select(null)} className="flex items-center gap-1.5 text-[12.5px] text-muted hover:text-ink">
-                    <ArrowLeft className="size-3.5" /> All consultations
+                    <ArrowLeft className="size-3.5" /> All Consultations
                   </button>
                   <span className="eyebrow">Consultation</span>
                 </div>

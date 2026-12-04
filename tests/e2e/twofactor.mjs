@@ -1,5 +1,5 @@
 /**
- * Two-factor authentication end-to-end.
+ * Two-Factor Authentication end-to-end.
  *   node tests/e2e/twofactor.mjs   (server running)
  */
 import { createRequire } from "node:module";

@@ -81,6 +81,7 @@ export const settingsSchema = z
   .object({
     houseSystem: z.enum(["placidus", "whole-sign", "koch", "equal", "porphyry", "regiomontanus", "campanus"]),
     zodiac: z.enum(["tropical", "sidereal-lahiri", "sidereal-fagan-bradley"]),
+    node: z.enum(["true", "mean"]).optional(),
     bodies: z.array(bodyId).max(24),
     aspects: z.array(aspectId).max(9),
     orbs: z.record(aspectId, z.number().min(0).max(20)),

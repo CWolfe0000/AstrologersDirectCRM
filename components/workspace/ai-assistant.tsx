@@ -94,7 +94,7 @@ function respond(q: string, ctx: { chart: ChartRecord; view: ChartView; obs: Obs
     withK.forEach((o) => o.tags.forEach((t) => tagCount.set(t, (tagCount.get(t) ?? 0) + 1)));
     const recurring = [...tagCount.entries()].filter(([, n]) => n > 1).map(([t]) => t);
     return {
-      topic: "Observations across consultations",
+      topic: "Observations Across Consultations",
       calculated: view.aspects.slice(0, 3).map(aspectLine),
       observations: withK.map((o) => o.id),
       obsNote: ks.length ? `Linked to ${ks.length} consultation${ks.length === 1 ? "" : "s"}: ${ks.map((k) => `${k.type} (${fmtDate(k.start)})`).join("; ")}.` : undefined,
@@ -117,7 +117,7 @@ function respond(q: string, ctx: { chart: ChartRecord; view: ChartView; obs: Obs
       groups.set(k, [...(groups.get(k) ?? []), o]);
     });
     return {
-      topic: "Organizing your notes",
+      topic: "Organizing Your Notes",
       calculated: [`${view.inner.bodies.length} points calculated · ${view.aspects.length} aspects within current orbs`, ...view.aspects.slice(0, 2).map(aspectLine)],
       observations: scoped.map((o) => o.id),
       generated: [
@@ -129,7 +129,7 @@ function respond(q: string, ctx: { chart: ChartRecord; view: ChartView; obs: Obs
 
   // Fallback: chart overview
   return {
-    topic: "Chart overview",
+    topic: "Chart Overview",
     calculated: view.aspects.slice(0, 5).map(aspectLine),
     observations: relevant.filter((o) => o.chartId === chart.id).map((o) => o.id),
     generated: [
@@ -182,7 +182,7 @@ export function AiAssistant({ chart, view, onSaved }: { chart: ChartRecord; view
       <div className="mb-3 flex items-start justify-between gap-2">
         <div>
           <p className="flex items-center gap-1.5 text-[13px] font-medium text-ink">
-            <Sparkles className="size-4 text-accent" /> Chart assistant
+            <Sparkles className="size-4 text-accent" /> Chart Assistant
           </p>
           <p className="mt-0.5 text-[12px] leading-snug text-muted">Answers draw on this chart's calculated data and your saved observations, labeled separately.</p>
         </div>
@@ -223,7 +223,7 @@ export function AiAssistant({ chart, view, onSaved }: { chart: ChartRecord; view
               </div>
               <div className="rounded-lg border border-accent-100 bg-accent-50/50 p-3">
                 <p className="mb-1.5 flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-accent">
-                  <Quote className="size-3" /> Your observations
+                  <Quote className="size-3" /> Your Observations
                 </p>
                 {m.reply.obsNote && <p className="mb-1.5 text-[12px] text-muted">{m.reply.obsNote}</p>}
                 {m.reply.observations.length ? (
@@ -248,7 +248,7 @@ export function AiAssistant({ chart, view, onSaved }: { chart: ChartRecord; view
               </div>
               <div className="rounded-lg border border-dashed border-sage bg-sage-50/60 p-3">
                 <p className="mb-1.5 flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-sage-dark">
-                  <Sparkles className="size-3" /> Generated interpretation
+                  <Sparkles className="size-3" /> Generated Interpretation
                   <span className="font-normal normal-case tracking-normal text-muted">· AI draft for your judgment</span>
                 </p>
                 <div className="space-y-1.5 text-[12.5px] text-ink-3">

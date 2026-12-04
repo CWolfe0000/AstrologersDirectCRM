@@ -133,9 +133,9 @@ function WorkItem({ w, first, onEdit, defaultOpen }: { w: ClientWork; first: str
           </span>
         </span>
         <span className="flex shrink-0 items-center gap-1.5">
-          {overdue && <Badge tone="warn">Past due date</Badge>}
+          {overdue && <Badge tone="warn">Past Due Date</Badge>}
           {st.doneBy === "client" && <Badge tone="sage">Done by {first}</Badge>}
-          {st.doneBy === "practitioner" && <Badge tone="sage">Marked done</Badge>}
+          {st.doneBy === "practitioner" && <Badge tone="sage">Marked Done</Badge>}
           {w.status === "draft" && <Badge tone="outline"><Lock className="size-3" /> Private</Badge>}
           <ChevronDown className={cn("size-4 text-muted transition-transform", open && "rotate-180")} />
         </span>
@@ -241,7 +241,7 @@ function WorkEditor({ client, first, editing, onClose, defaultConsultation }: { 
     const t = { id: uid("tpl"), kind: d.kind, title, instructions: d.instructions.trim() };
     updatePractitioner({ workTemplates: [t, ...others] });
     setTemplate(t.id);
-    toast(others.length < mine.length ? "Template updated" : "Saved as a template", "Start from it next time, for any client.", "success");
+    toast(others.length < mine.length ? "Template Updated" : "Saved as a Template", "Start from it next time, for any client.", "success");
   };
   const removeTemplate = (id: string) => {
     updatePractitioner({ workTemplates: mine.filter((t) => t.id !== id) });
@@ -271,7 +271,7 @@ function WorkEditor({ client, first, editing, onClose, defaultConsultation }: { 
       toast(share && existing.status === "draft" ? `Shared with ${first}` : "Saved", undefined, "success");
     } else {
       add({ ...fields, clientId: client.id, status: share ? "shared" : "draft" });
-      toast(share ? `Shared with ${first}` : "Draft saved", share ? "It’s in their client portal now." : "Only you can see drafts.", "success");
+      toast(share ? `Shared with ${first}` : "Draft Saved", share ? "It’s in their client portal now." : "Only you can see drafts.", "success");
     }
     onClose();
   };
@@ -302,7 +302,7 @@ function WorkEditor({ client, first, editing, onClose, defaultConsultation }: { 
                     <Send /> Share with {first}
                   </>
                 ) : (
-                  "Save changes"
+                  "Save Changes"
                 )}
               </Button>
             </>

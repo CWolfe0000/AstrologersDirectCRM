@@ -138,18 +138,19 @@ export function signOf(lon: number) {
 export function degInSign(lon: number) {
   return norm(lon) % 30;
 }
+/** Whole arc-minutes, cut off rather than rounded: 29°55′58″ reads 29°55′, as in Solar Fire and printed ephemerides. */
+export function wholeMinutes(x: number) {
+  const total = Math.floor(x * 60 + 1e-6);
+  return { deg: Math.floor(total / 60), min: total % 60 };
+}
 /** 14°22′ */
 export function fmtDeg(lon: number, withSign = false) {
-  const x = degInSign(lon);
-  let deg = Math.floor(x);
-  let min = Math.round((x - deg) * 60);
-  if (min === 60) { deg += 1; min = 0; }
+  const { deg, min } = wholeMinutes(degInSign(lon));
   const s = `${deg}°${min.toString().padStart(2, "0")}′`;
   return withSign ? `${s} ${signOf(lon).name}` : s;
 }
 export function fmtOrb(orb: number) {
-  const deg = Math.floor(orb);
-  const min = Math.round((orb - deg) * 60);
+  const { deg, min } = wholeMinutes(orb);
   return `${deg}°${min.toString().padStart(2, "0")}′`;
 }
 

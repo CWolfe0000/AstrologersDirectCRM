@@ -46,12 +46,12 @@ export function ReportsPage() {
   const overdue = open.filter((t) => t.due < TODAY);
   const upcoming7 = consultations.filter((k) => k.status === "scheduled" && k.start >= TODAY && k.start < daysFromToday(7));
   const outstanding = [
-    { name: "Overdue tasks", value: overdue.length, color: C.accent, href: "/app/tasks?view=overdue" },
-    { name: "Open tasks", value: open.length - overdue.length, color: C.stone, href: "/app/tasks" },
-    { name: "Draft readings", value: readings.filter((r) => r.status === "draft").length, color: C.gold, href: "/app/delivery" },
-    { name: "Ready to send", value: readings.filter((r) => r.status === "ready").length, color: C.sage, href: "/app/delivery" },
-    { name: "Failed deliveries", value: readings.filter((r) => r.status === "failed").length, color: "#A9443F", href: "/app/delivery" },
-    { name: "Sessions next 7 days", value: upcoming7.length, color: C.ink, href: "/app/consultations" },
+    { name: "Overdue Tasks", value: overdue.length, color: C.accent, href: "/app/tasks?view=overdue" },
+    { name: "Open Tasks", value: open.length - overdue.length, color: C.stone, href: "/app/tasks" },
+    { name: "Draft Readings", value: readings.filter((r) => r.status === "draft").length, color: C.gold, href: "/app/delivery" },
+    { name: "Ready to Send", value: readings.filter((r) => r.status === "ready").length, color: C.sage, href: "/app/delivery" },
+    { name: "Failed Deliveries", value: readings.filter((r) => r.status === "failed").length, color: "#A9443F", href: "/app/delivery" },
+    { name: "Sessions Next 7 Days", value: upcoming7.length, color: C.ink, href: "/app/consultations" },
   ];
   const outstandingTotal = overdue.length + (open.length - overdue.length) + readings.filter((r) => ["draft", "ready", "failed"].includes(r.status)).length;
 
@@ -252,7 +252,7 @@ export function ReportsPage() {
                   ["Shared", between.shared, `with ${between.clients} ${between.clients === 1 ? "client" : "clients"}`],
                   ["Responded to", between.responded, `${Math.round((between.responded / between.shared) * 100)}% of shared work`],
                   ["Done", between.done, `${Math.round((between.done / between.shared) * 100)}% completed`],
-                  ["Client entries", between.entries, "Responses and journal entries"],
+                  ["Client Entries", between.entries, "Responses and journal entries"],
                 ].map(([label, value, sub]) => (
                   <div key={label as string}>
                     <dt className="text-[12px] text-muted">{label}</dt>

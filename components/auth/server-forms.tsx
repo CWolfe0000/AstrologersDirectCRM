@@ -231,7 +231,7 @@ function LinkSignIn() {
       </Button>
       {error && (
         <Link href="/auth/login" className="mt-5 inline-block text-[13.5px] text-accent hover:underline">
-          Get a new sign-in link
+          Get a New Sign-In Link
         </Link>
       )}
     </>
@@ -340,7 +340,7 @@ function Verify() {
       <span className="mb-6 flex size-12 items-center justify-center rounded-full bg-accent-50 text-accent"><MailCheck className="size-6" /></span>
       <AuthHeading
         title={state === "error" ? "That Link Didn’t Work" : "Check Your Email"}
-        body={state === "error" ? message : <>We sent a confirmation link to the address below. You can start using your workspace now and confirm whenever it suits you.<span className="mt-2 block break-all font-medium text-ink">{email ?? "Your email address"}</span></>}
+        body={state === "error" ? message : <>We sent a confirmation link to the address below. You can start using your workspace now and confirm whenever it suits you.<span className="mt-2 block break-all font-medium text-ink">{email ?? "Your Email Address"}</span></>}
       />
       <Link href="/app" className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-accent text-[15px] font-medium text-white hover:bg-accent-hover">Continue to My Workspace</Link>
       <p className="mt-6 text-center text-[13.5px] text-muted">

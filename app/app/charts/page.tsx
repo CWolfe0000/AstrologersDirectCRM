@@ -154,7 +154,7 @@ function ChartDirectory() {
                     e.stopPropagation();
                     updateChart(c.id, { favorite: !c.favorite });
                   }}
-                  aria-label={c.favorite ? "Remove from favorites" : "Add to favorites"}
+                  aria-label={c.favorite ? "Remove From Favorites" : "Add to Favorites"}
                   className="absolute left-3 top-3 rounded-md p-1.5 text-muted hover:bg-surface hover:text-ink"
                 >
                   <Star className={cn("size-4", c.favorite && "fill-accent text-accent")} />
@@ -219,7 +219,7 @@ function ChartDirectory() {
                     <td className="px-4 py-2.5">
                       <Link href={`/app/clients/${c.clientId}`} onClick={(e) => e.stopPropagation()} className="underline decoration-line-strong underline-offset-2 hover:text-accent">{name(c.clientId)}</Link>
                     </td>
-                    <td className="px-4 py-2.5 text-muted">{c.savedConfig ?? "Practice defaults"}</td>
+                    <td className="px-4 py-2.5 text-muted">{c.savedConfig ?? "Practice Defaults"}</td>
                     <td className="px-4 py-2.5 text-muted">{fmtDate(c.updatedAt)}</td>
                     <td className="px-4 py-2.5">
                       <div className="flex items-center justify-end gap-1">

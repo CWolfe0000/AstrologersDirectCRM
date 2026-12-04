@@ -96,7 +96,7 @@ export function TimelineOptionsEditor({ value, onChange, compact }: { value: Tim
           {(
             [
               ["transit", "Transits"],
-              ["directed", "Progressions & arcs"],
+              ["directed", "Progressions & Arcs"],
               ["lunation", "Lunations"],
               ["eclipse", "Eclipses"],
             ] as const
@@ -133,7 +133,7 @@ export function TimelineOptionsEditor({ value, onChange, compact }: { value: Tim
       </section>
 
       <section>
-        <p className={heading}>Transiting planets</p>
+        <p className={heading}>Transiting Planets</p>
         <div className="mt-2">
           <Segmented
             size="sm"
@@ -158,7 +158,7 @@ export function TimelineOptionsEditor({ value, onChange, compact }: { value: Tim
       </section>
 
       <section>
-        <p className={heading}>Background planets</p>
+        <p className={heading}>Background Planets</p>
         <p className="mt-0.5 text-[11.5px] text-muted">Their transits count as long-term background rather than short-term triggers. Progressions and solar arcs are always background; lunations and eclipses are always triggers.</p>
         <div className={cn("mt-2 grid gap-x-3 gap-y-1.5", compact ? "grid-cols-3" : "grid-cols-3 sm:grid-cols-4 lg:grid-cols-7")}>
           {BACKGROUND_CHOICES.map((b) => (

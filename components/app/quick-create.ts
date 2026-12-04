@@ -4,11 +4,11 @@ import { UserPlus, CircleDot, CalendarPlus, NotebookPen, ListPlus, Mic, Send } f
  * Quick-create destinations. Pages honor these query params:
  *   /app/clients/new                      — new client wizard (Workflow A)
  *   /app/charts/new?client=<id>           — create chart
- *   /app/consultations?new=1&client=<id>  — open "New consultation" dialog
+ *   /app/consultations?new=1&client=<id>  — open "New Consultation" dialog
  *   /app/observations?new=1&chart=<id>    — open a new observation in the editor
  *   /app/tasks?new=1&client=<id>          — open "New Task" dialog
  *   /app/studio?client=<id>&chart=<id>    — recording studio, preselected
- *   /app/delivery?new=1&client=<id>       — open "New delivery" flow
+ *   /app/delivery?new=1&client=<id>       — open "New Delivery" flow
  */
 export const QUICK_CREATE = [
   { label: "Add Client", href: "/app/clients/new", icon: UserPlus },

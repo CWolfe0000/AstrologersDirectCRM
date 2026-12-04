@@ -72,7 +72,7 @@ await B.keyboard.press("End");
 await B.keyboard.type(" Text typed on device B.");
 await B.getByPlaceholder("Observation Title").click();
 await B.getByText("also edited on another device").first().waitFor({ timeout: 15000 });
-await B.getByText("All changes saved").waitFor({ timeout: 15000 });
+await B.getByText("All Changes Saved").waitFor({ timeout: 15000 });
 s = await state(A);
 const merged = s.observations.find((o) => o.id === "o2");
 assert.ok(merged.body.includes("Text written on device A."), "newest saved text kept");

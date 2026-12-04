@@ -156,7 +156,7 @@ await v.getByLabel("What Happened").selectOption("move");
 await v.getByRole("tab", { name: "A Period of Time" }).click();
 await v.getByRole("checkbox", { name: "I only know the month" }).check();
 await v.getByLabel("Started").fill("2019-03");
-await v.getByRole("checkbox", { name: "Still going" }).check();
+await v.getByRole("checkbox", { name: "Still Going" }).check();
 await v.getByLabel("A Few Words").fill("Living in Lisbon");
 await v.getByRole("button", { name: "Add Event" }).click();
 await v.getByRole("list", { name: "Life Events Added" }).getByText("Mar 2019 – Present · Living in Lisbon").waitFor();

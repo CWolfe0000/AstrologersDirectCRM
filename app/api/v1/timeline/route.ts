@@ -57,7 +57,7 @@ export const POST = handler(async (req: Request) => {
       },
       from,
       to,
-      eph: swissEphemeris((settings as { zodiac: never }).zodiac),
+      eph: swissEphemeris((settings as { zodiac: never }).zodiac, (settings as { node?: "true" | "mean" }).node),
       options,
       eclipses,
     });

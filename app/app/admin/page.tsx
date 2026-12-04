@@ -65,7 +65,7 @@ export default function AdminPage() {
           <div>
             <p className="text-ink">{error}</p>
             {/two-step/i.test(error) && (
-              <Link href="/app/settings?section=security" className="mt-2 inline-block text-[13.5px] font-medium text-accent hover:underline">Open Security settings</Link>
+              <Link href="/app/settings?section=security" className="mt-2 inline-block text-[13.5px] font-medium text-accent hover:underline">Open Security Settings</Link>
             )}
           </div>
         </div>
@@ -151,7 +151,7 @@ export default function AdminPage() {
               return (
                 <tr key={p.id} className="border-b border-line/70 last:border-0">
                   <td className="px-4 py-3">
-                    <p className="font-medium text-ink">{p.name || "Untitled practice"} {mine && <Badge tone="outline">You</Badge>}</p>
+                    <p className="font-medium text-ink">{p.name || "Untitled Practice"} {mine && <Badge tone="outline">You</Badge>}</p>
                     <p className="text-[12.5px] text-muted">
                       {p.ownerName ? `${p.ownerName} · ` : ""}{p.ownerEmail ?? "no owner"}
                       {!p.verified && <span className="ml-1.5 text-warn">· email not confirmed</span>}
@@ -194,7 +194,7 @@ export default function AdminPage() {
             {data.events.map((e) => (
               <li key={e.id} className="flex flex-wrap gap-x-3 px-4 py-2.5">
                 <span className="text-muted">{new Date(e.at).toLocaleString()}</span>
-                <span className="text-ink">{e.action === "plan" ? "Changed plan" : e.action === "delete" ? "Deleted practice" : e.action}</span>
+                <span className="text-ink">{e.action === "plan" ? "Changed Plan" : e.action === "delete" ? "Deleted Practice" : e.action}</span>
                 <span className="text-ink-3">{e.detail}</span>
                 <span className="ml-auto text-muted">{e.adminEmail}</span>
               </li>

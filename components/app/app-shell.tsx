@@ -36,7 +36,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <D.Overlay className="fixed inset-0 z-50 bg-ink/40 animate-fade-in lg:hidden" />
           <D.Content className="fixed inset-y-0 left-0 z-50 w-[272px] animate-slide-in-left focus:outline-none lg:hidden">
             <D.Title className="sr-only">Navigation</D.Title>
-            <D.Description className="sr-only">Main navigation</D.Description>
+            <D.Description className="sr-only">Main Navigation</D.Description>
             <Sidebar onNavigate={() => setOpen(false)} />
           </D.Content>
         </D.Portal>

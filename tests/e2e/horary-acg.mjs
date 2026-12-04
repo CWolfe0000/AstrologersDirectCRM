@@ -72,7 +72,7 @@ await page.getByLabel("Outcome").selectOption("yes");
 await page.getByRole("button", { name: "Save", exact: true }).click();
 if (SHOTS) { await page.waitForTimeout(500); await page.locator("text=Considerations Before Judgment").locator("..").locator("..").screenshot({ path: `${SHOTS}/horary-judgment.png` }); }
 if (SHOTS) await page.screenshot({ path: `${SHOTS}/horary.png`, fullPage: true });
-await page.getByText("All changes saved").waitFor({ timeout: 15000 });
+await page.getByText("All Changes Saved").waitFor({ timeout: 15000 });
 let s = await state();
 const h = s.charts.find((c) => c.type === "horary");
 assert.deepEqual({ q: h.horary.question, at: h.horary.at, tz: h.horary.tz, p: h.personIds }, { q: "Will I get the job I interviewed for?", at: "2026-11-10T14:20", tz: "Europe/Paris", p: ["c1"] });

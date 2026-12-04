@@ -63,7 +63,7 @@ function Verify() {
         <button className="font-medium text-accent hover:underline" onClick={() => toast("Code Re-Sent", "Simulated — no email was sent.")}>
           Resend Code
         </button>{" "}
-        · <Link href="/auth/signup" className="hover:text-ink">Change email</Link>
+        · <Link href="/auth/signup" className="hover:text-ink">Change Email</Link>
       </p>
     </>
   );

@@ -270,8 +270,8 @@ function Workspace() {
             variant="secondary"
             size="icon"
             onClick={() => updateChart(chart.id, { favorite: !chart.favorite })}
-            aria-label={chart.favorite ? "Remove from favorites" : "Add to favorites"}
-            title={chart.favorite ? "Remove from favorites" : "Add to favorites"}
+            aria-label={chart.favorite ? "Remove From Favorites" : "Add to Favorites"}
+            title={chart.favorite ? "Remove From Favorites" : "Add to Favorites"}
           >
             <Star className={cn(chart.favorite && "fill-accent text-accent")} />
           </Button>
@@ -289,7 +289,7 @@ function Workspace() {
           <ButtonLink href={`/app/delivery?new=1&client=${chart.clientId}&chart=${chart.id}`}>
             <Send /> Deliver
           </ButtonLink>
-          <ChartActionsMenu chart={chart} view={view} svg={() => svgRef.current ?? document.querySelector<SVGSVGElement>('svg[aria-label^="Astrocartography map"]')} inWorkspace />
+          <ChartActionsMenu chart={chart} view={view} svg={() => svgRef.current ?? document.querySelector<SVGSVGElement>('svg[aria-label^="Astrocartography Map"]')} inWorkspace />
         </div>
       </div>
 
@@ -311,7 +311,7 @@ function Workspace() {
             <PanelLeftOpen /> Show Controls
           </Button>
         )}
-        {dirty && <span className="text-[12px] text-warn">Unsaved display changes</span>}
+        {dirty && <span className="text-[12px] text-warn">Unsaved Display Changes</span>}
       </div>
       <Sheet open={controlsOpen} onOpenChange={setControlsOpen} title="Chart Controls" description={chart.title} side="left" width="max-w-sm">
         {controls}

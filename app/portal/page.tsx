@@ -63,7 +63,7 @@ export default function PortalHome() {
           <section>
             <div className="mb-4 flex items-center justify-between">
               <h2 className="font-serif text-[24px] text-ink">Upcoming Sessions</h2>
-              <Link href="/portal/consultations" className="text-[13px] font-medium text-accent hover:underline">All sessions</Link>
+              <Link href="/portal/consultations" className="text-[13px] font-medium text-accent hover:underline">All Sessions</Link>
             </div>
             {upcoming.length === 0 ? (
               <p className="rounded-2xl border border-dashed border-line bg-surface px-5 py-8 text-center text-sm text-muted">No sessions scheduled.</p>
@@ -95,7 +95,7 @@ export default function PortalHome() {
                         </Link>
                       ) : today && isCall(k.location) && k.meetingUrl ? (
                         <a href={k.meetingUrl} target="_blank" rel="noreferrer" className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-accent px-5 text-[15px] font-medium text-white hover:bg-accent-hover sm:w-auto">
-                          <Video className="size-[18px]" /> Join video call
+                          <Video className="size-[18px]" /> Join Video Call
                         </a>
                       ) : i === 0 || today ? (
                         <AddToCalendar k={k} who={sessionWho(k).name} zone={sessionWho(k).timezone} className="w-full sm:w-auto" />
@@ -146,7 +146,7 @@ export default function PortalHome() {
             <div className="mb-4 flex items-center justify-between">
               <h2 className="font-serif text-[24px] text-ink">Recent Readings</h2>
               <Link href="/portal/readings" className="inline-flex items-center gap-1 text-[13px] font-medium text-accent hover:underline">
-                Reading library <ArrowRight className="size-3.5" />
+                Reading Library <ArrowRight className="size-3.5" />
               </Link>
             </div>
             <div className="grid gap-4 md:grid-cols-2">
@@ -176,7 +176,7 @@ export default function PortalHome() {
                 </ul>
               </div>
               <div className="rounded-2xl border border-line bg-surface p-5">
-                <p className="flex items-center gap-2 text-[13px] font-semibold text-ink"><FolderOpen className="size-4 text-accent" /> Shared files</p>
+                <p className="flex items-center gap-2 text-[13px] font-semibold text-ink"><FolderOpen className="size-4 text-accent" /> Shared Files</p>
                 <ul className="mt-3 divide-y divide-line">
                   {files.map((f) => (
                     <li key={f.id}>

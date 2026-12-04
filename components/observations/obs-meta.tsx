@@ -3,9 +3,9 @@ import { cn } from "@/lib/utils";
 import { personName } from "@/lib/store";
 
 export const SCOPE_META: Record<ObservationScope, { label: string; cls: string; long: string }> = {
-  natal: { label: "Natal", cls: "bg-accent-50 text-accent border-accent-100", long: "Natal observation" },
-  relationship: { label: "Relationship", cls: "bg-[#F2ECF2] text-[#6E4F6E] border-[#E6DAE6]", long: "Relationship observation" },
-  timing: { label: "Timing", cls: "bg-sage-50 text-sage-dark border-sage-100", long: "Timing observation" },
+  natal: { label: "Natal", cls: "bg-accent-50 text-accent border-accent-100", long: "Natal Observation" },
+  relationship: { label: "Relationship", cls: "bg-[#F2ECF2] text-[#6E4F6E] border-[#E6DAE6]", long: "Relationship Observation" },
+  timing: { label: "Timing", cls: "bg-sage-50 text-sage-dark border-sage-100", long: "Timing Observation" },
 };
 
 export function ScopeBadge({ scope, className }: { scope: ObservationScope; className?: string }) {

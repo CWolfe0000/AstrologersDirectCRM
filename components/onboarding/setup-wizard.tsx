@@ -13,7 +13,8 @@ import { LinkInBio } from "@/components/booking/link-in-bio";
 import { cn, nowLocal, uid } from "@/lib/utils";
 import { DAYS, type BookingProfile, type BookingService, type Day } from "@/lib/booking/types";
 import { DELIVERY_DAYS, OFFERED_FORMATS, formatLabel, isDelivered } from "@/lib/booking/formats";
-import { STARTER_FORMS, selectIntakeForms } from "@/lib/intake";
+import { STARTER_FORMS, sectionLabel, selectIntakeForms } from "@/lib/intake";
+import { FormEditor } from "@/components/settings/intake-forms";
 import type { IntakeForm } from "@/lib/data/types";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/input";
@@ -86,7 +87,7 @@ export function SetupWizard() {
         {step < STEPS.length && <Button variant="ghost" size="sm" onClick={finishLater}>Finish Later</Button>}
       </div>
       {step < STEPS.length && (
-        <ol className="mb-8 grid grid-cols-6 gap-1.5" aria-label="Setup steps">
+        <ol className="mb-8 grid grid-cols-6 gap-1.5" aria-label="Setup Steps">
           {STEPS.map((s, i) => (
             <li key={s} className="min-w-0">
               <span className={cn("block h-1.5 rounded-full", i < step ? "bg-accent" : i === step ? "bg-accent/60" : "bg-canvas-3")} aria-hidden />
@@ -104,7 +105,10 @@ export function SetupWizard() {
         <Services profile={profile} busy={busy} onBack={() => setStep(0)} onNext={async (services) => { if (await saveProfile({ services })) setStep(2); }} />
       ) : step === 2 ? (
         <Forms profile={profile} busy={busy} onBack={() => setStep(1)} onNext={async (forms, services) => {
-          update({ intakeForms: [...(practitioner.intakeForms ?? []), ...forms] });
+          // New forms are added; forms edited here replace the saved copy.
+          const byId = new Map((practitioner.intakeForms ?? []).map((f) => [f.id, f]));
+          for (const f of forms) byId.set(f.id, f);
+          update({ intakeForms: [...byId.values()] });
           if (await saveProfile({ services })) setStep(3);
         }} />
       ) : step === 3 ? (
@@ -143,7 +147,7 @@ function AboutYou({ profile, busy, onNext }: { profile: BookingProfile; busy: bo
     <form onSubmit={(e) => { e.preventDefault(); onNext({ name: f.name.trim(), firstName: f.name.trim().split(/\s+/)[0] ?? "", practice: f.practice.trim(), title: f.headline.trim(), timezone: f.timezone, bio: f.bio.trim(), photo }, {}); }}>
       <p className="mb-5 text-[14px] text-ink-3">This is how clients will see you on your page, in emails and in their portal. You can change any of it later.</p>
       <div className="mb-5 flex items-center gap-4">
-        {photo ? <img src={photo} alt="Your profile photo" className="size-20 rounded-full object-cover" /> : <span className="flex size-20 items-center justify-center rounded-full bg-canvas-2 text-[12px] text-muted">No Photo</span>}
+        {photo ? <img src={photo} alt="Your Profile Photo" className="size-20 rounded-full object-cover" /> : <span className="flex size-20 items-center justify-center rounded-full bg-canvas-2 text-[12px] text-muted">No Photo</span>}
         <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-line px-3 text-[13px] font-medium text-ink hover:bg-canvas-2 focus-within:ring-2 focus-within:ring-accent/40">
           <ImagePlus className="size-4" /> {photo ? "Change Photo" : "Add a Photo"}
           <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label="Profile Photo" onChange={async (e) => { const file = e.target.files?.[0]; e.target.value = ""; if (!file) return; try { setPhoto(await squarePhoto(file)); } catch (err) { toast("Photo Not Added", (err as Error).message, "error"); } }} />
@@ -210,7 +214,7 @@ function Services({ profile, busy, onBack, onNext }: { profile: BookingProfile; 
                   </div>
                 )}
               </div>
-              {!SUGGESTED.some((s) => s.key === x.key) && <Button type="button" variant="ghost" size="icon-sm" aria-label="Remove this service" onClick={() => setList(list.filter((y) => y.key !== x.key))}><Trash2 /></Button>}
+              {!SUGGESTED.some((s) => s.key === x.key) && <Button type="button" variant="ghost" size="icon-sm" aria-label="Remove This Service" onClick={() => setList(list.filter((y) => y.key !== x.key))}><Trash2 /></Button>}
             </div>
           </li>
         ))}
@@ -228,35 +232,62 @@ function Forms({ profile, busy, onBack, onNext }: { profile: BookingProfile; bus
   const services = profile.services.filter((s) => s.active);
   const suggest = (s: BookingService) => (s.intakeFormId && existing.some((f) => f.id === s.intakeFormId) ? `id:${s.intakeFormId}` : (SUGGESTED.find((x) => x.key === s.id || x.name === s.name)?.form ?? "new-client"));
   const [pick, setPick] = React.useState<Record<string, string>>(() => Object.fromEntries(services.map((s) => [s.id, suggest(s)])));
+  // One copy of each starter, shared by the services that choose it; edits made here are kept in `edited`.
+  const built = React.useRef<Record<string, IntakeForm>>({});
+  const [edited, setEdited] = React.useState<Record<string, IntakeForm>>({});
+  const [open, setOpen] = React.useState<string | null>(null);
+  const formFor = (v: string): IntakeForm | undefined => {
+    if (!v) return undefined;
+    if (edited[v]) return edited[v];
+    if (v.startsWith("id:")) return existing.find((f) => f.id === v.slice(3));
+    const starter = STARTER_FORMS.find((f) => f.key === v);
+    if (!starter) return undefined;
+    return (built.current[v] ??= { id: uid("form"), updatedAt: nowLocal(), ...starter.build() });
+  };
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    // One copy of each starter that's used, shared by the services that chose it.
-    const made: Record<string, IntakeForm> = {};
+    const save: Record<string, IntakeForm> = {};
     const next = services.map((s) => {
       const v = pick[s.id] ?? "";
-      if (!v) return { ...s, intakeFormId: undefined };
-      if (v.startsWith("id:")) return { ...s, intakeFormId: v.slice(3) };
-      if (!made[v]) {
-        const starter = STARTER_FORMS.find((f) => f.key === v)!;
-        made[v] = { id: uid("form"), updatedAt: nowLocal(), ...starter.build() };
-      }
-      return { ...s, intakeFormId: made[v]!.id };
+      const f = formFor(v);
+      if (!f) return { ...s, intakeFormId: undefined };
+      if (!v.startsWith("id:") || edited[v]) save[f.id] = f;
+      return { ...s, intakeFormId: f.id };
     });
-    onNext(Object.values(made), [...next, ...profile.services.filter((s) => !s.active)]);
+    onNext(Object.values(save), [...next, ...profile.services.filter((s) => !s.active)]);
   };
   return (
     <form onSubmit={submit}>
-      <p className="mb-5 text-[14px] text-ink-3">When someone books, they get a short form to fill in before the session: birth details, what they’d like to explore and, if you like, their life events. We’ve matched a ready-made form to each service. You can edit the questions later in Settings › Intake Forms.</p>
+      <p className="mb-5 text-[14px] text-ink-3">When someone books, they get a short form to fill in before the session: birth details, what they’d like to explore and, if you like, their life events. We’ve matched a ready-made form to each service. Choose a different one, or open it to edit the questions right here.</p>
       <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
         {services.map((s) => (
-          <li key={s.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-            <ClipboardList className="size-4 shrink-0 text-muted" aria-hidden />
-            <span className="min-w-0 flex-1 text-[14px] font-medium text-ink">{s.name}</span>
-            <Select aria-label={`Intake form for ${s.name}`} value={pick[s.id] ?? ""} onChange={(e) => setPick({ ...pick, [s.id]: e.target.value })} className="w-full sm:w-56">
-              <option value="">No Form</option>
-              {existing.map((f) => <option key={f.id} value={`id:${f.id}`}>{f.title}</option>)}
-              {STARTER_FORMS.map((f) => <option key={f.key} value={f.key}>{f.title}{existing.length ? " (New)" : ""}</option>)}
-            </Select>
+          <li key={s.id} className="px-4 py-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <ClipboardList className="size-4 shrink-0 text-muted" aria-hidden />
+              <span className="min-w-0 flex-1 text-[14px] font-medium text-ink">{s.name}</span>
+              <Select aria-label={`Intake form for ${s.name}`} value={pick[s.id] ?? ""} onChange={(e) => { setPick({ ...pick, [s.id]: e.target.value }); setOpen(null); }} className="w-full sm:w-56">
+                <option value="">No Form</option>
+                {existing.map((f) => <option key={f.id} value={`id:${f.id}`}>{f.title}</option>)}
+                {STARTER_FORMS.map((f) => <option key={f.key} value={f.key}>{f.title}{existing.length ? " (New)" : ""}</option>)}
+              </Select>
+            </div>
+            {(() => {
+              const v = pick[s.id] ?? "";
+              const f = formFor(v);
+              if (!f) return null;
+              const sharedWith = services.filter((x) => x.id !== s.id && pick[x.id] === v).length;
+              return open === s.id ? (
+                // Enter in a field must not submit the walkthrough step around it.
+                <div className="mt-3" onKeyDown={(e) => { if (e.key === "Enter" && (e.target as HTMLElement).tagName === "INPUT") e.preventDefault(); }}>
+                  <FormEditor embedded isNew={false} form={f} onCancel={() => setOpen(null)} onSave={(nf) => { setEdited({ ...edited, [v]: { ...nf, updatedAt: nowLocal() } }); setOpen(null); }} />
+                </div>
+              ) : (
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 pl-7">
+                  <span className="min-w-0 flex-1 text-[12.5px] text-muted">{f.sections.map(sectionLabel).join(" · ")}{sharedWith ? ` (shared with ${sharedWith} other ${sharedWith === 1 ? "service" : "services"})` : ""}</span>
+                  <Button type="button" size="sm" variant="secondary" onClick={() => setOpen(s.id)} aria-label={`Edit the questions for ${s.name}`}>Edit Questions</Button>
+                </div>
+              );
+            })()}
           </li>
         ))}
       </ul>

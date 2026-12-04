@@ -99,7 +99,7 @@ function MessagesPage() {
           <div className="space-y-2 border-b border-line p-3">
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
-              <Input aria-label="Search Conversations" placeholder="Search conversations" value={q} onChange={(e) => setQ(e.target.value)} className="pl-9" />
+              <Input aria-label="Search Conversations" placeholder="Search Conversations" value={q} onChange={(e) => setQ(e.target.value)} className="pl-9" />
             </div>
             <Select aria-label="Start a Conversation" value="" onChange={(e) => e.target.value && select(e.target.value)}>
               <option value="">New Message To…</option>
@@ -136,7 +136,7 @@ function MessagesPage() {
                 <Avatar name={name(open)} />
                 <div className="min-w-0 flex-1">
                   <Link href={`/app/clients/${open}`} className="font-medium text-ink hover:text-accent">{name(open)}</Link>
-                  <p className="text-[12px] text-muted">{client?.portalAccess === "active" ? "In the client portal" : client?.portalAccess === "invited" ? "Portal invitation sent, not yet accepted" : "Not in the client portal yet"}</p>
+                  <p className="text-[12px] text-muted">{client?.portalAccess === "active" ? "In the Client Portal" : client?.portalAccess === "invited" ? "Portal invitation sent, not yet accepted" : "Not in the Client Portal Yet"}</p>
                 </div>
               </div>
               {client && client.portalAccess !== "active" && (

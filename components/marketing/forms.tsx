@@ -48,7 +48,7 @@ export function ContactForm() {
         <h3 className="mt-4 font-serif text-[26px] text-ink">Thank You — Message Received.</h3>
         <p className="mt-2 text-[14px] text-muted">We’ll reply to {f.email || "you"} by email, usually within two working days.</p>
         <Button variant="secondary" className="mt-6" onClick={() => { setF((x) => ({ ...x, message: "" })); setSent(false); }}>
-          Send another message
+          Send Another Message
         </Button>
       </div>
     );
@@ -64,7 +64,7 @@ export function ContactForm() {
       <Honeypot value={f.website} onChange={(website) => setF((x) => ({ ...x, website }))} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Name" htmlFor="c-name">
-          <Input id="c-name" required maxLength={120} placeholder="Your name" value={f.name} onChange={set("name")} />
+          <Input id="c-name" required maxLength={120} placeholder="Your Name" value={f.name} onChange={set("name")} />
         </Field>
         <Field label="Email" htmlFor="c-email">
           <Input id="c-email" type="email" required maxLength={254} placeholder="you@example.com" value={f.email} onChange={set("email")} />
@@ -80,7 +80,7 @@ export function ContactForm() {
         </Select>
       </Field>
       <Field label="Message" htmlFor="c-msg">
-        <Textarea id="c-msg" required rows={5} maxLength={5000} placeholder="How can we help?" value={f.message} onChange={set("message")} />
+        <Textarea id="c-msg" required rows={5} maxLength={5000} placeholder="How Can We Help?" value={f.message} onChange={set("message")} />
       </Field>
       <div className="flex flex-col-reverse items-start justify-between gap-3 sm:flex-row sm:items-center">
         <p className="text-[12px] text-muted" role={error ? "alert" : undefined}>{error ? <span className="text-danger">{error}</span> : "We reply within two working days."}</p>
@@ -111,8 +111,8 @@ export function AdvisoryForm() {
       }}
     >
       <Honeypot value={f.website} onChange={(website) => setF((x) => ({ ...x, website }))} />
-      <Input required maxLength={120} placeholder="Your name" value={f.name} onChange={(e) => setF((x) => ({ ...x, name: e.target.value }))} className="border-white/15 bg-white/5 text-white placeholder:text-white/40" aria-label="Your Name" />
-      <Input required type="email" maxLength={254} placeholder="Email address" value={f.email} onChange={(e) => setF((x) => ({ ...x, email: e.target.value }))} className="border-white/15 bg-white/5 text-white placeholder:text-white/40" aria-label="Email" />
+      <Input required maxLength={120} placeholder="Your Name" value={f.name} onChange={(e) => setF((x) => ({ ...x, name: e.target.value }))} className="border-white/15 bg-white/5 text-white placeholder:text-white/40" aria-label="Your Name" />
+      <Input required type="email" maxLength={254} placeholder="Email Address" value={f.email} onChange={(e) => setF((x) => ({ ...x, email: e.target.value }))} className="border-white/15 bg-white/5 text-white placeholder:text-white/40" aria-label="Email" />
       <Button type="submit" size="md" disabled={busy}>
         {busy ? "Sending…" : "Join the Advisory Group"}
       </Button>

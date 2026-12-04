@@ -87,7 +87,7 @@ export function ObservationEditor({ observationId, initial, lockChart, onCreated
       const hasContent = cur.title.trim() || stripHtml(cur.body);
       if (!idRef.current && !hasContent) return;
       // note: never pass `id: undefined` — it would override the generated id
-      const payload = { ...cur, title: cur.title.trim() || "Untitled observation", ...(idRef.current ? { id: idRef.current } : {}) };
+      const payload = { ...cur, title: cur.title.trim() || "Untitled Observation", ...(idRef.current ? { id: idRef.current } : {}) };
       const saved = upsert(payload, idRef.current ? revisionSummary : undefined);
       if (!idRef.current) {
         setId(saved.id);
@@ -220,7 +220,7 @@ export function ObservationEditor({ observationId, initial, lockChart, onCreated
           e.currentTarget.style.height = e.currentTarget.scrollHeight + "px";
           change({ title: e.target.value.replace(/\n/g, " ") });
         }}
-        placeholder="Observation title"
+        placeholder="Observation Title"
         aria-label="Observation Title"
         className="w-full resize-none overflow-hidden bg-transparent font-serif text-[24px] leading-tight text-ink outline-none placeholder:text-muted/50"
       />
@@ -260,7 +260,7 @@ export function ObservationEditor({ observationId, initial, lockChart, onCreated
       </div>
 
       <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
-        <span className="text-muted">Kind of note</span>
+        <span className="text-muted">Kind of Note</span>
         <Segmented
           size="sm"
           value={d.tags.includes("client-reported") ? "client" : "mine"}
@@ -309,7 +309,7 @@ export function ObservationEditor({ observationId, initial, lockChart, onCreated
 
       {existing && <p className="text-[11.5px] text-muted">Created {fmtDate(existing.createdAt)} · Last edited {relTime(existing.updatedAt)}</p>}
 
-      <Sheet open={historyOpen} onOpenChange={setHistoryOpen} title="Revision History" description={d.title || "Untitled observation"} width="max-w-md">
+      <Sheet open={historyOpen} onOpenChange={setHistoryOpen} title="Revision History" description={d.title || "Untitled Observation"} width="max-w-md">
         <ol className="relative px-6 py-5">
           <li className="relative border-l border-line pb-6 pl-5">
             <span className="absolute -left-[5px] top-1 size-2.5 rounded-full bg-accent" />
@@ -352,7 +352,7 @@ function ServerVersions({ observationId, onRestore }: { observationId: string; o
   }, [observationId]);
   return (
     <div className="border-t border-line px-6 py-5">
-      <p className="text-[13px] font-semibold text-ink">Saved versions</p>
+      <p className="text-[13px] font-semibold text-ink">Saved Versions</p>
       <p className="mb-3 text-[12px] text-muted">Kept on the server automatically while you write: one version for every 10 minutes of editing.</p>
       {error && <p className="text-[12.5px] text-danger">{error}</p>}
       {!versions && !error && <p className="text-[12.5px] text-muted">Loading…</p>}

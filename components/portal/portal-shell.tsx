@@ -52,15 +52,15 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-1.5 md:px-6">
           <span className="truncate">{DATA_MODE === "demo" ? `Client portal preview — signed in as demo client ${personName(me)}` : `Previewing ${personName(me)}’s portal — this is what they see`}</span>
           <Link href="/app" className="inline-flex shrink-0 items-center gap-1.5 text-[#E3C9D0] hover:text-white">
-            <ArrowLeftRight className="size-3" /> Practitioner app
+            <ArrowLeftRight className="size-3" /> Practitioner App
           </Link>
         </div>
       </div>}
       <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-5xl items-center gap-6 px-4 md:px-6">
           <Link href="/portal" className="min-w-0">
-            <p className="truncate font-serif text-[19px] leading-tight text-ink">{practices.length > 1 ? "Your client portal" : practices[0]?.practice}</p>
-            <p className="text-[11px] text-muted">Client portal · powered by AstrologersDirect</p>
+            <p className="truncate font-serif text-[19px] leading-tight text-ink">{practices.length > 1 ? "Your Client Portal" : practices[0]?.practice}</p>
+            <p className="text-[11px] text-muted">Client Portal · Powered by AstrologersDirect</p>
           </Link>
           <nav className="ml-auto hidden items-center gap-1 md:flex">
             {NAV.map((n) => (
@@ -93,7 +93,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
               <PopoverTrigger asChild>
                 <button>
                   <Avatar name={personName(me)} size="sm" />
-                  <span className="sr-only">Account menu</span>
+                  <span className="sr-only">Account Menu</span>
                 </button>
               </PopoverTrigger>
               <PopoverContent className="w-56 p-1">
@@ -101,11 +101,11 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
                   <p className="text-[13.5px] font-medium">{personName(me)}</p>
                   <p className="text-[12px] text-muted">{myEmail}</p>
                 </div>
-                <Link href="/portal/settings" className="flex items-center gap-2 rounded-md px-3 py-2 text-[13.5px] hover:bg-canvas-2"><Settings className="size-4 text-muted" /> Account settings</Link>
+                <Link href="/portal/settings" className="flex items-center gap-2 rounded-md px-3 py-2 text-[13.5px] hover:bg-canvas-2"><Settings className="size-4 text-muted" /> Account Settings</Link>
                 {DATA_MODE === "demo" || !session.preview ? (
-                  <Link href="/auth/login" onClick={(e) => { if (DATA_MODE !== "demo") { e.preventDefault(); void signOut(); } }} className="flex items-center gap-2 rounded-md px-3 py-2 text-[13.5px] hover:bg-canvas-2"><LogOut className="size-4 text-muted" /> Sign out</Link>
+                  <Link href="/auth/login" onClick={(e) => { if (DATA_MODE !== "demo") { e.preventDefault(); void signOut(); } }} className="flex items-center gap-2 rounded-md px-3 py-2 text-[13.5px] hover:bg-canvas-2"><LogOut className="size-4 text-muted" /> Sign Out</Link>
                 ) : (
-                  <Link href="/app" className="flex items-center gap-2 rounded-md px-3 py-2 text-[13.5px] hover:bg-canvas-2"><ArrowLeftRight className="size-4 text-muted" /> Back to workspace</Link>
+                  <Link href="/app" className="flex items-center gap-2 rounded-md px-3 py-2 text-[13.5px] hover:bg-canvas-2"><ArrowLeftRight className="size-4 text-muted" /> Back to Workspace</Link>
                 )}
               </PopoverContent>
             </Popover>

@@ -35,7 +35,7 @@ function DemoLoginPage() {
             <span className="flex items-center justify-between">
               Password
               <Link href="/auth/reset" className="text-[12.5px] font-normal text-accent hover:underline">
-                Forgot password?
+                Forgot Password?
               </Link>
             </span>
           }
@@ -51,7 +51,7 @@ function DemoLoginPage() {
       <p className="mt-6 text-center text-[13.5px] text-muted">
         New to AstrologersDirect?{" "}
         <Link href="/auth/signup" className="font-medium text-accent hover:underline">
-          Create an account
+          Create an Account
         </Link>
       </p>
       <div className="mt-8 rounded-xl border border-line bg-surface p-4">
@@ -60,7 +60,7 @@ function DemoLoginPage() {
           <span className="flex size-8 items-center justify-center rounded-full bg-sage-50 text-sage-dark">
             <UserRound className="size-4" />
           </span>
-          <span className="flex-1">Sign in as client (portal demo)</span>
+          <span className="flex-1">Sign in as Client (Portal Demo)</span>
           <ArrowRight className="size-4 text-muted transition-transform group-hover:translate-x-0.5" />
         </Link>
       </div>

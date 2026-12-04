@@ -154,7 +154,7 @@ export function VideoPlayer({ duration, title, poster }: { duration: number; tit
   );
 }
 
-const SECTIONS = ["Introduction", "Temperament & Sun", "The Moon & Home", "Relationships", "Vocation", "Timing ahead", "Closing notes"];
+const SECTIONS = ["Introduction", "Temperament & Sun", "The Moon & Home", "Relationships", "Vocation", "Timing Ahead", "Closing Notes"];
 
 export function DocumentViewer({ pages, title, author }: { pages: number; title: string; author: string }) {
   const [page, setPage] = React.useState(1);

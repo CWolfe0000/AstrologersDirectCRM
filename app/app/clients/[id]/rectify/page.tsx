@@ -75,7 +75,7 @@ function AppearanceCheck({ look }: { look: Look }) {
   const signs = [...new Set([look.ascSign, ...(look.near ? [look.near.sign] : []), ...look.intercepted, ...look.inFirst.map((p) => Math.floor(p.lon / 30)), ...look.above.map((p) => Math.floor(p.lon / 30)), Math.floor(look.ruler.lon / 30)])];
   const counts = ELEMENT.map((el, i) => ({ el, n: signs.filter((x) => x % 4 === i).length })).filter((x) => x.n).sort((a, b) => b.n - a.n);
   return (
-    <div className="rounded-lg border border-line p-3" aria-label="Appearance check">
+    <div className="rounded-lg border border-line p-3" aria-label="Appearance Check">
       <p className="text-[13px] font-medium text-ink">Appearance Check</p>
       <p className="mb-1 text-[12px] text-muted">What this time would show on the client. Compare it with how they look and come across.</p>
       <ul className="space-y-0.5 text-[12.5px] text-ink-3">
@@ -206,7 +206,7 @@ export default function RectifyPage() {
         title="Rectification"
         description={`Test candidate birth times against ${personName(person)}’s life events. Born ${fmtDate(b.date)}, ${known ? `${fmtClock(b.time)} (${b.timeAccuracy})` : "time unknown"}, ${b.place}.`}
       />
-      {b.rectifiedFrom && <p className="mb-4 text-[12.5px] text-muted">Already rectified{b.rectifiedAt ? ` on ${fmtDate(b.rectifiedAt)}` : ""}: previously {b.rectifiedFrom === "unknown" ? "unknown" : fmtClock(b.rectifiedFrom)}.</p>}
+      {b.rectifiedFrom && <p className="mb-4 text-[12.5px] text-muted">Already Rectified{b.rectifiedAt ? ` on ${fmtDate(b.rectifiedAt)}` : ""}: previously {b.rectifiedFrom === "unknown" ? "unknown" : fmtClock(b.rectifiedFrom)}.</p>}
 
       <div className="mb-5 rounded-lg border border-line bg-canvas-2 px-4 py-3 text-[12.5px] text-muted">
         <p className="mb-0.5 font-semibold text-ink">How Reliable Is This?</p>

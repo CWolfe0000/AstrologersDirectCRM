@@ -58,7 +58,7 @@ await dialog.getByRole("textbox", { name: "Prompt" }).fill("Write about a place 
 await dialog.getByRole("button", { name: /Share with Amelia/ }).click();
 await page.getByText("Where do you feel at home?").waitFor();
 await page.waitForTimeout(1500);
-await page.waitForFunction(() => document.body.innerText.includes("All changes saved"), null, { timeout: 15000 });
+await page.waitForFunction(() => document.body.innerText.includes("All Changes Saved"), null, { timeout: 15000 });
 const after = await page.evaluate(() => fetch("/api/v1/bootstrap?view=app").then((r) => r.json()));
 const mine = after.clientWork.find((w) => w.title === "Where do you feel at home?");
 assert.equal(mine.status, "shared");
@@ -121,7 +121,7 @@ await page.getByText("Done by Amelia").first().waitFor();
 step("archived work disappears from the portal");
 await page.getByRole("button", { name: "Archive" }).first().click();
 await page.waitForTimeout(1500);
-await page.waitForFunction(() => document.body.innerText.includes("All changes saved"), null, { timeout: 15000 });
+await page.waitForFunction(() => document.body.innerText.includes("All Changes Saved"), null, { timeout: 15000 });
 const pv2 = await cpage.evaluate(() => fetch("/api/v1/bootstrap?view=portal").then((r) => r.json()));
 assert.ok(!pv2.clientWork.some((w) => bare(w.id) === mine.id), "archived work hidden from the client");
 

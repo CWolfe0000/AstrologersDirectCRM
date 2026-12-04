@@ -235,7 +235,7 @@ function MultiWheelView() {
   const who = specs[0]?.a ?? first;
   const partner = list.find((p) => p.id !== who)?.id;
 
-  if (hydrated && !premium) return (<div><PageHeader title="Multi-Wheel" /><PremiumGate feature="The multi-wheel" /></div>);
+  if (hydrated && !premium) return (<div><PageHeader title="Multi-Wheel" /><PremiumGate feature="The Multi-Wheel" /></div>);
   if (hydrated && list.length === 0) return (<div><PageHeader title="Multi-Wheel" /><Card><EmptyState icon={<Waves />} title="No One with Birth Data Yet" body="Add a client with a birth date, time and place." /></Card></div>);
 
   return (
@@ -289,11 +289,11 @@ function MultiWheelView() {
               <Segmented value={step} onChange={setStep} options={[{ value: "hour", label: "Hour" }, { value: "day", label: "Day" }, { value: "week", label: "Week" }, { value: "month", label: "Month" }, { value: "year", label: "Year" }]} />
             </div>
             <div className="flex items-center gap-1.5">
-              <Button variant="secondary" size="icon" aria-label="Previous Session" title={prevSession ? "Previous session" : "No earlier session"} disabled={!prevSession} onClick={() => prevSession && setMoment(prevSession)}><ChevronsLeft /></Button>
+              <Button variant="secondary" size="icon" aria-label="Previous Session" title={prevSession ? "Previous Session" : "No Earlier Session"} disabled={!prevSession} onClick={() => prevSession && setMoment(prevSession)}><ChevronsLeft /></Button>
               <Button variant="secondary" size="icon" aria-label={`Back one ${step}`} onClick={() => setMoment((m) => addStep(m, step, -1))}><ChevronLeft /></Button>
               <Button size="icon" aria-label={playing ? "Pause" : "Play"} onClick={() => setPlaying((x) => !x)}>{playing ? <Pause /> : <Play />}</Button>
               <Button variant="secondary" size="icon" aria-label={`Forward one ${step}`} onClick={() => setMoment((m) => addStep(m, step, 1))}><ChevronRight /></Button>
-              <Button variant="secondary" size="icon" aria-label="Next Session" title={nextSession ? "Next session" : "No later session"} disabled={!nextSession} onClick={() => nextSession && setMoment(nextSession)}><ChevronsRight /></Button>
+              <Button variant="secondary" size="icon" aria-label="Next Session" title={nextSession ? "Next Session" : "No Later Session"} disabled={!nextSession} onClick={() => nextSession && setMoment(nextSession)}><ChevronsRight /></Button>
               <Button variant="ghost" size="sm" onClick={() => setMoment(nowLocal())}>Now</Button>
             </div>
             <Field label="Close Orb">
@@ -310,10 +310,11 @@ function MultiWheelView() {
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_420px]">
         <Card>
           <CardBody>
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <p className="font-serif text-[20px] text-ink" aria-live="polite">{fmtMoment(moment)}</p>
-              <span className="flex flex-wrap items-center gap-3 text-[12px] text-muted">
-                {rings.map((r, i) => <span key={r.key} className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-full" style={{ background: r.color }} /> {r.label}{i === 0 ? " (Inner)" : ""}</span>)}
+            {/* Always two lines, the date and then the rings, so the wheel below never shifts as rings change. */}
+            <div className="mb-2">
+              <p className="truncate font-serif text-[20px] leading-7 text-ink" aria-live="polite">{fmtMoment(moment)}</p>
+              <span className="mt-1 flex h-5 flex-nowrap items-center gap-3 overflow-hidden text-[12px] text-muted">
+                {rings.map((r, i) => <span key={r.key} title={r.label} className="inline-flex min-w-0 items-center gap-1.5"><span className="size-2.5 shrink-0 rounded-full" style={{ background: r.color }} /> <span className="truncate">{r.label}{i === 0 ? " (Inner)" : ""}</span></span>)}
               </span>
             </div>
             <div className={cn("mx-auto max-w-[720px] transition-opacity", data?.moment !== moment && "opacity-70")}>
@@ -337,7 +338,7 @@ function MultiWheelView() {
                   ) : list.length === 0 ? (
                     <p className="text-[13px] text-muted">No progressed planet turns in the ten years before or thirty after this date.</p>
                   ) : (
-                    <ul className="space-y-1.5" aria-label="Progressed stations">
+                    <ul className="space-y-1.5" aria-label="Progressed Stations">
                       {list.map((st) => {
                         const away = Math.abs(Date.parse(st.date) - Date.parse(moment.slice(0, 10))) / YEAR;
                         const near = away < 2;
@@ -394,7 +395,7 @@ function MultiWheelView() {
               {shown.length === 0 ? (
                 <p className="text-[13px] text-muted">{rings.length > 1 ? `Nothing within ${orb}° at this moment.` : "Add a ring to compare charts."}</p>
               ) : (
-                <ul className="divide-y divide-line/70" aria-label="Close contacts">
+                <ul className="divide-y divide-line/70" aria-label="Close Contacts">
                   {shown.map(({ c, i }) => (
                     <li key={i}>
                       <button type="button" onClick={() => setSelected(pointKey(c.from.ring, c.from.id))} className="flex w-full items-center gap-2 py-1.5 text-left text-[12.5px] hover:bg-canvas-2">

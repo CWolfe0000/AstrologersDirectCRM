@@ -58,7 +58,7 @@ describe("reports", () => {
     const nov = r.months.at(-1)!;
     expect(nov).toMatchObject({ consultations: 2, newClients: 2, returningClients: 1, deliveries: 1 });
     expect([...r.highlighted]).toEqual(["2026-10", "2026-11"]);
-    expect(monthsCsv(r.months).split("\n")[0]).toBe("Month,Consultations,New clients,Returning clients,Readings delivered");
+    expect(monthsCsv(r.months).split("\n")[0]).toBe("Month,Consultations,New Clients,Returning Clients,Readings Delivered");
   });
 
   it("'all' starts at the first record", () => {

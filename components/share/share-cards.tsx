@@ -152,11 +152,11 @@ export function ShareCards() {
               <>
                 <Field label="Chart" htmlFor="sc-chart">
                   <Select id="sc-chart" value={chartId} onChange={(e) => setChartId(e.target.value)}>
-                    {natalCharts.length === 0 && <option value="">No natal charts yet</option>}
+                    {natalCharts.length === 0 && <option value="">No Natal Charts Yet</option>}
                     {natalCharts.map((c) => { const p = people.find((x) => x.id === c.personIds[0]); return <option key={c.id} value={c.id}>{p ? personName(p) : c.title}</option>; })}
                   </Select>
                 </Field>
-                <Checkbox checked={showName} onChange={(e) => setShowName(e.target.checked)} label={<span className="text-[13px]">Show their first name <span className="text-muted">(only with their permission)</span></span>} />
+                <Checkbox checked={showName} onChange={(e) => setShowName(e.target.checked)} label={<span className="text-[13px]">Show Their First Name <span className="text-muted">(only with their permission)</span></span>} />
                 {!timeKnown && <p className="text-[12px] text-muted">The birth time is unknown, so the rising sign is left off.</p>}
               </>
             )}

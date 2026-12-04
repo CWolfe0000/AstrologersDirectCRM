@@ -46,11 +46,11 @@ function Gate({ view, children }: { view: "app" | "portal"; children: React.Reac
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-canvas px-6 text-center">
         <Wordmark />
-        <p className="font-serif text-2xl">{session.error.status === 404 ? "Nothing to show yet" : `We couldn’t load your ${view === "app" ? "workspace" : "portal"}`}</p>
+        <p className="font-serif text-2xl">{session.error.status === 404 ? "Nothing to Show Yet" : `We couldn’t load your ${view === "app" ? "workspace" : "portal"}`}</p>
         <p className="max-w-sm text-[14px] text-muted">{session.error.message}</p>
         <div className="flex gap-2">
-          {session.error.status !== 404 && <button className="h-9 rounded-lg bg-accent px-4 text-sm font-medium text-white" onClick={() => bootstrap(view, { as })}>Try again</button>}
-          {view === "portal" && <Link href="/app" className="flex h-9 items-center rounded-lg border border-line px-4 text-sm">Back to workspace</Link>}
+          {session.error.status !== 404 && <button className="h-9 rounded-lg bg-accent px-4 text-sm font-medium text-white" onClick={() => bootstrap(view, { as })}>Try Again</button>}
+          {view === "portal" && <Link href="/app" className="flex h-9 items-center rounded-lg border border-line px-4 text-sm">Back to Workspace</Link>}
         </div>
       </div>
     );
@@ -103,7 +103,7 @@ export function SaveStatus() {
   const sync = useStore((s) => s.sync);
   const status = useStore((s) => s.session.status);
   if (DATA_MODE === "demo" || status !== "ready") return null;
-  const text = sync.error ? "Some changes weren’t saved" : sync.pending > 0 ? "Saving…" : "All changes saved";
+  const text = sync.error ? "Some Changes Weren’t Saved" : sync.pending > 0 ? "Saving…" : "All Changes Saved";
   return (
     <span className={`hidden items-center gap-1.5 text-[12px] md:inline-flex ${sync.error ? "text-danger" : "text-muted"}`} aria-live="polite">
       {sync.pending > 0 && !sync.error && <Loader2 className="size-3 animate-spin" />}

@@ -26,7 +26,7 @@ export function HoraryPanel({ horary, view, className, chart, onSave }: { horary
       <div className="mt-4 border-t border-line pt-3">
         <p className="mb-2 flex items-center justify-between text-[13px] font-semibold text-ink">
           Considerations Before Judgment
-          <span className={cn("text-[12px] font-normal", cautions ? "text-warn" : "text-sage-dark")}>{cautions ? `${cautions} caution${cautions === 1 ? "" : "s"}` : "No cautions"}</span>
+          <span className={cn("text-[12px] font-normal", cautions ? "text-warn" : "text-sage-dark")}>{cautions ? `${cautions} caution${cautions === 1 ? "" : "s"}` : "No Cautions"}</span>
         </p>
         <ul className="space-y-2.5">
           {items.map((c) => {

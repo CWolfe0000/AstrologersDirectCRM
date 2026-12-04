@@ -10,7 +10,7 @@ export default function NotFound() {
   return (
     <div className="flex min-h-screen flex-col bg-canvas">
       <header className="container flex h-16 items-center">
-        <Link href="/" aria-label="AstrologersDirect home">
+        <Link href="/" aria-label="AstrologersDirect Home">
           <Wordmark />
         </Link>
       </header>
