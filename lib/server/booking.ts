@@ -467,9 +467,8 @@ async function createBooking(b: Context, service: BookingService, input: Booking
     input.email,
     `Booked: ${service.name} With ${astro}`,
     written
-      ? `Hi ${input.firstName},\n\nThank you for ordering a ${service.name} from ${astro}. It will be ready by ${dueText(visitorTz)}.${price}${how}${formText}\n\nNeed to cancel? Use your booking link:\n${manage}\n\nOr reply to this email.\n${profile.autoInvite && !existing ? `\nYou’ll also get an invitation to your private client portal, where your reading will be delivered.\n` : ""}`
-      : `Hi ${input.firstName},\n\nYour ${service.name} with ${astro} is booked for ${when(start, visitorTz)}${visitorTz !== tz ? ` (${when(start, tz)} for ${astro})` : ""}.\n\n${service.durationMin} minutes · ${place}${price}${how}${formText}\n\nNeed to reschedule or cancel? Use your booking link${profile.rules.changeNoticeHours ? ` (up to ${noticeText(profile.rules.changeNoticeHours)} before)` : ""}:\n${manage}\n\nOr reply to this email.\n${profile.autoInvite && !existing ? `\nYou’ll also get an invitation to your private client portal, where ${astro} can share your readings.\n` : ""}`,
-    owner ? { replyTo: owner } : {},
+      ? `Hi ${input.firstName},\n\nThank you for ordering a ${service.name} from ${astro}. It will be ready by ${dueText(visitorTz)}.${price}${how}${formText}\n\nNeed to cancel? Use your booking link:\n${manage}\n${profile.autoInvite && !existing ? `\nYou’ll also get an invitation to your private client portal, where your reading will be delivered.\n` : ""}`
+      : `Hi ${input.firstName},\n\nYour ${service.name} with ${astro} is booked for ${when(start, visitorTz)}${visitorTz !== tz ? ` (${when(start, tz)} for ${astro})` : ""}.\n\n${service.durationMin} minutes · ${place}${price}${how}${formText}\n\nNeed to reschedule or cancel? Use your booking link${profile.rules.changeNoticeHours ? ` (up to ${noticeText(profile.rules.changeNoticeHours)} before)` : ""}:\n${manage}\n${profile.autoInvite && !existing ? `\nYou’ll also get an invitation to your private client portal, where ${astro} can share your readings.\n` : ""}`,
   );
   if (owner)
     await sendMail(
@@ -579,7 +578,7 @@ export async function manageSlots(token: string) {
 async function tellBoth(b: Awaited<ReturnType<typeof lookup>>, client: { subject: string; body: string }, astro: { title: string; body: string; email: string }) {
   await upsertRecord(b.row.practiceId, "notifications", { id: newId("n"), type: "consultation", title: astro.title, body: astro.body, at: nowLocal(), read: false, href: `/app/consultations?id=${b.row.consultationId}` });
   const owner = await ownerEmail(b.row.practiceId);
-  await sendMail(b.row.clientEmail, client.subject, client.body, owner ? { replyTo: owner } : {});
+  await sendMail(b.row.clientEmail, client.subject, client.body);
   if (owner) await sendMail(owner, astro.title + `: ${b.row.clientName}`, astro.email, { replyTo: b.row.clientEmail });
 }
 

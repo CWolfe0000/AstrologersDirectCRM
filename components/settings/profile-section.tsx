@@ -67,9 +67,9 @@ export function YourProfileSection() {
         </Card>
 
         <Card>
-          <CardHeader title="Contact" description="How clients reach you. Your contact email also receives your booking, message and form notifications." />
+          <CardHeader title="Contact" description="How clients reach you. Clients message you in their portal; your email stays private." />
           <CardBody className="grid gap-4 sm:grid-cols-2">
-            <Field label="Contact Email" htmlFor="pf-email"><Input id="pf-email" type="email" maxLength={200} value={f.email} onChange={(e) => set("email", e.target.value)} /></Field>
+            <Field label="Contact Email" htmlFor="pf-email" hint="Private. Receives your booking, message and form notifications."><Input id="pf-email" type="email" maxLength={200} value={f.email} onChange={(e) => set("email", e.target.value)} /></Field>
             <Field label="Phone" htmlFor="pf-phone" optional hint="Shown to your clients in their portal."><Input id="pf-phone" type="tel" maxLength={60} value={f.phone} onChange={(e) => set("phone", e.target.value)} /></Field>
             <Field label="Website" htmlFor="pf-web" optional className="sm:col-span-2" hint="Shown first among your links."><Input id="pf-web" maxLength={200} value={f.website} onChange={(e) => set("website", e.target.value)} placeholder="yourpractice.com" /></Field>
           </CardBody>

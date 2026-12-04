@@ -217,7 +217,6 @@ export default function PortalHome() {
             <p className="mt-3 text-[13px] font-medium text-ink-3">{pr.practice}</p>
             {pr.bio && <p className="mt-2 text-[13px] leading-relaxed text-muted">{pr.bio}</p>}
             <div className="mt-4 space-y-2 border-t border-line pt-4 text-[13px]">
-              {pr.email && <a href={`mailto:${pr.email}`} className="flex items-center gap-2 text-ink-3 hover:text-accent"><Mail className="size-4 text-muted" />{pr.email}</a>}
               {pr.phone && <p className="flex items-center gap-2 text-ink-3"><Phone className="size-4 text-muted" />{pr.phone}</p>}
               {pr.website && <p className="flex items-center gap-2 text-ink-3"><Globe className="size-4 text-muted" />{pr.website}</p>}
             </div>
