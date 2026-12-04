@@ -76,7 +76,7 @@ export function StudioPage() {
   const [cams, setCams] = React.useState<string[]>(REAL ? [] : FALLBACK_CAMS);
   const [mic, setMic] = React.useState(REAL ? "" : FALLBACK_MICS[0]!);
   const [cam, setCam] = React.useState(REAL ? "" : FALLBACK_CAMS[0]!);
-  const [shareTarget, setShareTarget] = React.useState("AstrologersDirect — Chart workspace");
+  const [shareTarget, setShareTarget] = React.useState("AstrologersDirect — Chart Workspace");
   const [phase, setPhase] = React.useState<Phase>("setup");
   const [elapsed, setElapsed] = React.useState(0);
   const [viewChartId, setViewChartId] = React.useState("");
@@ -359,7 +359,7 @@ export function StudioPage() {
           </div>
         )}
         <div className="hidden min-w-0 flex-1 sm:block">
-          <p className="font-serif text-[15px] leading-tight md:text-[19px]">{viewChart?.title}</p>
+          <p className="text-left font-serif text-[15px] leading-tight md:text-[19px]">{viewChart?.title}</p>
           <p className="mt-1 text-[10.5px] text-muted md:text-[11.5px]">{person ? `${fmtDate(person.birth.date)} · ${person.birth.place}` : ""}</p>
           {selected ? (
             <div className="mt-3 rounded-lg border border-line bg-surface p-2.5 text-[11px] md:text-[12px]">
@@ -367,7 +367,7 @@ export function StudioPage() {
               <p className="text-muted">{ordinal(selected.b.house)} house · {selected.asp.length} aspects</p>
             </div>
           ) : (
-            <p className="mt-3 text-[11px] text-muted">{viewChart?.type === "astrocartography" ? "Each line shows where a planet was rising, setting, overhead or underfoot." : "Select a planet to highlight its aspects."}</p>
+            <p className="mt-3 text-left text-[11px] text-muted">{viewChart?.type === "astrocartography" ? "Each line shows where a planet was rising, setting, overhead or underfoot." : "Select a planet to highlight its aspects."}</p>
           )}
         </div>
       </div>
@@ -506,7 +506,7 @@ export function StudioPage() {
                         <option value="">Chosen When You Start</option>
                       ) : m.screen ? (
                         <>
-                          <option value="AstrologersDirect — Chart workspace">AstrologersDirect — Chart Workspace</option>
+                          <option value="AstrologersDirect — Chart Workspace">AstrologersDirect — Chart Workspace</option>
                           <option value="Entire screen">Entire Screen</option>
                           <option value="Browser window">Browser Window</option>
                         </>
@@ -615,7 +615,11 @@ export function StudioPage() {
                       </button>
                     ))}
                   </div>
-                  <div className="mx-auto max-w-[320px]">{view && <ChartWheel view={view} selected={selBody} onSelect={setSelBody} showDegrees={false} />}</div>
+                  {viewChart?.type === "astrocartography" && viewPerson?.birth ? (
+                    <AstroMap birth={viewPerson.birth} settings={{ ...defaults, ...(viewChart.settings ?? {}) } as never} compact />
+                  ) : (
+                    <div className="mx-auto max-w-[320px]">{view && <ChartWheel view={view} selected={selBody} onSelect={setSelBody} showDegrees={false} />}</div>
+                  )}
                   {selected ? (
                     <div className="rounded-lg border border-line bg-canvas/50 p-3">
                       <p className="flex items-center gap-2 text-[13.5px] font-medium">
@@ -633,7 +637,7 @@ export function StudioPage() {
                       </ul>
                     </div>
                   ) : (
-                    <p className="text-center text-[12px] text-muted">Click a planet to highlight it and its aspects.</p>
+                    viewChart?.type === "astrocartography" ? null : <p className="text-center text-[12px] text-muted">Click a planet to highlight it and its aspects.</p>
                   )}
                   {viewChart && observations.filter((o) => o.chartId === viewChart.id).length > 0 && (
                     <div>
