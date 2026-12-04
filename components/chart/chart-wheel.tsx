@@ -69,6 +69,8 @@ export function ChartWheel(props: ChartWheelProps) {
 function ClassicWheel({ view, compact, className, selected, onSelect, highlightAspect, showAspects = true, showHouses = true, showDegrees = true, svgRef, palette = resolvePalette() }: ChartWheelProps & { palette?: Resolved }) {
   const [hover, setHover] = React.useState<string | null>(null);
   const focus = hover ?? selected ?? null;
+  // A group selection (a stellium or other pattern): several keys joined by commas, all highlighted together.
+  const group = !hover && selected?.includes(",") ? selected.split(",") : null;
   const { inner, outer, aspects } = view;
   const asc = inner.asc;
   const ang = (lon: number) => 180 + norm(lon - asc);
@@ -88,6 +90,7 @@ function ClassicWheel({ view, compact, className, selected, onSelect, highlightA
 
   const isRelated = (a: Aspect) => {
     if (!focus) return true;
+    if (group) return group.includes(`${a.aRing}:${a.a}`) && group.includes(`${a.bRing}:${a.b}`);
     return `${a.aRing}:${a.a}` === focus || `${a.bRing}:${a.b}` === focus;
   };
   const aspectKey = (a: Aspect) => `${a.aRing}:${a.a}-${a.bRing}:${a.b}`;
@@ -110,8 +113,8 @@ function ClassicWheel({ view, compact, className, selected, onSelect, highlightA
     const [t1x, t1y] = pt(edgeR, ang(b.lon));
     const [t2x, t2y] = pt(edgeR - 7, ang(b.lon));
     const [lx, ly] = pt(glyphR - 9, a);
-    const active = focus === key;
-    const dim = focus && !active && !aspects.some((x) => isRelated(x) && (`${x.aRing}:${x.a}` === key || `${x.bRing}:${x.b}` === key));
+    const active = group ? group.includes(key) : focus === key;
+    const dim = group ? !active : focus && !active && !aspects.some((x) => isRelated(x) && (`${x.aRing}:${x.a}` === key || `${x.bRing}:${x.b}` === key));
     const color = palette.planet(b.id, ring);
     const d = degInSign(b.lon);
     return (

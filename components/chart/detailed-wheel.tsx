@@ -40,6 +40,8 @@ const dm = (lon: number) => {
 export function DetailedWheel({ view, className, selected, onSelect, highlightAspect, showAspects = true, showHouses = true, showDegrees = true, svgRef, palette = resolvePalette() }: ChartWheelProps & { palette?: Resolved }) {
   const [hover, setHover] = React.useState<string | null>(null);
   const focus = hover ?? selected ?? null;
+  // A group selection (a stellium or other pattern): several keys joined by commas, all highlighted together.
+  const group = !hover && selected?.includes(",") ? selected.split(",") : null;
   const { inner, outer, aspects } = view;
   const ang = (lon: number) => 180 + norm(lon - inner.asc);
   const bi = !!outer;
@@ -57,7 +59,7 @@ export function DetailedWheel({ view, className, selected, onSelect, highlightAs
   const innerPos = spreadInHouses(inner.bodies.map((b) => ({ key: b.id, lon: b.lon })), inner.cusps, bi ? 9.5 : 8);
   const outerPos = outer ? spreadInHouses(outer.bodies.map((b) => ({ key: b.id, lon: b.lon })), inner.cusps, 8.5) : {};
 
-  const isRelated = (a: Aspect) => !focus || `${a.aRing}:${a.a}` === focus || `${a.bRing}:${a.b}` === focus;
+  const isRelated = (a: Aspect) => group ? group.includes(`${a.aRing}:${a.a}`) && group.includes(`${a.bRing}:${a.b}`) : !focus || `${a.aRing}:${a.a}` === focus || `${a.bRing}:${a.b}` === focus;
   const aspectKey = (a: Aspect) => `${a.aRing}:${a.a}-${a.bRing}:${a.b}`;
   const lonOf = (ring: "inner" | "outer", id: BodyId) => {
     const p = ring === "outer" ? outer! : inner;
@@ -66,7 +68,7 @@ export function DetailedWheel({ view, className, selected, onSelect, highlightAs
     return p.bodies.find((b) => b.id === id)?.lon ?? 0;
   };
   const sel = (key: string) => (e: React.MouseEvent) => { e.stopPropagation(); onSelect?.(selected === key ? null : key); };
-  const dimmed = (key: string) => !!focus && focus !== key && !aspects.some((x) => isRelated(x) && (`${x.aRing}:${x.a}` === key || `${x.bRing}:${x.b}` === key));
+  const dimmed = (key: string) => group ? !group.includes(key) : !!focus && focus !== key && !aspects.some((x) => isRelated(x) && (`${x.aRing}:${x.a}` === key || `${x.bRing}:${x.b}` === key));
 
   const renderBody = (b: BodyPosition, ring: "inner" | "outer") => {
     const key = `${ring}:${b.id}`;
@@ -80,7 +82,7 @@ export function DetailedWheel({ view, className, selected, onSelect, highlightAs
     const [t1x, t1y] = pt(edge, exact), [t2x, t2y] = pt(edge - 11, exact);
     const [lx, ly] = pt(S.glyph + 12, a);
     const [gx, gy] = pt(S.glyph, a);
-    const active = focus === key;
+    const active = group ? group.includes(key) : focus === key;
     const retro = b.speed < 0;
     const txt = (r: number, content: React.ReactNode, size: number, fill: string, glyph = false) => {
       const [x, y] = pt(r, a);

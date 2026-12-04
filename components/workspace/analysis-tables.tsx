@@ -61,7 +61,7 @@ export function PlacementsTable({
                   <tr
                     key={k}
                     onClick={() => onSelect(selected === k ? null : k)}
-                    className={cn("cursor-pointer border-b border-line/60 last:border-0 hover:bg-canvas/70", selected === k && "bg-accent-50/60")}
+                    className={cn("cursor-pointer border-b border-line/60 last:border-0 hover:bg-canvas/70", (selected === k || selected?.split(",").includes(k)) && "bg-accent-50/60")}
                   >
                     <td className={td}>
                       <span className="flex items-center gap-2">
@@ -104,7 +104,13 @@ export function AspectsTable({
   const [filter, setFilter] = React.useState<"all" | "hard" | "soft" | "applying">("all");
   const key = (a: Aspect) => `${a.aRing}:${a.a}-${a.bRing}:${a.b}`;
   const list = view.aspects
-    .filter((a) => !selected || `${a.aRing}:${a.a}` === selected || `${a.bRing}:${a.b}` === selected)
+    .filter((a) => {
+      if (!selected) return true;
+      const ka = `${a.aRing}:${a.a}`, kb = `${a.bRing}:${a.b}`;
+      // A group (a pattern): the aspects among its points.
+      if (selected.includes(",")) { const g = selected.split(","); return g.includes(ka) && g.includes(kb); }
+      return ka === selected || kb === selected;
+    })
     .filter((a) => {
       const n = ASPECTS[a.type].nature;
       if (filter === "hard") return n === "hard";
@@ -188,7 +194,7 @@ export function PatternsList({ view, onSelectBody }: { view: ChartView; onSelect
         <ul className="divide-y divide-line/70">
           {patterns.map((pt) => (
             <li key={pt.kind + pt.points.join()}>
-              <button type="button" onClick={() => onSelectBody(`inner:${pt.apex ?? pt.points[0]}`)} className="flex w-full flex-wrap items-center gap-x-2 gap-y-1 px-3 py-1.5 text-left text-[12.5px] hover:bg-canvas-2">
+              <button type="button" onClick={() => onSelectBody(pt.points.map((id) => `inner:${id}`).join(","))} className="flex w-full flex-wrap items-center gap-x-2 gap-y-1 px-3 py-1.5 text-left text-[12.5px] hover:bg-canvas-2">
                 <span className="font-medium text-ink">{pt.kind}</span>
                 {pt.detail && <span className="text-muted">{pt.detail}</span>}
                 <span className="ml-auto inline-flex items-center gap-1.5">

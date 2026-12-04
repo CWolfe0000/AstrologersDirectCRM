@@ -34,6 +34,10 @@ describe("aspect patterns", () => {
   });
   it("Stellium by sign", () => {
     const r = patterns({ sun: 331, mercury: 340, venus: 352, jupiter: 120 });
-    expect(r.find((x) => x.kind === "Stellium" && x.detail === "In Pisces")?.points).toHaveLength(3);
+    const st = r.filter((x) => x.kind === "Stellium");
+    // The same three planets share a sign and a house: one stellium, named for both.
+    expect(st).toHaveLength(1);
+    expect(st[0]!.detail).toMatch(/^In Pisces in the \d+(st|nd|rd|th) House$/);
+    expect(st[0]!.points).toHaveLength(3);
   });
 });

@@ -93,6 +93,13 @@ export function findPatterns(p: ChartPoints, aspects: Aspect[]): Pattern[] {
     const inHouse = planets.filter((b) => b.house === h).map((b) => b.id);
     if (inHouse.length >= 3) filtered.push({ kind: "Stellium", points: inHouse, detail: `In the ${h}${h === 1 ? "st" : h === 2 ? "nd" : h === 3 ? "rd" : "th"} House` });
   }
+  // The same planets in one sign and one house are one stellium, named for both.
+  for (let i = filtered.length - 1; i >= 0; i--) {
+    const x = filtered[i]!;
+    if (x.kind !== "Stellium" || !x.detail?.startsWith("In the ")) continue;
+    const twin = filtered.find((y) => y !== x && y.kind === "Stellium" && !y.detail?.startsWith("In the ") && y.points.length === x.points.length && y.points.every((p0) => x.points.includes(p0)));
+    if (twin) { twin.detail = `${twin.detail} in ${x.detail.slice(3)}`; filtered.splice(i, 1); }
+  }
   const order: PatternKind[] = ["Grand Cross", "Grand Trine", "Kite", "Mystic Rectangle", "T-Square", "Yod", "Stellium"];
   return filtered.sort((x, y) => order.indexOf(x.kind) - order.indexOf(y.kind));
 }

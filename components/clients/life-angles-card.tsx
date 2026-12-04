@@ -56,7 +56,7 @@ export function LifeAnglesCard({ clientId, person }: { clientId: string; person:
   return (
     <Card>
       <CardHeader title="Life Map: Planets on the Angles" icon={<MapIcon />} action={<Link href={wheel} className="text-[12.5px] font-medium text-accent hover:underline">Open Multi-Wheel</Link>} />
-      <CardBody className="pt-0">
+      <CardBody>
         <p className="mb-3 text-[12.5px] text-muted">Saturn, Uranus, Neptune and Pluto crossing the natal angles, progressed and solar arc planets reaching them, and progressed stations, by age. Tr transit, Pr progressed, SA solar arc; hover for dates.</p>
         <div className="mb-3 flex flex-wrap gap-1.5" role="group" aria-label="Show">
           {FILTERS.map((f) => (

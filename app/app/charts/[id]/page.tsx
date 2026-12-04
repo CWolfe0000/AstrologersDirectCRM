@@ -173,7 +173,7 @@ function Workspace() {
   );
 
   // Selected body detail
-  const sel = selected ? { ring: selected.split(":")[0] as "inner" | "outer", id: selected.split(":")[1] as keyof typeof BODIES } : null;
+  const sel = selected && !selected.includes(",") ? { ring: selected.split(":")[0] as "inner" | "outer", id: selected.split(":")[1] as keyof typeof BODIES } : null;
   const selBody = sel ? bodyIn(sel.ring === "outer" && view.outer ? view.outer : view.inner, sel.id) : null;
   const selAspects = selected ? view.aspects.filter((a) => `${a.aRing}:${a.a}` === selected || `${a.bRing}:${a.b}` === selected) : [];
   // The selected planet: placement, the houses it rules, dignity and aspects (shown under the wheel and in the expanded view).
