@@ -190,7 +190,7 @@ const nb = s.people.find((p) => p.id === nora.id).birth;
 assert.deepEqual([nb.date, nb.time, nb.timeAccuracy], ["1985-04-03", "07:20", "exact"]);
 
 step("the life events show on the client's timeline");
-await page.goto(BASE + `/app/timeline?client=${nora.id}`);
+await page.goto(BASE + `/app/timeline?client=${nora.id}&view=periods`);
 await page.getByRole("heading", { name: "Life Events" }).waitFor({ timeout: 30000 });
 await page.getByText(/2 in all/).waitFor();
 if (SHOTS) await page.screenshot({ path: `${SHOTS}/intake-timeline.png`, fullPage: true });

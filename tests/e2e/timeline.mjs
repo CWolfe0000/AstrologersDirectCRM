@@ -56,8 +56,19 @@ assert.equal((await call({ birth: amelia.birth, settings: boot.defaults, from: "
 assert.equal((await call({ birth: amelia.birth, settings: boot.defaults, from: "2027-05-01", to: "2027-01-01" })).status, 422);
 assert.equal((await call({ birth: amelia.birth, settings: boot.defaults, from: "2027-01-01", to: "2027-02-01", options: { orbs: { transit: 50, directed: 1, lunation: 1, eclipse: 1 } } })).status, 422);
 
-step("page: busy periods, rows");
+step("page: four views of the same contacts");
 await page.goto(BASE + "/app/timeline?client=c1");
+await page.getByRole("heading", { name: "Client Activation" }).waitFor({ timeout: 30000 });
+assert.deepEqual(await page.getByRole("tablist", { name: "Timeline Views" }).getByRole("tab").allInnerTexts(), ["Now", "Patterns", "Periods", "Contacts"]);
+assert.ok(!(await page.getByRole("heading", { name: "Busiest Periods" }).isVisible()), "one view at a time");
+await page.getByRole("tab", { name: "Contacts", exact: true }).click();
+await page.getByRole("tab", { name: "Background Cycles" }).click();
+await page.getByRole("heading", { name: "Background Influences" }).waitFor();
+await page.getByRole("tab", { name: "Every Contact" }).click();
+await page.getByRole("tab", { name: "Periods", exact: true }).click();
+assert.match(page.url(), /view=periods/);
+
+step("page: busy periods, rows");
 await page.getByRole("heading", { name: "Busiest Periods" }).waitFor({ timeout: 30000 });
 assert.equal(await page.getByRole("img", { name: /Convergence from/ }).count(), 0, "the intensity strip is gone");
 const rows = page.locator("li > button[data-contact]");
@@ -100,8 +111,8 @@ await page.getByRole("button", { name: "Restore Defaults" }).last().click();
 await page.waitForTimeout(1500);
 await page.waitForFunction(() => document.body.innerText.includes("All Changes Saved"), null, { timeout: 15000 });
 assert.equal((await page.evaluate(() => fetch("/api/v1/bootstrap?view=app").then((r) => r.json()))).defaults.timeline.orbs.transit, 1);
-await page.goto(BASE + "/app/timeline?client=c1");
-await page.getByRole("heading", { name: "Busiest Periods" }).waitFor({ timeout: 30000 });
+await page.goto(BASE + "/app/timeline?client=c1&view=contacts");
+await page.locator("li > button[data-contact]").first().waitFor({ timeout: 30000 });
 
 step("detail panel → observation on a timing chart");
 await page.locator('li > button[data-contact="transit:pluto:conjunction:moon"]').click();
@@ -113,8 +124,8 @@ await page.getByText("Pluto conjunct natal Moon").first().waitFor();
 await page.getByText(/Belongs to the timing chart/).waitFor();
 
 step("open chart at a date");
-await page.goto(BASE + "/app/timeline?client=c1");
-await page.getByRole("heading", { name: "Busiest Periods" }).waitFor({ timeout: 30000 });
+await page.goto(BASE + "/app/timeline?client=c1&view=contacts");
+await page.locator("li > button[data-contact]").first().waitFor({ timeout: 30000 });
 await rows.first().click();
 await page.getByRole("dialog").getByRole("button", { name: /Open Chart at/ }).click();
 await page.waitForURL(/\/app\/charts\/[^?]+\?date=\d{4}-\d{2}-\d{2}/);
@@ -122,7 +133,7 @@ const date = new URL(page.url()).searchParams.get("date");
 assert.equal(await page.locator('input[type="date"]').first().inputValue(), date);
 
 step("sensitive points: degrees that reach several natal points, sourced and timed");
-await page.goto(BASE + "/app/timeline?client=c1");
+await page.goto(BASE + "/app/timeline?client=c1&view=patterns");
 const sp = page.getByRole("list", { name: "Sensitive Points" });
 await sp.waitFor({ timeout: 30000 });
 assert.ok((await sp.locator("> li").count()) >= 2, "several sensitive points listed");

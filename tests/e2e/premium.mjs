@@ -64,7 +64,7 @@ step("Premium unlocks them");
 assert.match(setPlan(email, "premium"), /now on Premium/);
 assert.equal(await post("/api/v1/astro/progressed", { birth: amelia.birth, target: "2026-11-15", settings: s }), 200);
 await page.goto(BASE + "/app/timeline?client=c1");
-await page.getByRole("heading", { name: "Busiest Periods" }).waitFor({ timeout: 30000 });
+await page.getByRole("heading", { name: "Client Activation" }).waitFor({ timeout: 30000 });
 await page.goto(BASE + "/app/charts/ch2");
 await page.locator("svg").filter({ hasText: "MC" }).first().waitFor({ timeout: 20000 });
 

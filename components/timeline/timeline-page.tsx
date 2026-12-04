@@ -23,7 +23,7 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { EmptyState, PageHeader } from "@/components/ui/misc";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Input, Select } from "@/components/ui/input";
-import { Segmented } from "@/components/ui/tabs";
+import { Segmented, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Dialog, DialogContent, Sheet } from "@/components/ui/dialog";
 import { LifeEventsEditor } from "@/components/intake/life-events-editor";
@@ -36,6 +36,8 @@ import { PremiumGate, usePremium } from "@/components/plan/premium";
 // Options
 
 type RangePreset = "3" | "6" | "12" | "24" | "custom";
+const VIEWS = ["now", "patterns", "periods", "contacts"] as const;
+type View = (typeof VIEWS)[number];
 type GroupBy = "point" | "house" | "technique" | "date";
 const resultCache = new Map<string, Promise<TimelineResponse>>();
 
@@ -76,6 +78,13 @@ function Timeline() {
   // Pick up the saved defaults once the store has loaded (and if they change elsewhere).
   React.useEffect(() => setOpts(savedOpts), [savedOpts]);
   const [groupBy, setGroupBy] = React.useState<GroupBy>("point");
+  const [view, setView] = React.useState<View>(() => (VIEWS.includes(params.get("view") as View) ? (params.get("view") as View) : "now"));
+  const [list, setList] = React.useState<"all" | "background">("all");
+  const pickView = (v: View) => {
+    setView(v);
+    const u = new URL(window.location.href); if (v === "now") u.searchParams.delete("view"); else u.searchParams.set("view", v);
+    window.history.replaceState(null, "", u);
+  };
   const [focus, setFocus] = React.useState<ConvergenceWindow | null>(null);
   const [detail, setDetail] = React.useState<TimelineContact | null>(null);
   const [asOfRaw, setAsOf] = React.useState(TODAY);
@@ -277,30 +286,52 @@ function Timeline() {
               <div>{shown.notes.map((n) => <p key={n}>{n}</p>)}</div>
             </div>
           )}
-          {model && (
+          <Tabs value={view} onValueChange={(v) => pickView(v as View)}>
+            <TabsList aria-label="Timeline Views" className="mb-5">
+              <TabsTrigger value="now">Now</TabsTrigger>
+              <TabsTrigger value="patterns">Patterns</TabsTrigger>
+              <TabsTrigger value="periods">Periods</TabsTrigger>
+              <TabsTrigger value="contacts">Contacts</TabsTrigger>
+            </TabsList>
             <ClientContext.Provider value={clientId}><SourcingContext.Provider value={sourcing}>
-              <section aria-labelledby="tl-act" className="space-y-3">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h2 id="tl-act" className="font-serif text-[22px] text-ink">Client Activation</h2>
-                  <p className="text-[12.5px] text-muted">As of {fmt(asOf)} · {sig === "major" ? "Major Cycles Only" : sig === "moderate" ? "Major & Moderate Influences" : "All Contacts"}</p>
-                </div>
-                <ActivationOverview m={model} d={d} onOpenContact={setDetail} onPoint={setPointSheet} onHouse={setHouseSheet} />
-              </section>
-              <section aria-labelledby="tl-an" className="space-y-3">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h2 id="tl-an" className="font-serif text-[22px] text-ink">Convergence Analysis</h2>
-                  <p className="text-[12.5px] text-muted">Active contacts grouped by shared natal points, rulerships and natal aspects.</p>
-                </div>
-                <ConvergenceAnalysis m={model} d={d} onOpenContact={setDetail} onNote={addConfigNote} />
-              </section>
-              <SensitivePoints m={model} asOf={asOf} onOpenContact={setDetail} />
-              <PatternsForming asOf={asOf} range={{ from: model.tl.from, to: model.tl.to }} />
+              <TabsContent value="now" forceMount className="space-y-5 data-[state=inactive]:hidden">
+                {model && (
+                  <section aria-labelledby="tl-act" className="space-y-3">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <h2 id="tl-act" className="font-serif text-[22px] text-ink">Client Activation</h2>
+                      <p className="text-[12.5px] text-muted">As of {fmt(asOf)} · {sig === "major" ? "Major Cycles Only" : sig === "moderate" ? "Major & Moderate Influences" : "All Contacts"}</p>
+                    </div>
+                    <ActivationOverview m={model} d={d} onOpenContact={setDetail} onPoint={setPointSheet} onHouse={setHouseSheet} />
+                  </section>
+                )}
+              </TabsContent>
+              <TabsContent value="patterns" forceMount className="space-y-5 data-[state=inactive]:hidden">
+                {model && (
+                  <>
+                    <section aria-labelledby="tl-an" className="space-y-3">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <h2 id="tl-an" className="font-serif text-[22px] text-ink">Convergence Analysis</h2>
+                        <p className="text-[12.5px] text-muted">Active contacts grouped by shared natal points, rulerships and natal aspects.</p>
+                      </div>
+                      <ConvergenceAnalysis m={model} d={d} onOpenContact={setDetail} onNote={addConfigNote} />
+                    </section>
+                    <SensitivePoints m={model} asOf={asOf} onOpenContact={setDetail} />
+                    <PatternsForming asOf={asOf} range={{ from: model.tl.from, to: model.tl.to }} />
+                  </>
+                )}
+              </TabsContent>
+              <TabsContent value="periods" forceMount className="space-y-5 data-[state=inactive]:hidden">
+                <Convergences tl={shown} focus={focus} onFocus={(w) => { setFocus(w); if (w) pickView("contacts"); }} onOpen={setDetail} onAsOf={(x) => { moveAsOf(x); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
+                {person && <LifeEventsLane tl={shown} personId={person.id} onAsOf={moveAsOf} />}
+              </TabsContent>
+              <TabsContent value="contacts" forceMount className="space-y-4 data-[state=inactive]:hidden">
+                <Segmented value={list} onChange={setList} options={[{ value: "all", label: "Every Contact" }, { value: "background", label: "Background Cycles" }]} />
+                {list === "background" && model
+                  ? <BackgroundInfluences m={model} d={d} onOpenContact={setDetail} />
+                  : <ContactGrid tl={shown} sig={sig} groupBy={groupBy} setGroupBy={setGroupBy} focus={focus} onFocus={setFocus} onOpen={setDetail} />}
+              </TabsContent>
             </SourcingContext.Provider></ClientContext.Provider>
-          )}
-          {person && <LifeEventsLane tl={shown} personId={person.id} onAsOf={moveAsOf} />}
-          <Convergences tl={shown} focus={focus} onFocus={setFocus} onOpen={setDetail} onAsOf={(x) => { moveAsOf(x); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
-          {model && <BackgroundInfluences m={model} d={d} onOpenContact={setDetail} />}
-          <ContactGrid tl={shown} sig={sig} groupBy={groupBy} setGroupBy={setGroupBy} focus={focus} onFocus={setFocus} onOpen={setDetail} />
+          </Tabs>
           <p className="text-[12px] leading-relaxed text-muted">
             The density score adds up the contacts in orb each day, giving more weight to slow planets, hard aspects and the Sun, Moon, angles and chart ruler, and more to a contact the closer it is to exact. It is a counting aid, not an interpretation, and the weights are provisional.
             Times are in UTC. Progressions use one day per year of life; solar arcs use the true solar arc. Lunations and eclipses are checked by conjunction, opposition and square.
