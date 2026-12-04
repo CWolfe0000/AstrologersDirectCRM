@@ -12,7 +12,7 @@ export const ORB_MAX = 15;
 
 export type BodyPreset = "slow" | "mars" | "all" | "custom";
 export const BODY_PRESETS: Record<Exclude<BodyPreset, "custom">, BodyId[]> = {
-  slow: ["jupiter", "saturn", "uranus", "neptune", "pluto", "node", "chiron"],
+  slow: ["jupiter", "saturn", "uranus", "neptune", "pluto", "chiron", "node"],
   mars: ["mars", "jupiter", "saturn", "uranus", "neptune", "pluto", "node", "chiron"],
   all: ["sun", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto", "node", "chiron"],
 };

@@ -263,7 +263,7 @@ function NewChart() {
               {type === "planetary-return" && (
                 <Field label="Returning Planet">
                   <Select value={returnBody} onChange={(e) => setReturnBody(e.target.value as typeof returnBody)}>
-                    {(["saturn", "jupiter", "mars", "venus", "mercury", "chiron", "node", "uranus"] as const).map((b) => <option key={b} value={b}>{BODIES[b].name}</option>)}
+                    {(["mercury", "venus", "mars", "jupiter", "saturn", "uranus", "chiron", "node"] as const).map((b) => <option key={b} value={b}>{BODIES[b].name}</option>)}
                   </Select>
                 </Field>
               )}
