@@ -1,0 +1,182 @@
+[
+  {
+    "key": "synastry.mercury-moon.conjunction",
+    "technique": "synastry",
+    "planetA": "moon",
+    "planetB": "mercury",
+    "aspect": "conjunction",
+    "title": "When Feelings Find A Voice",
+    "content": {
+      "summary": "Emotional experience and mental perception meet directly, creating the potential for lively communication and personally meaningful understanding.",
+      "relationshipDynamic": "The Moon's instinctive responses and Mercury's capacity to perceive, interpret and communicate become closely associated. Feelings can stimulate thoughts and conversation, while words may have an immediate effect upon the emotional atmosphere. This interchange can make everyday communication particularly significant, although the closeness of thought and feeling can also make it difficult to distinguish subjective impressions from considered conclusions.",
+      "planetAExperience": "You may find that the Mercury person stimulates awareness of feelings you have not yet articulated. Their observations may help you recognize the meaning of your responses, and conversation may become a natural form of emotional connection. Yet their words may affect you personally even when they intend only to explore an idea. You may need room to experience a feeling before deciding how best to describe it.",
+      "planetBExperience": "The Moon person's instinctive responses may give your ideas a personal and emotional significance. Their reactions can stimulate your curiosity and encourage you to find language for experiences that are not easily explained. You may enjoy the immediacy of their feedback, but may also become conscious of how your words influence the atmosphere between you. Their emotional reactions need not be interpreted as agreement or disagreement with your reasoning.",
+      "attraction": "The immediate connection between emotional experience and communication, with opportunities for stimulating everyday conversation.",
+      "challenges": "The intensity of a subjective impression may lead either person to assume that their first interpretation adequately describes what has been experienced.",
+      "constructiveExpression": "Conversation can develop greater emotional awareness, and sensitivity to feelings can enrich the exchange of ideas.",
+      "defensiveExpression": "Words may evoke immediate reactions that are then interpreted too quickly. Both may become attached to conclusions reached in an emotionally charged moment.",
+      "growthOpportunity": "Allow feelings and thoughts to inform one another without treating them as interchangeable. Ask what the other person means before drawing a conclusion."
+    },
+    "themes": [
+      "communication",
+      "emotional-understanding",
+      "perception",
+      "subjectivity",
+      "emotional-security"
+    ],
+    "sources": [
+      {
+        "author": "Stephen Arroyo",
+        "work": "Chart Interpretation Handbook",
+        "location": "Moon-Mercury Interchanges, supplied PDF p. 487",
+        "scope": "Interrelationship of feeling, thought, subjective predispositions, rational understanding and strongly held opinions. Natal principles adapted to synastry as original DateByFate editorial synthesis."
+      }
+    ],
+    "version": 1,
+    "status": "draft"
+  },
+  {
+    "key": "synastry.mercury-moon.opposition",
+    "technique": "synastry",
+    "planetA": "moon",
+    "planetB": "mercury",
+    "aspect": "opposition",
+    "title": "Feeling And Reason In Dialogue",
+    "content": {
+      "summary": "Different approaches to understanding experience may stimulate conversation and broaden awareness of both emotional and intellectual perspectives.",
+      "relationshipDynamic": "The Moon's subjective, instinctive perception encounters Mercury's orientation toward analysis, comparison and communication. The opposition can make the contrast between what feels right and what appears rational particularly noticeable. Each may recognize something valuable in the other's approach, and the relationship can provide opportunities to integrate feeling and thought. Difficulties arise when these capacities become polarized into separate interpersonal roles.",
+      "planetAExperience": "You may appreciate the Mercury person's ability to give another perspective on experiences that feel personally significant. Their questions can help you recognize possibilities beyond your immediate emotional impressions. At times, however, you may need your experience to be acknowledged before it is examined or explained. You may discover how much your own emotional responses contribute to a form of understanding that is not exclusively intellectual.",
+      "planetBExperience": "The Moon person's instinctive reactions may bring dimensions of experience into awareness that your reasoning would not otherwise emphasize. Their responses can remind you that an explanation may be accurate without fully conveying the personal meaning of an experience. You may occasionally feel that your ideas are being judged according to how they are received emotionally. This can encourage you to integrate sensitivity with intellectual clarity.",
+      "attraction": "The complementary attraction of emotional perception and intellectual understanding, offering each a broader way of interpreting experience.",
+      "challenges": "One may seek acknowledgment of a feeling while the other seeks an explanation. Both approaches may be valuable but poorly timed.",
+      "constructiveExpression": "Both may develop greater capacity to express feelings clearly and approach ideas with sensitivity to their emotional significance.",
+      "defensiveExpression": "One person may increasingly represent feeling while the other represents reason, leaving each less aware of the capacity they rely on the other to express.",
+      "growthOpportunity": "Give both emotional experience and rational inquiry their own legitimacy. Establish whether the moment calls for listening, clarification or discussion."
+    },
+    "themes": [
+      "communication",
+      "emotional-understanding",
+      "perception",
+      "subjectivity",
+      "emotional-security"
+    ],
+    "sources": [
+      {
+        "author": "Stephen Arroyo",
+        "work": "Chart Interpretation Handbook",
+        "location": "Moon-Mercury Interchanges, supplied PDF p. 487",
+        "scope": "Interrelationship of feeling, thought, subjective predispositions, rational understanding and strongly held opinions. Natal principles adapted to synastry as original DateByFate editorial synthesis."
+      }
+    ],
+    "version": 1,
+    "status": "draft"
+  },
+  {
+    "key": "synastry.mercury-moon.square",
+    "technique": "synastry",
+    "planetA": "moon",
+    "planetB": "mercury",
+    "aspect": "square",
+    "title": "The Tension Between Words And Feelings",
+    "content": {
+      "summary": "Communication may stimulate strong personal responses, especially when rational interpretations differ from the emotional significance of an experience.",
+      "relationshipDynamic": "The square brings the Moon's instinctive reactions into a dynamic interchange with Mercury's desire to understand and articulate. Words can awaken feelings that are not readily accommodated by the reasoning behind them. Conversely, an emotional response can challenge a conclusion that seemed clear to the other person. The friction may stimulate insight if both remain interested in the difference between their perceptions.",
+      "planetAExperience": "You may value the Mercury person's curiosity and capacity to articulate ideas, yet sometimes feel that their questions or explanations interfere with your emotional ease. Their observations may seem more personal than intended when they concern something that matters deeply to you. You may become conscious of the assumptions that accompany your instinctive responses, without needing to disregard the feelings themselves.",
+      "planetBExperience": "The Moon person's reactions may stimulate your desire to clarify what has been said or examine why an experience matters so much to them. You may find their perspective illuminating, but feel frustrated when an explanation does not resolve the emotional response. Their reactions can help you recognize when continued analysis is useful and when a different form of communication is needed.",
+      "attraction": "The stimulation of different perspectives and the possibility of discovering meanings that neither would recognize independently.",
+      "challenges": "Questions may be experienced as criticism, or feelings as objections, when each person interprets the other's response through their own preferred mode of understanding.",
+      "constructiveExpression": "Patient dialogue can refine both emotional perception and intellectual expression. Differences may become a source of mutual understanding rather than repetitive disagreement.",
+      "defensiveExpression": "Attempts to explain or defend may intensify emotional reactions, leading both to become increasingly certain of interpretations that have not been mutually established.",
+      "growthOpportunity": "Distinguish a description of what happened from an explanation of what it meant. Give each person time to express both their observations and feelings."
+    },
+    "themes": [
+      "communication",
+      "emotional-understanding",
+      "perception",
+      "subjectivity",
+      "emotional-security"
+    ],
+    "sources": [
+      {
+        "author": "Stephen Arroyo",
+        "work": "Chart Interpretation Handbook",
+        "location": "Moon-Mercury Interchanges, supplied PDF p. 487",
+        "scope": "Interrelationship of feeling, thought, subjective predispositions, rational understanding and strongly held opinions. Natal principles adapted to synastry as original DateByFate editorial synthesis."
+      }
+    ],
+    "version": 1,
+    "status": "draft"
+  },
+  {
+    "key": "synastry.mercury-moon.trine",
+    "technique": "synastry",
+    "planetA": "moon",
+    "planetB": "mercury",
+    "aspect": "trine",
+    "title": "Understanding Comes Naturally",
+    "content": {
+      "summary": "Emotional responsiveness and verbal expression may complement one another, allowing conversation to contribute readily to emotional closeness.",
+      "relationshipDynamic": "The Moon's instinctive perceptions and Mercury's capacity for articulation may find a natural interchange. Conversation can help feelings become more intelligible, and emotional responses may give ideas a personal relevance. Ordinary exchanges may contribute significantly to the experience of companionship because each can often recognize what the other is communicating without extensive clarification.",
+      "planetAExperience": "You may find it comparatively easy to discuss your feelings with the Mercury person. Their observations may help you give language to experiences you already sense, while their curiosity can encourage further exploration. You may value the feeling that conversation does not require you to set aside your emotional perspective. Because communication may flow readily, you could sometimes assume that what remains unspoken is equally clear.",
+      "planetBExperience": "The Moon person's emotional responsiveness may make your ideas feel understood in a personal way. Their reactions can inspire you to express observations with greater sensitivity and give your thinking a meaningful connection to everyday experience. You may find it rewarding to help clarify feelings, provided that their own interpretation remains central to the discussion.",
+      "attraction": "The natural pleasure of conversation that recognizes both the significance of feelings and the value of thoughtful expression.",
+      "challenges": "Familiar patterns of communication may encourage assumptions about what the other has understood or intends to say.",
+      "constructiveExpression": "The interchange can support emotional understanding, thoughtful responsiveness and the freedom to express personal experiences in words.",
+      "defensiveExpression": "Both may rely upon familiar explanations or shared assumptions, giving insufficient attention to experiences that fall outside their customary dialogue.",
+      "growthOpportunity": "Appreciate the ease of communication while continuing to listen with curiosity. Make room for meanings that have not yet been expressed."
+    },
+    "themes": [
+      "communication",
+      "emotional-understanding",
+      "perception",
+      "subjectivity",
+      "emotional-security"
+    ],
+    "sources": [
+      {
+        "author": "Stephen Arroyo",
+        "work": "Chart Interpretation Handbook",
+        "location": "Moon-Mercury Interchanges, supplied PDF p. 487",
+        "scope": "Interrelationship of feeling, thought, subjective predispositions, rational understanding and strongly held opinions. Natal principles adapted to synastry as original DateByFate editorial synthesis."
+      }
+    ],
+    "version": 1,
+    "status": "draft"
+  },
+  {
+    "key": "synastry.mercury-moon.sextile",
+    "technique": "synastry",
+    "planetA": "moon",
+    "planetB": "mercury",
+    "aspect": "sextile",
+    "title": "Developing A Shared Language Of Feeling",
+    "content": {
+      "summary": "There is an opportunity to develop emotional understanding through deliberate conversation, attentive observation and considerate questions.",
+      "relationshipDynamic": "The Moon and Mercury may develop a cooperative interchange in which instinctive responses become more accessible through language. The potential may emerge in ordinary conversations that encourage both people to notice the personal significance of experiences. Thoughtful questions and emotional receptivity can contribute to mutual understanding when both choose to participate rather than presuming that the other already understands.",
+      "planetAExperience": "You may appreciate the Mercury person's willingness to discuss experiences that have emotional significance for you. Their questions can help you discover what you wish to express without requiring you to have formed a complete explanation in advance. You may find that greater confidence in communicating feelings develops through repeated, attentive conversations.",
+      "planetBExperience": "The Moon person's reactions may give you an opportunity to develop a more emotionally responsive way of expressing ideas. Their perspective can help you recognize the personal meaning of experiences that might otherwise remain abstract. You may find satisfaction in helping feelings become more intelligible while allowing the other person to establish their own meaning.",
+      "attraction": "The possibility of developing a mutually intelligible language for emotional experience and everyday concerns.",
+      "challenges": "The potential may remain unused if conversation is limited to familiar subjects or if emotional experiences are assumed to be self-explanatory.",
+      "constructiveExpression": "Considerate questions, responsive listening and opportunities to articulate feelings can gradually strengthen understanding and emotional confidence.",
+      "defensiveExpression": "Communication may remain informative but emotionally superficial if neither takes the initiative to explore what experiences mean personally.",
+      "growthOpportunity": "Create opportunities to discuss ordinary feelings without requiring immediate solutions. Let each person contribute both their observations and their subjective experience."
+    },
+    "themes": [
+      "communication",
+      "emotional-understanding",
+      "perception",
+      "subjectivity",
+      "emotional-security"
+    ],
+    "sources": [
+      {
+        "author": "Stephen Arroyo",
+        "work": "Chart Interpretation Handbook",
+        "location": "Moon-Mercury Interchanges, supplied PDF p. 487",
+        "scope": "Interrelationship of feeling, thought, subjective predispositions, rational understanding and strongly held opinions. Natal principles adapted to synastry as original DateByFate editorial synthesis."
+      }
+    ],
+    "version": 1,
+    "status": "draft"
+  }
+]
