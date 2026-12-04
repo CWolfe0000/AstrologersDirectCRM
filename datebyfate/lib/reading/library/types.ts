@@ -47,6 +47,7 @@ export function orientSynastry(entry: LibraryEntry, ownPlanet: string, otherPlan
   if(!forward&&!reverse) throw new Error("Interpretation endpoint mismatch");
   return {
     ...entry,
+    sharedPlanetaryFunction: own === other,
     yourPlanet: own,
     theirPlanet: other,
     yourExperience: entry.content[forward?"planetAExperience":"planetBExperience"],
