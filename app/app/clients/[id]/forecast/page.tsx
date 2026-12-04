@@ -117,7 +117,7 @@ export default function ForecastPage() {
       ) : (
         <div className="space-y-5">
           {result.themes.map((t) => (
-            <ThemeCard key={t} theme={THEMES.find((x) => x.id === t)!} result={result} clientId={person.id} chartName={chartName} couple={!!partner} />
+            <ThemeCard key={`${t}-${result.from}-${result.to}-${result.events.length}`} theme={THEMES.find((x) => x.id === t)!} result={result} clientId={person.id} chartName={chartName} couple={!!partner} />
           ))}
           <Card>
             <CardHeader title="Dates to Avoid for Signing and Commitments" description="Mercury retrograde slows contracts and paperwork; Venus retrograde, money and relationship commitments." />
@@ -145,13 +145,32 @@ export default function ForecastPage() {
   );
 }
 
+const RANK = ["Strongest", "2nd Strongest", "3rd Strongest"];
+const rankName = (i: number) => RANK[i] ?? `${i + 1}th Strongest`;
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
 function ThemeCard({ theme, result, clientId, chartName, couple }: { theme: { id: Theme; label: string; election: string }; result: Result; clientId: string; chartName: (c: string) => string; couple: boolean }) {
   const s = result.scores[theme.id]!;
-  const [open, setOpen] = React.useState(0);
+  const [sel, setSel] = React.useState<string>(s.windows[0]?.peak ?? s.monthly[0]!.month);
   const max = Math.max(1, ...s.monthly.map((m) => Math.max(m.pos, m.neg)));
-  const inWin = (m: string) => s.windows.some((w) => m >= w.from && m <= w.to);
-  const evidence = (w: Win) => {
-    const a = `${w.from}-01`, b = monthEnd(w.to);
+  const byMonth = new Map(s.monthly.map((m) => [m.month, m]));
+  const winOf = (m: string) => s.windows.findIndex((w) => m >= w.from && m <= w.to);
+  const level = (m: Month): "best" | "window" | "support" | "pressure" | "quiet" => {
+    const w = winOf(m.month);
+    if (w === 0) return "best";
+    if (w > 0) return "window";
+    if (m.neg > m.pos && m.neg >= max * 0.15) return "pressure";
+    if (m.pos > m.neg && m.pos >= max * 0.15) return "support";
+    return "quiet";
+  };
+  const LEVEL = {
+    best: { name: "Strongest Window", cls: "bg-accent text-white" },
+    window: { name: "Window", cls: "bg-accent/45 text-ink" },
+    support: { name: "Some Support", cls: "bg-accent/15 text-ink-3" },
+    pressure: { name: "Pressure", cls: "bg-[repeating-linear-gradient(135deg,transparent_0_4px,rgba(120,120,120,0.28)_4px_6px)] text-ink-3" },
+    quiet: { name: "Quiet", cls: "text-muted" },
+  } as const;
+  const evidence = (a: string, b: string) => {
     const ev = result.events.filter((e) => e.themes.includes(theme.id) && (e.start && e.end && e.kind === "timing" ? e.start <= b && e.end >= a : e.date >= a && e.date <= b));
     return {
       good: ev.filter((e) => e.tone !== "-").sort((x, y) => y.weight - x.weight),
@@ -159,56 +178,90 @@ function ThemeCard({ theme, result, clientId, chartName, couple }: { theme: { id
       rx: result.retrogrades.filter((r) => r.start <= b && r.end >= a && (r.planet === "Mercury" || theme.id !== "career")),
     };
   };
+  const years = [...new Set(s.monthly.map((m) => m.month.slice(0, 4)))];
+  const chrono = s.windows.map((w, i) => ({ w, i })).sort((x, y) => x.w.from.localeCompare(y.w.from));
+  const wi = winOf(sel);
+  const win = wi >= 0 ? s.windows[wi]! : null;
+  const selM = byMonth.get(sel);
+  const ev = evidence(`${sel}-01`, monthEnd(sel));
+  const span = win ?? { from: sel, to: sel };
+  const start = `${span.from}-01` < result.from ? result.from : `${span.from}-01`;
+  const end = monthEnd(span.to) < addDays(start, 119) ? monthEnd(span.to) : addDays(start, 119);
+  const range = (w: { from: string; to: string }) => (w.from === w.to ? monthName(w.from) : `${monthName(w.from)} – ${monthName(w.to)}`);
   return (
     <Card>
-      <CardHeader title={theme.label} description={s.windows.length ? `${s.windows.length} window${s.windows.length > 1 ? "s" : ""}, strongest first${couple ? " (ranked by how many charts agree)" : ""}.` : "No month reached the threshold in this range."} />
+      <CardHeader title={theme.label} description={s.windows.length ? `${s.windows.length} window${s.windows.length > 1 ? "s" : ""}${couple ? ", ranked by how many charts agree" : ""}. Choose any month to see what’s behind it.` : "No month reached the threshold in this range. Choose any month to see what’s there."} />
       <CardBody className="space-y-4">
-        <div>
-          <svg viewBox={`0 0 ${s.monthly.length * 10} 64`} preserveAspectRatio="none" className="h-[72px] w-full" role="img" aria-label={`${theme.label} score by month`}>
-            {s.monthly.map((m, i) => (
-              <g key={m.month}>
-                {inWin(m.month) && <rect x={i * 10} y={0} width={10} height={64} className="fill-accent/10" />}
-                <rect x={i * 10 + 1.5} y={40 - (m.pos / max) * 38} width={7} height={(m.pos / max) * 38} className="fill-accent/70" />
-                <rect x={i * 10 + 1.5} y={41} width={7} height={(m.neg / max) * 22} className="fill-muted/50" />
-              </g>
-            ))}
-            <line x1={0} x2={s.monthly.length * 10} y1={40.5} y2={40.5} className="stroke-line" strokeWidth={0.5} vectorEffect="non-scaling-stroke" />
-          </svg>
-          <div className="mt-0.5 flex justify-between text-[11px] text-muted"><span>{monthName(s.monthly[0]!.month)}</span><span>Above the line: support · Below: pressure · Shaded: windows</span><span>{monthName(s.monthly.at(-1)!.month)}</span></div>
+        <div role="group" aria-label={`${theme.label} by Month`} className="space-y-1.5">
+          {years.map((y) => (
+            <div key={y} className="flex items-center gap-2">
+              <span className="w-9 shrink-0 text-[12px] font-medium tabular-nums text-muted">{y}</span>
+              <div className="grid flex-1 grid-cols-12 gap-1">
+                {MON.map((name, k) => {
+                  const key = `${y}-${String(k + 1).padStart(2, "0")}`;
+                  const m = byMonth.get(key);
+                  if (!m) return <span key={key} aria-hidden className="h-9 rounded-md border border-dashed border-line/60" />;
+                  const lv = level(m);
+                  const caution = lv !== "pressure" && m.neg >= max * 0.25;
+                  return (
+                    <button key={key} type="button" aria-pressed={sel === key} aria-label={`${monthName(key)}: ${LEVEL[lv].name}${caution ? ", With Cautions" : ""}`} title={`${monthName(key)}: ${LEVEL[lv].name}${caution ? ", With Cautions" : ""}`} onClick={() => setSel(key)}
+                      className={cn("relative flex h-9 items-center justify-center rounded-md border border-line text-[11px] font-medium leading-none transition", LEVEL[lv].cls, sel === key && "ring-2 ring-ink ring-offset-1")}>
+                      <span className="sm:hidden">{name[0]}</span><span className="hidden sm:inline">{name}</span>
+                      {caution && <span aria-hidden className={cn("absolute right-0.5 top-0.5 size-1.5 rounded-full", lv === "best" ? "bg-white" : "bg-ink")} />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pl-11 pt-1 text-[11px] text-muted">
+            {(Object.keys(LEVEL) as (keyof typeof LEVEL)[]).map((k) => <span key={k} className="inline-flex items-center gap-1"><span aria-hidden className={cn("size-3 rounded-sm border border-line", LEVEL[k].cls)} />{LEVEL[k].name}</span>)}
+            <span className="inline-flex items-center gap-1"><span aria-hidden className="size-1.5 rounded-full bg-ink" />Cautions Too</span>
+          </div>
         </div>
-        <ol className="space-y-2">
-          {s.windows.map((w, i) => {
-            const ev = evidence(w);
-            const start = w.from < result.from.slice(0, 7) ? result.from : `${w.from}-01` < result.from ? result.from : `${w.from}-01`;
-            const end = monthEnd(w.to) < addDays(start, 119) ? monthEnd(w.to) : addDays(start, 119);
-            return (
-              <li key={i} className="rounded-lg border border-line">
-                <button type="button" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)} className="flex w-full items-baseline justify-between gap-2 px-3 py-2 text-left">
-                  <span className="text-[13px] font-medium text-ink">{i + 1}. {w.from === w.to ? monthName(w.from) : `${monthName(w.from)} – ${monthName(w.to)}`}{w.from !== w.to && <span className="font-normal text-muted"> · Peak {monthName(w.peak)}</span>}</span>
-                  <span className="shrink-0 text-[12px] text-muted">Score {w.score}{couple ? ` · ${w.charts} of 4 Charts` : ""}</span>
-                </button>
-                {open === i && (
-                  <div className="space-y-2 border-t border-line px-3 py-2 text-[12.5px]">
-                    <ul className="space-y-0.5 text-ink-3">
-                      {ev.good.slice(0, 10).map((e, k) => <li key={k}><span className="tabular-nums text-muted">{e.kind === "timing" && e.start && e.end ? `${fmtDate(e.start)} – ${fmtDate(e.end)}` : fmtDate(e.date)}</span> · {couple && <span className="font-medium">{chartName(e.chart)}: </span>}{e.text}</li>)}
-                      {ev.good.length > 10 && <li className="text-muted">+{ev.good.length - 10} More</li>}
-                    </ul>
-                    {(ev.bad.length > 0 || ev.rx.length > 0) && (
-                      <div>
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Cautions</p>
-                        <ul className="space-y-0.5 text-ink-3">
-                          {ev.bad.map((e, k) => <li key={k}><span className="tabular-nums text-muted">{fmtDate(e.date)}</span> · {couple && <span className="font-medium">{chartName(e.chart)}: </span>}{e.text}</li>)}
-                          {ev.rx.map((r, k) => <li key={`r${k}`}>{r.planet} Retrograde {fmtDate(r.start)} – {fmtDate(r.end)}</li>)}
-                        </ul>
-                      </div>
-                    )}
-                    <ButtonLink size="sm" variant="secondary" href={`/app/charts/new?type=election&client=${clientId}&event=${theme.election}&from=${start}&to=${end}`}><CalendarSearch /> Pick a Date in This Window</ButtonLink>
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ol>
+
+        {chrono.length > 0 && (
+          <div>
+            <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted">Windows in Date Order</div>
+            <ul className="flex flex-wrap gap-1.5">
+              {chrono.map(({ w, i }) => (
+                <li key={i}>
+                  <button type="button" aria-pressed={wi === i} onClick={() => setSel(w.peak)} className={cn("rounded-full border px-3 py-1 text-left text-[12.5px]", wi === i ? "border-ink bg-ink text-white" : "border-line text-ink hover:bg-canvas-2")}>
+                    <span className="font-medium">{range(w)}</span> <span className={wi === i ? "text-white/75" : "text-muted"}>· {rankName(i)}{couple ? ` · ${w.charts} of 4 Charts` : ""}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div role="region" aria-label={`${theme.label}: ${monthName(sel)}`} className="rounded-lg border border-line">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-b border-line px-3 py-2">
+            <span className="text-[13.5px] font-semibold text-ink">{monthName(sel)}</span>
+            <span className="text-[12px] text-muted">{win ? `${rankName(wi)} Window${win.from !== win.to ? ` · ${range(win)} · Peak ${monthName(win.peak)}` : ""} · Score ${win.score}` : selM ? LEVEL[level(selM)].name : ""}</span>
+          </div>
+          <div className="space-y-2.5 px-3 py-2.5 text-[12.5px]">
+            <div>
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-muted">Support This Month</div>
+              {ev.good.length === 0 ? <div className="text-muted">Nothing scored for this theme.</div> : (
+                <ul className="space-y-0.5 text-ink-3">
+                  {ev.good.slice(0, 10).map((e, k) => <li key={k}><span className="tabular-nums text-muted">{e.kind === "timing" && e.start && e.end ? `${fmtDate(e.start)} – ${fmtDate(e.end)}` : fmtDate(e.date)}</span> · {couple && <span className="font-medium">{chartName(e.chart)}: </span>}{e.text}</li>)}
+                  {ev.good.length > 10 && <li className="text-muted">+{ev.good.length - 10} More</li>}
+                </ul>
+              )}
+            </div>
+            {(ev.bad.length > 0 || ev.rx.length > 0) && (
+              <div>
+                <div className="text-[11px] font-semibold uppercase tracking-wide text-muted">Cautions</div>
+                <ul className="space-y-0.5 text-ink-3">
+                  {ev.bad.map((e, k) => <li key={k}><span className="tabular-nums text-muted">{fmtDate(e.date)}</span> · {couple && <span className="font-medium">{chartName(e.chart)}: </span>}{e.text}</li>)}
+                  {ev.rx.map((r, k) => <li key={`r${k}`}>{r.planet} Retrograde {fmtDate(r.start)} – {fmtDate(r.end)}</li>)}
+                </ul>
+              </div>
+            )}
+            <ButtonLink size="sm" variant="secondary" href={`/app/charts/new?type=election&client=${clientId}&event=${theme.election}&from=${start}&to=${end}`}><CalendarSearch /> {win ? "Pick a Date in This Window" : "Pick a Date in This Month"}</ButtonLink>
+          </div>
+        </div>
       </CardBody>
     </Card>
   );
