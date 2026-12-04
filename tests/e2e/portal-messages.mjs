@@ -114,6 +114,8 @@ if (SHOTS) await cp.screenshot({ path: `${SHOTS}/portal-chart.png`, fullPage: tr
 step("practitioner: unread badge, reads the reply, Mia sees it was seen");
 const count = (await api("/api/v1/messages?count=1")).body.unread;
 assert.equal(count, 1);
+await page.goto(BASE + "/app");
+await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /Messages.*1/ }).waitFor({ timeout: 15000 });
 await page.goto(BASE + `/app/messages?client=${clientId}`);
 await page.getByRole("log").getByText("Quick question about my Moon").waitFor();
 if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-messages.png` });

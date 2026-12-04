@@ -219,19 +219,6 @@ function Observations() {
     </div>
   );
 
-  const futureCard = (
-    <div className="rounded-xl border border-dashed border-line-strong bg-canvas/60 p-4">
-      <div className="mb-1.5 flex items-center gap-2">
-        <Telescope className="size-4 text-muted" />
-        <p className="text-[12.5px] font-semibold text-ink">Coming Later</p>
-        <Badge tone="outline" className="ml-auto">Future</Badge>
-      </div>
-      <p className="text-[12px] leading-snug text-muted">
-        Cross-client configuration search (“every client with Saturn square Moon”), research collections, and anonymized pattern analysis across your practice.
-      </p>
-    </div>
-  );
-
   const editor =
     selected === "new" && !newInitial ? (
       <EmptyState
@@ -268,7 +255,6 @@ function Observations() {
       <Sheet open={filtersOpen} onOpenChange={setFiltersOpen} title="Filter Observations" side="left" width="max-w-sm">
         <div className="space-y-5 p-5">
           {filterPanel}
-          {futureCard}
         </div>
       </Sheet>
 
@@ -277,7 +263,6 @@ function Observations() {
         <aside className="hidden xl:block">
           <div className="sticky top-20 space-y-4">
             <div className="rounded-xl border border-line bg-surface p-4 shadow-card">{filterPanel}</div>
-            {futureCard}
           </div>
         </aside>
 

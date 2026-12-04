@@ -18,9 +18,11 @@ import { SaveStatus } from "./server-gate";
 import { signOut } from "@/lib/sync";
 import { DATA_MODE } from "@/lib/utils";
 import { SITE_URL } from "@/lib/site";
+import { useUnreadMessages } from "@/components/messages/unread";
 import { useSuggestFeature } from "@/components/feedback/suggest-dialog";
 
 export function Topbar({ onMenu }: { onMenu: () => void }) {
+  const unreadMessages = useUnreadMessages("app", useStore((st) => st.session.status === "ready"));
   const router = useRouter();
   const suggest = useSuggestFeature();
   // Links in emails (…/app?suggest=1) open Suggest a Feature straight away.
@@ -40,8 +42,9 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-line bg-canvas/90 px-4 backdrop-blur md:px-6 lg:px-8">
-      <Button variant="ghost" size="icon" className="lg:hidden" onClick={onMenu} aria-label="Open Navigation">
+      <Button variant="ghost" size="icon" className="relative lg:hidden" onClick={onMenu} aria-label={unreadMessages ? `Open Navigation, ${unreadMessages} Unread Message${unreadMessages > 1 ? "s" : ""}` : "Open Navigation"}>
         <Menu />
+        {unreadMessages > 0 && <span aria-hidden className="absolute right-1.5 top-1.5 size-2 rounded-full bg-accent ring-2 ring-canvas" />}
       </Button>
 
       <GlobalSearch

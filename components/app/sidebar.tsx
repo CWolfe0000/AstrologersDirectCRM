@@ -61,7 +61,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                   <n.icon className={cn("size-[17px]", active ? "text-[#E3C9D0]" : "text-[#9C969E] group-hover:text-[#CFCAD0]")} />
                   <span className="flex-1 truncate">{n.label}</span>
                   {n.href === "/app/timeline" && !premium && <Lock className="size-3 text-[#9C969E]" aria-label="Premium" />}
-                  {b > 0 && <span className={cn("rounded-full px-1.5 text-[10.5px] font-semibold leading-[18px]", n.href === "/app/tasks" ? "bg-accent text-white" : "bg-white/10 text-white")}>{b}</span>}
+                  {b > 0 && <span className={cn("rounded-full px-1.5 text-[10.5px] font-semibold leading-[18px]", n.href === "/app/tasks" || n.href === "/app/messages" ? "bg-accent text-white" : "bg-white/10 text-white")}>{n.href === "/app/messages" && <span className="sr-only">Unread: </span>}{b}</span>}
                 </Link>
               </li>
             );
