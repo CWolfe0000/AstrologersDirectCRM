@@ -404,7 +404,7 @@ function Workspace() {
                 <TabsTrigger value="placements" className="shrink-0 justify-center gap-1 whitespace-nowrap px-2 text-[12.5px]">Planets</TabsTrigger>
                 <TabsTrigger value="aspects" className="shrink-0 justify-center gap-1 whitespace-nowrap px-2 text-[12.5px]">Aspects</TabsTrigger>
                 <TabsTrigger value="grid" className="shrink-0 justify-center gap-1 whitespace-nowrap px-2 text-[12.5px]">Grid</TabsTrigger>
-                <TabsTrigger value="houses" className="shrink-0 justify-center gap-1 whitespace-nowrap px-2 text-[12.5px]">{chart.type === "synastry" ? "Overlays" : "Houses"}</TabsTrigger>
+                <TabsTrigger value="houses" className="shrink-0 justify-center gap-1 whitespace-nowrap px-2 text-[12.5px]">{chart.type === "synastry" ? "Overlays" : "Rulership"}</TabsTrigger>
                 {chart.type !== "synastry" && <TabsTrigger value="promise" className="shrink-0 justify-center gap-1 whitespace-nowrap px-2 text-[12.5px]">Promise</TabsTrigger>}
                 {chart.type !== "synastry" && <TabsTrigger value="midpoints" className="shrink-0 justify-center gap-1 whitespace-nowrap px-2 text-[12.5px]">Midpoints</TabsTrigger>}
                 {chart.type !== "synastry" && <TabsTrigger value="asteroids" className="shrink-0 justify-center gap-1 whitespace-nowrap px-2 text-[12.5px]">Asteroids</TabsTrigger>}
