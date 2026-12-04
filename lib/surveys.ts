@@ -19,7 +19,7 @@ export const SURVEYS: Record<SurveyId, Survey> = {
     questions: [
       { id: "years", kind: "choice", text: "How long have you practiced astrology professionally?", options: ["Not yet professional", "Under 1 year", "1–3 years", "4–10 years", "Over 10 years"] },
       { id: "sessions", kind: "choice", text: "How many client sessions do you give in a typical month?", options: ["0", "1–5", "6–15", "16–40", "Over 40"] },
-      { id: "approaches", kind: "multi", text: "Which approaches do you use?", options: ["Modern", "Traditional or Hellenistic", "Evolutionary", "Psychological", "Vedic", "Horary", "Other"] },
+      { id: "approaches", kind: "multi", text: "Which approaches do you use?", options: ["Modern", "Traditional or Hellenistic", "Evolutionary", "Psychological", "Vedic", "Uranian or Cosmobiology", "Horary", "Electional (Timing)", "Predictive or Forecasting", "Astrocartography or Relocation", "Relationship or Synastry", "Mundane", "Financial", "Medical", "Other"] },
       { id: "tools", kind: "multi", text: "Which tools do you use now?", options: ["Solar Fire", "Kepler", "Astro Gold", "Sirius", "astro.com", "TimePassages", "Calendly or Acuity", "Zoom", "Google Drive or Dropbox", "Other"] },
       { id: "spend", kind: "choice", text: "About how much do you spend a month on software for your practice?", options: ["$0", "Under $20", "$20–50", "$50–100", "Over $100"] },
       { id: "frustration", kind: "text", text: "What’s the most frustrating part of running your practice?" },

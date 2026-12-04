@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import { Download, ImageIcon } from "lucide-react";
+import QRCode from "qrcode";
 import { api } from "@/lib/api";
 import { useStore, personName } from "@/lib/store";
 import type { ChartPoints } from "@/lib/astro";
@@ -11,13 +12,14 @@ import { DATA_MODE, cn } from "@/lib/utils";
 import { PageHeader, EmptyState } from "@/components/ui/misc";
 import { Card, CardBody } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Checkbox, Field, Select } from "@/components/ui/input";
+import { Checkbox, Field, Input, Select } from "@/components/ui/input";
 import { Segmented } from "@/components/ui/tabs";
 import { ChartWheel } from "@/components/chart/chart-wheel";
 import { SIZES, THEMES, drawCard, moonPhase, weekAspects, type CardContent, type CardSize, type CardTheme } from "./draw-card";
 
-type Template = "bigThree" | "wheel" | "moon" | "transits";
+type Template = "profile" | "bigThree" | "wheel" | "moon" | "transits";
 const TEMPLATES: { id: Template; label: string; needsChart: boolean }[] = [
+  { id: "profile", label: "Profile Card", needsChart: false },
   { id: "bigThree", label: "Big Three", needsChart: true },
   { id: "wheel", label: "Chart Wheel", needsChart: true },
   { id: "moon", label: "Moon Phase", needsChart: false },
@@ -60,13 +62,17 @@ export function ShareCards() {
   const toast = useStore((s) => s.toast);
   const natalCharts = React.useMemo(() => charts.filter((c) => c.type === "natal" && people.find((p) => p.id === c.personIds[0])?.birth?.date), [charts, people]);
   const [chartId, setChartId] = React.useState(params.get("chart") ?? natalCharts[0]?.id ?? "");
-  const [template, setTemplate] = React.useState<Template>(params.get("chart") ? "bigThree" : "moon");
+  const [template, setTemplate] = React.useState<Template>(params.get("chart") ? "bigThree" : "profile");
   const [size, setSize] = React.useState<CardSize>("square");
   const [theme, setTheme] = React.useState<CardTheme>("night");
   const [showName, setShowName] = React.useState(false);
   const [points, setPoints] = React.useState<ChartPoints | null>(null);
   const [sky, setSky] = React.useState<{ date: Date; pts: ChartPoints }[] | null>(null);
   const [link, setLink] = React.useState("");
+  const [bookUrl, setBookUrl] = React.useState("");
+  const [headline, setHeadline] = React.useState("");
+  const [photo, setPhoto] = React.useState<HTMLImageElement | null>(null);
+  const [qr, setQr] = React.useState<HTMLImageElement | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const canvas = React.useRef<HTMLCanvasElement>(null);
   const wheelBox = React.useRef<HTMLDivElement>(null);
@@ -77,8 +83,28 @@ export function ShareCards() {
   // The astrologer's page, for the footer.
   React.useEffect(() => {
     if (DATA_MODE !== "server") return;
-    api<{ profile: { slug: string; enabled: boolean } }>("/api/v1/booking").then((r) => setLink(r.profile.enabled ? `${pageBase().replace(/^https?:\/\//, "")}/${r.profile.slug}` : (practitioner.website || "").replace(/^https?:\/\//, "")), () => {});
-  }, [practitioner.website]);
+    api<{ profile: { slug: string; enabled: boolean; headline?: string; photo?: string } }>("/api/v1/booking").then((r) => {
+      const page = `${pageBase()}/${r.profile.slug}`;
+      setLink(r.profile.enabled ? page.replace(/^https?:\/\//, "") : (practitioner.website || "").replace(/^https?:\/\//, ""));
+      // The code opens the booking page; until that's on, the astrologer's own website.
+      setBookUrl(r.profile.enabled ? page : practitioner.website ? (/^https?:\/\//.test(practitioner.website) ? practitioner.website : `https://${practitioner.website}`) : "");
+      setHeadline((h) => h || r.profile.headline || "");
+      const src = r.profile.photo || practitioner.photo;
+      if (src) { const img = new Image(); img.onload = () => setPhoto(img); img.src = src; }
+    }, () => {});
+  }, [practitioner.website, practitioner.photo]);
+
+  // The QR code for the profile card.
+  React.useEffect(() => {
+    if (!bookUrl) return setQr(null);
+    let live = true;
+    QRCode.toDataURL(bookUrl, { margin: 0, width: 860, errorCorrectionLevel: "M", color: { dark: "#1F1D21", light: "#FFFFFF" } }).then((data) => {
+      const img = new Image();
+      img.onload = () => live && setQr(img);
+      img.src = data;
+    }, () => {});
+    return () => { live = false; };
+  }, [bookUrl]);
 
   // The client's chart.
   React.useEffect(() => {
@@ -103,7 +129,8 @@ export function ShareCards() {
     const footer = { name: practitioner.name || practitioner.practice || "", link };
     const lon = (p: ChartPoints, id: string) => p.bodies.find((b) => b.id === id)?.lon ?? 0;
     let content: CardContent | null = null;
-    if ((template === "bigThree" || template === "wheel") && points) {
+    if (template === "profile") content = { kind: "profile", name: practitioner.name || practitioner.practice || "", title: practitioner.title || "", practice: practitioner.practice || "", headline: headline.trim(), photo, qr, link };
+    else if ((template === "bigThree" || template === "wheel") && points) {
       const base = { name: showName && person ? person.firstName : undefined, sun: lon(points, "sun"), moon: lon(points, "moon"), asc: timeKnown ? points.asc : null };
       if (template === "bigThree") content = { kind: "bigThree", ...base };
       else {
@@ -119,7 +146,7 @@ export function ShareCards() {
       content = { kind: "transits", from: sky[0]!.date, items: weekAspects(sky) };
     }
     if (content) drawCard(c, content, size, theme, footer);
-  }, [template, points, sky, size, theme, showName, person, timeKnown, practitioner.name, practitioner.practice, link]);
+  }, [template, points, sky, size, theme, showName, person, timeKnown, practitioner.name, practitioner.practice, practitioner.title, link, headline, photo, qr]);
 
   React.useEffect(() => { void draw(); }, [draw]);
 
@@ -134,20 +161,28 @@ export function ShareCards() {
   };
 
   const tpl = TEMPLATES.find((x) => x.id === template)!;
-  const ready = tpl.needsChart ? !!points : !!sky;
+  const ready = template === "profile" ? !!qr : tpl.needsChart ? !!points : !!sky;
   if (DATA_MODE !== "server") return (<div><PageHeader title="Share Cards" /><Card><EmptyState icon={<ImageIcon />} title="Share Cards Are in the Live App" body="Make Instagram-ready images from your clients’ charts and today’s sky." /></Card></div>);
 
   return (
     <div>
-      <PageHeader title="Share Cards" description="Images for Instagram, Facebook and stories, from a chart or today’s sky. Each card carries your name and booking link." />
+      <PageHeader title="Share Cards" description="Your digital business card with a code that opens your booking page, plus images from a chart or today’s sky. Every card carries your name and booking link." />
       <div className="grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
         <Card>
           <CardBody className="space-y-4">
             <Field label="Card" htmlFor="sc-tpl">
               <Select id="sc-tpl" value={template} onChange={(e) => setTemplate(e.target.value as Template)}>
-                {TEMPLATES.map((x) => <option key={x.id} value={x.id}>{x.label}{x.needsChart ? " (From a Chart)" : " (Today’s Sky)"}</option>)}
+                {TEMPLATES.map((x) => <option key={x.id} value={x.id}>{x.label}{x.id === "profile" ? " (Your Digital Business Card)" : x.needsChart ? " (From a Chart)" : " (Today’s Sky)"}</option>)}
               </Select>
             </Field>
+            {template === "profile" && (
+              <>
+                <Field label="Line Under Your Name" htmlFor="sc-headline" hint="Starts as the headline from your booking page.">
+                  <Input id="sc-headline" value={headline} maxLength={90} onChange={(e) => setHeadline(e.target.value)} placeholder="Natal, Relationship and Timing Readings" />
+                </Field>
+                <p className="text-[12px] text-muted">{bookUrl ? "The code opens your booking page. Your photo, name and title come from Settings." : "Turn on your booking page in Settings to add the code."}</p>
+              </>
+            )}
             {tpl.needsChart && (
               <>
                 <Field label="Chart" htmlFor="sc-chart">
@@ -168,7 +203,7 @@ export function ShareCards() {
             <Field label="Colors" htmlFor="sc-theme">
               <Segmented value={theme} onChange={setTheme} options={(Object.keys(THEMES) as CardTheme[]).map((k) => ({ value: k, label: THEMES[k].label }))} />
             </Field>
-            <p className="text-[12px] text-muted">Footer: {practitioner.name || "your name"}{link ? ` · ${link}` : " (turn on your booking page to add its link)"}</p>
+            {template !== "profile" && <p className="text-[12px] text-muted">Footer: {practitioner.name || "your name"}{link ? ` · ${link}` : " (turn on your booking page to add its link)"}</p>}
             {error && <p role="alert" className="text-[12.5px] text-danger">{error}</p>}
             <Button onClick={download} disabled={!ready} className="w-full"><Download /> Download PNG</Button>
           </CardBody>

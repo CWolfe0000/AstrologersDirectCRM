@@ -70,6 +70,15 @@ await page.getByRole("tab", { name: "Paper" }).click();
 await page.waitForTimeout(800);
 await save("week", 1080, 1920);
 
+step("the profile card: the default, with a code to the booking page");
+await page.goto(`${BASE}/app/share`);
+assert.equal(await page.getByLabel("Card", { exact: true }).inputValue(), "profile");
+await page.getByText("The code opens your booking page.").waitFor({ timeout: 30000 });
+await page.getByLabel("Line Under Your Name").fill("Natal, Relationship and Timing Readings");
+await page.waitForFunction(() => { const b = [...document.querySelectorAll("button")].find((x) => x.textContent?.includes("Download PNG")); return b && !b.disabled; }, null, { timeout: 30000 });
+await page.waitForTimeout(600);
+await save("profile", 1080, 1080);
+
 assert.deepEqual(errors, []);
 await browser.close();
 console.log("share cards: all checks passed");

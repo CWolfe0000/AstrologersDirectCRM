@@ -20,6 +20,7 @@ export const THEMES: Record<CardTheme, { label: string; bg: [string, string]; in
 };
 
 export type CardContent =
+  | { kind: "profile"; name: string; title: string; practice: string; headline: string; photo: HTMLImageElement | null; qr: HTMLImageElement | null; link: string }
   | { kind: "bigThree"; name?: string; sun: number; moon: number; asc: number | null }
   | { kind: "wheel"; name?: string; image: HTMLImageElement; sun: number; moon: number; asc: number | null }
   | { kind: "moon"; date: Date; phase: string; moonLon: number; illumination: number; waxing: boolean }
@@ -60,6 +61,63 @@ export function drawCard(canvas: HTMLCanvasElement, content: CardContent, size: 
   // Content sits in the middle band; stories get more room above and below.
   const top = size === "story" ? 330 : size === "portrait" ? 170 : 120;
 
+  if (content.kind === "profile") {
+    // A digital business card: who you are, and a code that opens your booking page.
+    const story = size === "story", sq = size === "square";
+    const wrap = (str: string, max: number, font: string) => {
+      ctx.font = font;
+      const lines: string[] = [];
+      let line = "";
+      for (const word of str.split(/\s+/)) {
+        const next = line ? `${line} ${word}` : word;
+        if (ctx.measureText(next).width > max && line) { lines.push(line); line = word; } else line = next;
+      }
+      if (line) lines.push(line);
+      return lines.slice(0, 2);
+    };
+    let y = story ? 250 : sq ? 80 : 120;
+    const pr = sq ? 80 : 105;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, y + pr, pr, 0, Math.PI * 2); ctx.closePath();
+    if (content.photo) {
+      ctx.clip();
+      const s0 = Math.min(content.photo.width, content.photo.height);
+      ctx.drawImage(content.photo, (content.photo.width - s0) / 2, (content.photo.height - s0) / 2, s0, s0, cx - pr, y, pr * 2, pr * 2);
+    } else {
+      ctx.fillStyle = theme === "paper" ? "rgba(130,75,89,0.12)" : "rgba(255,255,255,0.12)";
+      ctx.fill();
+      const initials = content.name.split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]!.toUpperCase()).join("");
+      ctx.textBaseline = "middle";
+      text(initials, y + pr + 4, `${pr * 0.8}px ${SERIF}`, t.accent);
+      ctx.textBaseline = "alphabetic";
+    }
+    ctx.restore();
+    ctx.strokeStyle = t.accent; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(cx, y + pr, pr + 8, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 1;
+    y += pr * 2 + (sq ? 78 : 100);
+    text(content.name || "Your Name", y, `${sq ? 64 : 76}px ${SERIF}`, t.ink);
+    const sub = [content.title, content.practice].filter((x) => x && x !== content.name).join("  ·  ");
+    if (sub) { y += sq ? 48 : 58; text(sub.toUpperCase(), y, `600 ${sq ? 24 : 27}px ${SANS}`, t.accent); }
+    if (content.headline) {
+      const font = `400 ${sq ? 28 : 32}px ${SANS}`;
+      for (const line of wrap(content.headline, w - 220, font)) { y += sq ? 42 : 50; text(line, y, font, t.soft); }
+    }
+    // The code, on a white tile so every phone camera reads it.
+    const bottom = h - (story ? 330 : sq ? 150 : 190);
+    const side = Math.min(sq ? 330 : 430, bottom - y - (sq ? 40 : 70));
+    const qy = y + (bottom - y - side) / 2 + 10;
+    const pad = 22;
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath();
+    (ctx as CanvasRenderingContext2D & { roundRect: (x: number, y: number, w: number, h: number, r: number) => void }).roundRect(cx - side / 2 - pad, qy - pad, side + pad * 2, side + pad * 2, 28);
+    ctx.fill();
+    if (content.qr) ctx.drawImage(content.qr, cx - side / 2, qy, side, side);
+    else { ctx.textBaseline = "middle"; text("Turn On Your Booking Page", qy + side / 2, `500 24px ${SANS}`, "#6B6560"); ctx.textBaseline = "alphabetic"; }
+    text("SCAN TO BOOK A SESSION", h - (story ? 230 : sq ? 84 : 110), `600 ${sq ? 24 : 26}px ${SANS}`, t.accent);
+    if (content.link) text(content.link, h - (story ? 180 : sq ? 44 : 62), `500 ${sq ? 26 : 30}px ${SANS}`, t.ink);
+    return;
+  }
   if (content.kind === "bigThree" || content.kind === "wheel") {
     text(content.kind === "bigThree" ? "THE BIG THREE" : "BIRTH CHART", top, `600 30px ${SANS}`, t.accent);
     if (content.name) text(content.name, top + 74, `64px ${SERIF}`, t.ink);
