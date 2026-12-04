@@ -1,0 +1,182 @@
+[
+  {
+    "key": "synastry.mars-mercury.conjunction",
+    "technique": "synastry",
+    "planetA": "mars",
+    "planetB": "mercury",
+    "aspect": "conjunction",
+    "title": "When Ideas Become Action",
+    "content": {
+      "summary": "Mental expression and personal initiative meet directly, potentially creating a lively exchange in which thoughts readily stimulate action.",
+      "relationshipDynamic": "Mercury's urge to understand and communicate becomes closely associated with Mars's impulse toward decisive action. Conversation may energize the encounter, while an initiative may stimulate immediate questions or ideas. The interchange can be particularly rewarding when both enjoy active discussion and solving problems together. Its speed can also make it difficult to distinguish an idea under consideration from a decision already made.",
+      "planetAExperience": "You may find the Mercury person's ideas and observations immediately stimulating to your initiative. Their words can help focus your energy and suggest a direction for desires you have not fully articulated. You may enjoy translating a discussion into action. Yet when their questions continue after you feel ready to proceed, you may become impatient with a process that remains useful to them.",
+      "planetBExperience": "The Mars person's vitality may stimulate your intelligence and encourage you to express thoughts more decisively. Their actions can give your ideas a concrete significance, and their direct responses may inspire further inquiry. You may enjoy the momentum of conversation while occasionally needing more time to consider an implication before acting upon it. Their energy can help you discover how to communicate a clear intention without abandoning thoughtful exploration.",
+      "attraction": "The immediate stimulation of thought and action, with potential for animated conversation, wit and productive collaboration.",
+      "challenges": "A rapid exchange may encourage interruptions or premature decisions when neither has fully understood the other's intention.",
+      "constructiveExpression": "Intellectual stimulation can give initiative a purposeful direction, while active experience helps clarify and develop ideas.",
+      "defensiveExpression": "Quick remarks or impulsive actions may provoke increasingly reactive exchanges, allowing speed to replace understanding.",
+      "growthOpportunity": "Let conversation inform action without requiring every idea to become an immediate decision. Give each person time to complete their thought and express their own intention."
+    },
+    "themes": [
+      "communication",
+      "initiative",
+      "intellectual-energy",
+      "assertiveness",
+      "shared-action"
+    ],
+    "sources": [
+      {
+        "author": "Stephen Arroyo",
+        "work": "Chart Interpretation Handbook",
+        "location": "Mercury-Mars Interchanges, supplied PDF p. 497",
+        "scope": "Interaction of conscious thought and physical energy, energized intelligence, decisive action focusing learning and communication. Original DateByFate application of natal planetary principles to synastry."
+      }
+    ],
+    "version": 1,
+    "status": "draft"
+  },
+  {
+    "key": "synastry.mars-mercury.opposition",
+    "technique": "synastry",
+    "planetA": "mars",
+    "planetB": "mercury",
+    "aspect": "opposition",
+    "title": "Thought And Action In Dialogue",
+    "content": {
+      "summary": "Contrasting approaches to understanding and acting may create intellectual stimulation while highlighting different rhythms of decision-making.",
+      "relationshipDynamic": "The opposition brings Mercury's interest in examining and communicating ideas into encounter with Mars's urge to act on a desire. Each may find the other's capacity stimulating because it differs from their usual approach. Deliberation can provide perspective to initiative, while action can reveal dimensions of an idea that discussion alone does not establish. The interchange becomes less rewarding if one always represents thought and the other action.",
+      "planetAExperience": "You may appreciate the Mercury person's ability to identify alternatives or put your intentions into words. Their observations may help you understand possibilities that were not apparent when you first felt motivated to act. At times, their preference for further discussion may contrast with your desire to make progress. You may develop greater confidence in articulating your own reasons before expecting another person to participate.",
+      "planetBExperience": "The Mars person's decisiveness may bring your ideas into more immediate contact with practical experience. Their initiative can be invigorating, particularly when it demonstrates something you have been considering. Yet their pace may make you conscious of your need to explore a question before establishing a conclusion. You may discover your own capacity for decisive action without relying on them to determine when thought should become action.",
+      "attraction": "The complementary stimulation of intellectual perception and active initiative, potentially enriching both conversation and shared pursuits.",
+      "challenges": "Different rhythms of reflection and action may become polarized, with each expecting the other to express a function they could cultivate.",
+      "constructiveExpression": "Both can learn to integrate articulate understanding with decisive action, making discussion more purposeful and activity more considered.",
+      "defensiveExpression": "One may intensify efforts to obtain a decision while the other increasingly debates or questions the direction of action.",
+      "growthOpportunity": "Recognize both the value of reflection and the value of experience. Clarify when you are exploring an idea, proposing an action or making a decision together."
+    },
+    "themes": [
+      "communication",
+      "initiative",
+      "intellectual-energy",
+      "assertiveness",
+      "shared-action"
+    ],
+    "sources": [
+      {
+        "author": "Stephen Arroyo",
+        "work": "Chart Interpretation Handbook",
+        "location": "Mercury-Mars Interchanges, supplied PDF p. 497",
+        "scope": "Interaction of conscious thought and physical energy, energized intelligence, decisive action focusing learning and communication. Original DateByFate application of natal planetary principles to synastry."
+      }
+    ],
+    "version": 1,
+    "status": "draft"
+  },
+  {
+    "key": "synastry.mars-mercury.square",
+    "technique": "synastry",
+    "planetA": "mars",
+    "planetB": "mercury",
+    "aspect": "square",
+    "title": "The Energy And Friction Of Communication",
+    "content": {
+      "summary": "Thought and initiative may strongly stimulate each other, creating lively discussion as well as friction when words and actions occur at different speeds.",
+      "relationshipDynamic": "The square emphasizes a dynamic interchange between Mercury's urge to articulate and Mars's desire to act. A question may provoke an immediate assertion, while an abrupt action may stimulate a need to analyze or challenge what has occurred. The exchange can sharpen understanding and generate considerable intellectual energy. Its developmental value depends on whether that energy is directed toward discovery rather than winning the exchange.",
+      "planetAExperience": "You may find the Mercury person's intelligence and quick responses invigorating, particularly when they help you clarify a desire or objective. Their questions may also feel frustrating when you are already prepared to act or experience them as challenges to your competence. You may feel inclined to respond more forcefully than the subject warrants. This can help you recognize the difference between asserting your intention and defending yourself against an assumed criticism.",
+      "planetBExperience": "The Mars person's vitality may stimulate you to express your ideas with greater conviction and clarity. Their directness can make discussion exciting, but you may sometimes feel hurried to reach a conclusion before you have considered the alternatives. When their response is forceful, you may become more determined to explain or defend your reasoning. Their reactions can help you discover how to preserve intellectual independence without turning every difference into a debate.",
+      "attraction": "The vitality of animated conversation and the possibility of sharpening ideas through active engagement.",
+      "challenges": "Impatience, interruption or reactive language may intensify when a question is interpreted as opposition or a decision as a refusal to listen.",
+      "constructiveExpression": "Respectful exchange can develop clearer reasoning, more conscious assertion and the ability to turn intellectual energy into effective action.",
+      "defensiveExpression": "Verbal arguments and impulsive reactions may reinforce each other, obscuring the actual subject and making disagreement unnecessarily personal.",
+      "growthOpportunity": "Distinguish disagreement with an idea from opposition to a person. Give discussion a clear purpose and allow a pause when the energy of the exchange exceeds its usefulness."
+    },
+    "themes": [
+      "communication",
+      "initiative",
+      "intellectual-energy",
+      "assertiveness",
+      "shared-action"
+    ],
+    "sources": [
+      {
+        "author": "Stephen Arroyo",
+        "work": "Chart Interpretation Handbook",
+        "location": "Mercury-Mars Interchanges, supplied PDF p. 497",
+        "scope": "Interaction of conscious thought and physical energy, energized intelligence, decisive action focusing learning and communication. Original DateByFate application of natal planetary principles to synastry."
+      }
+    ],
+    "version": 1,
+    "status": "draft"
+  },
+  {
+    "key": "synastry.mars-mercury.trine",
+    "technique": "synastry",
+    "planetA": "mars",
+    "planetB": "mercury",
+    "aspect": "trine",
+    "title": "A Natural Flow Between Ideas And Action",
+    "content": {
+      "summary": "Mental expression and initiative may complement each other easily, contributing to stimulating conversation and effective cooperation.",
+      "relationshipDynamic": "Mercury's capacity for perception and articulation may find a congenial exchange with Mars's active energy. Ideas can readily suggest useful actions, while shared experiences stimulate further understanding. The relationship may offer a natural environment for lively discussion, learning or collaborative problem-solving. Its ease should not be mistaken for certainty that every idea or decision is mutually understood.",
+      "planetAExperience": "You may find the Mercury person's thinking naturally compatible with the way you pursue objectives. Their suggestions can help focus your energy, while their interest may encourage you to articulate your intentions more freely. You may enjoy the ease with which conversation becomes constructive activity. Because this interchange feels natural, you could sometimes overlook the need to verify whether an apparent agreement is actually shared.",
+      "planetBExperience": "The Mars person's initiative may give your ideas a rewarding practical dimension. Their vitality can stimulate curiosity and encourage you to express thoughts with greater confidence. You may find it satisfying to observe how an idea develops through action. It remains important to allow questions to remain open when further consideration would be useful, rather than treating the ease of the exchange as a reason to hurry.",
+      "attraction": "The natural enjoyment of active conversation, intellectual stimulation and the practical realization of ideas.",
+      "challenges": "Familiar ease may encourage assumptions about shared intentions or leave insufficient time for evaluating a new proposal.",
+      "constructiveExpression": "Thoughtful communication can support decisive initiative, and purposeful activity can enrich each person's understanding and confidence.",
+      "defensiveExpression": "Both may rely on quick mutual understanding while overlooking differences in reasoning or the need for preparation.",
+      "growthOpportunity": "Appreciate the ease with which ideas and energy interact, while continuing to clarify intentions and give each person's independent judgment room."
+    },
+    "themes": [
+      "communication",
+      "initiative",
+      "intellectual-energy",
+      "assertiveness",
+      "shared-action"
+    ],
+    "sources": [
+      {
+        "author": "Stephen Arroyo",
+        "work": "Chart Interpretation Handbook",
+        "location": "Mercury-Mars Interchanges, supplied PDF p. 497",
+        "scope": "Interaction of conscious thought and physical energy, energized intelligence, decisive action focusing learning and communication. Original DateByFate application of natal planetary principles to synastry."
+      }
+    ],
+    "version": 1,
+    "status": "draft"
+  },
+  {
+    "key": "synastry.mars-mercury.sextile",
+    "technique": "synastry",
+    "planetA": "mars",
+    "planetB": "mercury",
+    "aspect": "sextile",
+    "title": "Putting Shared Ideas Into Practice",
+    "content": {
+      "summary": "There is an opportunity to develop effective communication and initiative through chosen discussions, experiments and shared undertakings.",
+      "relationshipDynamic": "Mercury and Mars can cooperate through experiences that connect observation and learning with active effort. The potential may become especially apparent when a question suggests something useful to try or a practical challenge stimulates a new idea. Rather than depending on uninterrupted conversational excitement, the interchange can develop through a deliberate willingness to learn from both discussion and experience.",
+      "planetAExperience": "You may appreciate the Mercury person's ability to suggest a useful direction or clarify a problem that has interrupted your initiative. Their questions can help you recognize alternatives before committing your energy. You may find the exchange particularly rewarding when you can contribute observations from your own experience rather than simply following their suggestions.",
+      "planetBExperience": "The Mars person's willingness to act may offer opportunities to explore the practical significance of your ideas. Their experiences can stimulate your curiosity and help you refine what you communicate. You may find satisfaction in developing an idea together when the initiative remains open to revision and both people have contributed to its direction.",
+      "attraction": "The opportunity to develop animated communication and practical cooperation through mutual curiosity and active participation.",
+      "challenges": "Useful ideas may remain unexplored if neither initiates a practical experiment or clarifies what the other wishes to accomplish.",
+      "constructiveExpression": "Deliberate dialogue and chosen action can strengthen intellectual confidence, decisiveness and the capacity to solve problems together.",
+      "defensiveExpression": "One may become responsible for supplying ideas while the other does the work, or discussion may become primarily instrumental rather than mutually stimulating.",
+      "growthOpportunity": "Choose a question or objective you both find interesting. Alternate between exploring ideas and testing them through action, with room for each person's observations."
+    },
+    "themes": [
+      "communication",
+      "initiative",
+      "intellectual-energy",
+      "assertiveness",
+      "shared-action"
+    ],
+    "sources": [
+      {
+        "author": "Stephen Arroyo",
+        "work": "Chart Interpretation Handbook",
+        "location": "Mercury-Mars Interchanges, supplied PDF p. 497",
+        "scope": "Interaction of conscious thought and physical energy, energized intelligence, decisive action focusing learning and communication. Original DateByFate application of natal planetary principles to synastry."
+      }
+    ],
+    "version": 1,
+    "status": "draft"
+  }
+]
