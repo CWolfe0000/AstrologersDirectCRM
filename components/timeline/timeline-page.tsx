@@ -297,7 +297,6 @@ function Timeline() {
               <PatternsForming asOf={asOf} range={{ from: model.tl.from, to: model.tl.to }} />
             </SourcingContext.Provider></ClientContext.Provider>
           )}
-          <DensityStrip tl={shown} focus={focus} onFocus={setFocus} asOf={asOf} onAsOf={moveAsOf} />
           {person && <LifeEventsLane tl={shown} personId={person.id} onAsOf={moveAsOf} />}
           <Convergences tl={shown} focus={focus} onFocus={setFocus} onOpen={setDetail} onAsOf={(x) => { moveAsOf(x); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
           {model && <BackgroundInfluences m={model} d={d} onOpenContact={setDetail} />}
@@ -395,94 +394,6 @@ function MonthGrid({ axis, labels }: { axis: ReturnType<typeof useAxis>; labels?
         </div>
       )}
     </>
-  );
-}
-
-function DensityStrip({ tl, focus, onFocus, asOf, onAsOf }: { tl: NonNullable<TimelineResponse["timeline"]>; focus: ConvergenceWindow | null; onFocus: (w: ConvergenceWindow | null) => void; asOf: string; onAsOf: (d: string) => void }) {
-  const axis = useAxis(tl.from, tl.to);
-  const [hover, setHover] = React.useState<number | null>(null);
-  const max = Math.max(1, ...tl.days.map((d) => d.score));
-  const n = tl.days.length;
-  const paths = React.useMemo(() => {
-    const X = (i: number) => ((i + 0.5) / n) * 1000;
-    const Y = (v: number) => 100 - (v / max) * 92;
-    const area = (top: (i: number) => number, base: (i: number) => number) => {
-      let p = `M${X(0)},${Y(base(0))}`;
-      for (let i = 0; i < n; i++) p += ` L${X(i)},${Y(top(i))}`;
-      for (let i = n - 1; i >= 0; i--) p += ` L${X(i)},${Y(base(i))}`;
-      return p + " Z";
-    };
-    const bg = (i: number) => tl.days[i]!.score - (tl.days[i]!.trigger ?? 0);
-    return { bg: area(bg, () => 0), tr: area((i) => tl.days[i]!.score, bg) };
-  }, [tl.days, n, max]);
-  // The busiest day by short-term activity: the same measure the busy periods use.
-  const peak = tl.days.reduce((a, b) => ((b.trigger ?? b.score) > (a.trigger ?? a.score) ? b : a), tl.days[0]!);
-  const h = hover !== null ? tl.days[hover] : null;
-  const asOfPct = axis.pct(asOf) + 50 / n;
-
-  return (
-    <Card>
-      <CardHeader
-        icon={<Waves />}
-        title="Convergence"
-        description="Weighted intensity each day. Background influences are grey; short-term triggers sit on top. Shaded bands are busy periods. Select a day to move the As Of date."
-        action={
-          <span className="hidden text-right text-[12px] text-muted sm:block">
-            {h ? `${fmt(h.date)} · ${h.count} In Orb (${h.triggerCount ?? 0} Triggers, ${h.count - (h.triggerCount ?? 0)} Background)` : `Most Short-Term Activity: ${fmt(peak.date)} (${peak.triggerCount ?? 0} Triggers, ${peak.count} In Orb In All)`}
-            <span className="mt-1 flex justify-end gap-3">
-              <span className="inline-flex items-center gap-1.5"><span className="inline-block h-2 w-3 rounded-sm bg-ink/20" /> Background</span>
-              <span className="inline-flex items-center gap-1.5"><span className="inline-block h-2 w-3 rounded-sm bg-accent/50" /> Triggers</span>
-            </span>
-          </span>
-        }
-      />
-      <CardBody className="pb-8 pt-[72px]">
-        <div
-          className="relative h-[110px] cursor-crosshair"
-          onMouseMove={(e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            setHover(Math.max(0, Math.min(n - 1, Math.floor(((e.clientX - r.left) / r.width) * n))));
-          }}
-          onMouseLeave={() => setHover(null)}
-          onClick={(e) => {
-            if ((e.target as HTMLElement).closest("button")) return;
-            const r = e.currentTarget.getBoundingClientRect();
-            const i = Math.max(0, Math.min(n - 1, Math.floor(((e.clientX - r.left) / r.width) * n)));
-            onAsOf(tl.days[i]!.date);
-          }}
-        >
-          <MonthGrid axis={axis} labels />
-          {tl.convergences.map((w) => (
-            <button
-              key={w.start}
-              type="button"
-              aria-label={`Busy period ${fmtRange(w.start, w.end)}`}
-              onClick={() => onFocus(focus?.start === w.start ? null : w)}
-              className={cn("absolute inset-y-0 rounded-sm transition-colors", focus?.start === w.start ? "bg-accent/20 ring-1 ring-accent/50" : "bg-accent/[0.08] hover:bg-accent/15")}
-              style={{ left: `${axis.pct(w.start)}%`, width: `${Math.max(0.6, axis.pct(w.end) - axis.pct(w.start) + 100 / n)}%` }}
-            />
-          ))}
-          <svg
-            viewBox="0 0 1000 100"
-            preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-0 size-full"
-            role="img"
-            aria-label={`Convergence from ${fmt(tl.from.slice(0, 10))} to ${fmt(tl.days[n - 1]!.date)}. ${tl.convergences.length} busy periods. Most short-term activity on ${fmt(peak.date)}.`}
-          >
-            <path d={paths.bg} style={{ fill: "rgb(41 39 43 / 0.16)" }} />
-            <path d={paths.tr} style={{ fill: "rgb(var(--accent) / 0.42)" }} />
-          </svg>
-          {asOfPct >= 0 && asOfPct <= 100 && (
-            <div className="pointer-events-none absolute -top-[42px] bottom-0 z-10 w-[3px] -translate-x-1/2 rounded-b-sm bg-ink" style={{ left: `${asOfPct}%` }} data-asof>
-              <span className={cn("absolute top-0 whitespace-nowrap rounded-md bg-ink px-2 py-1 text-[11.5px] font-semibold leading-none text-white shadow-sm", asOfPct < 8 ? "left-0" : asOfPct > 92 ? "right-0" : "left-1/2 -translate-x-1/2")}>
-                As Of {fmt(asOf)}
-              </span>
-            </div>
-          )}
-          {hover !== null && <div className="pointer-events-none absolute inset-y-0 w-px bg-ink/50" style={{ left: `${((hover + 0.5) / n) * 100}%` }} aria-hidden />}
-        </div>
-      </CardBody>
-    </Card>
   );
 }
 

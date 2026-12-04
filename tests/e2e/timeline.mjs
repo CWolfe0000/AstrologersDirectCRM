@@ -56,10 +56,10 @@ assert.equal((await call({ birth: amelia.birth, settings: boot.defaults, from: "
 assert.equal((await call({ birth: amelia.birth, settings: boot.defaults, from: "2027-05-01", to: "2027-01-01" })).status, 422);
 assert.equal((await call({ birth: amelia.birth, settings: boot.defaults, from: "2027-01-01", to: "2027-02-01", options: { orbs: { transit: 50, directed: 1, lunation: 1, eclipse: 1 } } })).status, 422);
 
-step("page: strip, busy periods, rows");
+step("page: busy periods, rows");
 await page.goto(BASE + "/app/timeline?client=c1");
 await page.getByRole("heading", { name: "Busiest Periods" }).waitFor({ timeout: 30000 });
-assert.ok(await page.getByRole("img", { name: /Convergence from/ }).isVisible());
+assert.equal(await page.getByRole("img", { name: /Convergence from/ }).count(), 0, "the intensity strip is gone");
 const rows = page.locator("li > button[data-contact]");
 const total = await rows.count();
 assert.ok(total > 20, `rows: ${total}`);
