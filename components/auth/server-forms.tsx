@@ -76,7 +76,7 @@ function TwoFactorStep({ ticket, next, onCancel }: { ticket: string; next: strin
         </Field>
         <Button type="submit" size="lg" className="w-full" disabled={loading}>{loading && <Loader2 className="animate-spin" />} Verify and Sign In</Button>
       </form>
-      <button className="mt-6 text-[13.5px] text-muted hover:text-ink" onClick={onCancel}>Use a different account</button>
+      <button className="mt-6 text-[13.5px] text-muted hover:text-ink" onClick={onCancel}>Use a Different Account</button>
     </>
   );
 }
@@ -109,7 +109,7 @@ function Login() {
     return (
       <>
         <span className="mb-6 flex size-12 items-center justify-center rounded-full bg-accent-50 text-accent"><MailCheck className="size-6" /></span>
-        <AuthHeading title="Check Your Email" body={<>If there’s an account for <span className="font-medium text-ink">{email}</span>, we’ve sent a sign-in link and a 6-digit code. Click the link, or enter the code here.</>} />
+        <AuthHeading title="Check Your Email" body={<>If there’s an account for this address, we’ve sent a sign-in link and a 6-digit code. Click the link, or enter the code here.<span className="mt-2 block break-all font-medium text-ink">{email}</span></>} />
         <form
           className="space-y-4"
           onSubmit={(e) => {
@@ -129,9 +129,9 @@ function Login() {
             disabled={resent}
             onClick={() => run(async () => { await sendLink(); setResent(true); })}
           >
-            {resent ? "New email sent" : "Send a new email"}
+            {resent ? "New Email Sent" : "Send a New Email"}
           </button>
-          <button className="text-muted hover:text-ink" onClick={() => { setMode("email"); setCode(""); setError(null); }}>Use a different email</button>
+          <button className="text-muted hover:text-ink" onClick={() => { setMode("email"); setCode(""); setError(null); }}>Use a Different Email</button>
         </div>
         <p className="mt-6 text-[12.5px] text-muted">The link and code expire in 15 minutes. Nothing arrived? Check your spam folder.</p>
       </>
@@ -156,7 +156,7 @@ function Login() {
             label={
               <span className="flex items-center justify-between">
                 Password
-                <Link href="/auth/reset" className="text-[12.5px] font-normal text-accent hover:underline">Forgot password?</Link>
+                <Link href="/auth/reset" className="text-[12.5px] font-normal text-accent hover:underline">Forgot Password?</Link>
               </span>
             }
             htmlFor="password"
@@ -167,7 +167,7 @@ function Login() {
             {loading && <Loader2 className="animate-spin" />} Sign In
           </Button>
         </form>
-        <button className="mt-5 text-[13.5px] text-accent hover:underline" onClick={() => { setMode("email"); setError(null); }}>Email me a sign-in link instead</button>
+        <button className="mt-5 text-[13.5px] text-accent hover:underline" onClick={() => { setMode("email"); setError(null); }}>Email Me a Sign-In Link Instead</button>
       </>
     );
 
@@ -192,9 +192,9 @@ function Login() {
           {loading ? <Loader2 className="animate-spin" /> : <Send />} Email Me a Sign-In Link
         </Button>
       </form>
-      <button className="mt-5 text-[13.5px] text-muted hover:text-ink" onClick={() => { setMode("password"); setError(null); }}>Sign in with a password instead</button>
+      <button className="mt-5 text-[13.5px] text-muted hover:text-ink" onClick={() => { setMode("password"); setError(null); }}>Sign In With a Password Instead</button>
       <p className="mt-6 text-center text-[13.5px] text-muted">
-        New to AstrologersDirect? <Link href="/auth/signup" className="font-medium text-accent hover:underline">Create an account</Link>
+        New to AstrologersDirect? <Link href="/auth/signup" className="font-medium text-accent hover:underline">Create an Account</Link>
       </p>
       <p className="mt-6 rounded-xl border border-line bg-surface p-4 text-[13px] text-muted">
         <span className="font-medium text-ink">Are you a client?</span> Enter the email your astrologer invited, and we’ll send you a link to your portal.
@@ -212,7 +212,7 @@ function LinkSignIn() {
   if (ticket) return <TwoFactorStep ticket={ticket} next={null} onCancel={() => router.replace("/auth/login")} />;
   return (
     <>
-      <AuthHeading title="Sign in to AstrologersDirect" body="Continue to your practice or client portal." />
+      <AuthHeading title="Sign In to AstrologersDirect" body="Continue to your practice or client portal." />
       <ErrorNote message={error} />
       <Button
         size="lg"
@@ -265,7 +265,7 @@ function Signup() {
         />
         <a href={`${SITE_URL}/request-access`} className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-accent px-5 text-[15px] font-medium text-white hover:bg-accent-hover">Request Access</a>
         <p className="mt-6 text-center text-[13.5px] text-muted">
-          Already have an account? <Link href="/auth/login" className="font-medium text-accent hover:underline">Sign in</Link>
+          Already have an account? <Link href="/auth/login" className="font-medium text-accent hover:underline">Sign In</Link>
         </p>
       </>
     );
@@ -303,7 +303,7 @@ function Signup() {
         </Button>
       </form>
       <p className="mt-6 text-center text-[13.5px] text-muted">
-        Already have an account? <Link href="/auth/login" className="font-medium text-accent hover:underline">Sign in</Link>
+        Already have an account? <Link href="/auth/login" className="font-medium text-accent hover:underline">Sign In</Link>
       </p>
     </>
   );
@@ -332,23 +332,23 @@ function Verify() {
       <>
         <span className="mb-6 flex size-12 items-center justify-center rounded-full bg-sage-50 text-sage-dark"><CheckCircle2 className="size-6" /></span>
         <AuthHeading title="Email Confirmed" body="Thanks — your email address is verified." />
-        <Link href="/app" className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-accent text-[15px] font-medium text-white hover:bg-accent-hover">Open my workspace</Link>
+        <Link href="/app" className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-accent text-[15px] font-medium text-white hover:bg-accent-hover">Open My Workspace</Link>
       </>
     );
   return (
     <>
       <span className="mb-6 flex size-12 items-center justify-center rounded-full bg-accent-50 text-accent"><MailCheck className="size-6" /></span>
       <AuthHeading
-        title={state === "error" ? "That link didn’t work" : "Check your email"}
-        body={state === "error" ? message : <>We sent a confirmation link to <span className="font-medium text-ink">{email ?? "your email address"}</span>. You can start using your workspace now; confirm when it suits you.</>}
+        title={state === "error" ? "That Link Didn’t Work" : "Check Your Email"}
+        body={state === "error" ? message : <>We sent a confirmation link to the address below. You can start using your workspace now and confirm whenever it suits you.<span className="mt-2 block break-all font-medium text-ink">{email ?? "Your email address"}</span></>}
       />
-      <Link href="/app" className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-accent text-[15px] font-medium text-white hover:bg-accent-hover">Continue to my workspace</Link>
+      <Link href="/app" className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-accent text-[15px] font-medium text-white hover:bg-accent-hover">Continue to My Workspace</Link>
       <p className="mt-6 text-center text-[13.5px] text-muted">
         {resent ? (
           "A new link is on its way."
         ) : (
           <button className="font-medium text-accent hover:underline" onClick={() => api("/api/auth/resend-verification", { body: {} }).then(() => setResent(true)).catch(() => setResent(true))}>
-            Send the link again
+            Send the Link Again
           </button>
         )}
       </p>
@@ -390,8 +390,8 @@ function Reset() {
     return (
       <>
         <span className="mb-6 flex size-12 items-center justify-center rounded-full bg-sage-50 text-sage-dark"><Send className="size-5" /></span>
-        <AuthHeading title="Check Your Inbox" body={<>If an account exists for <span className="font-medium text-ink">{email}</span>, a reset link is on its way. It expires in one hour.</>} />
-        <button className="text-[13.5px] text-accent hover:underline" onClick={() => setSent(false)}>Try a different email</button>
+        <AuthHeading title="Check Your Inbox" body={<>If an account exists for this address, a reset link is on its way. It expires in one hour.<span className="mt-2 block break-all font-medium text-ink">{email}</span></>} />
+        <button className="text-[13.5px] text-accent hover:underline" onClick={() => setSent(false)}>Try a Different Email</button>
       </>
     );
   return (

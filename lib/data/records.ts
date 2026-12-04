@@ -253,7 +253,7 @@ export const portalNotifications: PortalNotification[] = [
 /** Between-session work shared with Amelia (and one draft). */
 export const clientWork: ClientWork[] = [
   {
-    id: "w1", clientId: "c1", kind: "journal", title: "What is Saturn asking of you?",
+    id: "w1", clientId: "c1", kind: "journal", title: "What Is Saturn Asking of You?",
     instructions: "Over the next two weeks, write a few lines whenever you notice a familiar pressure: a responsibility you want to put down, or a structure you want to build.\n\nNo need to interpret it. Just note the date, what happened and how it felt. We'll look at the pattern together next session.",
     dueDate: "2026-11-28", consultationId: "k14", status: "shared", sharedAt: "2026-11-03T15:10:00", createdAt: "2026-11-03T15:05:00", updatedAt: "2026-11-03T15:10:00",
   },

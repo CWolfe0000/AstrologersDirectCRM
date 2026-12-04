@@ -52,7 +52,7 @@ await page.goto(BASE + "/app/clients/c1?tab=work");
 await page.getByRole("heading", { name: /Shared with Amelia/ }).waitFor({ timeout: 20000 });
 await page.getByRole("button", { name: "New", exact: true }).click();
 const dialog = page.getByRole("dialog");
-await dialog.getByText("Journaling prompt").click();
+await dialog.getByText("Journaling Prompt").click();
 await dialog.getByRole("textbox", { name: "Title" }).fill("Where do you feel at home?");
 await dialog.getByRole("textbox", { name: "Prompt" }).fill("Write about a place where you felt completely at ease.");
 await dialog.getByRole("button", { name: /Share with Amelia/ }).click();

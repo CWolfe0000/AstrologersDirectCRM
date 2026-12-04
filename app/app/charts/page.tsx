@@ -72,7 +72,7 @@ function ChartDirectory() {
       {/* Recently opened */}
       <section className="mb-7">
         <div className="mb-3 flex items-center gap-2 text-[13px] font-semibold text-ink">
-          <Clock className="size-4 text-muted" /> Recently opened
+          <Clock className="size-4 text-muted" /> Recently Opened
         </div>
         <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-4 md:px-0">
           {recent.map((c) => (
@@ -117,7 +117,7 @@ function ChartDirectory() {
         </div>
       </div>
       <div className="no-scrollbar mb-5 flex gap-1.5 overflow-x-auto pb-1">
-        {[{ id: "all" as const, short: "All types" }, ...CHART_TYPES].map((t) => (
+        {[{ id: "all" as const, short: "All Types" }, ...CHART_TYPES].map((t) => (
           <button
             key={t.id}
             onClick={() => setType(t.id)}

@@ -203,7 +203,7 @@ export function ServicesSection() {
                     </Select>
                   </Field>
                 )}
-                <Field label="Description" htmlFor={`sv-ds-${s.id}`} optional className="sm:col-span-2"><Input id={`sv-ds-${s.id}`} maxLength={1000} value={s.description} onChange={(e) => setService(s.id, { description: e.target.value })} /></Field>
+                <Field label="Description" htmlFor={`sv-ds-${s.id}`} optional className="sm:col-span-2"><Textarea id={`sv-ds-${s.id}`} rows={2} maxLength={1000} value={s.description} placeholder="What the client gets, in a sentence or two." onChange={(e) => setService(s.id, { description: e.target.value })} /></Field>
                 <Field label="Price" htmlFor={`sv-p-${s.id}`} optional><Input id={`sv-p-${s.id}`} maxLength={40} placeholder="e.g. $150" value={s.price} onChange={(e) => setService(s.id, { price: e.target.value })} /></Field>
                 <Field label="Intake Form" htmlFor={`sv-i-${s.id}`} optional className="sm:col-span-3" hint={intakeForms.length ? "Sent automatically when someone books this service. They fill it in from their booking link, no sign-in needed." : "You don’t have any intake forms yet. Save your changes first, then create one."}>
                   {intakeForms.length || s.intakeFormId ? (

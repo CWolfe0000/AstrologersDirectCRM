@@ -202,7 +202,7 @@ export function ConsultationsPage() {
 
           <Card className="mt-6 border-dashed bg-canvas/40 p-5">
             <div className="flex flex-wrap items-center gap-2">
-              <p className="text-[13.5px] font-semibold">Coming later</p>
+              <p className="text-[13.5px] font-semibold">Coming Later</p>
               <SimulatedBadge label="Future" />
             </div>
             <div className="mt-3 grid gap-3 sm:grid-cols-3">

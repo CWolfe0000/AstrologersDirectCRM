@@ -222,7 +222,7 @@ export function ChartsTab({ client }: { client: Client }) {
             {g.charts.length === 0 ? (
               <div className="rounded-xl border border-dashed border-line-strong px-5 py-6 text-center text-[13px] text-muted">
                 No {g.title.toLowerCase()} charts yet.{" "}
-                <Link href={`/app/charts/new?client=${client.id}&type=${g.types[0]}`} className="font-medium text-accent hover:underline">Create one</Link>
+                <Link href={`/app/charts/new?client=${client.id}&type=${g.types[0]}`} className="font-medium text-accent hover:underline">Create One</Link>
               </div>
             ) : (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
@@ -466,7 +466,7 @@ export function ObservationsTab({ client }: { client: Client }) {
                 title={g.title}
                 description={g.sub}
                 icon={g.scope === "natal" ? <CircleDot /> : g.scope === "relationship" ? <Heart /> : <Clock />}
-                action={<Link href={`/app/charts/${g.chartId}`} className="inline-flex items-center gap-1 text-[12.5px] font-medium text-accent hover:underline">Open chart <ArrowRight className="size-3" /></Link>}
+                action={<Link href={`/app/charts/${g.chartId}`} className="inline-flex items-center gap-1 text-[12.5px] font-medium text-accent hover:underline">Open Chart <ArrowRight className="size-3" /></Link>}
               />
               <ul className="divide-y divide-line">
                 {g.items.map((o) => <ObservationRow key={o.id} o={o} />)}
@@ -580,7 +580,7 @@ export function FilesTab({ client }: { client: Client }) {
         </div>
         <div className="flex items-center gap-2">
           {DATA_MODE === "demo" && <SimulatedBadge label="Simulated Storage" />}
-          <Button size="sm" disabled={!!uploading} onClick={() => inputRef.current?.click()}><Upload /> {uploading ? `Uploading ${Math.round(uploading.pct)}%` : "Upload file"}</Button>
+          <Button size="sm" disabled={!!uploading} onClick={() => inputRef.current?.click()}><Upload /> {uploading ? `Uploading ${Math.round(uploading.pct)}%` : "Upload File"}</Button>
           <input ref={inputRef} type="file" className="sr-only" aria-label="Upload a File" tabIndex={-1} onChange={(e) => onFile(e.target.files?.[0])} />
         </div>
       </div>
@@ -603,7 +603,7 @@ export function FilesTab({ client }: { client: Client }) {
                   onClick={() => d.s.files && useStore.setState((st) => ({ files: st.files.map((x) => (x.id === f.id ? { ...x, private: !x.private } : x)) }))}
                   title="Toggle Visibility"
                 >
-                  {f.private ? <Badge tone="neutral"><Lock className="size-3" /> Private</Badge> : <Badge tone="sage"><Globe className="size-3" /> Shared with client</Badge>}
+                  {f.private ? <Badge tone="neutral"><Lock className="size-3" /> Private</Badge> : <Badge tone="sage"><Globe className="size-3" /> Shared With Client</Badge>}
                 </button>
                 {f.fileKey ? (
                   <a href={mediaUrl("files", f.id, true)} aria-label={`Download ${f.name}`} className="inline-flex size-8 items-center justify-center rounded-lg hover:bg-canvas-2"><Download className="size-4" /></a>

@@ -89,7 +89,7 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <p className="text-[14px] font-semibold">Notifications</p>
               <button className="text-[12px] text-accent hover:underline" onClick={markAll}>
-                Mark all as read
+                Mark All as Read
               </button>
             </div>
             <div className="scrollbar-thin max-h-[380px] overflow-y-auto">

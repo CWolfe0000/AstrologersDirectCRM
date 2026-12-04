@@ -3,7 +3,7 @@ import * as React from "react";
 export function AuthHeading({ title, body }: { title: React.ReactNode; body?: React.ReactNode }) {
   return (
     <div className="mb-8">
-      <h1 className="font-serif text-[34px] leading-tight text-ink">{title}</h1>
+      <h1 className="text-balance font-serif text-[34px] leading-tight text-ink">{title}</h1>
       {body && <p className="mt-2 text-[14.5px] text-muted">{body}</p>}
     </div>
   );

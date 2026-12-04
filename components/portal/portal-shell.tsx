@@ -47,7 +47,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-canvas pb-20 md:pb-0" style={practices.length === 1 ? (accentVars(practices[0]!.portalAccent) as React.CSSProperties) : undefined}>
-      <a href="#main" className="sr-only z-[100] rounded-lg bg-ink px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
+      <a href="#main" className="sr-only z-[100] rounded-lg bg-ink px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to Content</a>
       {showBanner && <div className="bg-ink text-[12px] text-[#CFCAD0]">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-1.5 md:px-6">
           <span className="truncate">{DATA_MODE === "demo" ? `Client portal preview — signed in as demo client ${personName(me)}` : `Previewing ${personName(me)}’s portal — this is what they see`}</span>

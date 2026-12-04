@@ -66,7 +66,7 @@ export function ChartControls({
           ))}
         </Select>
         <Link href={`/app/charts/new?client=${chart.clientId}&type=transits`} className="mt-2 inline-flex items-center gap-1 text-[12px] text-accent hover:underline">
-          <Plus className="size-3" /> New chart for this client
+          <Plus className="size-3" /> New Chart for This Client
         </Link>
       </Section>
 

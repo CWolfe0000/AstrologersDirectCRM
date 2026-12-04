@@ -30,11 +30,11 @@ export function SetupChecklist() {
 
   const pageUrl = slug ? `${pageBase()}/${slug}` : null;
   const items = [
-    { id: "client", label: "Add or import a client", done: s.clients.some((c) => real(c.id)), href: "/app/clients?import=1", cta: "Add Clients" },
-    { id: "chart", label: "Make a chart", done: s.charts.some((c) => real(c.id)), href: "/app/charts/new", cta: "New Chart" },
-    { id: "share", label: "Put your link in your bio", done: !!cl.shared, href: null, cta: "Copy Link" },
-    { id: "booking", label: "Take your first online booking", done: s.clients.some((c) => c.source === "Online booking"), href: "/app/share", cta: "Make a Share Card" },
-    { id: "deliver", label: "Deliver a reading to a client", done: s.readings.some((r) => real(r.id) && r.status === "delivered"), href: "/app/delivery?new=1", cta: "Deliver a Reading" },
+    { id: "client", label: "Add or Import a Client", done: s.clients.some((c) => real(c.id)), href: "/app/clients?import=1", cta: "Add Clients" },
+    { id: "chart", label: "Make a Chart", done: s.charts.some((c) => real(c.id)), href: "/app/charts/new", cta: "New Chart" },
+    { id: "share", label: "Put Your Link in Your Bio", done: !!cl.shared, href: null, cta: "Copy Link" },
+    { id: "booking", label: "Take Your First Online Booking", done: s.clients.some((c) => c.source === "Online booking"), href: "/app/share", cta: "Make a Share Card" },
+    { id: "deliver", label: "Deliver a Reading to a Client", done: s.readings.some((r) => real(r.id) && r.status === "delivered"), href: "/app/delivery?new=1", cta: "Deliver a Reading" },
   ];
   const done = items.filter((i) => i.done).length;
   if (done === items.length) return null;

@@ -167,22 +167,33 @@ function Services({ profile, busy, onBack, onNext }: { profile: BookingProfile; 
   // Start from what's saved (coming back to this step), or from the suggestions.
   const [list, setList] = React.useState<Picked[]>(() => {
     const saved = profile.services.filter((s) => s.active);
-    const fromSaved = saved.map((s) => ({ ...s, key: s.id, form: SUGGESTED.find((x) => x.name === s.name)?.form ?? "new-client", on: true }));
-    return [...fromSaved, ...SUGGESTED.filter((x) => !saved.some((s) => s.name === x.name)).map((x) => ({ ...x, on: false }))];
+    const fromSaved = saved.map((s) => ({ ...s, key: s.id, form: SUGGESTED.find((x) => x.key === s.id || x.name === s.name)?.form ?? "new-client", on: true }));
+    return [...fromSaved, ...SUGGESTED.filter((x) => !saved.some((s) => s.id === x.key || s.name === x.name)).map((x) => ({ ...x, on: false }))];
   });
   const set = (key: string, patch: Partial<Picked>) => setList(list.map((x) => (x.key === key ? { ...x, ...patch } : x)));
   const chosen = list.filter((x) => x.on && x.name.trim());
   return (
     <form onSubmit={(e) => { e.preventDefault(); onNext(chosen.map(({ key, form, on, ...s }) => (void form, void on, { ...s, id: SUGGESTED.some((x) => x.key === key) ? key : key.startsWith("svc") ? key : uid("svc"), name: s.name.trim(), active: true }))); }}>
-      <p className="mb-5 text-[14px] text-ink-3">Tick what you offer. Adjust the format, length and price, or add your own. Clients choose from these on your page.</p>
+      <p className="mb-5 text-[14px] text-ink-3">Tick what you offer, then make each one yours: rename it, rewrite the description, and set the format, length and price. Or add your own. Clients choose from these on your page.</p>
       <ul className="space-y-3">
         {list.map((x) => (
           <li key={x.key} className={cn("rounded-xl border p-4 transition-colors", x.on ? "border-accent/50 bg-surface" : "border-line bg-surface/60")}>
             <div className="flex items-start gap-3">
               <input type="checkbox" className="mt-1 size-4 accent-[rgb(var(--accent))]" checked={x.on} onChange={(e) => set(x.key, { on: e.target.checked })} aria-label={`Offer ${x.name || "this service"}`} />
               <div className="min-w-0 flex-1">
-                {SUGGESTED.some((s) => s.key === x.key) ? <p className="text-[15px] font-semibold text-ink">{x.name}</p> : <Input aria-label="Service Name" value={x.name} onChange={(e) => set(x.key, { name: e.target.value })} placeholder="Service Name" maxLength={120} />}
-                {x.description && <p className="mt-0.5 text-[13px] text-muted">{x.description}</p>}
+                {x.on ? (
+                  <div className="grid gap-3">
+                    <Field label="Service Name" htmlFor={`ob-n-${x.key}`}><Input id={`ob-n-${x.key}`} value={x.name} onChange={(e) => set(x.key, { name: e.target.value })} placeholder="e.g. Natal Chart Reading" maxLength={120} /></Field>
+                    <Field label="Description" htmlFor={`ob-ds-${x.key}`} optional hint="Shown to clients on your booking page.">
+                      <Textarea id={`ob-ds-${x.key}`} rows={2} value={x.description} onChange={(e) => set(x.key, { description: e.target.value })} placeholder="What the client gets, in a sentence or two." maxLength={1000} />
+                    </Field>
+                  </div>
+                ) : (
+                  <>
+                    <p className="text-[15px] font-semibold text-ink">{x.name}</p>
+                    {x.description && <p className="mt-0.5 text-[13px] text-muted">{x.description}</p>}
+                  </>
+                )}
                 {x.on && (
                   <div className="mt-3 grid gap-3 sm:grid-cols-3">
                     <Field label="Format" htmlFor={`ob-f-${x.key}`}>

@@ -53,10 +53,10 @@ await page.getByText("Email Confirmed").waitFor();
 
 step("empty workspace loads");
 await page.goto(BASE + "/app");
-await page.getByText("Load sample data").waitFor({ timeout: 15000 });
+await page.getByText("Load Sample Data").waitFor({ timeout: 15000 });
 
 step("load sample data");
-await page.getByText("Load sample data").click();
+await page.getByText("Load Sample Data").click();
 await page.getByText("Sample Data Added").waitFor({ timeout: 30000 });
 await page.goto(BASE + "/app/clients");
 await page.getByText("Amelia Hart").first().waitFor();

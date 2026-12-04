@@ -113,7 +113,7 @@ export function ConsultationDetail({ id }: { id: string }) {
           <p className="mt-3 flex items-center gap-2 text-[12.5px] text-muted"><Mail className="size-3.5" /> {client.email}{client.phone ? ` · ${client.phone}` : ""}</p>
         )}
         <Link href={`/app/clients/${k.clientId}`} className="mt-2 inline-flex items-center gap-1 text-[12.5px] font-medium text-accent hover:underline">
-          Open client profile <ArrowUpRight className="size-3.5" />
+          Open Client Profile <ArrowUpRight className="size-3.5" />
         </Link>
       </div>
 
@@ -189,7 +189,7 @@ export function ConsultationDetail({ id }: { id: string }) {
             </Link>
           ))}
           {clientObs.length > 5 && (
-            <Link href={`/app/observations?client=${k.clientId}`} className="text-[12.5px] font-medium text-accent hover:underline">View all {clientObs.length} observations</Link>
+            <Link href={`/app/observations?client=${k.clientId}`} className="text-[12.5px] font-medium text-accent hover:underline">View All {clientObs.length} observations</Link>
           )}
         </div>
 
@@ -234,7 +234,7 @@ export function ConsultationDetail({ id }: { id: string }) {
 
       {k.sharedSummary && (
         <div className="rounded-lg border border-line bg-canvas/60 p-3 text-[12.5px] text-ink-3">
-          <p className="mb-1 flex items-center gap-1.5 font-medium text-ink"><FileText className="size-3.5" /> Shared with client</p>
+          <p className="mb-1 flex items-center gap-1.5 font-medium text-ink"><FileText className="size-3.5" /> Shared With Client</p>
           {k.sharedSummary}
         </div>
       )}
@@ -264,7 +264,7 @@ function MeetingLink({ url, onSave }: { url?: string; onSave: (url: string | und
         <button type="button" className="text-[12.5px] text-muted hover:text-ink" onClick={() => setEditing(true)}>Change</button>
       </p>
     ) : (
-      <button type="button" className="pl-6 text-[13px] font-medium text-accent hover:underline" onClick={() => setEditing(true)}>+ Add video call link</button>
+      <button type="button" className="pl-6 text-[13px] font-medium text-accent hover:underline" onClick={() => setEditing(true)}>+ Add Video Call Link</button>
     );
   return (
     <form

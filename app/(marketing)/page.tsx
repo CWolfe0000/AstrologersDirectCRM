@@ -64,7 +64,7 @@ export default function HomePage() {
               </ButtonLink>
             </div>
             <p className="mt-5 text-[13.5px] text-muted">
-              Already a member? <a href={`${APP_URL}/auth/login`} className="font-medium text-accent hover:underline">Sign in</a>
+              Already a member? <a href={`${APP_URL}/auth/login`} className="font-medium text-accent hover:underline">Sign In</a>
             </p>
           </div>
         </div>

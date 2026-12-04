@@ -87,7 +87,7 @@ export function VerifyEmailBanner() {
           "A new link is on its way."
         ) : (
           <button className="font-medium underline" onClick={() => api("/api/auth/resend-verification", { body: {} }).finally(() => setSent(true))}>
-            Send the link again
+            Send the Link Again
           </button>
         )}
       </span>

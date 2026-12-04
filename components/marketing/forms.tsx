@@ -114,7 +114,7 @@ export function AdvisoryForm() {
       <Input required maxLength={120} placeholder="Your name" value={f.name} onChange={(e) => setF((x) => ({ ...x, name: e.target.value }))} className="border-white/15 bg-white/5 text-white placeholder:text-white/40" aria-label="Your Name" />
       <Input required type="email" maxLength={254} placeholder="Email address" value={f.email} onChange={(e) => setF((x) => ({ ...x, email: e.target.value }))} className="border-white/15 bg-white/5 text-white placeholder:text-white/40" aria-label="Email" />
       <Button type="submit" size="md" disabled={busy}>
-        {busy ? "Sending…" : "Join the advisory group"}
+        {busy ? "Sending…" : "Join the Advisory Group"}
       </Button>
       {error && <p role="alert" className="text-[13px] text-[#F2B8B5] sm:col-span-3">{error}</p>}
     </form>

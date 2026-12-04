@@ -148,7 +148,7 @@ export function ManageBooking({ token }: { token: string }) {
                 <TimePicker slots={slots} tz={tz} onTz={setTz} onPick={setPick} empty={<p className="text-[13.5px] text-muted">No other open times right now. Please contact {v.displayName}.</p>} />
               </div>
             )}
-            <button type="button" className="mt-4 text-[13px] text-muted underline" onClick={() => setMode("view")}>Keep my current time</button>
+            <button type="button" className="mt-4 text-[13px] text-muted underline" onClick={() => setMode("view")}>Keep My Current Time</button>
           </div>
         )}
 

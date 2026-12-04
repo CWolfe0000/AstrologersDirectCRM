@@ -26,7 +26,7 @@ function DemoResetPage() {
         </Button>
         <p className="mt-6 text-center text-[13.5px] text-muted">
           <button className="text-accent hover:underline" onClick={() => setStage("form")}>
-            Try a different email
+            Try a Different Email
           </button>
         </p>
       </>
@@ -38,7 +38,7 @@ function DemoResetPage() {
         <AuthHeading title="Choose a New Password" body="Use at least 12 characters. You’ll be signed out of other devices." />
         {stage === "done" ? (
           <div className="rounded-xl border border-sage-100 bg-sage-50 p-4 text-[14px] text-sage-dark">
-            Password updated. <Link href="/auth/login" className="font-medium underline">Sign in</Link>
+            Password updated. <Link href="/auth/login" className="font-medium underline">Sign In</Link>
           </div>
         ) : (
           <form

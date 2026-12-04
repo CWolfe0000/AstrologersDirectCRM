@@ -181,7 +181,7 @@ export default function DashboardPage() {
           <div className="grid gap-6 lg:grid-cols-2">
             {/* Recent clients */}
             <Card>
-              <CardHeader title="Recent Clients" icon={<Users />} action={<Link href="/app/clients" className="text-[12.5px] font-medium text-accent hover:underline">View all</Link>} />
+              <CardHeader title="Recent Clients" icon={<Users />} action={<Link href="/app/clients" className="text-[12.5px] font-medium text-accent hover:underline">View All</Link>} />
               {recentClients.length === 0 && (
                 <p className="px-5 py-6 text-[13px] text-muted">
                   No clients yet. <Link href="/app/clients/new" className="font-medium text-accent hover:underline">Add your first client</Link>.
@@ -270,7 +270,7 @@ export default function DashboardPage() {
           </Card>
 
           <Card>
-            <CardHeader title="Tasks" icon={<ListChecks />} action={<Link href="/app/tasks" className="text-[12.5px] font-medium text-accent hover:underline">All tasks</Link>} />
+            <CardHeader title="Tasks" icon={<ListChecks />} action={<Link href="/app/tasks" className="text-[12.5px] font-medium text-accent hover:underline">All Tasks</Link>} />
             <div className="px-4 pt-3">
               <Segmented
                 size="sm"

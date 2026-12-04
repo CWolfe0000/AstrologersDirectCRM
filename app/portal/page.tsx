@@ -131,7 +131,7 @@ export default function PortalHome() {
             <section>
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="font-serif text-[24px] text-ink">Between Sessions</h2>
-                <Link href="/portal/work" className="text-[13px] font-medium text-accent hover:underline">View all</Link>
+                <Link href="/portal/work" className="text-[13px] font-medium text-accent hover:underline">View All</Link>
               </div>
               <div className="space-y-3">
                 {openWork.slice(0, 3).map((w) => (

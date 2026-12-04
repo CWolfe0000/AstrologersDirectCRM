@@ -363,7 +363,7 @@ export const useStore = create<DemoState>()(
       resetDemo: () => {
         if (DATA_MODE !== "demo") return;
         set({ ...seedState() });
-        get().toast("Demo data reset", "All demonstration data has been restored.", "success");
+        get().toast("Demo Data Reset", "All demonstration data has been restored.", "success");
       },
     }),
     {

@@ -275,7 +275,7 @@ export function ObservationEditor({ observationId, initial, lockChart, onCreated
       <div className="rounded-lg border border-line">
         <button type="button" onClick={() => setShowTags((s) => !s)} className="flex w-full items-center justify-between px-3.5 py-2.5 text-left">
           <span className="text-[13px] font-medium text-ink">
-            Configuration tags
+            Configuration Tags
             <span className="ml-2 text-[12px] font-normal text-muted">
               {[d.planets.length && `${d.planets.length} points`, d.aspects.length && `${d.aspects.length} aspects`, d.houses.length && `${d.houses.length} houses`, d.tags.length && `${d.tags.length} tags`].filter(Boolean).join(" · ") || "None yet"}
             </span>
@@ -293,15 +293,15 @@ export function ObservationEditor({ observationId, initial, lockChart, onCreated
         <div className="flex flex-wrap gap-2">
           {chart && (
             <Link href={`/app/charts/${chart.id}`} className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-[12.5px] text-ink-3 hover:border-line-strong hover:text-ink">
-              <CircleDot className="size-3.5" /> Open chart: {chart.title}
+              <CircleDot className="size-3.5" /> Open Chart: {chart.title}
             </Link>
           )}
           <Link href={`/app/clients/${d.clientId}`} className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-[12.5px] text-ink-3 hover:border-line-strong hover:text-ink">
-            <UserRound className="size-3.5" /> Open client: {personName(people.find((p) => p.id === d.clientId))}
+            <UserRound className="size-3.5" /> Open Client: {personName(people.find((p) => p.id === d.clientId))}
           </Link>
           {d.consultationId && (
             <Link href={`/app/consultations?id=${d.consultationId}`} className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-[12.5px] text-ink-3 hover:border-line-strong hover:text-ink">
-              <CalendarDays className="size-3.5" /> Open consultation
+              <CalendarDays className="size-3.5" /> Open Consultation
             </Link>
           )}
         </div>

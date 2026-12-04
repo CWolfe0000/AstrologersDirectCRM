@@ -51,7 +51,7 @@ export function ClientFormsTab({ client, person }: { client: Client; person: Per
         <CardHeader icon={<ClipboardList />} title="Intake Forms" description={`Questions for ${first} to answer before a session. Life events they add go onto their timeline; birth details that differ from what you have wait for you to review.`} />
         <CardBody>
           {forms.length === 0 ? (
-            <p className="text-[13px] text-muted">You haven’t made any intake forms yet. <Link href="/app/settings?section=intake" className="font-medium text-accent hover:underline">Create one in Settings</Link>.</p>
+            <p className="text-[13px] text-muted">You haven’t made any intake forms yet. <Link href="/app/settings?section=intake" className="font-medium text-accent hover:underline">Create One in Settings</Link>.</p>
           ) : (
             <div className="flex flex-wrap items-end gap-2">
               <label className="min-w-[220px] flex-1">

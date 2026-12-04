@@ -576,7 +576,7 @@ export function StudioPage() {
                       </ul>
                     </div>
                   )}
-                  {viewChart && <Link href={`/app/charts/${viewChart.id}`} className="block text-center text-[12.5px] font-medium text-accent hover:underline">Open full chart workspace</Link>}
+                  {viewChart && <Link href={`/app/charts/${viewChart.id}`} className="block text-center text-[12.5px] font-medium text-accent hover:underline">Open Full Chart Workspace</Link>}
                 </>
               )}
             </CardBody>
@@ -626,7 +626,7 @@ export function StudioPage() {
       <Card className="mt-6 border-dashed bg-canvas/40 p-5">
         <div className="flex items-center gap-2">
           <Sparkles className="size-4 text-muted" />
-          <p className="text-[13.5px] font-semibold text-ink-3">Coming later</p>
+          <p className="text-[13.5px] font-semibold text-ink-3">Coming Later</p>
         </div>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[

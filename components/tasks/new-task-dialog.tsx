@@ -14,7 +14,7 @@ export function NewTaskDialog({
   defaultClientId,
   defaultConsultationId,
   defaultTitle,
-  title = "New task",
+  title = "New Task",
   description = "Track a responsibility or follow-up for your practice.",
   onCreated,
 }: {

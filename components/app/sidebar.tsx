@@ -93,10 +93,10 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             <p className="mt-0.5 text-[11.5px] leading-snug text-[#9C969E]">Demonstration data. Changes are saved in this browser.</p>
             <div className="mt-2.5 flex flex-col gap-1.5">
               <Link href="/portal" className="inline-flex items-center gap-1.5 text-[11.5px] text-[#E3C9D0] hover:text-white" onClick={onNavigate}>
-                <ExternalLink className="size-3" /> View client portal
+                <ExternalLink className="size-3" /> View Client Portal
               </Link>
               <button onClick={resetDemo} className="inline-flex items-center gap-1.5 text-left text-[11.5px] text-[#9C969E] hover:text-white">
-                <RotateCcw className="size-3" /> Reset demo data
+                <RotateCcw className="size-3" /> Reset Demo Data
               </button>
             </div>
           </div>
@@ -121,7 +121,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                   }}
                   className="mt-2.5 inline-flex items-center gap-1.5 text-left text-[11.5px] text-[#E3C9D0] hover:text-white disabled:opacity-60"
                 >
-                  <Database className="size-3" /> {loadingSample ? "Adding sample data…" : "Load sample data"}
+                  <Database className="size-3" /> {loadingSample ? "Adding sample data…" : "Load Sample Data"}
                 </button>
               </>
             ) : (

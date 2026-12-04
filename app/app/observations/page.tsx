@@ -155,7 +155,7 @@ function Observations() {
         </div>
       </div>
       <label className="block">
-        <span className="mb-1 block text-[12px] text-muted">Chart type</span>
+        <span className="mb-1 block text-[12px] text-muted">Chart Type</span>
         <Select value={f.chartType} onChange={(e) => setF({ ...f, chartType: e.target.value as ChartType | "all" })}>
           <option value="all">All Chart Types</option>
           {CHART_TYPES.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
@@ -223,7 +223,7 @@ function Observations() {
     <div className="rounded-xl border border-dashed border-line-strong bg-canvas/60 p-4">
       <div className="mb-1.5 flex items-center gap-2">
         <Telescope className="size-4 text-muted" />
-        <p className="text-[12.5px] font-semibold text-ink">Coming later</p>
+        <p className="text-[12.5px] font-semibold text-ink">Coming Later</p>
         <Badge tone="outline" className="ml-auto">Future</Badge>
       </div>
       <p className="text-[12px] leading-snug text-muted">

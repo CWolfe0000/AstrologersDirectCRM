@@ -46,7 +46,7 @@ step("advisory group sign-up sends to the inbox");
 await page.goto(BASE + "/about");
 await page.getByLabel("Your Name").fill(`Ada ${stamp}`);
 await page.getByLabel("Email").fill(`ada-${stamp}@example.com`);
-await page.getByRole("button", { name: "Join the advisory group" }).click();
+await page.getByRole("button", { name: "Join the Advisory Group" }).click();
 await page.getByText("You’re on the list.").waitFor();
 assert.ok(await mail(`ada-${stamp}@example.com`), "advisory email queued");
 

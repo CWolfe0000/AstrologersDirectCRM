@@ -43,17 +43,17 @@ export type ImportField =
   | "birthPlace" | "latitude" | "longitude" | "timezone" | "tags" | "notes";
 
 export const IMPORT_FIELDS: { id: ImportField; label: string; synonyms: string[] }[] = [
-  { id: "fullName", label: "Full name", synonyms: ["name", "full name", "client", "client name", "contact"] },
-  { id: "firstName", label: "First name", synonyms: ["first name", "first", "given name", "forename", "firstname"] },
-  { id: "lastName", label: "Last name", synonyms: ["last name", "last", "surname", "family name", "lastname"] },
+  { id: "fullName", label: "Full Name", synonyms: ["name", "full name", "client", "client name", "contact"] },
+  { id: "firstName", label: "First Name", synonyms: ["first name", "first", "given name", "forename", "firstname"] },
+  { id: "lastName", label: "Last Name", synonyms: ["last name", "last", "surname", "family name", "lastname"] },
   { id: "email", label: "Email", synonyms: ["email", "e-mail", "email address", "mail"] },
   { id: "phone", label: "Phone", synonyms: ["phone", "telephone", "mobile", "cell", "phone number"] },
-  { id: "birthDate", label: "Birth date", synonyms: ["birth date", "date of birth", "dob", "birthday", "birthdate", "date"] },
-  { id: "birthTime", label: "Birth time", synonyms: ["birth time", "time of birth", "time", "tob", "birthtime"] },
-  { id: "birthPlace", label: "Birth place", synonyms: ["birth place", "place of birth", "birthplace", "place", "city", "location", "pob"] },
+  { id: "birthDate", label: "Birth Date", synonyms: ["birth date", "date of birth", "dob", "birthday", "birthdate", "date"] },
+  { id: "birthTime", label: "Birth Time", synonyms: ["birth time", "time of birth", "time", "tob", "birthtime"] },
+  { id: "birthPlace", label: "Birth Place", synonyms: ["birth place", "place of birth", "birthplace", "place", "city", "location", "pob"] },
   { id: "latitude", label: "Latitude", synonyms: ["latitude", "lat"] },
   { id: "longitude", label: "Longitude", synonyms: ["longitude", "lon", "lng", "long"] },
-  { id: "timezone", label: "Time zone", synonyms: ["time zone", "timezone", "tz", "zone"] },
+  { id: "timezone", label: "Time Zone", synonyms: ["time zone", "timezone", "tz", "zone"] },
   { id: "tags", label: "Tags", synonyms: ["tags", "labels", "category", "categories"] },
   { id: "notes", label: "Notes", synonyms: ["notes", "note", "comments", "summary"] },
 ];

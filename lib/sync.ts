@@ -105,7 +105,7 @@ async function flush() {
           }
           // Validation / permission errors won't succeed on retry.
           if ((err.status >= 400 && err.status < 500) || ++attempt >= 4) {
-            useStore.getState().toast("A change couldn’t be saved", err.message, "error");
+            useStore.getState().toast("A Change Couldn’t Be Saved", err.message, "error");
             setSync({ error: err.message });
             break;
           }
@@ -134,7 +134,7 @@ async function resolveConflict(op: Extract<Op, { kind: "put" }>, d: { current: R
     // Deleted elsewhere: don't resurrect it silently.
     versions.delete(key);
     applyRemote(() => useStore.setState({ [op.coll]: (st[op.coll] as unknown as Rec[]).filter((r) => r.id !== op.rec.id) } as never));
-    st.toast("That item was deleted on another device", "Your change wasn’t saved.", "error");
+    st.toast("Deleted on Another Device", "Your change wasn’t saved.", "error");
     return;
   }
   versions.set(key, d.version);
@@ -146,9 +146,9 @@ async function resolveConflict(op: Extract<Op, { kind: "put" }>, d: { current: R
       revisions: [...revisions, { at: new Date().toISOString().slice(0, 19), summary: "Edit from another device, kept here so nothing is lost", body: op.rec.body }],
     };
     enqueue(key, { kind: "put", coll: op.coll, rec: merged });
-    st.toast("This observation was also edited on another device", "The newest version is shown; your text is saved in its revision history.");
+    st.toast("Edited on Another Device", "The newest version is shown; your text is saved in its revision history.");
   } else {
-    st.toast("This was changed on another device", "The latest version is shown. Make your change again if it’s still needed.");
+    st.toast("Changed on Another Device", "The latest version is shown. Make your change again if it’s still needed.");
   }
   applyRemote(() => useStore.setState({ [op.coll]: (useStore.getState()[op.coll] as unknown as Rec[]).map((r) => (r.id === merged.id ? merged : r)) } as never));
 }
