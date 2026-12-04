@@ -78,9 +78,9 @@ export function DeliveryPage() {
 
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Ready to Send" value={readings.filter((r) => r.status === "ready").length} sub="Prepared and Waiting" icon={<Inbox />} />
-        <StatCard label="Drafts" value={readings.filter((r) => r.status === "draft").length} sub="Need a file or a final check" icon={<FileClock />} />
-        <StatCard label="Delivered · 30 Days" value={delivered30} sub={`${readings.filter((r) => r.status === "delivered").length} all time`} icon={<CheckCircle2 />} />
-        <StatCard label="Opened by Clients" value={`${openRate}%`} sub="Of delivered readings" icon={<Eye />} />
+        <StatCard label="Drafts" value={readings.filter((r) => r.status === "draft").length} sub="Need a File or a Final Check" icon={<FileClock />} />
+        <StatCard label="Delivered · 30 Days" value={delivered30} sub={`${readings.filter((r) => r.status === "delivered").length} All Time`} icon={<CheckCircle2 />} />
+        <StatCard label="Opened by Clients" value={`${openRate}%`} sub="Of Delivered Readings" icon={<Eye />} />
       </div>
 
       <Card className="overflow-hidden">

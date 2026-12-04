@@ -99,12 +99,18 @@ export function StudioPage() {
   const locked = phase !== "setup";
   const level = useMicLevel(recording, useReal ? micStream : null);
 
+  // A real account has no sample client: start on the first client that exists.
+  React.useEffect(() => {
+    const active = clients.filter((c) => c.status !== "archived");
+    if (active.length && !active.some((c) => c.id === clientId)) setClientId(active[0]!.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clients.length, clientId]);
   // default chart when client changes
   React.useEffect(() => {
     const cs = charts.filter((c) => c.clientId === clientId);
     if (!cs.some((c) => c.id === chartId)) setChartId(cs.find((c) => c.type === "natal")?.id ?? cs[0]?.id ?? "");
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [clientId]);
+  }, [clientId, charts.length]);
   React.useEffect(() => setViewChartId(chartId), [chartId]);
   React.useEffect(() => {
     if (!titleTouched && person) {

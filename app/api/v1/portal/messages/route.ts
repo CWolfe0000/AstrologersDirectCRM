@@ -26,8 +26,8 @@ export const GET = handler(async () => {
 export const POST = handler(async (req: Request) => {
   rateLimit(req, "portal-message", 120, 3_600_000);
   const user = await requireUser("client");
-  const b = (await readJson(req, 20_000)) as { practiceId?: string; body?: string };
+  const b = (await readJson(req, 20_000)) as { practiceId?: string; body?: string; files?: unknown };
   const link = (await linksFor(user.id)).find((l) => l.practiceId === b.practiceId);
   if (!link) throw new HttpError(404, "Not found.");
-  return json({ message: await send(link.practiceId, link.clientId, "client", b.body) });
+  return json({ message: await send(link.practiceId, link.clientId, "client", b.body, b.files) });
 });

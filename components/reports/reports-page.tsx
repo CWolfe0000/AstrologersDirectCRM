@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { computeReport, monthsCsv, type Range } from "./report-data";
 import { TODAY, daysFromToday } from "@/lib/utils";
 
-const RANGE_LABEL: Record<Range, string> = { "30d": "last 30 days", "90d": "last 90 days", "12m": "last 12 months", all: "all time" };
+const RANGE_LABEL: Record<Range, string> = { "30d": "Last 30 Days", "90d": "Last 90 Days", "12m": "Last 12 Months", all: "All Time" };
 
 const C = { accent: "#824B59", sage: "#83978B", ink: "#29272B", stone: "#D6CFC6", gold: "#B07A2A", muted: "#68645F", line: "#E7E2DC" };
 const KIND_COLOR: Record<string, string> = { PDF: C.accent, Document: "#9C6B78", Audio: C.sage, Video: C.gold, Link: C.stone };
@@ -40,7 +40,7 @@ export function ReportsPage() {
   const workResponses = useStore((s) => s.workResponses);
   const r = React.useMemo(() => computeReport({ clients, consultations, readings, clientWork, workResponses }, range, TODAY), [clients, consultations, readings, clientWork, workResponses, range]);
   const { totals: t, months: chartMonths, highlighted: inRange, types: typeRows, between } = r;
-  const vs = range === "all" ? undefined : "vs previous period";
+  const vs = range === "all" ? undefined : "Vs Previous Period";
 
   const open = tasks.filter((t) => t.status !== "done");
   const overdue = open.filter((t) => t.due < TODAY);
@@ -98,12 +98,12 @@ export function ReportsPage() {
       )}
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        <StatCard label="Active Clients" value={t.clients} sub={`+${t.newClients} in ${RANGE_LABEL[range]}`} icon={<Users />} />
+        <StatCard label="Active Clients" value={t.clients} sub={`+${t.newClients} In ${RANGE_LABEL[range]}`} icon={<Users />} />
         <StatCard label="New Clients" value={t.newClients} trend={pct(t.newClients, t.newClientsPrev, range)} sub={vs ?? RANGE_LABEL[range]} icon={<UserPlus />} />
-        <StatCard label="Returning Clients" value={t.returning} trend={pct(t.returning, t.returningPrev, range)} sub="Seen again after an earlier session" icon={<Repeat />} />
-        <StatCard label="Consultations" value={cons} trend={pct(cons, t.consultationsPrev, range)} sub={vs ?? "Held, all time"} icon={<CalendarDays />} />
-        <StatCard label="Reading Deliveries" value={dels} trend={pct(dels, t.deliveriesPrev, range)} sub={vs ?? "Delivered, all time"} icon={<Send />} />
-        <StatCard label="Outstanding Work" value={outstandingTotal} sub={<span className="text-accent">{overdue.length} overdue</span>} icon={<ListTodo />} href="/app/tasks" />
+        <StatCard label="Returning Clients" value={t.returning} trend={pct(t.returning, t.returningPrev, range)} sub="Seen Again After an Earlier Session" icon={<Repeat />} />
+        <StatCard label="Consultations" value={cons} trend={pct(cons, t.consultationsPrev, range)} sub={vs ?? "Held, All Time"} icon={<CalendarDays />} />
+        <StatCard label="Reading Deliveries" value={dels} trend={pct(dels, t.deliveriesPrev, range)} sub={vs ?? "Delivered, All Time"} icon={<Send />} />
+        <StatCard label="Outstanding Work" value={outstandingTotal} sub={<span className="text-accent">{overdue.length} Overdue</span>} icon={<ListTodo />} href="/app/tasks" />
       </div>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">

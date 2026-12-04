@@ -91,11 +91,11 @@ export async function createUpload(practiceId: string, fileName: string, content
 }
 
 /** Local driver only: stream an upload body to disk, enforcing the ticket. */
-export async function receiveLocalUpload(rawTicket: string, practiceId: string, contentType: string | null, body: ReadableStream<Uint8Array> | null) {
+export async function receiveLocalUpload(rawTicket: string, practiceId: string | string[], contentType: string | null, body: ReadableStream<Uint8Array> | null) {
   const t = tickets.get(sha256(rawTicket));
   if (!t || t.expires < Date.now()) throw Object.assign(new Error("Upload link expired. Try again."), { status: 400 });
   // Checked before anything is written: the ticket belongs to this practice and this file type.
-  if (t.practiceId !== practiceId) throw Object.assign(new Error("Not allowed."), { status: 403 });
+  if (![practiceId].flat().includes(t.practiceId)) throw Object.assign(new Error("Not allowed."), { status: 403 });
   if ((contentType ?? "").split(";")[0]!.trim() !== t.contentType) throw Object.assign(new Error("File type doesn’t match the upload."), { status: 415 });
   tickets.delete(sha256(rawTicket));
   if (!body) throw Object.assign(new Error("Empty upload."), { status: 400 });

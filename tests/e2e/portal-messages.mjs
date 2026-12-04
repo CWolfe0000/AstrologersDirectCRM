@@ -82,7 +82,7 @@ assert.ok(st.charts.find((c) => c.id === chart.id).shared?.view?.inner?.bodies?.
 
 step("practitioner messages Mia");
 await page.goto(BASE + `/app/messages?client=${clientId}`);
-await page.getByText("Portal invitation sent, not yet accepted").waitFor();
+await page.getByText("Portal Invitation Sent, Not Yet Accepted").waitFor();
 await page.getByLabel("Message", { exact: true }).fill("Hi Mia, welcome! Your natal chart is in your portal.");
 await page.getByRole("button", { name: "Send Message" }).click();
 await page.getByText("Hi Mia, welcome!").waitFor();
@@ -126,6 +126,41 @@ assert.equal((await mailTo(miaEmail, "New Message From %")).length, 1, "second m
 await cp.goto(BASE + "/portal/messages");
 await cp.getByText("let's look at it together").waitFor();
 await cp.getByText(/^Seen /).waitFor();
+
+step("attachments: each side sends a file, the other opens it, nobody else can");
+const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
+await page.getByLabel("Choose Files to Attach").setInputFiles({ name: "session-notes.txt", mimeType: "text/plain", buffer: Buffer.from("Notes for Mia: Moon in the 4th.") });
+await page.getByRole("button", { name: "Remove session-notes.txt" }).waitFor({ timeout: 20000 });
+await page.getByRole("button", { name: "Send Message" }).click();
+await page.getByRole("log").getByRole("link", { name: /session-notes\.txt/ }).waitFor();
+await cp.goto(BASE + "/portal/messages");
+const fileLink = cp.getByRole("log").getByRole("link", { name: /session-notes\.txt/ });
+await fileLink.waitFor();
+const href = await fileLink.getAttribute("href");
+assert.equal(await cp.evaluate(async (u) => (await fetch(u)).text(), href), "Notes for Mia: Moon in the 4th.", "the client can open the file");
+await cp.getByLabel("Choose Files to Attach").setInputFiles({ name: "chart-photo.png", mimeType: "image/png", buffer: PNG });
+await cp.getByRole("button", { name: "Remove chart-photo.png" }).waitFor({ timeout: 20000 });
+await cp.getByLabel("Message", { exact: true }).fill("Here is the photo.");
+await cp.getByRole("button", { name: "Send Message" }).click();
+await cp.getByRole("log").getByRole("img", { name: "chart-photo.png" }).waitFor();
+await page.goto(BASE + `/app/messages?client=${clientId}`);
+const img = page.getByRole("log").getByRole("img", { name: "chart-photo.png" });
+await img.waitFor();
+assert.equal(await page.evaluate(async (u) => (await fetch(u)).status, await img.getAttribute("src")), 200, "the practitioner can open the client's file");
+{
+  // Someone from another practice, and someone signed out, get nothing.
+  const octx = await browser.newContext();
+  const op = await octx.newPage();
+  assert.equal(await op.evaluate(async (u) => (await fetch(u)).status, BASE + href).catch(() => 0), 0);
+  await op.goto(BASE + "/auth/signup");
+  assert.equal(await op.evaluate(async (u) => (await fetch(u)).status, href), 401, "signed out: refused");
+  await op.fill("#fn", "Other"); await op.fill("#ln", "Astro"); await op.fill("#em", `other-${Date.now().toString(36)}@example.com`); await op.fill("#pn", "Other"); await op.fill("#pw", "correct-horse-battery");
+  await op.check('input[type="checkbox"][required]'); await op.click('button[type="submit"]'); await op.waitForURL(/\/auth\/verify/);
+  assert.equal(await op.evaluate(async (u) => (await fetch(u)).status, href), 404, "another practice: not found");
+  await octx.close();
+}
+const sealedFiles = await db.query("select sealed from messages where client_id=$1", [clientId]);
+assert.ok(!sealedFiles.rows.some((r) => r.sealed.includes("session-notes")), "file names are sealed too");
 
 step("access rules: no messages in another practice; text is encrypted at rest");
 const { rows } = await db.query("select sealed from messages where client_id=$1 limit 1", [clientId]);

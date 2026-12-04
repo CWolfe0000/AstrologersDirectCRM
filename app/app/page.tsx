@@ -123,13 +123,13 @@ export default function DashboardPage() {
 
       {/* Summary */}
       <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
-        <StatCard label="Total Clients" value={activeClients.length} sub={`${newClients} new this month`} icon={<Users />} href="/app/clients" />
-        <StatCard label="Upcoming Consultations" value={upcoming.length} sub={`${thisWeek} in the next 7 days`} icon={<CalendarDays />} href="/app/consultations" />
-        <StatCard label="Active Charts" value={activeCharts.length} sub={`${recentlyOpened} opened this week`} icon={<CircleDot />} href="/app/charts" />
+        <StatCard label="Total Clients" value={activeClients.length} sub={`${newClients} New This Month`} icon={<Users />} href="/app/clients" />
+        <StatCard label="Upcoming Consultations" value={upcoming.length} sub={`${thisWeek} In the Next 7 Days`} icon={<CalendarDays />} href="/app/consultations" />
+        <StatCard label="Active Charts" value={activeCharts.length} sub={`${recentlyOpened} Opened This Week`} icon={<CircleDot />} href="/app/charts" />
         <StatCard
           label="Pending Deliveries"
           value={pending.length}
-          sub={failed ? <span className="text-danger">{failed} failed — needs attention</span> : "All on Track"}
+          sub={failed ? <span className="text-danger">{failed} Failed, Needs Attention</span> : "All on Track"}
           icon={<Send />}
           href="/app/delivery"
         />

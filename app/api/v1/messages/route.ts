@@ -21,7 +21,7 @@ export const GET = handler(async (req: Request) => {
 export const POST = handler(async (req: Request) => {
   rateLimit(req, "message", 300, 3_600_000);
   const user = await requireUser("owner");
-  const b = (await readJson(req, 20_000)) as { clientId?: string; body?: string };
+  const b = (await readJson(req, 20_000)) as { clientId?: string; body?: string; files?: unknown };
   if (!b.clientId) throw new HttpError(422, "Choose a client.");
-  return json({ message: await send(user.practiceId, b.clientId, "practitioner", b.body) });
+  return json({ message: await send(user.practiceId, b.clientId, "practitioner", b.body, b.files) });
 });

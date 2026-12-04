@@ -117,7 +117,7 @@ function MessagesPage() {
                       <span className="shrink-0 text-[11px] text-muted">{ago(t.at)}</span>
                     </span>
                     <span className="flex items-center gap-2">
-                      <span className="truncate text-[12.5px] text-muted">{t.last ? `${t.last.from === "practitioner" ? "You: " : ""}${t.last.body}` : ""}</span>
+                      <span className="truncate text-[12.5px] text-muted">{t.last ? `${t.last.from === "practitioner" ? "You: " : ""}${t.last.body || (t.last.files?.length ? `Sent ${t.last.files.length === 1 ? "a File" : `${t.last.files.length} Files`}` : "")}` : ""}</span>
                       {t.unread > 0 && <span className="ml-auto shrink-0 rounded-full bg-accent px-1.5 text-[10.5px] font-bold text-white">{t.unread}</span>}
                     </span>
                   </span>
@@ -136,7 +136,7 @@ function MessagesPage() {
                 <Avatar name={name(open)} />
                 <div className="min-w-0 flex-1">
                   <Link href={`/app/clients/${open}`} className="font-medium text-ink hover:text-accent">{name(open)}</Link>
-                  <p className="text-[12px] text-muted">{client?.portalAccess === "active" ? "In the Client Portal" : client?.portalAccess === "invited" ? "Portal invitation sent, not yet accepted" : "Not in the Client Portal Yet"}</p>
+                  <p className="text-[12px] text-muted">{client?.portalAccess === "active" ? "In the Client Portal" : client?.portalAccess === "invited" ? "Portal Invitation Sent, Not Yet Accepted" : "Not in the Client Portal Yet"}</p>
                 </div>
               </div>
               {client && client.portalAccess !== "active" && (
@@ -149,8 +149,8 @@ function MessagesPage() {
                 messages={messages}
                 me="practitioner"
                 theirName={name(open).split(" ")[0] || "your client"}
-                onSend={async (body) => {
-                  const r = await api<{ message: Msg }>("/api/v1/messages", { body: { clientId: open, body } });
+                onSend={async (body, files) => {
+                  const r = await api<{ message: Msg }>("/api/v1/messages", { body: { clientId: open, body, files } });
                   setMessages((m) => [...m, r.message]);
                   void loadThreads();
                 }}

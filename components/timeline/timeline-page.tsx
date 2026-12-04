@@ -12,6 +12,7 @@ import { TECH, pointName, pointGlyph, sourceName, Glyphs, contactLabel, DAY, fmt
 import { activationModel, cycleAround, dayIndex, passesSignificance, type Significance } from "@/lib/astro/activation";
 import { ActivationOverview, BackgroundInfluences, ClientContext, ConvergenceAnalysis, HouseSheet, LifecycleSection, PointSheet, useConfigurationNote } from "./activation";
 import { BACKGROUND_CHOICES, DEFAULT_BACKGROUND } from "./timeline-options";
+import { ContactSource, SourcingContext, useFullContact } from "./contact-source";
 import { Breakdown, BTable } from "@/components/ui/breakdown";
 import type { ChartRecord } from "@/lib/data/types";
 import { useStore, personName } from "@/lib/store";
@@ -120,6 +121,7 @@ function Timeline() {
   const asOf = shown ? (asOfRaw < shown.days[0]!.date ? shown.days[0]!.date : asOfRaw > lastDay ? lastDay : asOfRaw) : asOfRaw;
   const model = React.useMemo(() => (shown ? activationModel(shown, sig) : null), [shown, sig]);
   const d = shown ? dayIndex(shown, asOf) : 0;
+  const sourcing = React.useMemo(() => ({ personId: person?.id ?? "", opts }), [person?.id, opts]);
   const lastSession = sessions.filter((k) => k.start.slice(0, 10) < asOf && k.status !== "scheduled").pop() ?? sessions.filter((k) => k.start.slice(0, 10) < asOf).pop() ?? null;
   const nextSession = sessions.find((k) => k.start.slice(0, 10) > asOf) ?? null;
   const addConfigNote = useConfigurationNote(clientId, person?.id ?? "", personName(person), asOf);
@@ -274,7 +276,7 @@ function Timeline() {
             </div>
           )}
           {model && (
-            <ClientContext.Provider value={clientId}>
+            <ClientContext.Provider value={clientId}><SourcingContext.Provider value={sourcing}>
               <section aria-labelledby="tl-act" className="space-y-3">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h2 id="tl-act" className="font-serif text-[22px] text-ink">Client Activation</h2>
@@ -289,7 +291,7 @@ function Timeline() {
                 </div>
                 <ConvergenceAnalysis m={model} d={d} onOpenContact={setDetail} onNote={addConfigNote} />
               </section>
-            </ClientContext.Provider>
+            </SourcingContext.Provider></ClientContext.Provider>
           )}
           <DensityStrip tl={shown} focus={focus} onFocus={setFocus} asOf={asOf} onAsOf={moveAsOf} />
           {person && <LifeEventsLane tl={shown} personId={person.id} onAsOf={moveAsOf} />}
@@ -305,10 +307,10 @@ function Timeline() {
 
       {detail && person && shown && <ContactSheet contact={detail} clientId={clientId} personId={person.id} clientName={personName(person)} tl={shown} asOf={asOf} opts={opts} onClose={() => setDetail(null)} />}
       {model && (
-        <ClientContext.Provider value={clientId}>
+        <ClientContext.Provider value={clientId}><SourcingContext.Provider value={sourcing}>
           {pointSheet && <PointSheet m={model} d={d} id={pointSheet} onClose={() => setPointSheet(null)} onOpenContact={(c) => { setPointSheet(null); setDetail(c); }} onNote={addConfigNote} />}
           {houseSheet && <HouseSheet m={model} d={d} h={houseSheet} onClose={() => setHouseSheet(null)} onOpenContact={(c) => { setHouseSheet(null); setDetail(c); }} />}
-        </ClientContext.Provider>
+        </SourcingContext.Provider></ClientContext.Provider>
       )}
     </div>
   );
@@ -430,7 +432,7 @@ function DensityStrip({ tl, focus, onFocus, asOf, onAsOf }: { tl: NonNullable<Ti
           </span>
         }
       />
-      <CardBody className="pb-8 pt-8">
+      <CardBody className="pb-8 pt-[72px]">
         <div
           className="relative h-[110px] cursor-crosshair"
           onMouseMove={(e) => {
@@ -467,8 +469,10 @@ function DensityStrip({ tl, focus, onFocus, asOf, onAsOf }: { tl: NonNullable<Ti
             <path d={paths.tr} style={{ fill: "rgb(var(--accent) / 0.42)" }} />
           </svg>
           {asOfPct >= 0 && asOfPct <= 100 && (
-            <div className="pointer-events-none absolute -inset-y-1 w-0.5 bg-ink" style={{ left: `${asOfPct}%` }} aria-hidden>
-              <span className="absolute -bottom-5 -translate-x-1/2 whitespace-nowrap text-[10.5px] font-medium text-ink">As Of</span>
+            <div className="pointer-events-none absolute -top-[42px] bottom-0 z-10 w-[3px] -translate-x-1/2 rounded-b-sm bg-ink" style={{ left: `${asOfPct}%` }} data-asof>
+              <span className={cn("absolute top-0 whitespace-nowrap rounded-md bg-ink px-2 py-1 text-[11.5px] font-semibold leading-none text-white shadow-sm", asOfPct < 8 ? "left-0" : asOfPct > 92 ? "right-0" : "left-1/2 -translate-x-1/2")}>
+                As Of {fmt(asOf)}
+              </span>
             </div>
           )}
           {hover !== null && <div className="pointer-events-none absolute inset-y-0 w-px bg-ink/50" style={{ left: `${((hover + 0.5) / n) * 100}%` }} aria-hidden />}
@@ -823,7 +827,7 @@ function ContactRow({ c, axis, onOpen, groupBy }: { c: TimelineContact; axis: Re
             <Glyphs c={c} />
           </span>
           <span className="min-w-0">
-            <span className="block truncate text-[12.5px] text-ink">
+            <span className="block text-balance text-[12.5px] leading-snug text-ink">
               {sourceName(c)} {aspectVerb(c.aspect)}{" "}
               {groupBy === "point" ? <span className="sr-only">natal {pointName(c.target)}</span> : `natal ${pointName(c.target)}`}
             </span>
@@ -867,57 +871,6 @@ function ContactRow({ c, axis, onOpen, groupBy }: { c: TimelineContact; axis: Re
 
 // ---------------------------------------------------------------------------
 // Detail sheet
-
-const lifecycleCache = new Map<string, Promise<TimelineContact | null>>();
-
-/** The whole life of one contact: recalculated for just that contact, 18 months either side of the As Of date. */
-function useFullContact(c: TimelineContact, personId: string, asOf: string, opts: TimelineDefaults) {
-  const person = useStore((s) => s.people.find((p) => p.id === personId));
-  const defaults = useStore((s) => s.defaults);
-  const [full, setFull] = React.useState<TimelineContact | null | "loading">(c.events ? null : "loading");
-  React.useEffect(() => {
-    if (c.events || !person?.birth) return setFull(null);
-    // Progressions and solar arcs already carry their whole passes (calculated well beyond the range).
-    if (c.cycle?.length) return setFull({ ...c, windows: c.cycle });
-    // Three years back and three years ahead (two calculations, each within the three-year limit, meeting at the As Of date).
-    const at = Date.parse(`${asOf}T00:00:00Z`);
-    const day = (n: number) => new Date(at + n * DAY).toISOString().slice(0, 10);
-    const ranges: [string, string][] = [[day(-1090), day(-1)], [day(0), day(1090)]];
-    const src = c.source as BodyId;
-    const options = {
-      transits: c.technique === "transit",
-      progressions: c.technique === "progressed",
-      solarArcs: c.technique === "solar-arc",
-      lunations: false,
-      transitBodies: c.technique === "transit" ? [src] : [],
-      progressedBodies: c.technique === "progressed" ? [src] : [],
-      aspects: [c.aspect],
-      targets: [c.target],
-      orbs: opts.orbs,
-      transitOrbs: opts.transitOrbs,
-      backgroundBodies: opts.backgroundBodies ?? DEFAULT_BACKGROUND,
-    };
-    const key = JSON.stringify([person.birth, defaults.zodiac, defaults.houseSystem, ranges, options]);
-    let p = lifecycleCache.get(key);
-    if (!p) {
-      p = Promise.all(ranges.map(([from, to]) => fetchTimeline(person.birth, { ...defaults, timeline: undefined }, from, to, options))).then((rs) => {
-        const parts = rs.map((r) => r.timeline.contacts.find((x) => x.id === c.id)).filter(Boolean) as TimelineContact[];
-        if (!parts.length) return null;
-        // Keep the cycle around the As Of date: passes less than a year apart.
-        return { ...parts[0]!, windows: cycleAround(parts.flatMap((x) => x.windows), at + DAY / 2) };
-      });
-      lifecycleCache.set(key, p);
-    }
-    let live = true;
-    setFull("loading");
-    p.then((x) => live && setFull(x), () => { lifecycleCache.delete(key); if (live) setFull(null); });
-    return () => {
-      live = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [c.id, asOf, person?.birth, c.cycle]);
-  return full;
-}
 
 function ContactSheet({ contact: c, clientId, personId, clientName, tl, asOf, opts, onClose }: { contact: TimelineContact; clientId: string; personId: string; clientName: string; tl: NonNullable<TimelineResponse["timeline"]>; asOf: string; opts: TimelineDefaults; onClose: () => void }) {
   const router = useRouter();
@@ -995,6 +948,9 @@ function ContactSheet({ contact: c, clientId, personId, clientName, tl, asOf, op
             <p className="text-muted">
               {ASPECTS[c.aspect].name} ({ASPECTS[c.aspect].angle}°) · weight {c.weight}
             </p>
+            <SourcingContext.Provider value={{ personId, opts }}>
+              <ContactSource c={c} date={asOf} targetLon={natal?.lon} className="mt-2.5 border-t border-line/70 pt-2.5 text-[12px] text-ink-3" />
+            </SourcingContext.Provider>
           </div>
         </div>
 

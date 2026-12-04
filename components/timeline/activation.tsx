@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/dialog";
 import { Breakdown, BHead, BTable } from "@/components/ui/breakdown";
 import { DAY, Glyphs, contactLabel, fmt, fmtShort } from "./labels";
+import { ContactSource } from "./contact-source";
 
 /** "solar arcs" → "Solar Arcs"; ["a", "b", "c"] → "a, b and c". */
 const titleWords = (x: string) => x.replace(/(^|\s)(\p{Ll})/gu, (_m, a: string, b: string) => a + b.toUpperCase());
@@ -242,16 +243,19 @@ export function PointSheet({ m, d, id, onClose, onOpenContact, onNote }: { m: Ac
               <thead><tr className="border-b border-line text-left text-[11px] uppercase tracking-wide text-muted"><th className="py-1.5 font-medium">Contact</th><th className="py-1.5 font-medium">Phase</th><th className="py-1.5 text-right font-medium">Points</th></tr></thead>
               <tbody>
                 {cs.map((c) => (
-                  <tr key={c.id} className="border-b border-line/70">
-                    <td className="py-1.5 pr-2"><button type="button" className="text-left text-ink hover:text-accent" onClick={() => onOpenContact(c)}><Glyphs c={c} size={13} /> {contactLabel(c)}</button></td>
-                    <td className="py-1.5 pr-2 text-muted">{c.events ? "Eclipse Season" : lifecycleOf(c, atMs(m, d))?.phase}</td>
-                    <td className="py-1.5 text-right tabular-nums">{scale(m.series.get(c.id)![d] ?? 0, m.pointMax)}</td>
+                  <React.Fragment key={c.id}>
+                  <tr>
+                    <td className="py-1.5 pr-2 align-top"><button type="button" className="text-left text-ink hover:text-accent" onClick={() => onOpenContact(c)}><Glyphs c={c} size={13} /> {contactLabel(c)}</button></td>
+                    <td className="py-1.5 pr-2 align-top text-muted">{c.events ? "Eclipse Season" : lifecycleOf(c, atMs(m, d))?.phase}</td>
+                    <td className="py-1.5 text-right align-top tabular-nums">{scale(m.series.get(c.id)![d] ?? 0, m.pointMax)}</td>
                   </tr>
+                  <tr className="border-b border-line/70"><td colSpan={3} className="pb-3"><ContactSource c={c} date={dayIso(m, d)} targetLon={m.natal.byId.get(c.target)?.lon} className="rounded-lg bg-canvas/70 px-3 py-2.5 text-[12px] text-ink-3" /></td></tr>
+                  </React.Fragment>
                 ))}
               </tbody>
             </table>
           )}
-          <p className="mt-2 text-[11.5px] text-muted">Points: each contact’s intensity on this date (planet and aspect weight × how close to exact), on the same 0–100 scale.</p>
+          <p className="mt-2 text-[11.5px] text-muted">Positions and orbs are calculated for noon UTC on this date. Points: each contact’s intensity on this date (planet and aspect weight × how close to exact), on the same 0–100 scale.</p>
         </section>
         <History ids={[id]} />
       </div>
@@ -310,6 +314,7 @@ export function HouseSheet({ m, d, h, onClose, onOpenContact }: { m: ActivationM
                     <Glyphs c={c} size={13} />
                     <span>{contactLabel(c)} <span className="text-muted">· Via {occ.includes(c.target as never) ? "a Planet In the House" : isAngle(c.target) ? "the Cusp" : "the Ruler"}</span></span>
                   </button>
+                  <div className="pb-2.5 pl-[64px]"><ContactSource c={c} date={dayIso(m, d)} targetLon={m.natal.byId.get(c.target)?.lon} /></div>
                 </li>
               ))}
             </ul>

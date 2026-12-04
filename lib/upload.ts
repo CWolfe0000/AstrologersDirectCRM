@@ -20,10 +20,10 @@ export function contentTypeFor(file: File) {
  * Upload a file to storage with real progress. The server returns where to
  * PUT it (a signed bucket URL in production, a local endpoint in development).
  */
-export function uploadFile(file: File, onProgress: (pct: number) => void, signal?: AbortSignal): Promise<UploadResult> {
+export function uploadFile(file: File, onProgress: (pct: number) => void, signal?: AbortSignal, start: { path: string; extra?: Record<string, string> } = { path: "/api/v1/uploads" }): Promise<UploadResult> {
   const contentType = contentTypeFor(file);
-  return api<{ key: string; url: string; method: "PUT"; headers: Record<string, string> }>("/api/v1/uploads", {
-    body: { fileName: file.name, contentType, size: file.size },
+  return api<{ key: string; url: string; method: "PUT"; headers: Record<string, string> }>(start.path, {
+    body: { ...start.extra, fileName: file.name, contentType, size: file.size },
   }).then(
     (target) =>
       new Promise<UploadResult>((resolve, reject) => {

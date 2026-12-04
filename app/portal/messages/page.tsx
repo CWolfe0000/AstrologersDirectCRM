@@ -99,8 +99,9 @@ function PortalMessages() {
                 messages={current.messages}
                 me="client"
                 theirName={current.astrologer.firstName}
-                onSend={async (body) => {
-                  const r = await api<{ message: Msg }>("/api/v1/portal/messages", { body: { practiceId: current.practiceId, body } });
+                uploadStart={{ path: "/api/v1/portal/messages/upload", extra: { practiceId: current.practiceId } }}
+                onSend={async (body, files) => {
+                  const r = await api<{ message: Msg }>("/api/v1/portal/messages", { body: { practiceId: current.practiceId, body, files } });
                   setConvs((cs) => cs?.map((c) => (c.practiceId === current.practiceId ? { ...c, messages: [...c.messages, r.message] } : c)) ?? cs);
                 }}
               />
