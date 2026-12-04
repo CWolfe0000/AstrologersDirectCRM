@@ -1,4 +1,4 @@
-import { index, integer, pgTable, text, timestamp, uniqueIndex, boolean } from "drizzle-orm/pg-core";
+import { jsonb, index, integer, pgTable, text, timestamp, uniqueIndex, boolean } from "drizzle-orm/pg-core";
 
 /**
  * Data model. Birth data and names of the people a member adds are sensitive
@@ -135,5 +135,21 @@ export const readingOverrides = pgTable("reading_overrides", {
   /** JSON array of strings. */
   expressions: text("expressions").notNull(),
   updatedBy: text("updated_by").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+/** Original editorial content, independent of individual member charts. Drafts are never member-facing. */
+export const interpretationLibrary = pgTable("interpretation_library", {
+  key: text("key").primaryKey(),
+  technique: text("technique").notNull(),
+  planetA: text("planet_a").notNull(),
+  planetB: text("planet_b").notNull(),
+  aspect: text("aspect").notNull(),
+  title: text("title").notNull(),
+  content: jsonb("content").notNull(),
+  themes: jsonb("themes").notNull(),
+  sources: jsonb("sources").notNull(),
+  version: integer("version").notNull().default(1),
+  status: text("status", { enum: ["draft", "reviewed", "published"] }).notNull().default("draft"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
