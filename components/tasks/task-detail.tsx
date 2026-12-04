@@ -81,7 +81,7 @@ export function TaskDetail({ id, onDeleted }: { id: string; onDeleted?: () => vo
             value={t.status}
             onChange={(e) => {
               const v = e.target.value as TaskStatus;
-              update(t.id, { status: v }, v === "done" ? "Completed" : v === "in-progress" ? "Moved to In progress" : "Moved to To Do");
+              update(t.id, { status: v }, v === "done" ? "Completed" : v === "in-progress" ? "Moved to In Progress" : "Moved to To Do");
               if (v === "done") toast("Task Completed", t.title, "success");
             }}
           >

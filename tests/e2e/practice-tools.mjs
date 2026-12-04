@@ -112,7 +112,7 @@ assert.equal(claire.birth.tz, "Europe/Paris");
 assert.equal(claire.birth.place, "Lyon, F");
 const old = s.people.find((p) => p.lastName === `Ulm${stamp}`);
 assert.equal(old.birth.tz, "Europe/Berlin");
-assert.ok(s.clients.find((c) => c.id === old.id).summary.includes("Local Time Adjusted"), "original time kept in notes");
+assert.ok(s.clients.find((c) => c.id === old.id).summary.includes("Local time adjusted"), "original time kept in notes");
 
 step("calendar feed: private link with names reduced, no notes; regenerating kills the old link");
 await page.goto(BASE + "/app/settings?section=notifications");

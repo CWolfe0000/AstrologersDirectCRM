@@ -247,7 +247,7 @@ export function ImportClientsDialog({ open, onOpenChange }: { open: boolean; onO
                 <ul className="mt-1 list-disc pl-5 text-muted">{aafProblems.slice(0, 8).map((x) => <li key={x}>{x}</li>)}</ul>
               </div>
             )}
-            {rows.some((r) => r.notes?.includes("Local Time Adjusted")) && (
+            {rows.some((r) => r.notes?.includes("Local time adjusted")) && (
               <p className="text-[12.5px] text-muted">For births before standard time zones (or in years with unusual clock rules), the local time was adjusted so the exact moment from the file is kept. The original time is saved in each client’s notes.</p>
             )}
             {needsPlace.length > 0 && (
