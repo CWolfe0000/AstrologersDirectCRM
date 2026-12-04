@@ -157,6 +157,15 @@ await pf.getByText("Aspects and Orbs").waitFor();
 const mixed = await pcall({ birth: amelia.birth, settings: boot.defaults, from: "2026-01-01", to: "2027-01-01", layers: ["natal", "transit"], orb: 1.5, crossOnly: true });
 assert.ok(mixed.body.patterns.windows.length > 0 && mixed.body.patterns.windows.every((w) => w.layers.length === 2 && w.start <= w.peak && w.peak <= w.end && w.maxOrb <= 1.5));
 assert.equal((await pcall({ birth: amelia.birth, settings: boot.defaults, from: "2020-01-01", to: "2027-01-01", layers: ["transit"], orb: 1.5, crossOnly: false })).status, 422, "transits: three years at most");
+// Past patterns sit in their own section, closed until asked for.
+assert.equal(await pf.getByText("Past", { exact: true }).count(), 0, "no past rows among the current ones");
+const pastBtn = page.getByRole("button", { name: /^Past Patterns/ });
+if (await pastBtn.count()) {
+  assert.equal(await pastBtn.getAttribute("aria-expanded"), "false");
+  await pastBtn.click();
+  await page.getByRole("list", { name: "Past Patterns" }).getByText("Past", { exact: true }).first().waitFor();
+  await pastBtn.click();
+}
 if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/patterns-forming.png`, fullPage: true });
 // View Chart opens the Multi-Wheel on the tightest date with one of the pattern's points selected.
 await pf.getByRole("link", { name: "View Chart" }).click();

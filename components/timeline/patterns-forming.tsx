@@ -94,6 +94,7 @@ export function PatternsForming({ asOf, range }: { asOf: string; range: { from: 
   const [kind, setKind] = React.useState("all");
   const [open, setOpen] = React.useState<string | null>(null);
   const [all, setAll] = React.useState(false);
+  const [showPast, setShowPast] = React.useState(false);
   const [got, setGot] = React.useState<Result | "loading" | { error: string }>("loading");
   const transits = layers.includes("transit");
   // Slow layers are followed two years back and five ahead; with transits, the range on screen (up to three years).
@@ -129,7 +130,10 @@ export function PatternsForming({ asOf, range }: { asOf: string; range: { from: 
     const rank = (w: PatternWindow) => (w.fixed ? 0 : w.start.slice(0, 10) <= asOf && w.end.slice(0, 10) >= asOf ? 1 : w.start.slice(0, 10) > asOf ? 2 : 3);
     return windows.filter((w) => kind === "all" || w.kind === kind).sort((a, b) => rank(a) - rank(b) || (rank(a) === 3 ? b.end.localeCompare(a.end) : a.start.localeCompare(b.start)));
   }, [windows, kind, asOf]);
-  const shown = all ? list : list.slice(0, 10);
+  const isPast = (w: PatternWindow) => !w.fixed && w.end.slice(0, 10) < asOf;
+  const current = list.filter((w) => !isPast(w));
+  const past = list.filter(isPast);
+  const shown = all ? current : current.slice(0, 10);
   const keyOf = (w: PatternWindow) => `${w.kind}|${w.points.map((p) => p.key).join(",")}|${w.start}`;
 
   return (
@@ -163,7 +167,7 @@ export function PatternsForming({ asOf, range }: { asOf: string; range: { from: 
           </Select>
         </label>
         {layers.length > 1 && <div className="pb-1.5"><Checkbox label={<span className="text-[13px]">Only Patterns That Cross Layers</span>} checked={crossOnly} onChange={(e) => setCrossOnly(e.target.checked)} /></div>}
-        <p className="ml-auto pb-2 text-[12.5px] text-muted" aria-live="polite">{got === "loading" ? "Calculating…" : "error" in got ? "" : `${list.length} Found`}</p>
+        <p className="ml-auto pb-2 text-[12.5px] text-muted" aria-live="polite">{got === "loading" ? "Calculating…" : "error" in got ? "" : `${current.length} Found${past.length ? ` · ${past.length} Past` : ""}`}</p>
       </CardBody>
       {typeof got === "object" && "error" in got ? (
         <CardBody className="text-[13px] text-danger" role="alert">{got.error}</CardBody>
@@ -171,12 +175,27 @@ export function PatternsForming({ asOf, range }: { asOf: string; range: { from: 
         <CardBody className="text-[13px] text-muted">Following the layers through {fmt(span.from)} – {fmt(span.to)}…</CardBody>
       ) : list.length === 0 ? (
         <CardBody className="text-[13px] text-muted">No patterns between these layers within {orb}° from {fmt(span.from)} to {fmt(span.to)}. Try a wider orb or another layer.</CardBody>
+      ) : current.length === 0 ? (
+        <CardBody className="text-[13px] text-muted">Nothing in orb now or coming up before {fmt(span.to)}. Earlier patterns are under Past Patterns.</CardBody>
       ) : (
         <ul aria-label="Patterns Forming">
           {shown.map((w, i) => <Row key={keyOf(w)} id={`pf-${i}`} w={w} asOf={asOf} open={open === keyOf(w)} onToggle={() => setOpen(open === keyOf(w) ? null : keyOf(w))} personId={ctx?.personId} />)}
         </ul>
       )}
-      {list.length > 10 && <div className="border-t border-line px-5 py-2.5"><button type="button" onClick={() => setAll(!all)} className="text-[13px] font-medium text-accent hover:underline">{all ? "Show Fewer" : `Show All ${list.length}`}</button></div>}
+      {current.length > 10 && <div className="border-t border-line px-5 py-2.5"><button type="button" onClick={() => setAll(!all)} className="text-[13px] font-medium text-accent hover:underline">{all ? "Show Fewer" : `Show All ${current.length}`}</button></div>}
+      {past.length > 0 && typeof got === "object" && !("error" in got) && (
+        <div className="border-t border-line">
+          <button type="button" aria-expanded={showPast} aria-controls="pf-past" onClick={() => setShowPast(!showPast)} className="flex w-full items-center justify-between gap-2 px-5 py-3 text-left hover:bg-canvas-2">
+            <span className="text-[13px] font-medium text-ink">Past Patterns <span className="font-normal text-muted">· {past.length}, Most Recent First</span></span>
+            <ChevronDown className={cn("size-4 text-muted transition", showPast && "rotate-180")} />
+          </button>
+          {showPast && (
+            <ul id="pf-past" aria-label="Past Patterns" className="border-t border-line">
+              {past.map((w, i) => <Row key={keyOf(w)} id={`pfp-${i}`} w={w} asOf={asOf} open={open === keyOf(w)} onToggle={() => setOpen(open === keyOf(w) ? null : keyOf(w))} personId={ctx?.personId} />)}
+            </ul>
+          )}
+        </div>
+      )}
       <CardBody className="border-t border-line text-[12px] leading-relaxed text-muted">
         <div className="text-left">
           Every aspect in a pattern is within the orb you choose. Checked from {fmt(span.from)} to {fmt(span.to)}{typeof got === "object" && "stepDays" in got ? `, ${got.stepDays < 1 ? "twice a day" : `every ${got.stepDays} days`}, so dates are good to about ${got.stepDays < 1 ? "a day" : `${got.stepDays} days`}` : ""}. Progressed points are the Sun, Moon, Mercury, Venus and Mars. Transits leave out the Moon, and with transits on the search covers the range on screen (up to three years). Solar arc points all move together, so a pattern made only of solar arc points is the natal pattern again and is left out when Natal is on; the solar arc Sun is the progressed Sun, and is listed once.
