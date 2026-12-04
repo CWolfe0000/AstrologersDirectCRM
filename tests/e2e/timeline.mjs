@@ -121,6 +121,21 @@ await page.waitForURL(/\/app\/charts\/[^?]+\?date=\d{4}-\d{2}-\d{2}/);
 const date = new URL(page.url()).searchParams.get("date");
 assert.equal(await page.locator('input[type="date"]').first().inputValue(), date);
 
+step("sensitive points: degrees that reach several natal points, sourced and timed");
+await page.goto(BASE + "/app/timeline?client=c1");
+const sp = page.getByRole("list", { name: "Sensitive Points" });
+await sp.waitFor({ timeout: 30000 });
+assert.ok((await sp.locator("> li").count()) >= 2, "several sensitive points listed");
+await sp.locator("> li button").first().click();
+await sp.getByText(/What a Planet at .* Touches/).waitFor();
+await sp.getByRole("columnheader", { name: "Orb From This Degree" }).waitFor();
+await sp.getByText("When It Is Triggered").waitFor();
+const foundBefore = await page.getByText(/\d+ Found/).innerText();
+await page.getByRole("tab", { name: "All Major Aspects" }).click();
+await page.waitForTimeout(300);
+assert.notEqual(await page.getByText(/\d+ Found/).innerText(), foundBefore, "more aspects, more points");
+if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/sensitive-points.png`, fullPage: true });
+
 step("multi-wheel: up to four rings of any kind, close contacts, triggers, stepping and playing");
 await page.goto(BASE + "/app/timeline/wheel?client=c1&date=2026-11-18");
 await page.getByRole("heading", { name: "Close Contacts" }).waitFor();

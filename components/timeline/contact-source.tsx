@@ -4,7 +4,7 @@ import * as React from "react";
 import { ASPECTS, fmtDeg, fmtOrb, signOf, type BodyId, type TimelineDefaults } from "@/lib/astro";
 import { api } from "@/lib/api";
 import { fetchTimeline } from "@/lib/astro/timeline-client";
-import type { ChartPoints } from "@/lib/astro/types";
+import type { BirthData, ChartPoints, ChartSettings } from "@/lib/astro/types";
 import type { TimelineContact } from "@/lib/astro/timeline";
 import { cycleAround, lifecycleOf } from "@/lib/astro/activation";
 import { useStore } from "@/lib/store";
@@ -70,6 +70,24 @@ type Moving = Partial<Record<"transit" | "progressed" | "solar-arc", Map<string,
 const movingCache = new Map<string, Promise<Map<string, { lon: number; speed: number }>>>();
 const OPS = { transit: "positions", progressed: "progressed", "solar-arc": "solar-arc" } as const;
 
+/** Where the moving points are at noon UTC on a date (Swiss Ephemeris), for one technique. Cached. */
+export function movingAt(tech: keyof typeof OPS, date: string, birth: BirthData, defaults: ChartSettings) {
+  const settings = { ...defaults, timeline: undefined };
+  const key = JSON.stringify([tech, date, birth, defaults.zodiac, defaults.houseSystem, (defaults as { node?: string }).node]);
+  let p = movingCache.get(key);
+  if (!p) {
+    const body = tech === "transit" ? { utc: `${date}T12:00:00Z`, settings } : { birth, target: date, settings };
+    p = api<{ points: ChartPoints }>(`/api/v1/astro/${OPS[tech]}`, { body }).then((r) => {
+      const map = new Map<string, { lon: number; speed: number }>(r.points.bodies.map((b) => [b.id, { lon: b.lon, speed: b.speed }]));
+      if (tech === "solar-arc") { map.set("asc", { lon: r.points.asc, speed: 0 }); map.set("mc", { lon: r.points.mc, speed: 0 }); }
+      return map;
+    });
+    movingCache.set(key, p);
+    p.catch(() => movingCache.delete(key));
+  }
+  return p;
+}
+
 /** Where the moving points are at noon UTC on a date (Swiss Ephemeris), per technique. */
 function useMoving(date: string, technique: TimelineContact["technique"]) {
   const ctx = React.useContext(SourcingContext);
@@ -79,21 +97,10 @@ function useMoving(date: string, technique: TimelineContact["technique"]) {
   React.useEffect(() => {
     if (!person?.birth || !(technique in OPS)) return setGot(null);
     const tech = technique as keyof typeof OPS;
-    const settings = { ...defaults, timeline: undefined };
-    const key = JSON.stringify([tech, date, person.birth, defaults.zodiac, defaults.houseSystem, (defaults as { node?: string }).node]);
-    let p = movingCache.get(key);
-    if (!p) {
-      const body = tech === "transit" ? { utc: `${date}T12:00:00Z`, settings } : { birth: person.birth, target: date, settings };
-      p = api<{ points: ChartPoints }>(`/api/v1/astro/${OPS[tech]}`, { body }).then((r) => {
-        const map = new Map<string, { lon: number; speed: number }>(r.points.bodies.map((b) => [b.id, { lon: b.lon, speed: b.speed }]));
-        if (tech === "solar-arc") { map.set("asc", { lon: r.points.asc, speed: 0 }); map.set("mc", { lon: r.points.mc, speed: 0 }); }
-        return map;
-      });
-      movingCache.set(key, p);
-    }
+    const p = movingAt(tech, date, person.birth, defaults);
     let live = true;
     setGot("loading");
-    p.then((x) => live && setGot(x), () => { movingCache.delete(key); if (live) setGot(null); });
+    p.then((x) => live && setGot(x), () => live && setGot(null));
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [date, technique, person?.birth, defaults.zodiac, defaults.houseSystem]);
