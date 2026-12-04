@@ -60,7 +60,7 @@ export function FinalCta({
             See How It Works
           </ButtonLink>
         </div>
-        <p className="mx-auto mt-8 max-w-xl text-[12.5px] text-[#9C969E]">Free during the beta, with a lifetime discount when plans launch.</p>
+        <p className="mx-auto mt-8 max-w-xl text-[12.5px] text-[#9C969E]">Free during the beta.</p>
       </div>
     </section>
   );

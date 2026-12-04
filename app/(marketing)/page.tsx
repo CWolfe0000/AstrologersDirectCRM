@@ -29,11 +29,11 @@ const TRUST = [
   { icon: ShieldCheck, title: "Precise Calculations", body: "Swiss Ephemeris, the professional standard, with your own house system, zodiac, points and orbs." },
 ];
 
-const BETA = ["Everything in AstrologersDirect, free during the beta", "A lifetime discount on plans when they launch", "A direct line to the team building it", "A say in what we build next", "Import your existing clients from a spreadsheet"];
+const BETA = ["Everything in AstrologersDirect, free during the beta", "A direct line to the team building it", "A say in what we build next", "Import your existing clients from a spreadsheet"];
 
 const FAQ = [
   { q: "Who is AstrologersDirect for?", a: "Working astrologers who see clients: whether you’re building your first client base or running an established practice." },
-  { q: "What does the beta cost?", a: "Nothing. Everything is free during the beta. When plans launch, everyone who joined during the beta keeps a lifetime discount, and nothing is charged without your agreement." },
+  { q: "What does the beta cost?", a: "Nothing. Everything is free during the beta. We’ll announce plans well before it ends, and nothing is charged without your agreement." },
   { q: "Do my clients need an account?", a: "Only if you invite them to their client portal, which is free for them. They can also book with you without one." },
   { q: "Which chart techniques are included?", a: "Natal, synastry, midpoint composite, transits, secondary progressions, solar arcs, solar returns, horary, electional astrology, astrocartography and the convergence timeline." },
   { q: "Who can see my notes?", a: "Only you. Observations, preparation notes and session notes are private practitioner records and never appear in the client portal." },
