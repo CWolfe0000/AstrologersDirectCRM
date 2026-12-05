@@ -22,7 +22,7 @@ async function personFor(practiceId:string,clientId:string){
   return person;
 }
 /** Avoid mixing rectified or differently configured natal charts or ephemeris versions. */
-function cohort(e:Evidence){
+export function signatureCohort(e:Pick<Evidence,"version"|"engine"|"chartSettings"|"points"|"natalHouseCusps">){
   return sha256(JSON.stringify([e.version,e.engine.id,e.engine.version,e.chartSettings.zodiac,
     e.chartSettings.houseSystem,e.chartSettings.node??"true",
     e.points.filter(p=>p.layer==="natal").map(p=>[p.id,p.lon]).sort((a,b)=>String(a[0]).localeCompare(String(b[0]))),
@@ -61,7 +61,7 @@ export async function loadPersonalSignatures(practiceId:string,clientId:string,s
   ]);
   const buckets=new Map<string,{rows:SignatureObservation[];latest:number}>();
   function add(o:SignatureObservation,e:Evidence,at:Date){
-    const id=cohort(e),b=buckets.get(id)??{rows:[],latest:0};
+    const id=signatureCohort(e),b=buckets.get(id)??{rows:[],latest:0};
     b.rows.push(o);b.latest=Math.max(b.latest,at.getTime());buckets.set(id,b);
   }
   const historyMap=new Map(history.map(row=>[row.eventId,row]));
