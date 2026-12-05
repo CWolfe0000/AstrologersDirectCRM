@@ -1,7 +1,7 @@
 import "server-only";
 import { and,eq,desc,isNull,lte } from "drizzle-orm";
 import { db,schema } from "./db";
-import { newId,seal,unseal } from "./crypto";
+import { sha256,seal,unseal } from "./crypto";
 import { HttpError } from "./http";
 import type { RecurrenceWindow } from "@/lib/astro/signature-recurrence";
 const t=schema.predictiveExpectations;
@@ -21,11 +21,12 @@ export async function registerExpectation(practiceId:string,clientId:string,toke
     !Number.isFinite(issued)||issued>now.getTime()||now.getTime()-issued>15*60000||
     !Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())||start<=now||end<start||
     p.window.startOpen||p.window.endOpen)throw new HttpError(422,"The window must be fully in the future. Rescan if the token has expired.");
-  const id=newId("pex");
+  const id="pex_"+sha256(token).slice(0,32);
   // Preserve only the prospective calculation and practitioner's own statement.
   // No historical dates, source observation IDs or notes are copied.
-  await db().insert(t).values({practiceId,clientId,id,createdAt:now,windowStart:start,windowEnd:end,
-    sealedPrediction:seal({interpretation,window:p.window,feature:p.feature,methodology:p.version,engine:p.engine,cohortId:p.cohortId,group:p.group,category:p.category})});
+  const inserted=await db().insert(t).values({practiceId,clientId,id,createdAt:now,windowStart:start,windowEnd:end,
+    sealedPrediction:seal({interpretation,window:p.window,feature:p.feature,methodology:p.version,engine:p.engine,cohortId:p.cohortId,group:p.group,category:p.category})}).onConflictDoNothing().returning({id:t.id});
+  if(!inserted.length)throw new HttpError(409,"This registration was already saved.");
   return {id};
 }
 export async function listExpectations(practiceId:string,clientId:string){
