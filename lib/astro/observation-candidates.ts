@@ -48,7 +48,11 @@ export function observationCandidates(contacts:readonly TimelineContact[],from:s
         if(!unique.has(hit.independentKey))unique.set(hit.independentKey,hit);
       }
       const events=[...unique.values()];
-      const techniques=new Set(events.map(e=>e.independentKey.split(":")[0]));
+      const techniques=new Set(events.filter(e=>!e.independentKey.startsWith("directed-sun:")).map(e=>e.technique));
+      // The shared directed Sun does not establish diversity between directed techniques.
+      if(techniques.has("transit")&&events.some(e=>e.independentKey.startsWith("directed-sun:"))) {
+        techniques.add("solar-arc");
+      }
       if(events.length<2||techniques.size<2){i++;continue;}
       // A repeated pass or duplicated mathematical description does not add votes.
       const firstEvent=events[0]!,lastEvent=events[events.length-1]!;
