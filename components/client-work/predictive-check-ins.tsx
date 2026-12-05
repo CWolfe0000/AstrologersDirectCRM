@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { OBSERVATION_AREAS, OBSERVATION_PROMPT as prompt, validObservationResponse, type ObservationArea, type ObservationResponse, type ObservationStage } from "@/lib/predictive-observations";
 
-type Item={id:string;status:string;source:string;stage?:ObservationStage;availableAt:string;respondedAt?:string;response?:ObservationResponse};
+type TriggerDetails={candidate:{version:string;target:string;start:string;end:string;peak:string;evidence:{id:string;technique:string;source:string;target:string;aspect:string;utc:string}[]};calculatedAt:string;engine:{name?:string;version:string;verified:boolean}};
+type Item={id:string;status:string;source:string;stage?:ObservationStage;availableAt:string;respondedAt?:string;response?:ObservationResponse;trigger?:TriggerDetails;notifiedAt?:string};
 type Practice={id:string;name:string;items:Item[]};
 const portalUrl="/api/v1/portal/predictive-observations/check-ins";
 const ownerUrl="/api/v1/predictive-observations/check-ins";
@@ -122,7 +123,14 @@ export function PractitionerCheckIns({clientId}:{clientId:string}) {
         <Button type="submit" disabled={!ready||busy}>Schedule Check-In</Button>
       </form>
       <p role="status" className="text-muted">{message||(!ready?"Loading…":"")}</p>
-      {items.map(item=><div className="space-y-1 rounded-lg border border-line p-3" key={item.id}><p className="text-[12px] text-muted">{item.source==="journal"?"Journal Entry":item.stage+" · Check-In"} · {new Date(item.availableAt).toLocaleString()}</p><ResponseSummary item={item}/></div>)}
+      {items.map(item=><div className="space-y-1 rounded-lg border border-line p-3" key={item.id}><p className="text-[12px] text-muted">{item.source==="journal"?"Journal Entry":item.stage+" · Check-In"} · {new Date(item.availableAt).toLocaleString()}</p><ResponseSummary item={item}/>
+      {item.trigger && <details className="mt-3 border-t border-line pt-2 text-[13px]">
+        <summary className="cursor-pointer font-medium">Calculated Trigger Evidence</summary>
+        <p className="mt-2 text-muted">Shared natal target: {item.trigger.candidate.target} · {item.trigger.candidate.version}</p>
+        <p className="text-muted">Swiss Ephemeris {item.trigger.engine.version} · {item.trigger.engine.verified ? "Reference-checked" : "Not yet reference-checked"}</p>
+        {item.trigger.candidate.evidence.map((e,i)=><p className="mt-1" key={e.id+":"+i}>{e.technique} {e.source} {e.aspect} natal {e.target} · {new Date(e.utc).toLocaleString()}</p>)}
+        <p className="mt-2 text-muted">{item.notifiedAt?"Portal notification sent "+new Date(item.notifiedAt).toLocaleString():"No portal notification sent yet."}</p>
+      </details>}</div>)}
     </CardBody>
   </Card>;
 }
