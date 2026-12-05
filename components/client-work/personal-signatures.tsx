@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { lifeEventLabel } from "@/lib/life-events";
 import type { SignatureGroup,SignatureFeatureKind,compareSignatures } from "@/lib/astro/personal-signatures";
 
+import { SignatureRecurrencePanel,PredictiveExpectationsPanel } from "./signature-recurrence";
+
 type Choice={value:string;label:string};
 type Comparison=ReturnType<typeof compareSignatures>;
 type Data={
@@ -53,6 +55,7 @@ export function PersonalSignaturesPanel({clientId}:{clientId:string}){
     <p className="text-muted">Compare recurring astrological features within this client's documented experiences. This is exploratory research, not an event forecast.</p>
     <Button size="sm" variant="secondary" disabled={busy} onClick={()=>{setOpen(true);void load();}}>{busy?"Working…":open?"Refresh Evidence":"Open Signature Research"}</Button>
     {message&&<p role="status">{message}</p>}
+    {open&&<PredictiveExpectationsPanel key={clientId} clientId={clientId}/>}
     {open&&data&&<>
       <p className="text-muted">{data.coverage.savedEvidence} saved evidence records in this cohort · {data.coverage.historyMissing} historical events and {data.coverage.missingObservationEvidence} check-ins await evidence · {data.coverage.undatedObservations+data.coverage.historyIneligible} imprecise or ineligible dates · {data.coverage.explicitNoChange} explicit no-change reports (not analyzed here).</p>
       {data.coverage.observationLimitReached&&<p className="text-muted">This initial view is limited to the latest 1,000 completed observations.</p>}
@@ -78,6 +81,7 @@ export function PersonalSignaturesPanel({clientId}:{clientId:string}){
         {!features.length&&<p className="text-muted">No feature in this family recurs on at least two dates in either category.</p>}
         {features.slice(0,50).map(f=><details className="border-b border-line py-2" key={f.key}><summary className="cursor-pointer">{f.label} · {f.matches}/{f.total} vs {f.otherTotal?f.otherMatches+"/"+f.otherTotal:"Not available"}</summary><p className="text-muted">{label(result.left)}: {f.supportDates.join(", ")||"None"}</p><p className="text-muted">{label(result.right)}: {f.otherDates.join(", ")||"None"}</p></details>)}
         {features.length>50&&<p className="text-muted">Showing the first 50 of {features.length} recurring features in this family.</p>}
+        {data.selected&&<SignatureRecurrencePanel key={[data.selected,result.group,result.left,result.right].join(":")} clientId={clientId} cohortId={data.selected} group={result.group} left={result.left} right={result.right} features={result.features}/>}
         <details><summary className="cursor-pointer">Research Limitations</summary>{result.limitations.map(l=><p className="text-muted mt-1" key={l}>{l}</p>)}</details>
       </>}
     </>}
