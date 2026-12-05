@@ -31,7 +31,17 @@ export async function captureEventEvidence(practiceId:string,clientId:string,id:
   const response=unseal<ObservationResponse>(row.sealedResponse);
   if(response.change!=="changed"||response.datePrecision!=="day"||!response.eventDate)
     throw new HttpError(422,"An exact calendar day is required for this version of event evidence.");
-  const eventDate=response.eventDate;
+  const evidence=await calculateEventEvidence(practiceId,clientId,response.eventDate);
+  // A withdrawal or competing request must never resurrect response-derived evidence.
+  const updated=await db().update(t).set({sealedEventEvidence:seal(evidence)})
+    .where(and(key,eq(t.status,"completed"),eq(t.sealedResponse,row.sealedResponse),isNull(t.sealedEventEvidence)))
+    .returning({id:t.id});
+  if(!updated.length)throw new HttpError(409,"The observation changed; refresh before calculating.");
+  return evidence;
+}
+
+/** Shared retrospective calculation for documented dates, not just check-in responses. */
+export async function calculateEventEvidence(practiceId:string,clientId:string,eventDate:string){
   const day=Date.parse(eventDate+"T00:00:00Z");
   if(!Number.isFinite(day)||dateAt(day)!==eventDate||day>Date.now()+DAY)throw new HttpError(422,"Invalid reported date.");
   const [person,settingsRow]=await Promise.all([getRecord(practiceId,"people",clientId),getSettings(practiceId)]);
@@ -90,10 +100,5 @@ export async function captureEventEvidence(practiceId:string,clientId:string,id:
       "The progressed Sun represents the mathematically equivalent true solar arc Sun.",
       "Only natal midpoint targets are included; no independent evidence counts are assigned to overlapping patterns.",
       "Annual profection uses the reported calendar birthday; timing of the event is unknown."]};
-  // A withdrawal or competing request must never resurrect response-derived evidence.
-  const updated=await db().update(t).set({sealedEventEvidence:seal(evidence)})
-    .where(and(key,eq(t.status,"completed"),eq(t.sealedResponse,row.sealedResponse),isNull(t.sealedEventEvidence)))
-    .returning({id:t.id});
-  if(!updated.length)throw new HttpError(409,"The observation changed; refresh before calculating.");
   return evidence;
 }
