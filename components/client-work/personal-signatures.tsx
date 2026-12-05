@@ -6,6 +6,7 @@ import { lifeEventLabel } from "@/lib/life-events";
 import type { SignatureGroup,SignatureFeatureKind,compareSignatures } from "@/lib/astro/personal-signatures";
 
 import { SignatureRecurrencePanel,PredictiveExpectationsPanel } from "./signature-recurrence";
+import { SignatureBackgroundPanel } from "./signature-background";
 
 type Choice={value:string;label:string};
 type Comparison=ReturnType<typeof compareSignatures>;
@@ -81,6 +82,7 @@ export function PersonalSignaturesPanel({clientId}:{clientId:string}){
         {!features.length&&<p className="text-muted">No feature in this family recurs on at least two dates in either category.</p>}
         {features.slice(0,50).map(f=><details className="border-b border-line py-2" key={f.key}><summary className="cursor-pointer">{f.label} · {f.matches}/{f.total} vs {f.otherTotal?f.otherMatches+"/"+f.otherTotal:"Not available"}</summary><p className="text-muted">{label(result.left)}: {f.supportDates.join(", ")||"None"}</p><p className="text-muted">{label(result.right)}: {f.otherDates.join(", ")||"None"}</p></details>)}
         {features.length>50&&<p className="text-muted">Showing the first 50 of {features.length} recurring features in this family.</p>}
+        {data.selected&&<SignatureBackgroundPanel key={["baseline",data.selected,result.group,result.left,result.right].join(":")} clientId={clientId} cohortId={data.selected} group={result.group} left={result.left} right={result.right} features={result.features}/>}
         {data.selected&&<SignatureRecurrencePanel key={[data.selected,result.group,result.left,result.right].join(":")} clientId={clientId} cohortId={data.selected} group={result.group} left={result.left} right={result.right} features={result.features}/>}
         <details><summary className="cursor-pointer">Research Limitations</summary>{result.limitations.map(l=><p className="text-muted mt-1" key={l}>{l}</p>)}</details>
       </>}
