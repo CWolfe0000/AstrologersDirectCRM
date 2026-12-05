@@ -1,8 +1,9 @@
 import "server-only";
-import { and, desc, eq, gte, lte, ne } from "drizzle-orm";
+import { and, desc, eq, gte, lte, ne, isNull } from "drizzle-orm";
 import { db, schema } from "./db";
-import { newId, seal, unseal } from "./crypto";
+import { newId, seal, unseal, sha256 } from "./crypto";
 import { HttpError } from "./http";
+import type { ObservationCandidate } from "@/lib/astro/observation-candidates";
 import { OBSERVATION_VERSION, validObservationResponse, type ObservationResponse, type ObservationStage } from "@/lib/predictive-observations";
 
 const t = schema.predictiveCheckIns;
@@ -16,16 +17,18 @@ function view(row:Row, owner:boolean) {
     source: row.source, questionnaireVersion: row.questionnaireVersion,
     availableAt: row.availableAt.toISOString(), createdAt: row.createdAt.toISOString(),
     respondedAt: row.respondedAt?.toISOString(), response,
-    ...(owner ? {stage:row.stage} : {}),
+    ...(owner ? {stage:row.stage, notifiedAt:row.notifiedAt?.toISOString(),
+      trigger:row.sealedTrigger ? unseal<TriggerSnapshot>(row.sealedTrigger) : undefined} : {}),
   };
 }
 
 /** Lock permissions in a consistent order so concurrent edits cannot bypass send checks. */
-async function allowed(tx:Tx, practiceId:string, clientId:string) {
+async function allowed(tx:Tx, practiceId:string, clientId:string, automatic=false) {
   const p = schema.predictivePracticeSettings, c = schema.predictiveClientPermissions;
   const [practice] = await tx.select().from(p).where(eq(p.practiceId,practiceId)).for("update");
   const [client] = await tx.select().from(c).where(and(eq(c.practiceId,practiceId),eq(c.clientId,clientId))).for("update");
-  return practice?.checkInsEnabled === true && client?.checkInsEnabled === true;
+  return practice?.checkInsEnabled === true && client?.checkInsEnabled === true &&
+    (!automatic || practice.delivery === "automatic");
 }
 async function assertPortalLink(tx:Tx,userId:string,practiceId:string,clientId:string) {
   const a = schema.clientAccess;
@@ -101,5 +104,75 @@ export async function createJournalEntry(userId:string,practiceId:string,clientI
     const now=new Date();
     const [row]=await tx.insert(t).values({practiceId,clientId,id:newId("pje"),source:"journal",status:"completed",availableAt:now,respondedAt:now,questionnaireVersion:OBSERVATION_VERSION,sealedResponse:seal(response)}).returning();
     return view(row!,false);
+  });
+}
+
+export interface TriggerSnapshot {
+  candidate: ObservationCandidate;
+  calculatedAt: string;
+  engine: {id:string;version:string;verified:boolean};
+  chartSettings: unknown;
+  timelineOptions: unknown;
+  natalTarget?: {id:string;lon:number;house:number|null;key:boolean};
+  contacts: unknown[];
+}
+
+/** The automatic scheduler is deliberately separate from manual check-ins.
+ * Permissions and the premium plan are rechecked after calculation, before inserting. */
+export async function scheduleAutomaticCheckIns(practiceId:string,clientId:string,triggers:TriggerSnapshot[],now:Date) {
+  return db().transaction(async tx=>{
+    if (!await allowed(tx,practiceId,clientId,true)) return 0;
+    const [plan]=await tx.select({plan:schema.practices.plan}).from(schema.practices).where(eq(schema.practices.id,practiceId)).for("update");
+    if(plan?.plan!=="premium")return 0;
+    const c=schema.clients;
+    const [client]=await tx.select().from(c).where(and(eq(c.practiceId,practiceId),eq(c.id,clientId))).for("update");
+    const data=client?.data as {status?:string;portalAccess?:string}|undefined;
+    if(!data||data.status==="archived"||data.status==="inactive"||data.portalAccess!=="active")return 0;
+    const a=schema.clientAccess;
+    const [link]=await tx.select().from(a).where(and(eq(a.practiceId,practiceId),eq(a.clientId,clientId))).limit(1);
+    if(!link)return 0;
+    let count=0;
+    for(const trigger of triggers){
+      const {candidate}=trigger;
+      const availableAt=new Date(candidate.peak);
+      if(!Number.isFinite(availableAt.getTime())||availableAt<now)continue;
+      // Exact times can vary slightly across overlapping scan intervals. Day-level
+      // canonicalization plus spacing prevents repeated prompts for one episode.
+      const triggerKey=sha256(JSON.stringify([candidate.version,candidate.target,
+        candidate.evidence.map(e=>[e.id,e.utc.slice(0,10)].join(":")).sort()]));
+      const [near]=await tx.select({id:t.id}).from(t).where(and(key(practiceId,clientId),ne(t.source,"journal"),
+        gte(t.availableAt,new Date(availableAt.getTime()-7*86400000)),lte(t.availableAt,new Date(availableAt.getTime()+7*86400000)))).limit(1);
+      if(near)continue;
+      const rows=await tx.insert(t).values({practiceId,clientId,id:newId("pci"),source:"scheduled",stage:"during",
+        status:"pending",availableAt,questionnaireVersion:OBSERVATION_VERSION,triggerKey,sealedTrigger:seal(trigger)})
+        .onConflictDoNothing().returning({id:t.id});
+      count+=rows.length;
+    }
+    return count;
+  });
+}
+
+/** In-portal notification, atomically claimed with the check-in. No email or astrological details. */
+export async function notifyAutomaticCheckIn(practiceId:string,clientId:string,id:string,now:Date) {
+  return db().transaction(async tx=>{
+    if(!await allowed(tx,practiceId,clientId,true))return false;
+    const [plan]=await tx.select({plan:schema.practices.plan}).from(schema.practices).where(eq(schema.practices.id,practiceId)).for("update");
+    if(plan?.plan!=="premium")return false;
+    const c=schema.clients;
+    const [client]=await tx.select().from(c).where(and(eq(c.practiceId,practiceId),eq(c.id,clientId))).for("update");
+    const data=client?.data as {status?:string;portalAccess?:string}|undefined;
+    if(!data||data.status==="archived"||data.status==="inactive"||data.portalAccess!=="active")return false;
+    const a=schema.clientAccess;
+    const [link]=await tx.select().from(a).where(and(eq(a.practiceId,practiceId),eq(a.clientId,clientId))).limit(1);
+    if(!link)return false;
+    const claimed=await tx.update(t).set({notifiedAt:now}).where(and(key(practiceId,clientId),eq(t.id,id),
+      eq(t.source,"scheduled"),eq(t.status,"pending"),isNull(t.notifiedAt),lte(t.availableAt,now),
+      gte(t.availableAt,new Date(now.getTime()-7*86400000)))).returning({id:t.id});
+    if(!claimed.length)return false;
+    const notificationId=newId("pn");
+    await tx.insert(schema.portalNotifications).values({practiceId,clientId,id:notificationId,
+      data:{id:notificationId,clientId,title:"Your Personal Check-In",body:"Take a moment to reflect on your recent experiences, whenever you are ready.",
+        at:now.toISOString(),read:false,href:"/portal/work"}});
+    return true;
   });
 }
