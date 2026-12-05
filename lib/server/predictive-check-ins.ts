@@ -30,6 +30,11 @@ async function allowed(tx:Tx, practiceId:string, clientId:string, automatic=fals
   return practice?.checkInsEnabled === true && client?.checkInsEnabled === true &&
     (!automatic || practice.delivery === "automatic");
 }
+async function automaticAvailable(tx:Tx,practiceId:string,clientId:string) {
+  if(process.env.PREDICTIVE_OBSERVATION_AUTOMATION!=="enabled" || !await allowed(tx,practiceId,clientId,true))return false;
+  const [plan]=await tx.select({plan:schema.practices.plan}).from(schema.practices).where(eq(schema.practices.id,practiceId));
+  return plan?.plan==="premium";
+}
 async function assertPortalLink(tx:Tx,userId:string,practiceId:string,clientId:string) {
   const a = schema.clientAccess;
   const [link] = await tx.select().from(a).where(and(eq(a.userId,userId),eq(a.practiceId,practiceId),eq(a.clientId,clientId))).for("update");
@@ -74,8 +79,9 @@ export async function portalCheckIns(userId:string,practiceId:string,clientId:st
     const canReceive=await allowed(tx,practiceId,clientId);
     await assertPortalLink(tx,userId,practiceId,clientId);
     const now=new Date();
+    const auto=canReceive && await automaticAvailable(tx,practiceId,clientId);
     const rows=await tx.select().from(t).where(and(key(practiceId,clientId),lte(t.availableAt,now))).orderBy(desc(t.availableAt)).limit(200);
-    return rows.filter(row=>row.status!=="pending"||canReceive).map(row=>view(row,false));
+    return rows.filter(row=>row.status!=="pending" || (canReceive && (row.source!=="scheduled" || auto))).map(row=>view(row,false));
   });
 }
 export async function submitCheckIn(userId:string,practiceId:string,clientId:string,id:string,action:"respond"|"skip"|"withdraw",raw?:unknown) {
@@ -90,7 +96,7 @@ export async function submitCheckIn(userId:string,practiceId:string,clientId:str
       await tx.update(t).set({status:"withdrawn",sealedResponse:null,respondedAt:new Date()}).where(and(key(practiceId,clientId),eq(t.id,id)));
       return;
     }
-    if (!canReceive && action==="respond") throw new HttpError(409,"Check-ins are paused.");
+    if (action==="respond" && (!canReceive || (row.source==="scheduled" && !await automaticAvailable(tx,practiceId,clientId)))) throw new HttpError(409,"Check-ins are paused.");
     if (row.status!=="pending") throw new HttpError(409,"This check-in has already been answered or closed.");
     await tx.update(t).set({status:action==="respond"?"completed":"skipped",sealedResponse:response?seal(response):null,respondedAt:new Date()}).where(and(key(practiceId,clientId),eq(t.id,id)));
   });
