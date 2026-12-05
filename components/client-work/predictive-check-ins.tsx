@@ -91,6 +91,8 @@ export function PortalCheckIns({filter=""}:{filter?:string}) {
   </Card>;
 }
 
+import { PersonalSignaturesPanel } from "./personal-signatures";
+
 type EventEvidence={eventDate:string;sampledAt:string;dayBasis:string;version:string;activeContacts:{id:string;technique:string;source:string;target:string;aspect:string}[];midpointContacts:{point:{key:string};midpoint:{a:string;b:string};aspect:string;orb:number}[];patterns:{kind:string;keys:string[];maxOrb:number}[];profection:{house:number;lord:string};limitations:string[]};
 function EventEvidencePanel({clientId,item}:{clientId:string;item:Item}){
   const [data,setData]=React.useState<EventEvidence|null>(null);
@@ -150,6 +152,7 @@ export function PractitionerCheckIns({clientId}:{clientId:string}) {
         <Button type="submit" disabled={!ready||busy}>Schedule Check-In</Button>
       </form>
       <p role="status" className="text-muted">{message||(!ready?"Loading…":"")}</p>
+      <PersonalSignaturesPanel key={clientId} clientId={clientId}/>
       {items.map(item=><div className="space-y-1 rounded-lg border border-line p-3" key={item.id}><p className="text-[12px] text-muted">{item.source==="journal"?"Journal Entry":item.stage+" · Check-In"} · {new Date(item.availableAt).toLocaleString()}</p><ResponseSummary item={item}/>
       {item.trigger && <details className="mt-3 border-t border-line pt-2 text-[13px]">
         <summary className="cursor-pointer font-medium">Calculated Trigger Evidence</summary>
