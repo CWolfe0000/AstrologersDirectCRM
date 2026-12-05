@@ -31,9 +31,9 @@ export const PUT = handler(async (req: Request) => {
   const user = await requireUser("client");
   const parsed = input.safeParse(await readJson(req, 4096));
   if (!parsed.success) throw new HttpError(422, "Invalid observation permissions.");
-  const { practice, checkInsEnabled, research, consentVersion } = parsed.data;
-  if (research === "accepted" && consentVersion !== RESEARCH_CONSENT_VERSION)
-    throw new HttpError(409, "Please review the current research information.");
+  const { practice, checkInsEnabled, research } = parsed.data;
+  // Acceptance is unavailable until the full disclosure and consent audit workflow is implemented.
+  if (research === "accepted") throw new HttpError(409, "Research enrollment is not yet available.");
   const { practiceId, clientId } = await resolveScoped(user, practice + "~permissions");
   const consentUpdate = research === "unchanged" ? {} : {
     consent: research, consentVersion: RESEARCH_CONSENT_VERSION, consentAt: new Date(),
