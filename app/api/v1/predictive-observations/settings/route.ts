@@ -18,7 +18,7 @@ export const GET = handler(async () => {
     checkInsEnabled: row.checkInsEnabled,
     sharedResearchEnabled: row.sharedResearchEnabled,
     delivery: row.delivery,
-  } : DEFAULT_PRACTICE_OBSERVATION_SETTINGS });
+  } : DEFAULT_PRACTICE_OBSERVATION_SETTINGS, automationAvailable: process.env.PREDICTIVE_OBSERVATION_AUTOMATION === "enabled" });
 });
 
 export const PUT = handler(async (req: Request) => {
