@@ -1,4 +1,4 @@
-import { bigint, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { boolean, foreignKey, bigint, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
 /**
  * Data model.
@@ -422,3 +422,82 @@ export const surveyResponses = pgTable(
   },
   (t) => [index("survey_responses_user_idx").on(t.userId, t.survey, t.createdAt), index("survey_responses_survey_idx").on(t.survey, t.createdAt)],
 );
+
+/** Separate from synced practice records: only dedicated authenticated endpoints write these permissions. */
+export const predictivePracticeSettings = pgTable("predictive_practice_settings", {
+  practiceId: text("practice_id").primaryKey().references(() => practices.id, { onDelete: "cascade" }),
+  checkInsEnabled: boolean("check_ins_enabled").notNull().default(false),
+  sharedResearchEnabled: boolean("shared_research_enabled").notNull().default(false),
+  delivery: text("delivery", { enum: ["manual", "automatic"] }).notNull().default("manual"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+export const predictiveClientPermissions = pgTable("predictive_client_permissions", {
+  practiceId: text("practice_id").notNull(),
+  clientId: text("client_id").notNull(),
+  checkInsEnabled: boolean("check_ins_enabled").notNull().default(false),
+  excludedFromSharedResearch: boolean("excluded_from_shared_research").notNull().default(false),
+  lastScanAt: timestamp("last_scan_at", { withTimezone: true }),
+  consent: text("consent", { enum: ["not-asked", "accepted", "declined", "withdrawn"] }).notNull().default("not-asked"),
+  consentVersion: text("consent_version"),
+  consentAt: timestamp("consent_at", { withTimezone: true }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  primaryKey({ columns: [t.practiceId, t.clientId] }),
+  foreignKey({ columns: [t.practiceId, t.clientId], foreignColumns: [clients.practiceId, clients.id] }).onDelete("cascade"),
+]);
+
+/** Private client responses. No shared-research export or generic sync access. */
+export const predictiveCheckIns = pgTable("predictive_check_ins", {
+  practiceId: text("practice_id").notNull(),
+  clientId: text("client_id").notNull(),
+  id: text("id").notNull(),
+  source: text("source", { enum: ["manual", "scheduled", "journal"] }).notNull(),
+  stage: text("stage", { enum: ["before", "during", "after", "comparison"] }),
+  status: text("status", { enum: ["pending", "completed", "skipped", "withdrawn"] }).notNull().default("pending"),
+  questionnaireVersion: text("questionnaire_version").notNull(),
+  availableAt: timestamp("available_at", { withTimezone: true }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  respondedAt: timestamp("responded_at", { withTimezone: true }),
+  sealedResponse: text("sealed_response"),
+  /** Immutable, encrypted calculation snapshot for the initiating activation. */
+  sealedTrigger: text("sealed_trigger"),
+  /** Private event-date evidence, calculated independently of the initiating trigger. */
+  sealedEventEvidence: text("sealed_event_evidence"),
+  triggerKey: text("trigger_key"),
+  notifiedAt: timestamp("notified_at", { withTimezone: true }),
+}, (t) => [
+  primaryKey({ columns: [t.practiceId, t.clientId, t.id] }),
+  foreignKey({ columns: [t.practiceId, t.clientId], foreignColumns: [clients.practiceId, clients.id] }).onDelete("cascade"),
+  index("predictive_check_ins_client_idx").on(t.practiceId, t.clientId, t.availableAt),
+  uniqueIndex("predictive_check_ins_trigger_idx").on(t.practiceId, t.clientId, t.triggerKey),
+]);
+
+/** Private, versioned evidence of a dated historical event. No shared export. */
+export const predictiveLifeEvidence = pgTable("predictive_life_evidence", {
+  practiceId: text("practice_id").notNull(),
+  clientId: text("client_id").notNull(),
+  eventId: text("event_id").notNull(),
+  sealedEvidence: text("sealed_evidence").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  primaryKey({ columns: [t.practiceId, t.clientId, t.eventId] }),
+  foreignKey({ columns: [t.practiceId, t.clientId], foreignColumns: [clients.practiceId, clients.id] }).onDelete("cascade"),
+]);
+
+/** Private, prospective expectations and their separately recorded outcome.
+ * The original prediction is not overwritten by outcome assessment. */
+export const predictiveExpectations = pgTable("predictive_expectations", {
+  practiceId: text("practice_id").notNull(),
+  clientId: text("client_id").notNull(),
+  id: text("id").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
+  windowEnd: timestamp("window_end", { withTimezone: true }).notNull(),
+  sealedPrediction: text("sealed_prediction").notNull(),
+  outcome: text("outcome", { enum: ["corresponded", "partial", "not-corresponded", "unknown"] }),
+  sealedOutcome: text("sealed_outcome"),
+  assessedAt: timestamp("assessed_at", { withTimezone: true }),
+}, (t) => [
+  primaryKey({ columns: [t.practiceId, t.clientId, t.id] }),
+  foreignKey({ columns: [t.practiceId, t.clientId], foreignColumns: [clients.practiceId, clients.id] }).onDelete("cascade"),
+]);

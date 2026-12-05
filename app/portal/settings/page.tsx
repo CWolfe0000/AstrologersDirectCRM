@@ -6,6 +6,7 @@ import { useStore, personName } from "@/lib/store";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Checkbox, Field, Input } from "@/components/ui/input";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { PortalPredictiveObservationSettings } from "@/components/settings/predictive-observations";
 import { PasswordCard, SessionsCard } from "@/components/settings/sections";
 import { TwoFactorCard } from "@/components/settings/two-factor";
 import { Button } from "@/components/ui/button";
@@ -104,6 +105,7 @@ export default function PortalSettings() {
         </CardBody>
       </Card>
 
+      {!preview && <PortalPredictiveObservationSettings />}
       {(DATA_MODE === "demo" || !preview) && <PasswordCard />}
 
       <Card>

@@ -9,6 +9,7 @@ import { Select } from "@/components/ui/input";
 import { BookingPageSection, ServicesSection } from "@/components/settings/booking-section";
 import { IntakeFormsSection } from "@/components/settings/intake-forms";
 import { PaymentsSection } from "@/components/settings/payments-section";
+import { PredictiveObservationSettings } from "@/components/settings/predictive-observations";
 import { YourProfileSection } from "@/components/settings/profile-section";
 import { AstrologySection, DataSection, NotificationsSection, PracticeSection, SecuritySection, SubscriptionSection, TimelineSection } from "@/components/settings/sections";
 
@@ -46,6 +47,7 @@ const GROUPS = [
     label: "Account",
     sections: [
       { id: "subscription", label: "Plan", icon: CreditCard, C: SubscriptionSection, description: "Your plan and what it includes." },
+      { id: "predictive-research", label: "Predictive Research", icon: Database, C: PredictiveObservationSettings, description: "Client check-ins and shared research participation." },
       { id: "data", label: "Data & Privacy", icon: Database, C: DataSection, description: "Export or import your records, sample data, privacy, and deleting your practice." },
     ],
   },

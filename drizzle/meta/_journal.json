@@ -148,6 +148,48 @@
       "when": 1796278242501,
       "tag": "0020_beta_readiness",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796278242502,
+      "tag": "0021_predictive_permissions",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796278242503,
+      "tag": "0022_predictive_check_ins",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796278242504,
+      "tag": "0023_predictive_trigger_evidence",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796278242505,
+      "tag": "0024_observation_event_evidence",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796278242506,
+      "tag": "0025_predictive_life_evidence",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796278242507,
+      "tag": "0026_predictive_expectations",
+      "breakpoints": true
     }
   ]
 }

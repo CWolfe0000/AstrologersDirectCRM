@@ -6,6 +6,7 @@ import { Archive, ArchiveRestore, CalendarDays, Check, ChevronDown, Lock, Messag
 import { useStore, personName } from "@/lib/store";
 import type { Client, ClientWork, WorkKind } from "@/lib/data/types";
 import { cn, fmtDate, fmtShort, relTime, TODAY, uid } from "@/lib/utils";
+import { PractitionerCheckIns } from "./predictive-check-ins";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -51,6 +52,8 @@ export function ClientWorkTab({ client }: { client: Client }) {
           {first} doesn’t have portal access yet. Invite them from the menu above so they can see and respond to what you share.
         </p>
       )}
+
+      <PractitionerCheckIns key={client.id} clientId={client.id} />
 
       {work.length === 0 ? (
         <Card>

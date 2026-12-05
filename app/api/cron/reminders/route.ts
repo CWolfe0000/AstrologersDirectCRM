@@ -17,5 +17,16 @@ export async function GET(req: Request) {
   const work = await sendDueWorkReminders();
   const expired = await expireAbandoned();
   const welcome = await sendWelcomeEmails();
-  return Response.json({ expired, welcome, sent: consultations.sent + work.sent, consultations: consultations.sent, work: work.sent });
+  // Run only after the existing reminders. Keep an experimental job failure
+  // from interfering with consultation and work reminders.
+  let predictive = { enabled: false, scanned: 0, scheduled: 0, notified: 0, failed: 0 };
+  if (process.env.PREDICTIVE_OBSERVATION_AUTOMATION === "enabled") {
+    try {
+      const { runPredictiveObservationJob } = await import("@/lib/server/predictive-observation-job");
+      predictive = await runPredictiveObservationJob();
+    } catch {
+      predictive = { ...predictive, enabled: true, failed: 1 };
+    }
+  }
+  return Response.json({ expired, welcome, sent: consultations.sent + work.sent, consultations: consultations.sent, work: work.sent, predictive });
 }

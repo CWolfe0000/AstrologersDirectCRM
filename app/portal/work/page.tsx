@@ -6,11 +6,13 @@ import { EmptyState } from "@/components/ui/misc";
 import { joinNames, practiceOf, useMyWork, usePortalPractices } from "@/components/portal/portal-data";
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { PortalCheckIns } from "@/components/client-work/predictive-check-ins";
 import { WorkCard } from "@/components/portal/work-card";
 import { workState } from "@/components/client-work/work-meta";
 
 export default function BetweenSessions() {
   const all = useMyWork();
+  const preview = useStore(s => !!s.session.preview);
   const responses = useStore((s) => s.workResponses);
   const practices = usePortalPractices();
   const [from, setFrom] = React.useState("");
@@ -33,6 +35,7 @@ export default function BetweenSessions() {
           ))}
         </div>
       )}
+      {!preview && <div className="mt-6"><PortalCheckIns filter={from} /></div>}
       {work.length === 0 ? (
         <EmptyState className="mt-6 rounded-2xl border border-dashed border-line bg-surface" icon={<Sprout />} title="Nothing Here Yet" body={`When ${from ? practices.find((p) => p.id === from)?.firstName || "your astrologer" : names} shares something to work on between sessions, it will appear here.`} />
       ) : (
