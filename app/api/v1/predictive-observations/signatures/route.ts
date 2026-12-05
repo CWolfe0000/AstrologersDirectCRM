@@ -11,7 +11,9 @@ export const GET=handler(async(req:Request)=>{
   const user=await requireUser("owner");await requirePremium(user.practiceId);
   const id=new URL(req.url).searchParams.get("clientId");
   if(!id||id.length>200)throw new HttpError(422,"Choose a client.");
-  return json(await loadPersonalSignatures(user.practiceId,id));
+  const cohort=new URL(req.url).searchParams.get("cohort")??undefined;
+  if(cohort&&cohort.length!==64)throw new HttpError(422,"Invalid evidence cohort.");
+  return json(await loadPersonalSignatures(user.practiceId,id,undefined,cohort));
 });
 export const POST=handler(async(req:Request)=>{
   const user=await requireUser("owner");await requirePremium(user.practiceId);
