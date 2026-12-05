@@ -148,6 +148,13 @@
       "when": 1796278242501,
       "tag": "0020_beta_readiness",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796278242502,
+      "tag": "0021_predictive_permissions",
+      "breakpoints": true
     }
   ]
 }
