@@ -66,7 +66,9 @@ export function compareSignatures(observations:readonly SignatureObservation[],g
     if(o.evidence.eventDate!==o.date)continue;
     const features=signatureFeatures(o.evidence);
     for(const [label,days] of [[left,leftDays],[right,rightDays]] as const){
-      if(!membership(o,group,label))continue;
+      const eligible=group==="area"?o.areas.length>0:group==="outlook"?!!o.outlook:!!o.eventTypes?.length;
+      const matches=label==="__other__"?eligible&&!membership(o,group,left):membership(o,group,label);
+      if(!matches)continue;
       const day=days.get(o.date)??{features:new Map<string,SignatureFeature>(),sources:new Set<string>()};
       for(const f of features)day.features.set(f.key,f);
       day.sources.add(o.source);days.set(o.date,day);
@@ -90,6 +92,7 @@ export function compareSignatures(observations:readonly SignatureObservation[],g
   results.sort((a,b)=>diff(b)-diff(a)||Math.max(b.matches,b.otherMatches)-Math.max(a.matches,a.otherMatches)||a.key.localeCompare(b.key));
   return {version:SIGNATURE_VERSION,left,right,group,leftTotal:leftDays.size,rightTotal:rightDays.size,excludedOverlapDates:overlap.sort(),features:results,
     limitations:["Counts are unique reported calendar dates, not independent life chapters.",
+      "Other documented dates are not non-event controls.",
       "Only observations with saved comparable evidence are included; missing evidence is not a non-event.",
       "Comparison is between documented experiences, not randomly sampled background days.",
       "Midpoints and geometric patterns are noon-UTC samples; direct contacts cover the UTC day.",
