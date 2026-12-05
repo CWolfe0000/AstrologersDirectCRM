@@ -436,6 +436,7 @@ export const predictiveClientPermissions = pgTable("predictive_client_permission
   clientId: text("client_id").notNull(),
   checkInsEnabled: boolean("check_ins_enabled").notNull().default(false),
   excludedFromSharedResearch: boolean("excluded_from_shared_research").notNull().default(false),
+  lastScanAt: timestamp("last_scan_at", { withTimezone: true }),
   consent: text("consent", { enum: ["not-asked", "accepted", "declined", "withdrawn"] }).notNull().default("not-asked"),
   consentVersion: text("consent_version"),
   consentAt: timestamp("consent_at", { withTimezone: true }),
@@ -458,8 +459,13 @@ export const predictiveCheckIns = pgTable("predictive_check_ins", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   respondedAt: timestamp("responded_at", { withTimezone: true }),
   sealedResponse: text("sealed_response"),
+  /** Immutable, encrypted calculation snapshot for the initiating activation. */
+  sealedTrigger: text("sealed_trigger"),
+  triggerKey: text("trigger_key"),
+  notifiedAt: timestamp("notified_at", { withTimezone: true }),
 }, (t) => [
   primaryKey({ columns: [t.practiceId, t.clientId, t.id] }),
   foreignKey({ columns: [t.practiceId, t.clientId], foreignColumns: [clients.practiceId, clients.id] }).onDelete("cascade"),
   index("predictive_check_ins_client_idx").on(t.practiceId, t.clientId, t.availableAt),
+  uniqueIndex("predictive_check_ins_trigger_idx").on(t.practiceId, t.clientId, t.triggerKey),
 ]);
