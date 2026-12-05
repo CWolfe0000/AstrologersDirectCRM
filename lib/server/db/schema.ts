@@ -444,3 +444,22 @@ export const predictiveClientPermissions = pgTable("predictive_client_permission
   primaryKey({ columns: [t.practiceId, t.clientId] }),
   foreignKey({ columns: [t.practiceId, t.clientId], foreignColumns: [clients.practiceId, clients.id] }).onDelete("cascade"),
 ]);
+
+/** Private client responses. No shared-research export or generic sync access. */
+export const predictiveCheckIns = pgTable("predictive_check_ins", {
+  practiceId: text("practice_id").notNull(),
+  clientId: text("client_id").notNull(),
+  id: text("id").notNull(),
+  source: text("source", { enum: ["manual", "scheduled", "journal"] }).notNull(),
+  stage: text("stage", { enum: ["before", "during", "after", "comparison"] }),
+  status: text("status", { enum: ["pending", "completed", "skipped", "withdrawn"] }).notNull().default("pending"),
+  questionnaireVersion: text("questionnaire_version").notNull(),
+  availableAt: timestamp("available_at", { withTimezone: true }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  respondedAt: timestamp("responded_at", { withTimezone: true }),
+  sealedResponse: text("sealed_response"),
+}, (t) => [
+  primaryKey({ columns: [t.practiceId, t.clientId, t.id] }),
+  foreignKey({ columns: [t.practiceId, t.clientId], foreignColumns: [clients.practiceId, clients.id] }).onDelete("cascade"),
+  index("predictive_check_ins_client_idx").on(t.practiceId, t.clientId, t.availableAt),
+]);
