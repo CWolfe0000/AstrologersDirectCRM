@@ -24,4 +24,15 @@ describe("observation trigger candidates",()=>{
   it("excludes isolated fast transit reinforcement",()=>{
     expect(observationCandidates([contact("a","solar-arc","venus","moon",1),contact("b","transit","mercury","moon",2)],from,to)).toHaveLength(0);
   });
+  it("does not promote repeated passes of a single technique to convergence",()=>{
+    expect(observationCandidates([contact("a","transit","saturn","moon",1),contact("a","transit","saturn","moon",10)],from,to)).toHaveLength(0);
+  });
+  it("counts a shared directed Sun only once when a distinct transit reinforces it",()=>{
+    const items=observationCandidates([contact("a","solar-arc","sun","moon",1),contact("b","progressed","sun","moon",1),contact("c","transit","saturn","moon",5)],from,to);
+    expect(items).toHaveLength(1);
+    expect(items[0]?.evidence).toHaveLength(2);
+  });
+  it("excludes contacts outside the requested scan period",()=>{
+    expect(observationCandidates([contact("a","solar-arc","venus","moon",1),contact("b","transit","saturn","moon",2)],"2027-01-03T00:00:00Z",to)).toHaveLength(0);
+  });
 });
