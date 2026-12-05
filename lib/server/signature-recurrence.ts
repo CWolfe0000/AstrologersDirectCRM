@@ -10,6 +10,7 @@ import { loadPersonalSignatures,signatureCohort } from "./personal-signatures";
 import { EVENT_EVIDENCE_VERSION } from "./observation-event-evidence";
 import type { SignatureGroup } from "@/lib/astro/personal-signatures";
 import { HttpError } from "./http";
+import { seal } from "./crypto";
 import type { XPoint } from "@/lib/astro/cross-patterns";
 const DAY=86400000;
 export interface RecurrenceSelection {group:SignatureGroup;left:string;right:string;cohortId:string;featureKey:string;days:number}
@@ -33,8 +34,19 @@ export async function scanPersonalRecurrence(practiceId:string,clientId:string,s
   const options={...DEFAULT_TIMELINE_OPTIONS,lunations:false,transitBodies:[...SWISS_BODIES],progressedBodies:[...SWISS_BODIES],aspects:TIMELINE_ASPECTS.map(a=>a.id),orbs:{transit:1,directed:1,lunation:3,eclipse:5}};
   const timeline=await convergenceTimeline({natal:{birthUtc:birthUtc(birth.data),bodies:natal.bodies,asc:natal.asc,mc:natal.mc,cusps:natal.cusps},
     from,to,eph:swissEphemeris(s.zodiac,s.node),options});
+  const windows=recurrenceWindows(feature,timeline.contacts,now.toISOString(),end).map(window=>({
+    ...window,
+    // Tokens authorize only this practice/client and preserve the server-calculated window.
+    // Do not copy historic observation dates into prospective records.
+    registrationToken:!window.startOpen&&!window.endOpen&&Date.parse(window.start)>now.getTime() ? seal({
+      purpose:"signature-expectation-v1",practiceId,clientId,issuedAt:now.toISOString(),
+      feature:{key:feature.key,kind:feature.kind,label:feature.label},version:RECURRENCE_VERSION,
+      engine:SWISS_INFO,cohortId:current,window,
+      group:selection.group,category:selection.left,
+    }):undefined,
+  }));
   return {version:RECURRENCE_VERSION,engine:SWISS_INFO,cohortId:current,from:now.toISOString(),to:end,feature,
-    windows:recurrenceWindows(feature,timeline.contacts,now.toISOString(),end),
+    windows,
     limitations:["Recurring direct-contact features only. Midpoint, geometry and time-lord recurrence are not scanned in this version.",
       "Contact windows use a one-degree orb and the historical feature definition. Overlapping contacts are merged, not counted as independent confirmations.",
       "A window that begins or ends outside the scan range is clipped.",
