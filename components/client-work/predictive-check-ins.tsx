@@ -7,7 +7,7 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { OBSERVATION_AREAS, OBSERVATION_PROMPT as prompt, validObservationResponse, type ObservationArea, type ObservationResponse, type ObservationStage } from "@/lib/predictive-observations";
 
 type TriggerDetails={candidate:{version:string;target:string;start:string;end:string;peak:string;evidence:{id:string;technique:string;source:string;target:string;aspect:string;utc:string}[]};calculatedAt:string;engine:{name?:string;version:string;verified:boolean}};
-type Item={id:string;status:string;source:string;stage?:ObservationStage;availableAt:string;respondedAt?:string;response?:ObservationResponse;trigger?:TriggerDetails;notifiedAt?:string};
+type Item={id:string;status:string;source:string;stage?:ObservationStage;availableAt:string;respondedAt?:string;response?:ObservationResponse;trigger?:TriggerDetails;notifiedAt?:string;hasEventEvidence?:boolean};
 type Practice={id:string;name:string;items:Item[]};
 const portalUrl="/api/v1/portal/predictive-observations/check-ins";
 const ownerUrl="/api/v1/predictive-observations/check-ins";
@@ -91,6 +91,33 @@ export function PortalCheckIns({filter=""}:{filter?:string}) {
   </Card>;
 }
 
+type EventEvidence={eventDate:string;sampledAt:string;dayBasis:string;version:string;activeContacts:{id:string;technique:string;source:string;target:string;aspect:string}[];midpointContacts:{point:{key:string};midpoint:{a:string;b:string};aspect:string;orb:number}[];patterns:{kind:string;keys:string[];maxOrb:number}[];profection:{house:number;lord:string};limitations:string[]};
+function EventEvidencePanel({clientId,item}:{clientId:string;item:Item}){
+  const [data,setData]=React.useState<EventEvidence|null>(null);
+  const [busy,setBusy]=React.useState(false);
+  const [error,setError]=React.useState("");
+  async function load(){
+    setBusy(true);setError("");
+    try{const r=await api<{evidence:EventEvidence}>("/api/v1/predictive-observations/event-evidence",{body:{clientId,id:item.id}});setData(r.evidence);}
+    catch(e){setError((e as Error).message);}finally{setBusy(false);}
+  }
+  if(item.status!=="completed"||item.response?.change!=="changed")return null;
+  if(item.response.datePrecision!=="day"||!item.response.eventDate)return <p className="text-[12px] text-muted">A reported calendar day is required for an event-date calculation.</p>;
+  return <div className="mt-3 border-t border-line pt-3 text-[13px] space-y-2">
+    <Button size="sm" variant="secondary" disabled={busy} onClick={load}>{busy?"Calculating…":data||item.hasEventEvidence?"View Event-Date Evidence":"Calculate Event-Date Evidence"}</Button>
+    {error&&<p role="alert">{error}</p>}
+    {data&&<div className="space-y-3">
+      <p className="font-medium">Event Date: {data.eventDate}</p>
+      <p className="text-muted">{data.dayBasis} · Geometry sampled {data.sampledAt}</p>
+      <p>Annual Profection: House {data.profection.house} · {data.profection.lord}</p>
+      <details><summary className="cursor-pointer font-medium">Active Natal Contacts ({data.activeContacts.length})</summary>{data.activeContacts.map(c=><p key={c.id}>{c.technique} {c.source} {c.aspect} natal {c.target}</p>)}</details>
+      <details><summary className="cursor-pointer font-medium">Natal Midpoint Contacts ({data.midpointContacts.length})</summary>{data.midpointContacts.map((c,i)=><p key={i}>{c.point.key} {c.aspect} {c.midpoint.a}/{c.midpoint.b} · {c.orb.toFixed(2)}°</p>)}</details>
+      <details><summary className="cursor-pointer font-medium">Cross-Layer Patterns ({data.patterns.length})</summary>{data.patterns.map((p,i)=><p key={i}>{p.kind}: {p.keys.join(", ")} · {p.maxOrb.toFixed(2)}° max orb</p>)}</details>
+      <details><summary className="cursor-pointer font-medium">Calculation Limitations</summary>{data.limitations.map(l=><p key={l} className="text-muted">{l}</p>)}</details>
+    </div>}
+  </div>;
+}
+
 export function PractitionerCheckIns({clientId}:{clientId:string}) {
   const [items,setItems]=React.useState<Item[]>([]);
   const [when,setWhen]=React.useState("");
@@ -130,7 +157,8 @@ export function PractitionerCheckIns({clientId}:{clientId:string}) {
         <p className="text-muted">Swiss Ephemeris {item.trigger.engine.version} · {item.trigger.engine.verified ? "Reference-checked" : "Not yet reference-checked"}</p>
         {item.trigger.candidate.evidence.map((e,i)=><p className="mt-1" key={e.id+":"+i}>{e.technique} {e.source} {e.aspect} natal {e.target} · {new Date(e.utc).toLocaleString()}</p>)}
         <p className="mt-2 text-muted">{item.notifiedAt?"Portal notification sent "+new Date(item.notifiedAt).toLocaleString():"No portal notification sent yet."}</p>
-      </details>}</div>)}
+      </details>}
+      <EventEvidencePanel clientId={clientId} item={item}/></div>)}
     </CardBody>
   </Card>;
 }
