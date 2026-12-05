@@ -461,6 +461,8 @@ export const predictiveCheckIns = pgTable("predictive_check_ins", {
   sealedResponse: text("sealed_response"),
   /** Immutable, encrypted calculation snapshot for the initiating activation. */
   sealedTrigger: text("sealed_trigger"),
+  /** Private event-date evidence, calculated independently of the initiating trigger. */
+  sealedEventEvidence: text("sealed_event_evidence"),
   triggerKey: text("trigger_key"),
   notifiedAt: timestamp("notified_at", { withTimezone: true }),
 }, (t) => [
