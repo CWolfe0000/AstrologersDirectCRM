@@ -27,7 +27,7 @@ export function PersonalSignaturesPanel({clientId}:{clientId:string}){
   const [message,setMessage]=React.useState("");
   const [open,setOpen]=React.useState(false);
   function accept(d:Data,g:SignatureGroup){
-    setData(d);setLeft(d.groups[g][0]?.value??"");setRight(d.groups[g][1]?.value??"");
+    setData(d);setLeft(d.groups[g][0]?.value??"");setRight(d.groups[g][1]?.value??"__other__");
   }
   async function load(cohort?:string){
     setBusy(true);setMessage("");
@@ -47,7 +47,7 @@ export function PersonalSignaturesPanel({clientId}:{clientId:string}){
   }
   const result=data?.comparison;
   const features=result?.features.filter(f=>f.kind===kind)??[];
-  const label=(value:string)=>data?.groups[group].find(c=>c.value===value)?.label??value;
+  const label=(value:string)=>value==="__other__"?"Other Documented Dates":data?.groups[group].find(c=>c.value===value)?.label??value;
   return <section className="rounded-lg border border-line p-4 space-y-3 text-[14px]">
     <h3 className="font-medium">Personal Predictive Signatures</h3>
     <p className="text-muted">Compare recurring astrological features within this client's documented experiences. This is exploratory research, not an event forecast.</p>
@@ -64,10 +64,10 @@ export function PersonalSignaturesPanel({clientId}:{clientId:string}){
         </div>)}</div>
       </details>
       <label className="block">Compare By<select className={field} value={group} disabled={busy} onChange={e=>{const g=e.target.value as SignatureGroup;setGroup(g);accept({...data,comparison:undefined},g);}}><option value="event">Life Event Category</option><option value="area">Reported Life Area</option><option value="outlook">Reported Experience</option></select></label>
-      {data.groups[group].length<2?<p className="text-muted">Two categories with calculated evidence are needed for comparison.</p>:<>
+      {data.groups[group].length<1?<p className="text-muted">At least one category with calculated evidence is needed.</p>:<>
         <div className="grid gap-2 sm:grid-cols-2">
           <label>First Category<select className={field} value={left} onChange={e=>{setLeft(e.target.value);setData({...data,comparison:undefined});}}>{data.groups[group].map(c=><option value={c.value} key={c.value}>{c.label}</option>)}</select></label>
-          <label>Second Category<select className={field} value={right} onChange={e=>{setRight(e.target.value);setData({...data,comparison:undefined});}}>{data.groups[group].map(c=><option value={c.value} key={c.value}>{c.label}</option>)}</select></label>
+          <label>Second Category<select className={field} value={right} onChange={e=>{setRight(e.target.value);setData({...data,comparison:undefined});}}><option value="__other__">Other Documented Dates</option>{data.groups[group].map(c=><option value={c.value} key={c.value}>{c.label}</option>)}</select></label>
         </div>
         <Button size="sm" disabled={busy||!left||!right||left===right} onClick={()=>void compare()}>Compare Signatures</Button>
       </>}
@@ -76,7 +76,7 @@ export function PersonalSignaturesPanel({clientId}:{clientId:string}){
         {!!result.excludedOverlapDates.length&&<p className="text-muted">{result.excludedOverlapDates.length} overlapping dates excluded from comparison.</p>}
         <label className="block">Feature Family<select className={field} value={kind} onChange={e=>setKind(e.target.value as SignatureFeatureKind)}>{Object.entries(kinds).map(([k,v])=><option value={k} key={k}>{v}</option>)}</select></label>
         {!features.length&&<p className="text-muted">No feature in this family recurs on at least two dates in either category.</p>}
-        {features.slice(0,50).map(f=><details className="border-b border-line py-2" key={f.key}><summary className="cursor-pointer">{f.label} · {f.matches}/{f.total} vs {f.otherMatches}/{f.otherTotal}</summary><p className="text-muted">{label(result.left)}: {f.supportDates.join(", ")||"None"}</p><p className="text-muted">{label(result.right)}: {f.otherDates.join(", ")||"None"}</p></details>)}
+        {features.slice(0,50).map(f=><details className="border-b border-line py-2" key={f.key}><summary className="cursor-pointer">{f.label} · {f.matches}/{f.total} vs {f.otherTotal?f.otherMatches+"/"+f.otherTotal:"Not available"}</summary><p className="text-muted">{label(result.left)}: {f.supportDates.join(", ")||"None"}</p><p className="text-muted">{label(result.right)}: {f.otherDates.join(", ")||"None"}</p></details>)}
         {features.length>50&&<p className="text-muted">Showing the first 50 of {features.length} recurring features in this family.</p>}
         <details><summary className="cursor-pointer">Research Limitations</summary>{result.limitations.map(l=><p className="text-muted mt-1" key={l}>{l}</p>)}</details>
       </>}
