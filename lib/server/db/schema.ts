@@ -483,3 +483,21 @@ export const predictiveLifeEvidence = pgTable("predictive_life_evidence", {
   primaryKey({ columns: [t.practiceId, t.clientId, t.eventId] }),
   foreignKey({ columns: [t.practiceId, t.clientId], foreignColumns: [clients.practiceId, clients.id] }).onDelete("cascade"),
 ]);
+
+/** Private, prospective expectations and their separately recorded outcome.
+ * The original prediction is not overwritten by outcome assessment. */
+export const predictiveExpectations = pgTable("predictive_expectations", {
+  practiceId: text("practice_id").notNull(),
+  clientId: text("client_id").notNull(),
+  id: text("id").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
+  windowEnd: timestamp("window_end", { withTimezone: true }).notNull(),
+  sealedPrediction: text("sealed_prediction").notNull(),
+  outcome: text("outcome", { enum: ["corresponded", "partial", "not-corresponded", "unknown"] }),
+  sealedOutcome: text("sealed_outcome"),
+  assessedAt: timestamp("assessed_at", { withTimezone: true }),
+}, (t) => [
+  primaryKey({ columns: [t.practiceId, t.clientId, t.id] }),
+  foreignKey({ columns: [t.practiceId, t.clientId], foreignColumns: [clients.practiceId, clients.id] }).onDelete("cascade"),
+]);
