@@ -51,7 +51,7 @@ export async function captureHistoricalEvidence(practiceId:string,clientId:strin
   return {eventId,eventDate:event.date};
 }
 
-export async function loadPersonalSignatures(practiceId:string,clientId:string,selection?:{group:SignatureGroup;left:string;right:string;cohortId?:string}){
+export async function loadPersonalSignatures(practiceId:string,clientId:string,selection?:{group:SignatureGroup;left:string;right:string;cohortId?:string},requestedCohort?:string){
   const person=await personFor(practiceId,clientId);
   const events=eventsOf(person);
   const [history,observations]=await Promise.all([
@@ -82,8 +82,8 @@ export async function loadPersonalSignatures(practiceId:string,clientId:string,s
     add({id:row.id,date:response.eventDate,areas:response.areas,outlook:response.outlook,source:row.source,evidence:e},e,row.respondedAt??row.createdAt);
   }
   const cohorts=[...buckets].map(([id,b])=>({id,records:b.rows.length,latest:new Date(b.latest).toISOString()})).sort((a,b)=>b.latest.localeCompare(a.latest)||a.id.localeCompare(b.id));
-  const selected=selection?.cohortId??cohorts[0]?.id;
-  if(selection?.cohortId&&!buckets.has(selection.cohortId))throw new HttpError(422,"Choose a valid evidence cohort.");
+  const selected=selection?.cohortId??requestedCohort??cohorts[0]?.id;
+  if(selected&&!buckets.has(selected))throw new HttpError(422,"Choose a valid evidence cohort.");
   const rows=selected?buckets.get(selected)?.rows??[]:[];
   const groups={
     area:[...new Set(rows.flatMap(o=>o.areas))].sort().map(v=>({value:v,label:v})),
