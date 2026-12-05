@@ -471,3 +471,15 @@ export const predictiveCheckIns = pgTable("predictive_check_ins", {
   index("predictive_check_ins_client_idx").on(t.practiceId, t.clientId, t.availableAt),
   uniqueIndex("predictive_check_ins_trigger_idx").on(t.practiceId, t.clientId, t.triggerKey),
 ]);
+
+/** Private, versioned evidence of a dated historical event. No shared export. */
+export const predictiveLifeEvidence = pgTable("predictive_life_evidence", {
+  practiceId: text("practice_id").notNull(),
+  clientId: text("client_id").notNull(),
+  eventId: text("event_id").notNull(),
+  sealedEvidence: text("sealed_evidence").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  primaryKey({ columns: [t.practiceId, t.clientId, t.eventId] }),
+  foreignKey({ columns: [t.practiceId, t.clientId], foreignColumns: [clients.practiceId, clients.id] }).onDelete("cascade"),
+]);
