@@ -199,28 +199,6 @@ export function ConsultationsPage() {
           </div>
 
           {!xl && <div className="mt-6">{listPanel}</div>}
-
-          <Card className="mt-6 border-dashed bg-canvas/40 p-5">
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="text-[13.5px] font-semibold">Coming Later</p>
-              <SimulatedBadge label="Future" />
-            </div>
-            <div className="mt-3 grid gap-3 sm:grid-cols-3">
-              {[
-                { i: Globe, t: "Self-Service Booking", d: "Clients book available slots from your practice page." },
-                { i: CalendarSync, t: "External Calendars", d: "Two-way sync with Google, Outlook and iCloud." },
-                { i: BellRing, t: "Automated Reminders", d: "Email/SMS reminders and birth-data confirmation." },
-              ].map((f) => (
-                <div key={f.t} className="flex gap-3">
-                  <f.i className="mt-0.5 size-4 shrink-0 text-muted" />
-                  <div>
-                    <p className="text-[13px] font-medium text-ink-3">{f.t}</p>
-                    <p className="text-[12px] text-muted">{f.d}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </Card>
         </div>
 
         {xl && (

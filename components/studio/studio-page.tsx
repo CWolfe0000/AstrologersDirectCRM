@@ -698,29 +698,6 @@ export function StudioPage() {
           })}
         </ul>
       </Card>
-
-      <Card className="mt-6 border-dashed bg-canvas/40 p-5">
-        <div className="flex items-center gap-2">
-          <Sparkles className="size-4 text-muted" />
-          <p className="text-[13.5px] font-semibold text-ink-3">Coming Later</p>
-        </div>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { i: FileText, t: "Automatic Transcription", d: "Searchable transcript saved with the reading." },
-            { i: Scissors, t: "Trimming", d: "Cut the start and end before delivering." },
-            { i: ListOrdered, t: "Chapters", d: "Mark sections like “Moon” or “2027 timing”." },
-            { i: Captions, t: "Captions", d: "Accessible captions for video readings." },
-          ].map((f) => (
-            <div key={f.t} className="flex gap-3">
-              <f.i className="mt-0.5 size-4 shrink-0 text-muted" />
-              <div>
-                <p className="text-[13px] font-medium text-ink-3">{f.t}</p>
-                <p className="text-[12px] text-muted">{f.d}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </Card>
     </div>
   );
 }
