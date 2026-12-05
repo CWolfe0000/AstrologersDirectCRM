@@ -12,13 +12,14 @@ const portalUrl = "/api/v1/portal/predictive-observations/permissions";
 export function PredictiveObservationSettings() {
   const [settings, setSettings] = React.useState<PracticeObservationSettings>({...DEFAULT_PRACTICE_OBSERVATION_SETTINGS});
   const [ready, setReady] = React.useState(false);
+  const [automationAvailable, setAutomationAvailable] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [message, setMessage] = React.useState("");
   React.useEffect(() => {
     if (DATA_MODE !== "server") return;
     let live = true;
-    api<{settings: PracticeObservationSettings}>(ownerUrl)
-      .then(r => { if (live) {setSettings(r.settings); setReady(true);} })
+    api<{settings: PracticeObservationSettings; automationAvailable: boolean}>(ownerUrl)
+      .then(r => { if (live) {setSettings(r.settings); setAutomationAvailable(r.automationAvailable); setReady(true);} })
       .catch(e => {if (live) setMessage(e.message);});
     return () => {live = false;};
   }, []);
@@ -33,8 +34,9 @@ export function PredictiveObservationSettings() {
     <CardBody className="space-y-4 text-[14px]">
       {DATA_MODE !== "server" ? <p>Available in a signed-in practice.</p> : <>
       <fieldset disabled={!ready || busy} className="space-y-4">
-        <label className="flex items-start gap-3"><input type="checkbox" className="mt-1" checked={settings.checkInsEnabled} onChange={e => setSettings(s => ({...s, checkInsEnabled:e.target.checked}))}/><span>Enable Client Check-Ins<br/><span className="text-muted">Clients must also enable check-ins. Manually scheduled check-ins appear in the client portal. Automatic notifications are not yet available.</span></span></label>
-        <label className="block">Delivery Preference<select className="mt-1 block w-full rounded border border-line bg-surface p-2" value={settings.delivery} onChange={e => setSettings(s => ({...s, delivery:e.target.value as PracticeObservationSettings["delivery"]}))}><option value="manual">Require My Approval</option><option value="automatic">Automatic Delivery (Coming Later)</option></select></label>
+        <label className="flex items-start gap-3"><input type="checkbox" className="mt-1" checked={settings.checkInsEnabled} onChange={e => setSettings(s => ({...s, checkInsEnabled:e.target.checked}))}/><span>Enable Client Check-Ins<br/><span className="text-muted">Clients must also enable check-ins. Manually scheduled check-ins appear in the client portal.</span></span></label>
+        <label className="block">Delivery Preference<select className="mt-1 block w-full rounded border border-line bg-surface p-2" value={settings.delivery} onChange={e => setSettings(s => ({...s, delivery:e.target.value as PracticeObservationSettings["delivery"]}))}><option value="manual">Require My Approval</option><option value="automatic" disabled={!automationAvailable}>Automatic Portal Delivery{automationAvailable ? "" : " (Pilot Disabled)"}</option></select></label>
+        <p className="text-muted">{automationAvailable ? "Premium practices can automatically schedule neutral portal check-ins. The pilot uses a 14-day shared-target rule, with no more than one automatic check-in per seven days." : "Automatic delivery is disabled until the scheduling pilot is verified. You can still schedule check-ins manually."}</p>
         <label className="flex items-start gap-3"><input type="checkbox" className="mt-1" checked={settings.sharedResearchEnabled} onChange={e => setSettings(s => ({...s, sharedResearchEnabled:e.target.checked}))}/><span>Allow Future Shared Research<br/><span className="text-muted">Client permission is also required. No data is currently contributed. Turning this off does not affect private analysis.</span></span></label>
         <Button type="button" disabled={!ready || busy} onClick={save}>Save Settings</Button>
       </fieldset>
