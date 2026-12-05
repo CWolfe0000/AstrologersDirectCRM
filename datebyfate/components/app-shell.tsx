@@ -30,7 +30,7 @@ function Sidebar({ name, email, premium, admin, onNavigate }: { name: string; em
       <nav aria-label="Main" className="scrollbar-thin flex-1 overflow-y-auto px-3 pb-4">
         <div className="px-2 pb-2 pt-3 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#9C969E]">Your Charts</div>
         <ul className="space-y-0.5">
-          {NAV.map((n) => (
+          {(admin ? [...NAV.slice(0, 2), { href: "/app/ideal-partner", label: "Your Ideal Partner", icon: Sparkles, exact: false }, ...NAV.slice(2)] : NAV).map((n) => (
             <li key={n.href}>
               <Link
                 href={n.href}
