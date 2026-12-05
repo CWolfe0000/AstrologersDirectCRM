@@ -1,4 +1,4 @@
-import { bigint, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { boolean, foreignKey, bigint, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
 /**
  * Data model.
@@ -422,3 +422,25 @@ export const surveyResponses = pgTable(
   },
   (t) => [index("survey_responses_user_idx").on(t.userId, t.survey, t.createdAt), index("survey_responses_survey_idx").on(t.survey, t.createdAt)],
 );
+
+/** Separate from synced practice records: only dedicated authenticated endpoints write these permissions. */
+export const predictivePracticeSettings = pgTable("predictive_practice_settings", {
+  practiceId: text("practice_id").primaryKey().references(() => practices.id, { onDelete: "cascade" }),
+  checkInsEnabled: boolean("check_ins_enabled").notNull().default(false),
+  sharedResearchEnabled: boolean("shared_research_enabled").notNull().default(false),
+  delivery: text("delivery", { enum: ["manual", "automatic"] }).notNull().default("manual"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+export const predictiveClientPermissions = pgTable("predictive_client_permissions", {
+  practiceId: text("practice_id").notNull(),
+  clientId: text("client_id").notNull(),
+  checkInsEnabled: boolean("check_ins_enabled").notNull().default(false),
+  excludedFromSharedResearch: boolean("excluded_from_shared_research").notNull().default(false),
+  consent: text("consent", { enum: ["not-asked", "accepted", "declined", "withdrawn"] }).notNull().default("not-asked"),
+  consentVersion: text("consent_version"),
+  consentAt: timestamp("consent_at", { withTimezone: true }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  primaryKey({ columns: [t.practiceId, t.clientId] }),
+  foreignKey({ columns: [t.practiceId, t.clientId], foreignColumns: [clients.practiceId, clients.id] }).onDelete("cascade"),
+]);
