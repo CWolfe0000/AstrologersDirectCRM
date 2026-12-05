@@ -18,7 +18,8 @@ function view(row:Row, owner:boolean) {
     availableAt: row.availableAt.toISOString(), createdAt: row.createdAt.toISOString(),
     respondedAt: row.respondedAt?.toISOString(), response,
     ...(owner ? {stage:row.stage, notifiedAt:row.notifiedAt?.toISOString(),
-      trigger:row.sealedTrigger ? unseal<TriggerSnapshot>(row.sealedTrigger) : undefined} : {}),
+      trigger:row.sealedTrigger ? unseal<TriggerSnapshot>(row.sealedTrigger) : undefined,
+      hasEventEvidence:!!row.sealedEventEvidence} : {}),
   };
 }
 
@@ -93,7 +94,7 @@ export async function submitCheckIn(userId:string,practiceId:string,clientId:str
     if (!row || row.availableAt>new Date()) throw new HttpError(404,"Check-in not found.");
     if (action==="withdraw") {
       if (row.status==="withdrawn") return;
-      await tx.update(t).set({status:"withdrawn",sealedResponse:null,respondedAt:new Date()}).where(and(key(practiceId,clientId),eq(t.id,id)));
+      await tx.update(t).set({status:"withdrawn",sealedResponse:null,sealedEventEvidence:null,respondedAt:new Date()}).where(and(key(practiceId,clientId),eq(t.id,id)));
       return;
     }
     if (action==="respond" && (!canReceive || (row.source==="scheduled" && !await automaticAvailable(tx,practiceId,clientId)))) throw new HttpError(409,"Check-ins are paused.");
